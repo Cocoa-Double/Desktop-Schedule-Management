@@ -1,0 +1,14 @@
+{
+    "name": "DesktopSchedule.Platform.Windows",
+    "rootNamespace": "DesktopSchedule.Platform.Windows",
+    "references": ["DesktopSchedule.Core"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,113 @@
+# 아키텍처
+
+캐릭터가 Windows 바탕화면 위에 떠서 일정·알람·안 읽은 알림(Slack, PC 카카오톡 등)을 알려주는 앱의 전체 구조. 세부 결정은 만들면서 확정하고 이 문서를 갱신한다.
+
+## 1. 어셈블리 구성
+
+```
+Assets/
+├─ Scripts/
+│  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
+│  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save)
+│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  Win32 오버레이, 알림 수집
+│  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
+│  ├─ UI/                DesktopSchedule.UI                캘린더·알림 목록 UI
+│  └─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩)
+└─ Tests/
+   └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
+```
+
+의존 방향 (화살표 = 참조):
+
+```
+App ──► Data ─────────────┐
+ │  ──► Platform.Windows ─┤
+ │  ──► Character ────────┼──► Core
+ │  ──► UI ───────────────┘
+ └────► CocoaLib (Data, Character, UI도 필요 시 참조)
+Tests.EditMode ──► Core
+```
+
+- **Core**는 아무것도 참조하지 않는다. 도메인 모델과 인터페이스(계약)만 둔다. UnityEngine도 참조하지 않으므로 EditMode 테스트로 전부 검증 가능하다.
+- **Character / UI / Data / Platform.Windows**는 서로 참조하지 않는다. 서로 알아야 할 일은 Core 모델 + CocoaLib `EventBus` 메시지로 주고받는다.
+- **App**만 구현체를 알고 조립한다. 씬에 배치된 부트스트랩 하나가 모든 서비스를 생성·연결한다.
+- 모든 asmdef는 `autoReferenced: false`. Assembly-CSharp에 코드를 두지 않는다.
+
+## 2. 모듈별 책임
+
+### Core
+| 영역 | 타입 | 설명 |
+|---|---|---|
+| Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
+| Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
+| Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델, 저장소 계약 |
+| Platform | `IDesktopOverlay` | 투명·최상위·클릭 통과 창 제어 계약 |
+
+예정: `NotificationInbox`(중복 제거·앱별 분류·읽음 처리), `AlarmPlanner`(다음 알람 계산), 앱 식별 규칙(AUMID → `NotificationApp`).
+
+### Data
+- `JsonScheduleRepository : IScheduleRepository` — CocoaLib `SaveManager` + `FileSaveStorage`로 로컬 JSON 저장.
+- 추후 모바일 연동 시 Google Drive appDataFolder 동기화 구현을 같은 인터페이스 뒤에 추가한다.
+
+### Platform.Windows
+- `WindowsDesktopOverlay : IDesktopOverlay` — user32 (`SetWindowLong`, `SetWindowPos`, `GetCursorPos`) + dwmapi (`DwmExtendFrameIntoClientArea`).
+- `NullDesktopOverlay` — 에디터·비지원 환경용. 아무것도 하지 않는다.
+- 알림 수집 구현 (프로토타입으로 결정):
+  - A안 `UserNotificationListener` (WinRT): 패키지 ID가 필요해 Unity에서 직접 호출이 어렵다 → 별도 .NET 헬퍼 프로세스 + IPC.
+  - B안 `wpndatabase.db` (SQLite) 읽기 전용: ID 불필요, 비공식 포맷.
+- P/Invoke 호출부는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR`로 감싸고, 에디터에서는 Null 구현이 선택되도록 팩토리에서 분기한다.
+
+### Character
+- 상태: `Idle`, `Drag`, `Notify`(알림 반응), `Alarm`(일정 알람) 등. 상태 머신은 POCO, 프레임 구동은 얇은 MonoBehaviour.
+- 스프라이트 수십 장 규모 → Aseprite 임포터 / Sprite Animation 사용.
+- 드래그 이동은 Input System 포인터 입력으로 처리.
+
+### UI
+- 캘린더(월/일 보기), 일정 편집, 알림 목록. 캐릭터와 같은 투명 창 하나 안에 표시한다.
+- 화면 스택은 CocoaLib `UIStack`을 쓴다.
+
+### App
+- `AppBootstrap` (씬 배치): 서비스 생성 → 의존성 주입 → 폴링·알람 타이머 시작.
+- 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
+
+## 3. 런타임 흐름
+
+```
+[알림]  INotificationSource.Fetch (주기 폴링)
+          → NotificationInbox (중복 제거, 앱 분류)
+          → EventBus: NotificationReceived
+          → Character: Notify 반응 / UI: 목록 갱신
+
+[일정]  UI 편집 → IScheduleRepository.Upsert
+          → AlarmPlanner 재계산 → Scheduler 예약
+          → 시각 도래 → EventBus: AlarmTriggered → Character: Alarm 반응
+
+[창]    매 프레임 커서 위치 검사 (캐릭터/UI 영역 안인가?)
+          → IDesktopOverlay.SetClickThrough(영역 밖)
+```
+
+## 4. 투명 오버레이 체크리스트
+
+- Camera: Clear Flags = Solid Color, 배경 (0, 0, 0, 0).
+- URP: HDR 끄기, 후처리 끄기 (알파 보존).
+- Player Settings: Use DXGI flip model swapchain 끄기, Run In Background 켜기, Fullscreen Mode = Windowed.
+- 창 스타일: `WS_POPUP` + `WS_EX_LAYERED` (클릭 통과 시 `WS_EX_TRANSPARENT` 추가), `HWND_TOPMOST`.
+
+## 5. 작업 순서 (출퇴근 1회 단위)
+
+1. 구조 골격: asmdef, Core 계약, 이 문서 ← 현재
+2. Core: `NotificationInbox` + EditMode 테스트
+3. Core: `AlarmPlanner` + EditMode 테스트
+4. Platform: `WindowsDesktopOverlay` 투명·최상위 (빌드로 확인)
+5. Platform: 클릭 통과 토글
+6. Character: 스프라이트 표시 + Idle/Drag
+7. Data: `JsonScheduleRepository`
+8. App: `AppBootstrap` 조립
+9. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
+10. UI: 캘린더 골격
+
+## 6. 컨벤션
+
+- 루트 네임스페이스 `DesktopSchedule`, 하위는 폴더 구조를 따른다 (`DesktopSchedule.Core.Notification`).
+- Allman, private 필드 `_camelCase`, 설명 주석 `//==`, region 순서 Nested Types → Constants → Static → Fields → Events → Properties → Initialization → Public API → Private Helpers.
+- ID는 `long`, 이벤트 이름은 과거형 (`NotificationReceived`, `AlarmTriggered`).

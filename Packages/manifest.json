@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.cocoa.lib": "https://github.com/Cocoa-Double/Library.git#v0.1.1",
     "com.unity.2d.animation": "13.0.5",
     "com.unity.2d.aseprite": "3.0.2",
     "com.unity.2d.psdimporter": "12.0.2",
