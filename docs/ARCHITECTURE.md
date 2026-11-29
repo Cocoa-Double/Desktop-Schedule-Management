@@ -42,8 +42,10 @@ Tests.EditMode ──► Core
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델, 저장소 계약 |
 | Platform | `IDesktopOverlay` | 투명·최상위·클릭 통과 창 제어 계약 |
+| Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
+| Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 
-예정: `NotificationInbox`(중복 제거·앱별 분류·읽음 처리), `AlarmPlanner`(다음 알람 계산), 앱 식별 규칙(AUMID → `NotificationApp`).
+예정: `AlarmPlanner`(다음 알람 계산).
 
 ### Data
 - `JsonScheduleRepository : IScheduleRepository` — CocoaLib `SaveManager` + `FileSaveStorage`로 로컬 JSON 저장.
@@ -95,8 +97,8 @@ Tests.EditMode ──► Core
 
 ## 5. 작업 순서 (출퇴근 1회 단위)
 
-1. 구조 골격: asmdef, Core 계약, 이 문서 ← 현재
-2. Core: `NotificationInbox` + EditMode 테스트
+1. 구조 골격: asmdef, Core 계약, 이 문서 ✅
+2. Core: `NotificationInbox`, `NotificationAppResolver` + EditMode 테스트 ✅
 3. Core: `AlarmPlanner` + EditMode 테스트
 4. Platform: `WindowsDesktopOverlay` 투명·최상위 (빌드로 확인)
 5. Platform: 클릭 통과 토글
