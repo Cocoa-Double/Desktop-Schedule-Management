@@ -91,7 +91,9 @@ Tests.EditMode ──► Core
 
 - Camera: Clear Flags = Solid Color, 배경 (0, 0, 0, 0).
 - URP: HDR 끄기, 후처리 끄기 (알파 보존).
-- Player Settings: Use DXGI flip model swapchain 끄기, Run In Background 켜기, Fullscreen Mode = Windowed.
+- Player Settings: Use DXGI flip model swapchain 끄기, Run In Background 켜기, Fullscreen Mode = Windowed, Force Single Instance 켜기.
+- 카메라 배경·HDR은 `OverlayBootstrap`이 시작 시 강제로 맞춘다.
+- 종료: 캐릭터 우클릭 메뉴에서 제공한다. 그 전까지는 작업 표시줄에서 닫는다. 작업 표시줄·Alt+Tab 숨김(`WS_EX_TOOLWINDOW`)은 우클릭 메뉴가 생긴 뒤 적용한다.
 - 창 스타일: `WS_POPUP` + `WS_EX_LAYERED` (클릭 통과 시 `WS_EX_TRANSPARENT` 추가), `HWND_TOPMOST`.
 
 ## 5. 작업 순서 (출퇴근 1회 단위)
@@ -99,7 +101,7 @@ Tests.EditMode ──► Core
 1. 구조 골격: asmdef, Core 계약, 이 문서 ✅
 2. Core: `NotificationInbox`, `NotificationAppResolver` + EditMode 테스트 ✅
 3. Core: `AlarmPlanner` + EditMode 테스트 ✅
-4. Platform: `WindowsDesktopOverlay` 투명·최상위 (빌드로 확인)
+4. Platform: `WindowsDesktopOverlay` 투명·최상위 — 코드 완료, 빌드 검증 대기
 5. Platform: 클릭 통과 토글
 6. Character: 스프라이트 표시 + Idle/Drag
 7. Data: `JsonScheduleRepository`

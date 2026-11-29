@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.App",
     "rootNamespace": "DesktopSchedule.App",
-    "references": ["DesktopSchedule.Core", "DesktopSchedule.Data", "DesktopSchedule.Platform.Windows", "DesktopSchedule.Character", "DesktopSchedule.UI", "CocoaLib"],
+    "references": ["DesktopSchedule.Core", "DesktopSchedule.Platform.Windows", "CocoaLib"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
