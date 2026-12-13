@@ -1,0 +1,202 @@
+{
+ "frames": [
+  {
+   "filename": "walk_raw_00",
+   "frame": {
+    "x": 1,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_01",
+   "frame": {
+    "x": 94,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_02",
+   "frame": {
+    "x": 187,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_03",
+   "frame": {
+    "x": 280,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_04",
+   "frame": {
+    "x": 373,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_05",
+   "frame": {
+    "x": 466,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_06",
+   "frame": {
+    "x": 559,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  },
+  {
+   "filename": "walk_raw_07",
+   "frame": {
+    "x": 652,
+    "y": 1,
+    "w": 92,
+    "h": 92
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 92,
+    "h": 92
+   },
+   "sourceSize": {
+    "w": 92,
+    "h": 92
+   },
+   "duration": 200
+  }
+ ],
+ "meta": {
+  "app": "gif_to_sheet (Aseprite JSON Array 호환)",
+  "version": "1.3",
+  "image": "Idle_v3_walking_south-west.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 745,
+   "h": 94
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "walk_raw",
+    "from": 0,
+    "to": 7,
+    "direction": "forward",
+    "color": "#000000ff"
+   }
+  ],
+  "layers": [],
+  "slices": []
+ }
+}

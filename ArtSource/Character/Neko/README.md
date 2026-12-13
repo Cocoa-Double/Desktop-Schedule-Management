@@ -4,7 +4,12 @@
 게임에서 쓰는 결과물은 `Assets/Art/Character/Neko/`에 있다.
 
 - `Neko_parts.png` / `.json` → `Neko_parts.asset`: 타임라인 재료 시트 (아래 "부품 시트")
-- `Neko_timeline.asset`: 타임라인. `idle` (숨쉬기 3바퀴 4800ms 반복, 2400ms 에 눈 깜빡임)을 구워 `Neko_parts` 시트에 애니메이션으로 넣는다 (텍스처 `Neko_timeline_0.png`)
+- `Neko_timeline.asset`: 타임라인. 구운 결과를 `Neko_parts` 시트에 애니메이션으로 넣는다 (텍스처 `Neko_timeline_0.png`)
+  - `idle`: 숨쉬기 3바퀴 4800ms 반복, 386ms 에 눈 깜빡임
+  - `walk`: 걷기 3바퀴 4800ms 반복, 1000ms 와 3700ms 에 눈 깜빡임
+  - `hang_start`: 들려 올라가기 1000ms, 한 번 (마지막 프레임 유지)
+  - `hang`: 대롱대롱 2바퀴 3600ms 반복, 2500ms 에 눈 깜빡임
+  - `hang_end`: 내려놓기 1000ms, 한 번 (`hang_start` 역재생, 서 있는 자세로 끝남)
 
 ## 폴더
 
@@ -12,8 +17,10 @@
 |---|---|
 | `PixelLab/Rotations_8dir.gif` / `.png` / `.json` | PixelLab 캐릭터 8방향 회전 (64x64). 시트 프레임 이름 `rot_s, rot_se, rot_e, rot_ne, rot_n, rot_nw, rot_w, rot_sw` |
 | `PixelLab/Idle_v3_idle_breathing_south-west.gif` / `.png` / `.json` | PixelLab 아이들 원본 (92x92, 8프레임, 200ms). 손대지 않은 상태 그대로 시트로 바꾼 것 (태그 `idle_breath_raw`) |
+| `PixelLab/Idle_v3_walking_south-west.gif` / `.png` / `.json` | PixelLab 걷기 원본 (92x92, 8프레임, 200ms, 제자리걸음). 시트 태그 `walk_raw` |
+| `PixelLab/Hang_south-west.gif` / `.png` / `.json` | PixelLab 매달림 원본 (92x92, 17프레임, 200ms). 0~2 서 있음, 3~7 들려 올라감, 8~16 흔들림. 시트 태그 `hang_raw` |
 | `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
-| `Neko_idle_preview.gif` | 타임라인 `idle` 결과 미리보기 (숨쉬기 3바퀴, 가운데에서 깜빡임) |
+| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end` 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
 
@@ -22,22 +29,24 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko Neko_idle_preview.gif
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif
 cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
 ```
 
 스크립트가 하는 일:
 1. 꼬리 끝 정리: 1, 2번째 프레임의 퍼진 털끝을 오므리고, 7번째 프레임의 뾰족한 끝을 둥글게, 끊긴 외곽선과 자주색 잡티를 정리
 2. 눈 오버레이 `eye_half`, `eye_closed` 생성 (2번째 프레임 얼굴 기준으로 눈만 남김)
-3. 캐릭터 영역 64x64 를 잘라 2배(128x128)로 키우고 1px 여백으로 시트 배치
-4. Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=53, y=128), `eyes` 기준점
+3. 걷기·매달림 프레임을 뒤에 붙이고, 프레임마다 눈 영역을 idle 얼굴과 비교해 머리 위치(좌우·위아래)를 자동으로 찾아 `eyes`, `grab` 기준점을 옮김
+4. 캐릭터 영역 64x68 을 잘라 2배(128x136)로 키우고 1px 여백으로 시트 배치. 위아래로 여유를 둬서 들려 올라갈 때 귀, 걸을 때 앞발이 잘리지 않게 한다
+5. Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=53, y=130), `eyes`, `grab` 기준점
+6. 미리보기 GIF: 타임라인 `idle`, `walk`, `hang_start`→`hang` 결과를 흉내 낸다 (깜빡임 시각은 스크립트의 `IDLE_BLINKS`, `WALK_BLINKS`, `HANG_BLINKS`)
 
 Unity 에서 `Neko_parts.asset` 을 다시 가져오면 `Neko_timeline` 도 자동으로 다시 구워진다.
 
 PixelLab 에서 새로 받은 GIF 를 시트로만 바꿀 때:
 
 ```
-python gif_to_sheet.py PixelLab/Walk_south-west.gif walk
+python gif_to_sheet.py PixelLab/Jump_south-west.gif jump_raw
 python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_se,rot_e,rot_ne,rot_n,rot_nw,rot_w,rot_sw
 ```
 
@@ -47,7 +56,14 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 |---|---|---|---|
 | `idle_breath` | JSON 태그 | O | 깜빡임 없는 숨쉬기 (재료) |
 | `eye_half`, `eye_closed` | JSON 태그 | X | 눈 오버레이 (재료) |
+| `walk_base` | JSON 태그 | O | 깜빡임 없는 걷기 (재료) |
 | `idle` | `Neko_timeline` 굽기 | O | 실제로 재생하는 아이들. CharacterAnimator 의 Idle 에 연결 |
+| `walk` | `Neko_timeline` 굽기 | O | 실제로 재생하는 걷기. CharacterAnimator 의 Walk 에 연결 (왼쪽 방향, 오른쪽은 flipX) |
+| `hang_lift`, `hang_swing` | JSON 태그 | X / O | 들려 올라가기, 대롱대롱 (재료) |
+| `hang_drop` | JSON 태그 (reverse) | X | `hang_lift` 를 거꾸로 (재료) |
+| `hang_start` | `Neko_timeline` 굽기 | X | 드래그 시작 때 한 번 |
+| `hang` | `Neko_timeline` 굽기 | O | 드래그 중 반복. CharacterAnimator 의 Hang 에 연결 |
+| `hang_end` | `Neko_timeline` 굽기 | X | 내려놓을 때 한 번 |
 
 ## 부품 시트 (Parts/Neko_parts)
 
@@ -57,11 +73,16 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 |---|---|
 | `idle_breath_00~07` | 꼬리만 정리한 숨쉬기 (깜빡임 없음, 200ms) |
 | `eye_half`, `eye_closed` | 눈 부분만 담긴 오버레이 (나머지는 투명). 머리 높이 0 기준 |
+| `walk_base_00~07` | 걷기 (200ms, 양발 교대) |
+| `hang_lift_00~04` | 들려 올라가기 (원본 3~7번째 프레임) |
+| `hang_swing_00~08` | 대롱대롱 (원본 8~16번째 프레임. 17번째는 8번째와 거의 같아 이음매로 뺌). 원본에서 입이 빠진 `hang_swing_01` 은 idle 과 같은 입 한 점을 채움 |
 
-- 슬라이스 `eyes`: 프레임마다 눈 기준점 (128 기준). 숨쉬기 0~2, 6~7번째는 (50, 48), 3~5번째는 머리가 2px 올라가서 (50, 46). 오버레이 프레임은 (50, 48).
+- 프레임 크기 128x136. 피벗은 위에서 130 번째 줄(발 밑)이다.
+- 슬라이스 `eyes`: 프레임마다 눈 기준점. 기본 (50, 50)이고 머리가 움직인 만큼 옮겨진다 (숨쉬기 3~5번째는 2px 위, 매달림은 좌우로 -2~+4px). 오버레이 프레임은 (50, 50).
+- 슬라이스 `grab`: 목덜미 옷깃 뒤. 기본 (72, 74)이고 `eyes` 와 같은 만큼 옮겨진다. 드래그할 때 커서를 붙일 점.
 - 타임라인에서 눈 블록의 alignSocket 을 `eyes` 로 두면 아래 레이어(숨쉬기) 프레임의 기준점에 맞춰 자동으로 옮겨진다 (3~5번째에서는 위로 2px).
 - 0번째 프레임은 PixelLab 이 눈 주변을 조금 다르게 그려서 오버레이 가장자리가 1px 정도 어긋날 수 있다. 깜빡임은 0번째 프레임 구간(바퀴마다 0~200ms)만 피하면 된다.
-- 피벗: 발 밑 (x=53, y=128).
+- 피벗: 발 밑 (x=53, y=130).
 
 ## Unity 가져오기
 
@@ -70,8 +91,14 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 3. `Create > Cocoa > Lib > Sprite Timeline` 으로 `Neko_timeline.asset` 을 만들고 Sheet = `Neko_parts`
 4. 타임라인 `idle`: 반복 켬, 4800ms
    - 레이어 body: 애니메이션 블록 `idle_breath`, 0ms 부터 4800ms, 반복
-   - 레이어 eyes: 프레임 블록 `eye_half` 2400~2450, `eye_closed` 2450~2540, `eye_half` 2540~2600, 모두 alignSocket = `eyes`
-5. 굽기
+   - 레이어 eyes: 프레임 블록 `eye_half` 386~446, `eye_closed` 446~536, `eye_half` 536~586, 모두 alignSocket = `eyes`
+5. 타임라인 `walk`: 반복 켬, 4800ms
+   - 레이어 body: 애니메이션 블록 `walk_base`, 0ms 부터 4800ms, 반복
+   - 레이어 eyes: 1000ms 와 3700ms 에서 각각 `eye_half` 60 → `eye_closed` 90 → `eye_half` 50ms, 모두 alignSocket = `eyes`
+6. 타임라인 `hang_start`: 반복 끔, 1000ms, 레이어 body 에 `hang_lift` (마지막 프레임 유지)
+7. 타임라인 `hang`: 반복 켬, 3600ms, 레이어 body 에 `hang_swing` 반복, 레이어 eyes 는 2500ms 에 깜빡임
+8. 타임라인 `hang_end`: 반복 끔, 1000ms, 레이어 body 에 `hang_drop` (마지막 프레임 유지)
+9. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 
