@@ -21,7 +21,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -8999902569623267360
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -231,7 +231,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -6735378789418343659
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -441,7 +441,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -5086504752980468948
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -651,7 +651,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -4659396710113483490
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -861,7 +861,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -2019519533167167866
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -1071,7 +1071,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -1422555777413120497
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -1281,7 +1281,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -306369596138668154
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -1491,7 +1491,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: -66125071646952564
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -1866,6 +1866,16 @@ MonoBehaviour:
     filterMode: 1
     pivotMode: 0
     customPivot: {x: 0.5, y: 0}
+    sourceFiles: []
+    images: []
+    slicedTexture: 
+    pixelArt: 0
+    generatedClips: []
+    appliedPixelArt: 0
+    savedSlicedImport: 0
+    savedFilterMode: 0
+    savedCompression: 0
+    savedMipmaps: 0
   _bakedSignature: d14ba59f83bf3bd288164f68f27fa907
 --- !u!213 &99960142678288336
 Sprite:
@@ -1888,7 +1898,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 99960142678288336
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -2098,7 +2108,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 1026601326588511950
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -2308,7 +2318,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 2681924906340030575
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -2518,7 +2528,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 3150401086994529354
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -2728,7 +2738,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 4613964341544660598
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -2938,7 +2948,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 4768379736713410823
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -3148,7 +3158,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 5921681306431690381
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -3358,7 +3368,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 6449059435775692080
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -3568,7 +3578,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 8794407393423796757
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -3778,7 +3788,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    109cbfbf12cc4954b90abf7360245a8a: 9181811926363616977
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:

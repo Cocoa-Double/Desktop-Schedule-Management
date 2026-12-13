@@ -9,7 +9,7 @@ ArtSource/                       Unity 가 가져가지 않는 원본 (PixelLab 
 └─ Character/Neko/
 Assets/
 ├─ Art/
-│  └─ Character/Neko/            스프라이트 시트 (Neko.png + Neko.json → Neko.asset)
+│  └─ Character/Neko/            부품 시트 (Neko_parts.png + .json → Neko_parts.asset), 타임라인 (Neko_timeline.asset)
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
 │  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save)
@@ -66,7 +66,7 @@ Tests.EditMode ──► Core
 ### Character
 - 그림은 CocoaLib `SpriteSheetAnimator`(스프라이트 시트 애니메이션)로 그린다.
 - 리소스: `Assets/Art/Character/Neko/` (128x128, 발 밑 피벗 x=53 y=128, Point 필터). 원본과 재생성 방법은 `ArtSource/Character/Neko/README.md`.
-- 아이들 눈 깜빡임: CocoaLib 에 타임라인 방식 애니메이션 합성(블렌딩) 기능을 추가해서, 숨쉬기 + 눈 오버레이(`ArtSource/Character/Neko/Parts/Neko_parts`)를 합성한 애니메이션으로 만든다. 그 전까지는 미리 합성한 `idle_breath_blink`를 쓴다.
+- 아이들: CocoaLib 타임라인(`Neko_timeline.asset`)이 숨쉬기(`idle_breath`)와 눈 오버레이(`eye_half`, `eye_closed`)를 `eyes` 기준점으로 맞춰 합성한 `idle`(4800ms 반복, 가운데에서 깜빡임)을 `Neko_parts` 시트에 구워 넣는다. Idle 동작에는 이 `idle` 하나만 연결한다.
 - `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
 - `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다.
 - `CharacterPointer`: 캐릭터 위 마우스 입력(Input System). 지금은 우클릭, 이어서 클릭 반응·드래그를 붙인다. 판정은 `SpriteRenderer.bounds`.

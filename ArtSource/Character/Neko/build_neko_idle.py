@@ -1,16 +1,18 @@
-"""Neko 아이들 스프라이트 시트 생성.
+"""Neko 아이들 부품 시트 생성.
 
-PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아
-꼬리 끝 정리, 눈 깜빡임 변형, 64x64 잘라 2배(128x128) 시트 + Aseprite JSON(CocoaLib SpriteSheetImporter 용)을 만든다.
+PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
+CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <출력 폴더> [<부품 시트 출력 폴더>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 GIF 경로>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko Neko_idle_preview.gif
 필요:    pip install pillow numpy
 
-세 번째 인자를 주면 블렌딩용 부품 시트(Neko_parts.png/json)도 만든다:
-  idle_breath_00~07  꼬리만 정리한 숨쉬기(깜빡임 없음)
+부품 시트 내용:
+  idle_breath_00~07  꼬리만 정리한 숨쉬기(깜빡임 없음, 200ms)
   eye_half, eye_closed  눈만 담긴 오버레이(머리 높이 0 기준)
-  슬라이스 "eyes"  프레임마다 눈 기준점. 숨쉬기 3~5번째 프레임은 머리가 2px 위에 있다. 오버레이는 이 기준점을 맞춰 겹친다.
+  슬라이스 "eyes"  프레임마다 눈 기준점. 숨쉬기 3~5번째 프레임은 머리가 2px 위에 있다. 타임라인에서 alignSocket = eyes 로 맞춰 겹친다.
+  슬라이스 "pivot"  발 밑 (x=53, y=128)
+미리보기는 타임라인 idle(숨쉬기 3바퀴, 2400ms 에 깜빡임)과 같은 결과를 흉내 낸다.
 """
 import json
 import os
@@ -19,8 +21,8 @@ import numpy as np
 from PIL import Image, ImageSequence
 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "PixelLab/Idle_v3_idle_breathing_south-west.gif"
-OUT = sys.argv[2] if len(sys.argv) > 2 else "out"
-PARTS_OUT = sys.argv[3] if len(sys.argv) > 3 else None
+PARTS_OUT = sys.argv[2] if len(sys.argv) > 2 else "out"
+PREVIEW = sys.argv[3] if len(sys.argv) > 3 else None
 #== 원본(92) 프레임별 머리 세로 위치. 3~5번째 프레임은 1px(128 기준 2px) 위
 HEAD_DY = [0, 0, 0, -1, -1, -1, 0, 0]
 #== 128 캔버스에서 가까운 쪽 눈 왼쪽 위(머리 높이 0 기준)
@@ -101,29 +103,6 @@ def fix_tail(a, idx):
     return a
 
 
-def skin_like(p):
-    r, g, b = int(p[0]), int(p[1]), int(p[2])
-    return r > 200 and b < 215
-
-
-def eye_pixels(a, x0, x1, y0, y1):
-    m = np.zeros(a.shape[:2], bool)
-    for y in range(y0, y1 + 1):
-        for x in range(x0, x1 + 1):
-            if a[y, x, 3] and not skin_like(a[y, x]):
-                m[y, x] = True
-    return m
-
-
-def face_skin(a):
-    from collections import Counter
-    c = Counter(tuple(int(v) for v in a[y, x]) for y in range(39, 44) for x in range(35, 39) if skin_like(a[y, x]))
-    return np.array(c.most_common(1)[0][0], np.uint8)
-
-
-EYES = {"far": (33, 35, 35, 42), "near": (38, 44, 35, 42)}
-
-
 SKIN = np.array([252, 215, 187, 255], np.uint8)
 
 
@@ -184,59 +163,44 @@ def write_parts(fixed, to128, feet_cx):
         json.dump({"frames": jf, "meta": {"app": "neko parts (Aseprite JSON Array 호환)", "version": "1.3", "image": "Neko_parts.png",
                                           "format": "RGBA8888", "size": {"w": SW, "h": SH}, "scale": "1", "frameTags": tags,
                                           "layers": [], "slices": slices}}, fp, ensure_ascii=False, indent=1)
+    return parts
+
+
+def write_preview(parts, path):
+    """타임라인 idle 흉내: 숨쉬기 3바퀴(4800ms) 중 2400ms 에 반감음 50 → 감음 90 → 반감음 60ms, eyes 기준점 맞춤."""
+    breath = [(a, dy) for n, a, ms, dy in parts[:8]]
+    overlays = {n: a for n, a, ms, dy in parts[8:]}
+    blinks = [(2400, 2450, "eye_half"), (2450, 2540, "eye_closed"), (2540, 2600, "eye_half")]
+    cuts = sorted({t for t in range(0, 4801, 200)} | {s for s, e, n in blinks} | {e for s, e, n in blinks})
+    N = 128
+    ims, durs = [], []
+    for t0, t1 in zip(cuts, cuts[1:]):
+        a, dy = breath[(t0 // 200) % 8]
+        a = a.copy()
+        for s0, e0, name in blinks:
+            if s0 <= t0 < e0:
+                ov = np.roll(overlays[name], dy, axis=0)
+                m = ov[:, :, 3] > 0
+                a[m] = ov[m]
+        bg = Image.new("RGBA", (N, N), (150, 145, 155, 255))
+        bg.alpha_composite(Image.fromarray(a))
+        ims.append(bg.resize((N * 3, N * 3), Image.NEAREST).convert("P", palette=Image.ADAPTIVE))
+        durs.append(t1 - t0)
+    ims[0].save(path, save_all=True, append_images=ims[1:], duration=durs, loop=0)
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True)
     fixed = [fix_tail(f, i) for i, f in enumerate(frames)]
 
-    # 캐릭터를 64x64 로 잘라(발 밑 = 아래 끝) 2배 → 128
+    #== 캐릭터를 64x64 로 잘라(발 밑 = 아래 끝) 2배 → 128
     X0, Y0 = 14, 13
+
     def to128(a):
         return np.array(Image.fromarray(a[Y0:Y0 + 64, X0:X0 + 64]).resize((128, 128), Image.NEAREST))
 
-    breath = [(to128(f), 200) for f in fixed]
-    # 깜빡임 버전: 숨쉬기 8프레임 중 2번째(200ms)를 반감음/감음/반감음으로 나눈다
-    blink_seq = []
-    for i, f in enumerate(fixed):
-        if i == 1:
-            blink_seq += [(to128(blink(f, "half")), 50), (to128(blink(f, "closed")), 90), (to128(blink(f, "half")), 60)]
-        else:
-            blink_seq.append((to128(f), 200))
-
-    allf = [("idle_breath_%02d" % i, a, ms) for i, (a, ms) in enumerate(breath)]
-    allf += [("idle_breath_blink_%02d" % i, a, ms) for i, (a, ms) in enumerate(blink_seq)]
-    N, PAD, COLS = 128, 1, 6
-    rows = (len(allf) + COLS - 1) // COLS
-    SW, SH = COLS * (N + PAD) + PAD, rows * (N + PAD) + PAD
-    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
-    jf = []
-    for i, (n, a, ms) in enumerate(allf):
-        x, y = PAD + (i % COLS) * (N + PAD), PAD + (i // COLS) * (N + PAD)
-        sheet.paste(Image.fromarray(a), (x, y))
-        jf.append({"filename": n, "frame": {"x": x, "y": y, "w": N, "h": N}, "rotated": False, "trimmed": False,
-                   "spriteSourceSize": {"x": 0, "y": 0, "w": N, "h": N}, "sourceSize": {"w": N, "h": N}, "duration": ms})
-    sheet.save(os.path.join(OUT, "Neko.png"))
-
-    # 발 중앙(원본 74~76행의 x 범위 33~47 → 중앙 40) → 128 기준
+    #== 발 중앙(원본 74~76행의 x 범위 33~47 → 중앙 40) → 128 기준
     feet_cx = round((40 - X0 + 0.5) * 2)
-    nb = len(breath)
-    tags = [{"name": "idle_breath", "from": 0, "to": nb - 1, "direction": "forward", "color": "#000000ff"},
-            {"name": "idle_breath_blink", "from": nb, "to": len(allf) - 1, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
-    slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": 127, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
-              {"name": "bubble", "color": "#00ff00ff", "keys": [{"frame": 0, "bounds": {"x": 56, "y": 2, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 0}}]}]
-    json.dump({"frames": jf, "meta": {"app": "pixellab + post-process (Aseprite JSON Array 호환)", "version": "1.3", "image": "Neko.png",
-                                      "format": "RGBA8888", "size": {"w": SW, "h": SH}, "scale": "1", "frameTags": tags, "layers": [], "slices": slices}},
-              open(os.path.join(OUT, "Neko.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-
-    # 미리보기: 숨쉬기 2바퀴 → 깜빡임 바퀴
-    seq = breath + breath + blink_seq
-    ims = []
-    for a, ms in seq:
-        bg = Image.new("RGBA", (N, N), (150, 145, 155, 255)); bg.alpha_composite(Image.fromarray(a))
-        ims.append(bg.resize((N * 3, N * 3), Image.NEAREST).convert("P", palette=Image.ADAPTIVE))
-    ims[0].save(os.path.join(OUT, "Neko_idle_preview.gif"), save_all=True, append_images=ims[1:], duration=[ms for _, ms in seq], loop=0)
-
-    if PARTS_OUT:
-        write_parts(fixed, to128, feet_cx)
-    print(SW, SH, len(allf), feet_cx)
+    parts = write_parts(fixed, to128, feet_cx)
+    if PREVIEW:
+        write_preview(parts, PREVIEW)
+    print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot x:", feet_cx)
