@@ -1,0 +1,283 @@
+using System;
+using System.Collections.Generic;
+using Cocoa.Lib.SpriteAnimation;
+using Cocoa.Lib.Util;
+using UnityEngine;
+
+namespace DesktopSchedule.Character
+{
+    /// <summary>
+    /// 캐릭터 동작(CharacterMotion)을 스프라이트 시트 애니메이션으로 재생합니다. CocoaLib SpriteSheetAnimator 와 같은 오브젝트에 붙입니다.
+    /// </summary>
+    /// <remarks>
+    /// 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결합니다. 애니메이션 이름은 같은 오브젝트의 시트에서 드롭다운으로 고릅니다.
+    /// 반복하지 않는 동작(클릭 반응 등)은 끝까지 재생되면 Idle 로 돌아갑니다. 다른 재생에 끊긴 경우에는 돌아가지 않습니다.
+    /// </remarks>
+    [RequireComponent(typeof(SpriteSheetAnimator))]
+    [DisallowMultipleComponent]
+    public sealed class CharacterAnimator : MonoBehaviour
+    {
+        #region Nested Types
+
+        [Serializable]
+        private sealed class MotionBinding
+        {
+            [SerializeField]
+            private CharacterMotion _motion;
+
+            [SpriteAnimationName]
+            [SerializeField]
+            private string _clip;
+
+            [SerializeField]
+            private bool _isLoop = true;
+
+            public CharacterMotion Motion
+            {
+                get { return _motion; }
+            }
+
+            public string Clip
+            {
+                get { return _clip; }
+            }
+
+            public bool IsLoop
+            {
+                get { return _isLoop; }
+            }
+
+            //== 인스펙터에서 + 로 추가할 때 Unity 가 부른다. 필드 기본값(반복 켬)이 적용되게 둔다
+            public MotionBinding()
+            {
+            }
+
+            public MotionBinding(CharacterMotion motion, bool isLoop)
+            {
+                _motion = motion;
+                _clip = string.Empty;
+                _isLoop = isLoop;
+            }
+        }
+
+        #endregion
+
+        #region Fields
+
+        [Tooltip("동작마다 재생할 애니메이션. 비워 둔 동작은 재생하지 않습니다.")]
+        [SerializeField]
+        private List<MotionBinding> _bindings = new List<MotionBinding>();
+
+        [Tooltip("시작할 때 Idle 을 재생할지. 애니메이터의 Initial Animation 보다 우선합니다.")]
+        [SerializeField]
+        private bool _isPlayIdleOnStart = true;
+
+        private SpriteSheetAnimator _animator;
+
+        private CharacterMotion _currentMotion = CharacterMotion.Idle;
+
+        //== 반복하지 않는 재생이 끝나면 Idle 로 돌아가는 콜백. 재생마다 델리게이트를 만들지 않도록 한 번만 만든다
+        private Action _onOneShotCompleted;
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>마지막으로 재생한 동작. 동작에 연결되지 않은 애니메이션을 PlayClip 으로 재생해도 바뀌지 않습니다.</summary>
+        public CharacterMotion CurrentMotion
+        {
+            get { return _currentMotion; }
+        }
+
+        /// <summary>지금 재생 중인 애니메이션 이름. 없으면 빈 문자열.</summary>
+        public string CurrentClipName
+        {
+            get { return SpriteAnimator.GetCurrentAnimationName(); }
+        }
+
+        /// <summary>그림을 그리는 CocoaLib 애니메이터.</summary>
+        public SpriteSheetAnimator SpriteAnimator
+        {
+            get
+            {
+                if (_animator == null)
+                {
+                    _animator = GetComponent<SpriteSheetAnimator>();
+                }
+
+                return _animator;
+            }
+        }
+
+        #endregion
+
+        #region Initialization
+
+        private void Awake()
+        {
+            _onOneShotCompleted = OnOneShotCompleted;
+        }
+
+        private void Start()
+        {
+            if (_isPlayIdleOnStart)
+            {
+                Play(CharacterMotion.Idle);
+            }
+        }
+
+        //== 컴포넌트를 붙이면 모든 동작을 미리 채워 둔다. 클릭 반응만 한 번 재생, 나머지는 반복
+        private void Reset()
+        {
+            _bindings = new List<MotionBinding>();
+            foreach (CharacterMotion motion in Enum.GetValues(typeof(CharacterMotion)))
+            {
+                _bindings.Add(new MotionBinding(motion, motion != CharacterMotion.Interact));
+            }
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>동작을 재생합니다. 연결된 애니메이션이 없거나 시트에 없으면 false.</summary>
+        public bool Play(CharacterMotion motion)
+        {
+            MotionBinding binding = FindBinding(motion);
+            if (binding == null || string.IsNullOrEmpty(binding.Clip))
+            {
+                Log.Warning($"[Character] {motion} 동작에 연결된 애니메이션이 없다.");
+                return false;
+            }
+
+            if (PlayInternal(binding.Clip, binding.IsLoop) == false)
+            {
+                return false;
+            }
+
+            _currentMotion = motion;
+            return true;
+        }
+
+        /// <summary>
+        /// 시트의 애니메이션을 이름으로 재생합니다. 반복 여부는 시트에서 애니메이션에 설정한 값을 따릅니다.
+        /// 어떤 동작에 연결된 애니메이션이면 그 동작으로 재생한 것으로 칩니다.
+        /// </summary>
+        public bool PlayClip(string clipName)
+        {
+            MotionBinding binding = FindBindingByClip(clipName);
+            if (binding != null)
+            {
+                return Play(binding.Motion);
+            }
+
+            SpriteSheetAsset sheet = SpriteAnimator.Sheet;
+            SpriteClip clip = sheet != null ? sheet.FindClip(clipName) : null;
+            if (clip == null)
+            {
+                Log.Warning($"[Character] 시트에 '{clipName}' 애니메이션이 없다.");
+                return false;
+            }
+
+            return PlayInternal(clip.name, clip.loop);
+        }
+
+        /// <summary>시트에 있는 애니메이션 이름을 시트 순서대로 채웁니다. result 는 먼저 비웁니다.</summary>
+        public void GetClipNames(List<string> result)
+        {
+            result.Clear();
+            SpriteSheetAsset sheet = SpriteAnimator.Sheet;
+            if (sheet == null || sheet.Clips == null)
+            {
+                return;
+            }
+
+            List<SpriteClip> clips = sheet.Clips;
+            for (int i = 0; i < clips.Count; i++)
+            {
+                SpriteClip clip = clips[i];
+                if (clip != null && string.IsNullOrEmpty(clip.name) == false)
+                {
+                    result.Add(clip.name);
+                }
+            }
+        }
+
+        /// <summary>동작에 애니메이션이 연결되어 있는지.</summary>
+        public bool HasMotion(CharacterMotion motion)
+        {
+            MotionBinding binding = FindBinding(motion);
+            return binding != null && string.IsNullOrEmpty(binding.Clip) == false && SpriteAnimator.HasAnimation(binding.Clip);
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private bool PlayInternal(string clipName, bool isLoop)
+        {
+            if (SpriteAnimator.HasAnimation(clipName) == false)
+            {
+                Log.Warning($"[Character] 시트에 '{clipName}' 애니메이션이 없다.");
+                return false;
+            }
+
+            SpriteAnimHandle handle = SpriteAnimator.Play(clipName, isLoop);
+            if (isLoop == false)
+            {
+                //== Awake 전에(꺼진 상태에서) 불려도 콜백이 빠지지 않게 한다
+                if (_onOneShotCompleted == null)
+                {
+                    _onOneShotCompleted = OnOneShotCompleted;
+                }
+
+                handle.OnComplete(_onOneShotCompleted);
+            }
+
+            return true;
+        }
+
+        private void OnOneShotCompleted()
+        {
+            if (HasMotion(CharacterMotion.Idle))
+            {
+                Play(CharacterMotion.Idle);
+            }
+        }
+
+        private MotionBinding FindBinding(CharacterMotion motion)
+        {
+            for (int i = 0; i < _bindings.Count; i++)
+            {
+                MotionBinding binding = _bindings[i];
+                if (binding != null && binding.Motion == motion)
+                {
+                    return binding;
+                }
+            }
+
+            return null;
+        }
+
+        private MotionBinding FindBindingByClip(string clipName)
+        {
+            if (string.IsNullOrEmpty(clipName))
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _bindings.Count; i++)
+            {
+                MotionBinding binding = _bindings[i];
+                if (binding != null && string.Equals(binding.Clip, clipName, StringComparison.Ordinal))
+                {
+                    return binding;
+                }
+            }
+
+            return null;
+        }
+
+        #endregion
+    }
+}

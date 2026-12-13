@@ -42,6 +42,7 @@ Tests.EditMode ──► Core
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델, 저장소 계약 |
 | Platform | `IDesktopOverlay` | 투명·최상위·클릭 통과 창 제어 계약 |
+| Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림 |
@@ -59,17 +60,21 @@ Tests.EditMode ──► Core
 - P/Invoke 호출부는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR`로 감싸고, 에디터에서는 Null 구현이 선택되도록 팩토리에서 분기한다.
 
 ### Character
-- 상태: `Idle`, `Drag`, `Notify`(알림 반응), `Alarm`(일정 알람) 등. 상태 머신은 POCO, 프레임 구동은 얇은 MonoBehaviour.
-- 스프라이트 수십 장 규모 → Aseprite 임포터 / Sprite Animation 사용.
-- 드래그 이동은 Input System 포인터 입력으로 처리.
+- 그림은 CocoaLib `SpriteSheetAnimator`(스프라이트 시트 애니메이션)로 그린다.
+- `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
+- `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다.
+- `CharacterPointer`: 캐릭터 위 마우스 입력(Input System). 지금은 우클릭, 이어서 클릭 반응·드래그를 붙인다. 판정은 `SpriteRenderer.bounds`.
+- 동작 전환 규칙(상태 머신)은 POCO로 분리할 예정. 프레임 구동은 얇은 MonoBehaviour.
 
 ### UI
 - 캘린더(월/일 보기), 일정 편집, 알림 목록. 캐릭터와 같은 투명 창 하나 안에 표시한다.
 - 화면 스택은 CocoaLib `UIStack`을 쓴다.
+- `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴. 첫 버전은 IMGUI, 캘린더 UI를 만들 때 `UIStack` 기반으로 바꾼다.
 
 ### App
 - `AppBootstrap` (씬 배치): 서비스 생성 → 의존성 주입 → 폴링·알람 타이머 시작.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`.
 
 ## 3. 런타임 흐름
 
@@ -104,6 +109,8 @@ Tests.EditMode ──► Core
 4. Platform: `WindowsDesktopOverlay` 투명·최상위 — 코드 완료, 빌드 검증 대기
 5. Platform: 클릭 통과 토글
 6. Character: 스프라이트 표시 + Idle/Drag
+   - 6-1. 동작 연결(`CharacterAnimator`) + 우클릭 메뉴(애니메이션 목록, 종료) — 코드 완료, 씬 구성·검증 대기
+   - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`)
 7. Data: `JsonScheduleRepository`
 8. App: `AppBootstrap` 조립
 9. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
