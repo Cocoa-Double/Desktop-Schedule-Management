@@ -1328,12 +1328,17 @@ MonoBehaviour:
     sprite: {fileID: 1097636440225405188, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
     sockets:
     - name: eyes
-      position: {x: -3, y: 82}
+      position: {x: -3, y: 80}
   - name: idle_c01
     sprite: {fileID: 937185983398888031, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
     sockets:
     - name: eyes
-      position: {x: -3, y: 82}
+      position: {x: -3, y: 80}
+  - name: idle_c02
+    sprite: {fileID: 6705020813831378866, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
+    sockets:
+    - name: eyes
+      position: {x: -3, y: 80}
   _clips:
   - name: idle_breath
     fps: 5
@@ -1389,10 +1394,22 @@ MonoBehaviour:
       duration: 1
       events: []
     - frame: idle_breath_01
-      duration: 1
+      duration: 0.93
+      events: []
+    - frame: idle_c00
+      duration: 0.07
+      events: []
+    - frame: idle_c01
+      duration: 0.23
+      events: []
+    - frame: idle_c02
+      duration: 0.45
+      events: []
+    - frame: idle_c01
+      duration: 0.25
       events: []
     - frame: idle_breath_02
-      duration: 1
+      duration: 0.07
       events: []
     - frame: idle_breath_03
       duration: 1
@@ -1421,14 +1438,8 @@ MonoBehaviour:
     - frame: idle_breath_03
       duration: 1
       events: []
-    - frame: idle_c00
-      duration: 0.25
-      events: []
-    - frame: idle_c01
-      duration: 0.45
-      events: []
-    - frame: idle_c00
-      duration: 0.3
+    - frame: idle_breath_04
+      duration: 1
       events: []
     - frame: idle_breath_05
       duration: 1
