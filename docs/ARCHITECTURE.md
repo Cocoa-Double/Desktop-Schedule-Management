@@ -65,11 +65,12 @@ Tests.EditMode ──► Core
 
 ### Character
 - 그림은 CocoaLib `SpriteSheetAnimator`(스프라이트 시트 애니메이션)로 그린다.
-- 리소스: `Assets/Art/Character/Neko/` (128x136, 발 밑 피벗 x=53 y=130, Point 필터). 원본과 재생성 방법은 `ArtSource/Character/Neko/README.md`.
+- 리소스: `Assets/Art/Character/Neko/` (132x136, 발 밑 피벗 x=57 y=130, Point 필터). 원본과 재생성 방법은 `ArtSource/Character/Neko/README.md`.
 - 아이들: CocoaLib 타임라인(`Neko_timeline.asset`)이 숨쉬기(`idle_breath`)와 눈 오버레이(`eye_half`, `eye_closed`)를 `eyes` 기준점으로 맞춰 합성한 `idle`(4800ms 반복, 386ms 에 깜빡임)을 `Neko_parts` 시트에 구워 넣는다. Idle 동작에는 이 `idle` 하나만 연결한다.
 - 걷기: 같은 타임라인의 `walk`(제자리걸음 `walk_base` 3바퀴 4800ms 반복, 1000ms·3700ms 에 깜빡임)를 Walk 동작에 연결한다. 그림은 왼쪽 방향이고 오른쪽은 flipX 로 뒤집는다.
 - 매달림: 드래그를 시작하면 `hang_start`(들려 올라가기 1000ms, 한 번)를 재생하고 이어서 `hang`(대롱대롱 3600ms 반복, 2500ms 에 깜빡임)으로 넘긴다. 내려놓으면 `hang_end`(`hang_start` 역재생 1000ms, 한 번) 뒤에 Idle 로 돌아간다. 커서는 프레임마다 있는 `grab` 기준점(목덜미)에 맞춘다.
 - 알림: 알람이 울리면 `alarm`(3270ms, 한 번)을 재생한다. 깜짝 놀라 꼬리털이 부풀고 좌우를 둘러본 뒤 안심하고 몸을 정돈하며, 놀라는 순간 느낌표가 잠깐 뜬다. 끝 자세가 서 있는 자세라 그대로 Idle 로 돌아간다.
+- 잠자기: 한동안 입력이 없으면 `doze_start`(하품하고 웅크려 눕기 2500ms, 한 번) 뒤 `doze`(웅크려 자기 2700ms 반복, Zzz 오버레이)로 넘긴다. 깨어나는 `doze_end` 는 아직 없다.
 - 클릭 반응: 클릭한 부위(머리, 가슴, 꼬리)마다 다른 반응을 한 번 재생하고 Idle 로 돌아간다. 머리는 `touch_head`(수줍지만 티 안 내는 표정, 볼 터치 오버레이), 가슴은 `touch_body`(움찔해서 팔로 가리고 경계, 느낌표와 볼 터치 오버레이), 꼬리는 `touch_tail`(살짝 싫어하며 꼬리를 손으로 잡아 감춤, 흘기는 동안 작은 골뱅이 오버레이). 부위 판정 방법은 아직 정하지 않았다. 툴이 시트 슬라이스를 기준점(점)으로만 가져와 사각형 영역이 남지 않으므로, 슬라이스만으로는 영역을 담을 수 없다.
 - `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
 - `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다.

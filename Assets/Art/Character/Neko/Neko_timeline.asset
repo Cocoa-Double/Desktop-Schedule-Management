@@ -5469,6 +5469,63 @@ MonoBehaviour:
         loopMode: 0
         offset: {x: 0, y: 0}
         alignSocket: 
+  - name: doze_start
+    loop: 0
+    lengthMs: 2500
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: doze_start_body
+        startMs: 0
+        durationMs: 2500
+        clipOffsetMs: 0
+        loopMode: 2
+        offset: {x: 0, y: 0}
+        alignSocket: 
+  - name: doze
+    loop: 1
+    lengthMs: 2700
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: doze_body
+        startMs: 0
+        durationMs: 2700
+        clipOffsetMs: 0
+        loopMode: 1
+        offset: {x: 0, y: 0}
+        alignSocket: 
+    - name: zzz
+      muted: 0
+      blocks:
+      - kind: 1
+        source: zzz_1
+        startMs: 0
+        durationMs: 600
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: zzz_2
+        startMs: 600
+        durationMs: 600
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: zzz_3
+        startMs: 1200
+        durationMs: 900
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
   _output:
     padding: 1
     extrude: 1
