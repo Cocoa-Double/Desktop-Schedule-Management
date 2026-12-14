@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -26,6 +26,11 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
   doze_body_00~07  식빵 자세로 자기 반복(원본 14~21번째 프레임, 300ms). 숨 쉬는 정도로만 움직인다. 입이 빠진 프레임이 있으면 DOZE_MOUTH 로 채운다
   태그 doze_rise    doze_start_body 를 거꾸로 재생하는 일어나기(식빵 자세 → 서서 하품, 프레임은 공유)
   stretch_body_00~19 서서 기지개(원본 2~21번째 프레임, 길이는 STRETCH_MS): 팔을 올려 깍지 → 눈 감고 버팀 → 팔 내림 → 원래 자세
+  notify_body_00~11 메시지 1차 안내(원본 2~13번째 프레임, NOTIFY_MS): 귀 쫑긋 → 쳐다봄 → 작은 흰 종이를 얼굴 앞에 들어 보임 → 내림
+  notify_poke_body_00~19 메시지 2차 재촉(원본 2~21번째 프레임, 150ms): 오른손을 가슴 섶에 넣어 종이를 꺼냄 → 보는 사람 쪽으로 콕콕 내밂 → 다시 넣음.
+                   원본 3번째 프레임은 손을 넣기 전인데 종이가 보여서, 그 픽셀을 다음 프레임의 옷 무늬로 덮는다(NOTIFY_POKE_ERASE)
+  tick_a, tick_b   종이를 내밀 때 종이 왼쪽에 뜨는 짧은 선 세 줄(재촉 표시). 번갈아 쓴다
+  dots_1~3         재촉 끝에 종이 위로 하나씩 늘어나는 "…"
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
   mark_in, mark_up, mark  느낌표 오버레이(작게 → 크게 튀어 오름 → 자리 잡음). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
@@ -87,6 +92,19 @@ STRETCH_MS = ([150, 150]          # 기본 자세, 눈 반쯤 (원본 1~2)
 #== 깨어나기에서 일어나는 구간(잠들기 역재생) 프레임별 길이(ms), doze_start_body_11 → 00 순서. 잠들기보다 빠르게, 합계 2100ms.
 #== 프레임은 잠들기와 공유하므로 시트가 아니라 doze_end 타임라인의 프레임 블록 길이로 준다
 DOZE_RISE_MS = [220, 200, 180] + [150] * 7 + [220, 230]
+NOTIFY_SRC = pop_option("--notify")
+NOTIFY_POKE_SRC = pop_option("--notify-poke")
+#== 메시지 1차 안내: 원본 1~12. 종이를 들어 보이는 구간(6~10)만 조금 머문다. 합계 2050ms
+NOTIFY = range(1, 13)
+NOTIFY_MS = [150] * 5 + [200] * 5 + [150, 150]
+#== 메시지 2차 재촉: 원본 1~20, 150ms. 합계 3000ms
+NOTIFY_POKE = range(1, 21)
+NOTIFY_POKE_MS = 150
+#== 2차 원본에서 지울 픽셀 {프레임: [(x, y), ...]} → 같은 자리를 다음 프레임 픽셀로 덮는다
+NOTIFY_POKE_ERASE = {2: [(44, 52), (41, 53), (42, 53), (40, 54), (41, 54), (42, 54), (43, 54), (40, 55), (41, 55), (42, 55), (43, 55)]}
+#== 2차 효과 (시작 ms, 끝 ms, 프레임). 종이를 내미는 박자에 짧은 선, 끝에 "…"
+NOTIFY_POKE_FX = ([(t, t + 150, "tick_" + "ab"[k % 2]) for k, t in enumerate((1050, 1350, 1650, 1950))]
+                  + [(2100, 2250, "dots_1"), (2250, 2400, "dots_2"), (2400, 2700, "dots_3")])
 TOUCH_TAIL_SRC = pop_option("--touch-tail")
 #== 꼬리 클릭 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
 TOUCH_TAIL = range(1, 21)
@@ -346,6 +364,32 @@ def zzz(count):
     return ov
 
 
+#== 재촉 표시: 종이 왼쪽에 위로 비스듬한 선, 가로선, 아래로 비스듬한 선. 골뱅이와 같은 옅은 남회색(처음 128 캔버스 기준 위치)
+TICK = ["#...", ".#..", "....", "##..", "....", ".#..", "#..."]
+#== 종이(얼굴 앞, 처음 128 캔버스 기준 x 12~36, y 48~68) 바로 왼쪽에 선, 바로 위에 점
+TICK_POS = {"a": (2, 50), "b": (4, 52)}
+DOTS_X, DOTS_Y = (14, 20, 26), 40
+
+
+def fx_tick(key):
+    ov = np.zeros((FRAME_H, FRAME_W, 4), np.uint8)
+    x0, y0 = TICK_POS[key]
+    for r, line in enumerate(TICK):
+        for c, ch in enumerate(line):
+            if ch == "#":
+                y, x = y0 + r * 2, x0 + SHIFT_X + c * 2
+                ov[y:y + 2, x:x + 2] = SCRIBBLE_COLOR
+    return ov
+
+
+def fx_dots(count):
+    ov = np.zeros((FRAME_H, FRAME_W, 4), np.uint8)
+    for x0 in DOTS_X[:count]:
+        x = x0 + SHIFT_X
+        ov[DOTS_Y:DOTS_Y + 2, x:x + 2] = SCRIBBLE_COLOR
+    return ov
+
+
 #== 128 캔버스에서 느낌표 왼쪽 아래(얼굴 앞쪽 위, 놀라는 프레임의 머리와 겹치지 않는 자리)
 MARK_X, MARK_BOTTOM = 4, 44
 
@@ -362,7 +406,7 @@ def mark(rows, lift=0):
     return ov
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     #== 한 줄에 8칸. 프레임이 늘어 세로가 텍스처 최대 크기(4096)에 가까워져 5칸에서 늘렸다
@@ -422,6 +466,22 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             parts.append(("zzz_%d" % k, zzz(k), 100, 0, 0))
     if stretch:
         add("stretch_body", [stretch[i] for i in STRETCH], mouth=False, durations=STRETCH_MS)
+    if notify:
+        add("notify_body", [notify[i] for i in NOTIFY], mouth=False, durations=NOTIFY_MS)
+    if notify_poke:
+        poke = []
+        for i in NOTIFY_POKE:
+            f = notify_poke[i]
+            if i in NOTIFY_POKE_ERASE:
+                f = f.copy()
+                for x, y in NOTIFY_POKE_ERASE[i]:
+                    f[y, x] = notify_poke[i + 1][y, x]
+            poke.append(f)
+        add("notify_poke_body", poke, mouth=False, durations=[NOTIFY_POKE_MS] * len(poke))
+        parts.append(("tick_a", fx_tick("a"), 100, 0, 0))
+        parts.append(("tick_b", fx_tick("b"), 100, 0, 0))
+        for k in (1, 2, 3):
+            parts.append(("dots_%d" % k, fx_dots(k), 100, 0, 0))
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -438,7 +498,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -450,7 +510,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             if tag == "doze_start_body":
                 tags.append({"name": "doze_rise", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
     for k, n in enumerate(names):
-        if n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_"):
+        if n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_") or n.startswith("dots_"):
             tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
     slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": PIVOT_Y - 1, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
               {"name": "eyes", "color": "#ff00ffff", "keys": keys},
@@ -479,7 +539,7 @@ def write_preview(base, overlays, blink_starts, length_ms, path, extra=()):
         for s0, e0, name in blinks:
             if s0 <= t0 < e0:
                 #== 느낌표는 기준점 맞춤 없이 그대로, 나머지는 eyes 기준점만큼 옮긴다
-                ov = overlays[name] if name.startswith("mark") or name.startswith("scribble_") or name.startswith("zzz_") else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
+                ov = overlays[name] if name.startswith(("mark", "scribble_", "zzz_", "tick_", "dots_")) else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
                 m = ov[:, :, 3] > 0
                 a[m] = ov[m]
         bg = Image.new("RGBA", (FRAME_W, FRAME_H), (150, 145, 155, 255))
@@ -503,9 +563,10 @@ if __name__ == "__main__":
     load = lambda path: [np.array(f.convert("RGBA")) for f in ImageSequence.Iterator(Image.open(path))] if path else None
     walk, hang, alarm, touch_head, touch_body = load(WALK_SRC), load(HANG_SRC), load(ALARM_SRC), load(TOUCH_HEAD_SRC), load(TOUCH_BODY_SRC)
     touch_tail, doze, stretch = load(TOUCH_TAIL_SRC), load(DOZE_SRC), load(STRETCH_SRC)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch)
+    notify, notify_poke = load(NOTIFY_SRC), load(NOTIFY_POKE_SRC)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke)
     if PREVIEW_DIR:
-        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_")}
+        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_") or n.startswith("dots_")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
         write_preview(pick("idle_breath_"), overlays, IDLE_BLINKS, 4800, os.path.join(PREVIEW_DIR, "Neko_idle_preview.gif"))
         if walk:
@@ -542,5 +603,11 @@ if __name__ == "__main__":
             seq = pick("doze_body_") + rise + pick("stretch_body_") + pick("idle_breath_")[:5]
             write_preview(seq, overlays, [], loop_ms + sum(DOZE_RISE_MS) + sum(STRETCH_MS) + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_doze_end_preview.gif"), fx)
+        if notify:
+            write_preview(pick("notify_body_") + pick("idle_breath_")[:5], overlays, [], sum(NOTIFY_MS) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_notify_preview.gif"))
+        if notify_poke:
+            write_preview(pick("notify_poke_body_") + pick("idle_breath_")[:5], overlays, [], NOTIFY_POKE_MS * len(NOTIFY_POKE) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_notify_poke_preview.gif"), NOTIFY_POKE_FX)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
