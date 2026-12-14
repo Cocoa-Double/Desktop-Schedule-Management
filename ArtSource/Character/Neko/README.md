@@ -10,6 +10,7 @@
   - `hang_start`: 들려 올라가기 1000ms, 한 번 (마지막 프레임 유지)
   - `hang`: 대롱대롱 2바퀴 3600ms 반복, 2500ms 에 눈 깜빡임
   - `hang_end`: 내려놓기 1000ms, 한 번 (`hang_start` 역재생, 서 있는 자세로 끝남)
+  - `alarm`: 알림 반응 3270ms, 한 번. 깜짝 놀라 꼬리털이 부풂 → 좌우로 둘러봄 → 안심하고 몸을 정돈. 100~900ms 에 느낌표가 톡 튀어나왔다 사라짐
 
 ## 폴더
 
@@ -19,8 +20,9 @@
 | `PixelLab/Idle_v3_idle_breathing_south-west.gif` / `.png` / `.json` | PixelLab 아이들 원본 (92x92, 8프레임, 200ms). 손대지 않은 상태 그대로 시트로 바꾼 것 (태그 `idle_breath_raw`) |
 | `PixelLab/Idle_v3_walking_south-west.gif` / `.png` / `.json` | PixelLab 걷기 원본 (92x92, 8프레임, 200ms, 제자리걸음). 시트 태그 `walk_raw` |
 | `PixelLab/Hang_south-west.gif` / `.png` / `.json` | PixelLab 매달림 원본 (92x92, 17프레임, 200ms). 0~2 서 있음, 3~7 들려 올라감, 8~16 흔들림. 시트 태그 `hang_raw` |
+| `PixelLab/Alarm_south-west.gif` / `.png` / `.json` | PixelLab 알림 반응 원본 (92x92, 25프레임, 200ms). 0 기본 자세, 1~5 놀람, 6~11 둘러봄, 12~24 정돈(마지막은 기본 자세). 시트 태그 `alarm_raw` |
 | `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
-| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end` 결과 미리보기 |
+| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle` 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
 
@@ -29,7 +31,7 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif
 cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
 ```
 
@@ -64,6 +66,9 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `hang_start` | `Neko_timeline` 굽기 | X | 드래그 시작 때 한 번 |
 | `hang` | `Neko_timeline` 굽기 | O | 드래그 중 반복. CharacterAnimator 의 Hang 에 연결 |
 | `hang_end` | `Neko_timeline` 굽기 | X | 내려놓을 때 한 번 |
+| `alarm_body` | JSON 태그 | X | 알림 반응 몸 동작 (재료) |
+| `mark_in`, `mark_up`, `mark` | JSON 태그 | X | 느낌표 오버레이 (재료) |
+| `alarm` | `Neko_timeline` 굽기 | X | 알림이 오면 한 번. CharacterAnimator 의 Alarm 에 연결, 끝나면 Idle |
 
 ## 부품 시트 (Parts/Neko_parts)
 
@@ -76,6 +81,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 | `walk_base_00~07` | 걷기 (200ms, 양발 교대) |
 | `hang_lift_00~04` | 들려 올라가기 (원본 3~7번째 프레임) |
 | `hang_swing_00~08` | 대롱대롱 (원본 8~16번째 프레임. 17번째는 8번째와 거의 같아 이음매로 뺌). 원본에서 입이 빠진 `hang_swing_01` 은 idle 과 같은 입 한 점을 채움 |
+| `alarm_body_00~23` | 알림 반응 (원본 2~25번째 프레임). 프레임마다 길이가 다름: 놀람 100~150ms, 둘러보기 150ms, 한숨 120~200ms, 정돈 120ms (스크립트의 `ALARM_MS`, 합계 3270ms). 고개를 돌리는 프레임은 얼굴 비교가 맞지 않아 `eyes` 기준점이 정확하지 않으므로 눈 오버레이를 겹치지 않는다 (원본에 눈 감기가 들어 있음) |
+| `mark_in`, `mark_up`, `mark` | 느낌표 오버레이: 작게 → 길게 튀어 오름 → 자리 잡음. 얼굴 앞쪽 위 (x 4~14, y 18~44). 위치가 그림에 들어 있어 alignSocket 없이 겹친다 |
 
 - 프레임 크기 128x136. 피벗은 위에서 130 번째 줄(발 밑)이다.
 - 슬라이스 `eyes`: 프레임마다 눈 기준점. 기본 (50, 50)이고 머리가 움직인 만큼 옮겨진다 (숨쉬기 3~5번째는 2px 위, 매달림은 좌우로 -2~+4px). 오버레이 프레임은 (50, 50).
@@ -98,7 +105,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 6. 타임라인 `hang_start`: 반복 끔, 1000ms, 레이어 body 에 `hang_lift` (마지막 프레임 유지)
 7. 타임라인 `hang`: 반복 켬, 3600ms, 레이어 body 에 `hang_swing` 반복, 레이어 eyes 는 2500ms 에 깜빡임
 8. 타임라인 `hang_end`: 반복 끔, 1000ms, 레이어 body 에 `hang_drop` (마지막 프레임 유지)
-9. 굽기
+9. 타임라인 `alarm`: 반복 끔, 3270ms, 레이어 body 에 `alarm_body` (마지막 프레임 유지), 레이어 mark 에 `mark_in` 100~160, `mark_up` 160~240, `mark` 240~900 (alignSocket 없음)
+10. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 

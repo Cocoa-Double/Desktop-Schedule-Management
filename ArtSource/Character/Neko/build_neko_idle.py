@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -16,6 +16,9 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
   hang_swing_00~08 대롱대롱 반복(원본 8~16번째 프레임, 17번째는 8번째와 거의 같아 이음매로 뺌)
   태그 hang_drop   hang_lift 를 거꾸로 재생하는 내려놓기(프레임은 공유)
   걷기·매달림 프레임 중 원본에 입이 빠진 프레임(hang_swing_01)은 idle 과 같은 입 한 점을 채운다
+  alarm_body_00~23 알림 반응(원본 2~25번째 프레임, 프레임마다 길이가 다름: ALARM_MS, 합계 3270ms): 깜짝 놀라 꼬리털이 부풂 → 좌우로 둘러봄 → 안심하고 몸을 정돈. 마지막이 서 있는 자세라 idle 로 이어진다
+                   고개를 돌리는 프레임은 얼굴 위치를 믿을 수 없어 입 채우기를 하지 않는다
+  mark_in, mark_up, mark  느낌표 오버레이(작게 → 크게 튀어 오름 → 자리 잡음). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   눈 기준점은 걷기·매달림 프레임마다 idle 얼굴과 맞춰 위치(좌우·위아래)를 자동으로 찾는다
   슬라이스 "grab"  목덜미(드래그할 때 커서를 붙일 점). 눈 기준점과 같은 만큼 따라 움직인다
   슬라이스 "pivot"  발 밑 (x=53, y=130, 프레임 위에서부터). 모든 프레임 공통
@@ -42,6 +45,15 @@ def pop_option(name):
 
 WALK_SRC = pop_option("--walk")
 HANG_SRC = pop_option("--hang")
+ALARM_SRC = pop_option("--alarm")
+#== 알림 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
+ALARM = range(1, 25)
+#== 알림 프레임별 길이(ms). 놀람은 빠르게, 둘러보기는 보통, 눈 감고 한숨 쉬는 순간만 조금 머문다. 합계 3270ms
+ALARM_MS = ([100, 100, 120, 150, 150]          # 놀람, 꼬리털 부풂 (원본 1~5)
+            + [150] * 6                         # 좌우로 둘러봄 (6~11)
+            + [120]                             # 앞으로 돌아옴 (12)
+            + [120, 120, 150, 200, 200]         # 손을 가슴에, 눈 감고 한숨 (13~17)
+            + [120] * 7)                        # 눈 뜨고 옷 정돈, 손 내림 (18~24)
 #== 매달림 원본에서 쓸 프레임(0 부터). 0~2 는 서 있는 그림이라 뺀다
 HANG_LIFT = range(2, 7)
 HANG_SWING = range(7, 16)
@@ -54,6 +66,8 @@ BLINK = [(0, 60, "eye_half"), (60, 150, "eye_closed"), (150, 200, "eye_half")]
 IDLE_BLINKS = [386]
 WALK_BLINKS = [1000, 3700]
 HANG_BLINKS = [2500]
+#== 알림 느낌표 (시작 ms, 끝 ms, 프레임). 놀라는 순간에 톡 튀어나와 둘러보기 전에 사라진다
+ALARM_MARK = [(100, 160, "mark_in"), (160, 240, "mark_up"), (240, 900, "mark")]
 #== 원본(92) 프레임별 머리 세로 위치. 3~5번째 프레임은 1px(128 기준 2px) 위
 HEAD_DY = [0, 0, 0, -1, -1, -1, 0, 0]
 #== 128 캔버스에서 가까운 쪽 눈 왼쪽 위(머리 높이 0 기준)
@@ -199,7 +213,28 @@ def fill_mouth(f, dx, dy):
     return f
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None):
+#== 느낌표: 원본 1 칸 = 128 에서 2x2. '#' 외곽선, 'o' 흰색, 's' 하늘색 그늘
+MARK_FULL = [".###.", "#ooo#", "#ooo#", "#oos#", ".#os#", ".#os#", "..##.", ".....", ".###.", "#ooo#", ".###."]
+MARK_SMALL = [".###.", "#ooo#", "#oos#", ".###.", ".....", ".###.", ".###."]
+MARK_TALL = [".###.", "#ooo#", "#ooo#", "#ooo#", "#oos#", ".#os#", ".#os#", "..##.", ".....", ".###.", "#ooo#", ".###."]
+MARK_COLORS = {"#": (0, 2, 27, 255), "o": (255, 255, 255, 255), "s": (180, 205, 235, 255)}
+#== 128 캔버스에서 느낌표 왼쪽 아래(얼굴 앞쪽 위, 놀라는 프레임의 머리와 겹치지 않는 자리)
+MARK_X, MARK_BOTTOM = 4, 44
+
+
+def mark(rows, lift=0):
+    """느낌표만 담긴 128 오버레이. lift 는 위로 올리는 원본 칸 수."""
+    ov = np.zeros((FRAME_H, FRAME_W, 4), np.uint8)
+    top = MARK_BOTTOM - (len(rows) + lift) * 2
+    for r, line in enumerate(rows):
+        for c, ch in enumerate(line):
+            if ch in MARK_COLORS:
+                y, x = top + r * 2, MARK_X + c * 2
+                ov[y:y + 2, x:x + 2] = MARK_COLORS[ch]
+    return ov
+
+
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     CW, CH, PAD, COLS = FRAME_W, FRAME_H, 1, 5
@@ -213,16 +248,22 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None):
         ov[diff] = full[diff]
         parts.append(("eye_" + st, ov, 100, 0, 0))
 
-    def add(prefix, frames):
+    def add(prefix, frames, mouth=True, durations=None):
         for i, f in enumerate(frames):
             dx, dy = find_head_offset(f, fixed[1])
-            parts.append(("%s_%02d" % (prefix, i), to128(fill_mouth(f, dx, dy)), 200, dx * 2, dy * 2))
+            ms = durations[i] if durations else 200
+            parts.append(("%s_%02d" % (prefix, i), to128(fill_mouth(f, dx, dy) if mouth else f), ms, dx * 2, dy * 2))
 
     if walk:
         add("walk_base", walk)
     if hang:
         add("hang_lift", [hang[i] for i in HANG_LIFT])
         add("hang_swing", [hang[i] for i in HANG_SWING])
+    if alarm:
+        add("alarm_body", [alarm[i] for i in ALARM], mouth=False, durations=ALARM_MS)
+        parts.append(("mark_in", mark(MARK_SMALL), 100, 0, 0))
+        parts.append(("mark_up", mark(MARK_TALL, 1), 100, 0, 0))
+        parts.append(("mark", mark(MARK_FULL), 100, 0, 0))
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -239,7 +280,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None):
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -248,6 +289,9 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None):
             tags.append(t)
             if tag == "hang_lift":
                 tags.append({"name": "hang_drop", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
+    for k, n in enumerate(names):
+        if n.startswith("mark"):
+            tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
     slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": PIVOT_Y - 1, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
               {"name": "eyes", "color": "#ff00ffff", "keys": keys},
               {"name": "grab", "color": "#ff0000ff", "keys": grab_keys}]
@@ -259,16 +303,23 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None):
 
 
 def write_preview(base, overlays, blink_starts, length_ms, path, extra=()):
-    """타임라인 흉내: base 를 200ms 씩 반복하고 blink_starts 마다 BLINK 순서로 눈 오버레이를 eyes 기준점에 맞춰 겹친다."""
+    """타임라인 흉내: base(그림, dx, dy, ms)를 프레임 길이대로 반복하고 blink_starts 마다 BLINK 순서로 눈 오버레이를 eyes 기준점에 맞춰 겹친다."""
     blinks = [(s0 + a, s0 + b, n) for s0 in blink_starts for a, b, n in BLINK] + list(extra)
-    cuts = sorted(set(range(0, length_ms + 1, 200)) | {x for s0, e0, n in blinks for x in (s0, e0)})
+    starts, t = [], 0
+    while t < length_ms:
+        for k, item in enumerate(base):
+            starts.append((t, k))
+            t += item[3]
+    cuts = sorted({t for t, k in starts if t < length_ms} | {length_ms} | {x for s0, e0, n in blinks for x in (s0, e0) if x < length_ms})
     ims, durs = [], []
     for t0, t1 in zip(cuts, cuts[1:]):
-        a, dx, dy = base[(t0 // 200) % len(base)]
+        k = [k for t, k in starts if t <= t0][-1]
+        a, dx, dy, ms = base[k]
         a = a.copy()
         for s0, e0, name in blinks:
             if s0 <= t0 < e0:
-                ov = np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
+                #== 느낌표는 기준점 맞춤 없이 그대로, 나머지는 eyes 기준점만큼 옮긴다
+                ov = overlays[name] if name.startswith("mark") else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
                 m = ov[:, :, 3] > 0
                 a[m] = ov[m]
         bg = Image.new("RGBA", (FRAME_W, FRAME_H), (150, 145, 155, 255))
@@ -290,11 +341,11 @@ if __name__ == "__main__":
     #== 발 중앙(원본 74~76행의 x 범위 33~47 → 중앙 40) → 128 기준
     feet_cx = round((40 - X0 + 0.5) * 2)
     load = lambda path: [np.array(f.convert("RGBA")) for f in ImageSequence.Iterator(Image.open(path))] if path else None
-    walk, hang = load(WALK_SRC), load(HANG_SRC)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang)
+    walk, hang, alarm = load(WALK_SRC), load(HANG_SRC), load(ALARM_SRC)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm)
     if PREVIEW_DIR:
-        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_")}
-        pick = lambda prefix: [(a, dx, dy) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
+        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark")}
+        pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
         write_preview(pick("idle_breath_"), overlays, IDLE_BLINKS, 4800, os.path.join(PREVIEW_DIR, "Neko_idle_preview.gif"))
         if walk:
             write_preview(pick("walk_base_"), overlays, WALK_BLINKS, 4800, os.path.join(PREVIEW_DIR, "Neko_walk_preview.gif"))
@@ -302,5 +353,9 @@ if __name__ == "__main__":
             lift = pick("hang_lift_")
             write_preview(lift + pick("hang_swing_") * 2 + lift[::-1], overlays, [1000 + b for b in HANG_BLINKS], 1000 + 3600 + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_hang_preview.gif"))
+        if alarm:
+            #== 알림 뒤에 idle 1초를 붙여 이어지는 모습까지 본다
+            write_preview(pick("alarm_body_") + pick("idle_breath_")[:5], overlays, [], sum(ALARM_MS) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_alarm_preview.gif"), ALARM_MARK)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
