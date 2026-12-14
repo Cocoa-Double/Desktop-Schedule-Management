@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -22,8 +22,10 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
   touch_body_body_00~15 가슴(몸 앞) 클릭 반응(원본 2~17번째 프레임): 움찔 → 팔로 가리고 경계 → 눈 감고 한숨 → 원래대로
   touch_tail_body_00~19 꼬리 클릭 반응(원본 2~21번째 프레임, 길이는 TOUCH_TAIL_MS): 꼬리를 피함 → 손을 뻗어 꼬리를 잡아 앞으로 → 쥐고 뾰로통하게 흘김 → 놓아줌
   scribble_in, scribble_a~d  꼬리 클릭 때 머리 위 왼쪽에 뜨는 작은 골뱅이(짜증) 오버레이. 작게 나타나 90도씩 돌며 위아래로 들썩이다 작게 사라진다. 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
-  doze_start_body_00~10 잠들기(원본 2~12번째 프레임, 길이는 DOZE_START_MS): 하품 → 쪼그려 앉음 → 옆으로 누워 웅크림
-  doze_body_00~08  웅크려 자기 반복(원본 13~21번째 프레임, 300ms). 마지막과 처음이 가장 비슷해 이음매가 매끄럽다. 입이 빠진 원본 21번째(doze_body_08)는 입 한 점을 채운다
+  doze_start_body_00~11 잠들기(원본 2~13번째 프레임, 길이는 DOZE_START_MS): 하품 → 천천히 무릎 꿇고 앉음 → 앞으로 숙여 식빵 자세(손은 소매 속, 꼬리는 몸에 감음)
+  doze_body_00~07  식빵 자세로 자기 반복(원본 14~21번째 프레임, 300ms). 숨 쉬는 정도로만 움직인다. 입이 빠진 프레임이 있으면 DOZE_MOUTH 로 채운다
+  태그 doze_rise    doze_start_body 를 거꾸로 재생하는 일어나기(식빵 자세 → 서서 하품, 프레임은 공유)
+  stretch_body_00~19 서서 기지개(원본 2~21번째 프레임, 길이는 STRETCH_MS): 팔을 올려 깍지 → 눈 감고 버팀 → 팔 내림 → 원래 자세
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
   mark_in, mark_up, mark  느낌표 오버레이(작게 → 크게 튀어 오름 → 자리 잡음). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
@@ -63,16 +65,28 @@ TOUCH_BODY_SRC = pop_option("--touch-body")
 #== 가슴 클릭 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
 TOUCH_BODY = range(1, 17)
 DOZE_SRC = pop_option("--doze")
-#== 잠자기 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다. 1~11 잠들기, 12~20 자는 반복
-DOZE_START = range(1, 12)
-DOZE_LOOP = range(12, 21)
-#== 잠들기 프레임별 길이(ms). 하품은 느리게, 합계 2500ms
-DOZE_START_MS = [250, 300, 300] + [200] * 7 + [250]
+#== 잠자기(식빵 자세) 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다. 1~12 잠들기, 13~20 자는 반복(20 과 13 이 이어진다)
+DOZE_START = range(1, 13)
+DOZE_LOOP = range(13, 21)
+#== 잠들기 프레임별 길이(ms). 하품은 느리게, 웅크리며 자리 잡는 끝은 조금 느리게. 합계 2800ms
+DOZE_START_MS = [300, 300] + [200] * 7 + [250, 250, 300]
 DOZE_LOOP_MS = 300
-#== 자는 얼굴의 입(원본 좌표). 원본 20번째 프레임만 입이 빠져 있어, 다른 프레임과 같은 자리·색으로 채운다
-DOZE_MOUTH = {20: (42, 63)}
-#== 잠자기 Zzz (시작 ms, 끝 ms, 프레임). 반복 한 바퀴(2700ms)에 맞춰 z 가 하나씩 늘었다가 사라진다
-DOZE_ZZZ = [(0, 600, "zzz_1"), (600, 1200, "zzz_2"), (1200, 2100, "zzz_3")]
+#== 원본에서 입이 빠진 자는 프레임(원본 좌표). 지금 원본은 모두 입이 있어 비어 있다
+DOZE_MOUTH = {}
+#== 잠자기 Zzz (시작 ms, 끝 ms, 프레임). 반복 한 바퀴(2400ms)에 맞춰 z 가 하나씩 늘었다가 사라진다
+DOZE_ZZZ = [(0, 500, "zzz_1"), (500, 1000, "zzz_2"), (1000, 1800, "zzz_3")]
+STRETCH_SRC = pop_option("--stretch")
+#== 기지개 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
+STRETCH = range(1, 21)
+#== 기지개 프레임별 길이(ms). 팔을 올려 버티는 구간만 조금 머문다. 합계 3150ms
+STRETCH_MS = ([150, 150]          # 기본 자세, 눈 반쯤 (원본 1~2)
+              + [150] * 4         # 팔이 올라감 (3~6)
+              + [200] * 6         # 팔을 위로 깍지 끼고 눈 감고 버팀 (7~12)
+              + [150] * 3         # 팔을 내림 (13~15)
+              + [120] * 5)        # 원래 자세로 (16~20)
+#== 깨어나기에서 일어나는 구간(잠들기 역재생) 프레임별 길이(ms), doze_start_body_11 → 00 순서. 잠들기보다 빠르게, 합계 2100ms.
+#== 프레임은 잠들기와 공유하므로 시트가 아니라 doze_end 타임라인의 프레임 블록 길이로 준다
+DOZE_RISE_MS = [220, 200, 180] + [150] * 7 + [220, 230]
 TOUCH_TAIL_SRC = pop_option("--touch-tail")
 #== 꼬리 클릭 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
 TOUCH_TAIL = range(1, 21)
@@ -318,7 +332,7 @@ def scribble(rows, dx=0, dy=0):
 #== Zzz: 골뱅이와 같은 옅은 남회색. 누운 머리 오른쪽 위로 작은 z → 작은 z → 큰 z 가 비스듬히 올라간다(처음 128 캔버스 기준 위치)
 Z_SMALL = ["####", "..#.", ".#..", "####"]
 Z_BIG = ["#####", "...#.", "..#..", ".#...", "#####"]
-ZZZ_POS = [(Z_SMALL, 40, 52), (Z_SMALL, 50, 40), (Z_BIG, 60, 24)]
+ZZZ_POS = [(Z_SMALL, 40, 44), (Z_SMALL, 50, 32), (Z_BIG, 60, 16)]
 
 
 def zzz(count):
@@ -348,7 +362,7 @@ def mark(rows, lift=0):
     return ov
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     #== 한 줄에 8칸. 프레임이 늘어 세로가 텍스처 최대 크기(4096)에 가까워져 5칸에서 늘렸다
@@ -406,6 +420,8 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         add("doze_body", loop, mouth=False, durations=[DOZE_LOOP_MS] * len(DOZE_LOOP))
         for k in (1, 2, 3):
             parts.append(("zzz_%d" % k, zzz(k), 100, 0, 0))
+    if stretch:
+        add("stretch_body", [stretch[i] for i in STRETCH], mouth=False, durations=STRETCH_MS)
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -422,7 +438,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -431,6 +447,8 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             tags.append(t)
             if tag == "hang_lift":
                 tags.append({"name": "hang_drop", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
+            if tag == "doze_start_body":
+                tags.append({"name": "doze_rise", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
     for k, n in enumerate(names):
         if n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_"):
             tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
@@ -484,8 +502,8 @@ if __name__ == "__main__":
     feet_cx = round((40 - X0 + 0.5) * 2)
     load = lambda path: [np.array(f.convert("RGBA")) for f in ImageSequence.Iterator(Image.open(path))] if path else None
     walk, hang, alarm, touch_head, touch_body = load(WALK_SRC), load(HANG_SRC), load(ALARM_SRC), load(TOUCH_HEAD_SRC), load(TOUCH_BODY_SRC)
-    touch_tail, doze = load(TOUCH_TAIL_SRC), load(DOZE_SRC)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze)
+    touch_tail, doze, stretch = load(TOUCH_TAIL_SRC), load(DOZE_SRC), load(STRETCH_SRC)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch)
     if PREVIEW_DIR:
         overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
@@ -516,5 +534,13 @@ if __name__ == "__main__":
             fx = [(start + k * loop_ms + a, start + k * loop_ms + b, n) for k in range(2) for a, b, n in DOZE_ZZZ]
             write_preview(pick("idle_breath_")[:5] + pick("doze_start_body_") + pick("doze_body_") * 2, overlays, [], start + loop_ms * 2,
                           os.path.join(PREVIEW_DIR, "Neko_doze_preview.gif"), fx)
+        if doze and stretch:
+            #== 자는 반복 1바퀴 → 일어나기(잠들기 역재생, DOZE_RISE_MS) → 기지개 → idle 1초
+            loop_ms = DOZE_LOOP_MS * len(DOZE_LOOP)
+            fx = [(a, b, n) for a, b, n in DOZE_ZZZ]
+            rise = [(a, dx, dy, ms) for (a, dx, dy, _), ms in zip(pick("doze_start_body_")[::-1], DOZE_RISE_MS)]
+            seq = pick("doze_body_") + rise + pick("stretch_body_") + pick("idle_breath_")[:5]
+            write_preview(seq, overlays, [], loop_ms + sum(DOZE_RISE_MS) + sum(STRETCH_MS) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_doze_end_preview.gif"), fx)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
