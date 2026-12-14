@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -20,6 +20,8 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
                    고개를 돌리는 프레임은 얼굴 위치를 믿을 수 없어 입 채우기를 하지 않는다
   touch_head_body_00~15 머리 쓰다듬기 반응(원본 2~17번째 프레임). 타임라인 이름 touch_head 와 겹치지 않게 _body 를 붙인다: 귀가 눌렸다 올라옴 → 눈을 내리깔고 → 기분 좋게 눈 감음 → 꼬리 살랑
   touch_body_body_00~15 가슴(몸 앞) 클릭 반응(원본 2~17번째 프레임): 움찔 → 팔로 가리고 경계 → 눈 감고 한숨 → 원래대로
+  touch_tail_body_00~19 꼬리 클릭 반응(원본 2~21번째 프레임, 길이는 TOUCH_TAIL_MS): 꼬리를 피함 → 손을 뻗어 꼬리를 잡아 앞으로 → 쥐고 뾰로통하게 흘김 → 놓아줌
+  scribble_in, scribble_a~d  꼬리 클릭 때 머리 위 왼쪽에 뜨는 작은 골뱅이(짜증) 오버레이. 작게 나타나 90도씩 돌며 위아래로 들썩이다 작게 사라진다. 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
   mark_in, mark_up, mark  느낌표 오버레이(작게 → 크게 튀어 오름 → 자리 잡음). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   눈 기준점은 걷기·매달림 프레임마다 idle 얼굴과 맞춰 위치(좌우·위아래)를 자동으로 찾는다
@@ -55,6 +57,16 @@ TOUCH_HEAD = range(1, 17)
 TOUCH_BODY_SRC = pop_option("--touch-body")
 #== 가슴 클릭 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
 TOUCH_BODY = range(1, 17)
+TOUCH_TAIL_SRC = pop_option("--touch-tail")
+#== 꼬리 클릭 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
+TOUCH_TAIL = range(1, 21)
+#== 꼬리 클릭 프레임별 길이(ms). 합계 3240ms
+TOUCH_TAIL_MS = ([120, 120, 150]                  # 꼬리를 피하고 귀가 눕음 (원본 1~3)
+                 + [100, 150, 150]                # 손을 뻗음. 4 는 꼬리 끝만 손에 보여 짧게 지나간다 (4~6)
+                 + [150] * 3                      # 꼬리를 잡아 앞으로 (7~9)
+                 + [200] * 6                      # 쥐고 뾰로통하게 흘김 (10~15)
+                 + [150] * 3                      # 놓아줌, 꼬리가 뒤로 (16~18)
+                 + [150, 200])                    # 원래 자세 (19~20)
 #== 알림 원본에서 쓸 프레임. 0 은 기본 자세라 뺀다
 ALARM = range(1, 25)
 #== 알림 프레임별 길이(ms). 놀람은 빠르게, 둘러보기는 보통, 눈 감고 한숨 쉬는 순간만 조금 머문다. 합계 3270ms
@@ -80,6 +92,19 @@ TOUCH_HEAD_BLUSH = [(600, 1000, "blush_1"), (1000, 2400, "blush_2"), (2400, 2800
 #== 가슴 클릭: 움찔하는 순간 느낌표, 팔로 가리는 동안 볼 터치
 TOUCH_BODY_OVERLAYS = [(0, 60, "mark_in"), (60, 140, "mark_up"), (140, 800, "mark"),
                        (600, 1000, "blush_1"), (1000, 2000, "blush_2"), (2000, 2400, "blush_1")]
+#== 꼬리 클릭 골뱅이: 꼬리를 쥐고 흘기는 동안(1240~2440ms)만 떠서 0.2초마다 90도씩 돌며 위아래로 들썩이고, 놓아주기 전에 사라진다
+def scribble_track(start, end, step=200):
+    track = [(start, start + 80, "scribble_in")]
+    t, k = start + 80, 0
+    while t < end - 80:
+        track.append((t, min(t + step, end - 80), "scribble_" + "abcd"[k % 4]))
+        t += step
+        k += 1
+    track.append((end - 80, end, "scribble_in"))
+    return track
+
+
+TOUCH_TAIL_FX = scribble_track(1240, 2440)
 #== 알림 느낌표 (시작 ms, 끝 ms, 프레임). 놀라는 순간에 톡 튀어나와 둘러보기 전에 사라진다
 ALARM_MARK = [(100, 160, "mark_in"), (160, 240, "mark_up"), (240, 900, "mark")]
 #== 원본(92) 프레임별 머리 세로 위치. 3~5번째 프레임은 1px(128 기준 2px) 위
@@ -250,6 +275,24 @@ MARK_FULL = [".###.", "#ooo#", "#ooo#", "#oos#", ".#os#", ".#os#", "..##.", "...
 MARK_SMALL = [".###.", "#ooo#", "#oos#", ".###.", ".....", ".###.", ".###."]
 MARK_TALL = [".###.", "#ooo#", "#ooo#", "#ooo#", "#oos#", ".#os#", ".#os#", "..##.", ".....", ".###.", "#ooo#", ".###."]
 MARK_COLORS = {"#": (0, 2, 27, 255), "o": (255, 255, 255, 255), "s": (180, 205, 235, 255)}
+#== 골뱅이: 작은 소용돌이 하나. 색은 외곽선보다 옅은 남회색. a~d 는 시계 방향으로 90도씩 돌린 모양이고 b, d 는 한 칸 아래라, 번갈아 보이면 빙글빙글 돌며 위아래로 들썩인다
+SCRIBBLE = ["..####..", ".#....#.", "#..##..#", "#.#..#.#", "#..#..#.", ".#..##..", "..#....."]
+SCRIBBLE_IN = [".##.", "#..#", "#.#.", ".#.."]
+SCRIBBLE_COLOR = (88, 98, 148, 255)
+#== 128 캔버스에서 골뱅이 왼쪽 위(머리 위 왼쪽, 머리카락과 겹치지 않는 자리)
+SCRIBBLE_X, SCRIBBLE_Y = 6, 4
+
+
+def scribble(rows, dx=0, dy=0):
+    ov = np.zeros((FRAME_H, FRAME_W, 4), np.uint8)
+    for r, line in enumerate(rows):
+        for c, ch in enumerate(line):
+            if ch == "#":
+                y, x = SCRIBBLE_Y + dy + r * 2, SCRIBBLE_X + dx + c * 2
+                ov[y:y + 2, x:x + 2] = SCRIBBLE_COLOR
+    return ov
+
+
 #== 128 캔버스에서 느낌표 왼쪽 아래(얼굴 앞쪽 위, 놀라는 프레임의 머리와 겹치지 않는 자리)
 MARK_X, MARK_BOTTOM = 4, 44
 
@@ -266,7 +309,7 @@ def mark(rows, lift=0):
     return ov
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     CW, CH, PAD, COLS = FRAME_W, FRAME_H, 1, 5
@@ -302,6 +345,13 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("blush_2", blush(fixed[1], BLUSH_2), 100, 0, 0))
     if touch_body:
         add("touch_body_body", [touch_body[i] for i in TOUCH_BODY], mouth=False)
+    if touch_tail:
+        add("touch_tail_body", [touch_tail[i] for i in TOUCH_TAIL], mouth=False, durations=TOUCH_TAIL_MS)
+        parts.append(("scribble_in", scribble(SCRIBBLE_IN, 4, 6), 100, 0, 0))
+        grid = np.array([list(line) for line in SCRIBBLE])
+        for k, name in enumerate("abcd"):
+            rows = ["".join(r) for r in np.rot90(grid, -k)]
+            parts.append(("scribble_" + name, scribble(rows, 0, 2 if k % 2 else 0), 100, 0, 0))
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -318,7 +368,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -328,7 +378,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             if tag == "hang_lift":
                 tags.append({"name": "hang_drop", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
     for k, n in enumerate(names):
-        if n.startswith("mark") or n.startswith("blush_"):
+        if n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_"):
             tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
     slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": PIVOT_Y - 1, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
               {"name": "eyes", "color": "#ff00ffff", "keys": keys},
@@ -357,7 +407,7 @@ def write_preview(base, overlays, blink_starts, length_ms, path, extra=()):
         for s0, e0, name in blinks:
             if s0 <= t0 < e0:
                 #== 느낌표는 기준점 맞춤 없이 그대로, 나머지는 eyes 기준점만큼 옮긴다
-                ov = overlays[name] if name.startswith("mark") else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
+                ov = overlays[name] if name.startswith("mark") or name.startswith("scribble_") else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
                 m = ov[:, :, 3] > 0
                 a[m] = ov[m]
         bg = Image.new("RGBA", (FRAME_W, FRAME_H), (150, 145, 155, 255))
@@ -380,9 +430,10 @@ if __name__ == "__main__":
     feet_cx = round((40 - X0 + 0.5) * 2)
     load = lambda path: [np.array(f.convert("RGBA")) for f in ImageSequence.Iterator(Image.open(path))] if path else None
     walk, hang, alarm, touch_head, touch_body = load(WALK_SRC), load(HANG_SRC), load(ALARM_SRC), load(TOUCH_HEAD_SRC), load(TOUCH_BODY_SRC)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body)
+    touch_tail = load(TOUCH_TAIL_SRC)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail)
     if PREVIEW_DIR:
-        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_")}
+        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
         write_preview(pick("idle_breath_"), overlays, IDLE_BLINKS, 4800, os.path.join(PREVIEW_DIR, "Neko_idle_preview.gif"))
         if walk:
@@ -401,5 +452,8 @@ if __name__ == "__main__":
         if touch_body:
             write_preview(pick("touch_body_body_") + pick("idle_breath_")[:5], overlays, [], 3200 + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_touch_body_preview.gif"), TOUCH_BODY_OVERLAYS)
+        if touch_tail:
+            write_preview(pick("touch_tail_body_") + pick("idle_breath_")[:5], overlays, [], sum(TOUCH_TAIL_MS) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_touch_tail_preview.gif"), TOUCH_TAIL_FX)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)

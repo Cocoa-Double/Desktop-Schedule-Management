@@ -13,6 +13,7 @@
   - `alarm`: 알림 반응 3270ms, 한 번. 깜짝 놀라 꼬리털이 부풂 → 좌우로 둘러봄 → 안심하고 몸을 정돈. 100~900ms 에 느낌표가 톡 튀어나왔다 사라짐
   - `touch_head`: 머리 쓰다듬기 반응 3200ms, 한 번. 수줍지만 티 안 내는 표정, 600~2800ms 에 볼 터치 (연함 → 조금 진함 → 연함)
   - `touch_body`: 가슴(몸 앞) 클릭 반응 3200ms, 한 번. 움찔하며 0~800ms 에 느낌표 → 팔로 가리고 경계하며 600~2400ms 에 볼 터치 → 눈 감고 한숨 → 원래대로
+  - `touch_tail`: 꼬리 클릭 반응 3240ms, 한 번. 꼬리를 피함 → 손을 뻗어 꼬리를 잡아 앞으로 → 쥐고 뾰로통하게 흘김 → 놓아줌. 흘기는 동안(1240~2440ms) 머리 위 왼쪽에 작은 골뱅이가 돌며 들썩임
 
 ## 폴더
 
@@ -25,8 +26,9 @@
 | `PixelLab/Alarm_south-west.gif` / `.png` / `.json` | PixelLab 알림 반응 원본 (92x92, 25프레임, 200ms). 0 기본 자세, 1~5 놀람, 6~11 둘러봄, 12~24 정돈(마지막은 기본 자세). 시트 태그 `alarm_raw` |
 | `PixelLab/TouchHead_south-west.gif` | PixelLab 머리 쓰다듬기 반응 원본 (92x92, 17프레임, 200ms). 0 기본 자세, 1~3 귀가 눌림, 4~8 눈을 내리깖, 9~13 눈 감고 꼬리 살랑, 14~16 원래대로 |
 | `PixelLab/TouchBody_south-west.gif` | PixelLab 가슴 클릭 반응 원본 (92x92, 17프레임, 200ms). 0 기본 자세, 1~2 움찔, 3~11 팔로 가리고 경계, 12~13 눈 감고 한숨, 14~16 원래대로 |
+| `PixelLab/TouchTail_south-west.gif` | PixelLab 꼬리 클릭 반응 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 1~3 꼬리를 피함, 4~9 꼬리를 잡아 앞으로, 10~15 쥐고 흘김, 16~20 놓아주고 원래대로 |
 | `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
-| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle` 결과 미리보기 |
+| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle` 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
 
@@ -35,7 +37,7 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif
 cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
 ```
 
@@ -77,6 +79,9 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `touch_head` | `Neko_timeline` 굽기 | X | 머리를 클릭했을 때 한 번. 끝나면 Idle |
 | `touch_body_body` | JSON 태그 | X | 가슴 클릭 반응 몸 동작 (재료) |
 | `touch_body` | `Neko_timeline` 굽기 | X | 가슴(몸 앞)을 클릭했을 때 한 번. 끝나면 Idle |
+| `touch_tail_body` | JSON 태그 | X | 꼬리 클릭 반응 몸 동작 (재료) |
+| `touch_tail` | `Neko_timeline` 굽기 | X | 꼬리를 클릭했을 때 한 번. 끝나면 Idle |
+| `scribble_in`, `scribble_a~d` | JSON 태그 | X | 골뱅이 오버레이 (재료) |
 | `blush_1`, `blush_2` | JSON 태그 | X | 볼 터치 오버레이 (재료) |
 
 ## 부품 시트 (Parts/Neko_parts)
@@ -95,6 +100,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 | `alarm_body_00~23` | 알림 반응 (원본 2~25번째 프레임). 프레임마다 길이가 다름: 놀람 100~150ms, 둘러보기 150ms, 한숨 120~200ms, 정돈 120ms (스크립트의 `ALARM_MS`, 합계 3270ms). 고개를 돌리는 프레임은 얼굴 비교가 맞지 않아 `eyes` 기준점이 정확하지 않으므로 눈 오버레이를 겹치지 않는다 (원본에 눈 감기가 들어 있음) |
 | `touch_head_body_00~15` | 머리 쓰다듬기 반응 (원본 2~17번째 프레임, 200ms) |
 | `touch_body_body_00~15` | 가슴 클릭 반응 (원본 2~17번째 프레임, 200ms). 팔로 가리는 동안 얼굴이 앞으로 돌아 `eyes` 기준점이 오른쪽으로 8px 옮겨진다 |
+| `touch_tail_body_00~19` | 꼬리 클릭 반응 (원본 2~21번째 프레임). 프레임마다 길이가 다름: 피함 120~150ms, 손 뻗기 100~150ms(원본 4번째는 꼬리 끝만 손에 보여 100ms 로 짧게), 잡아 끌기 150ms, 쥐고 흘김 200ms, 놓아줌 150~200ms (스크립트의 `TOUCH_TAIL_MS`, 합계 3240ms) |
+| `scribble_in`, `scribble_a~d` | 골뱅이(짜증) 오버레이. 옅은 남회색 작은 소용돌이(8x7칸), 머리 위 왼쪽 (x 6~22, y 4~20). `a~d` 는 시계 방향 90도씩 돌린 모양이고 `b`, `d` 는 한 칸(2px) 아래. `scribble_in` 은 나타나고 사라질 때 쓰는 작은 모양. alignSocket 없음 |
 | `blush_1`, `blush_2` | 볼 터치 오버레이 (연함, 조금 진함). 가까운 쪽 눈 아래와 먼 쪽 볼에 몇 점, 맨살 위에만. alignSocket = `eyes` |
 | `mark_in`, `mark_up`, `mark` | 느낌표 오버레이: 작게 → 길게 튀어 오름 → 자리 잡음. 얼굴 앞쪽 위 (x 4~14, y 18~44). 위치가 그림에 들어 있어 alignSocket 없이 겹친다 |
 
@@ -122,7 +129,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 9. 타임라인 `alarm`: 반복 끔, 3270ms, 레이어 body 에 `alarm_body` (마지막 프레임 유지), 레이어 mark 에 `mark_in` 100~160, `mark_up` 160~240, `mark` 240~900 (alignSocket 없음)
 10. 타임라인 `touch_head`: 반복 끔, 3200ms, 레이어 body 에 `touch_head_body` (마지막 프레임 유지), 레이어 blush 에 `blush_1` 600~1000, `blush_2` 1000~2400, `blush_1` 2400~2800 (alignSocket = `eyes`)
 11. 타임라인 `touch_body`: 반복 끔, 3200ms, 레이어 body 에 `touch_body_body` (마지막 프레임 유지), 레이어 blush 에 `blush_1` 600~1000, `blush_2` 1000~2000, `blush_1` 2000~2400 (alignSocket = `eyes`), 레이어 mark 에 `mark_in` 0~60, `mark_up` 60~140, `mark` 140~800 (alignSocket 없음)
-12. 굽기
+12. 타임라인 `touch_tail`: 반복 끔, 3240ms, 레이어 body 에 `touch_tail_body` (마지막 프레임 유지), 레이어 scribble 에 `scribble_in` 1240~1320 → `scribble_a`~`d` 를 200ms 씩 차례로 → `scribble_in` 2360~2440 (alignSocket 없음)
+13. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 
