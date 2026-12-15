@@ -12,6 +12,7 @@ namespace DesktopSchedule.Character
     /// <remarks>
     /// 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결합니다. 애니메이션 이름은 같은 오브젝트의 시트에서 드롭다운으로 고릅니다.
     /// 반복하지 않는 동작(클릭 반응 등)은 끝까지 재생되면 Idle 로 돌아갑니다. 다른 재생에 끊긴 경우에는 돌아가지 않습니다.
+    /// 시작·끝 연출이 따로 있는 동작(매달림의 hang_start → hang 등)은 PlayClipThen 으로 한 번 재생할 애니메이션 뒤에 이어 갈 동작을 정합니다.
     /// </remarks>
     [RequireComponent(typeof(SpriteSheetAnimator))]
     [DisallowMultipleComponent]
@@ -76,8 +77,11 @@ namespace DesktopSchedule.Character
 
         private CharacterMotion _currentMotion = CharacterMotion.Idle;
 
-        //== 반복하지 않는 재생이 끝나면 Idle 로 돌아가는 콜백. 재생마다 델리게이트를 만들지 않도록 한 번만 만든다
+        //== 반복하지 않는 재생이 끝나면 다음 동작으로 넘어가는 콜백. 재생마다 델리게이트를 만들지 않도록 한 번만 만든다
         private Action _onOneShotCompleted;
+
+        //== 지금 한 번 재생 중인 애니메이션이 끝나면 넘어갈 동작. 보통 Idle, PlayClipThen 으로 바꾼다
+        private CharacterMotion _nextMotion = CharacterMotion.Idle;
 
         #endregion
 
@@ -150,7 +154,7 @@ namespace DesktopSchedule.Character
                 return false;
             }
 
-            if (PlayInternal(binding.Clip, binding.IsLoop) == false)
+            if (PlayInternal(binding.Clip, binding.IsLoop, CharacterMotion.Idle) == false)
             {
                 return false;
             }
@@ -171,15 +175,34 @@ namespace DesktopSchedule.Character
                 return Play(binding.Motion);
             }
 
-            SpriteSheetAsset sheet = SpriteAnimator.Sheet;
-            SpriteClip clip = sheet != null ? sheet.FindClip(clipName) : null;
+            SpriteClip clip = FindSheetClip(clipName);
             if (clip == null)
             {
                 Log.Warning($"[Character] 시트에 '{clipName}' 애니메이션이 없다.");
                 return false;
             }
 
-            return PlayInternal(clip.name, clip.loop);
+            return PlayInternal(clip.name, clip.loop, CharacterMotion.Idle);
+        }
+
+        /// <summary>
+        /// 시트의 애니메이션을 한 번 재생하고, 끝까지 재생되면 next 동작으로 넘어갑니다. 중간에 다른 재생에 끊기면 넘어가지 않습니다.
+        /// </summary>
+        /// <remarks>
+        /// 시작·끝 연출이 따로 있는 동작에 씁니다. 예: 끌기 시작 때 hang_start 뒤 Hang, 놓을 때 hang_end 뒤 Idle.
+        /// 애니메이션이 시트에 없으면 경고 없이 바로 next 를 재생합니다(연출이 아직 없는 시트에서도 동작이 이어지게).
+        /// </remarks>
+        /// <returns>애니메이션이나 next 중 하나라도 재생했으면 true.</returns>
+        public bool PlayClipThen(string clipName, CharacterMotion next)
+        {
+            SpriteClip clip = FindSheetClip(clipName);
+            if (clip == null)
+            {
+                return Play(next);
+            }
+
+            //== 반복 애니메이션은 끝나지 않으므로 이어 갈 수 없다. 한 번만 재생한다
+            return PlayInternal(clip.name, false, next);
         }
 
         /// <summary>시트에 있는 애니메이션 이름을 시트 순서대로 채웁니다. result 는 먼저 비웁니다.</summary>
@@ -214,7 +237,7 @@ namespace DesktopSchedule.Character
 
         #region Private Helpers
 
-        private bool PlayInternal(string clipName, bool isLoop)
+        private bool PlayInternal(string clipName, bool isLoop, CharacterMotion next)
         {
             if (SpriteAnimator.HasAnimation(clipName) == false)
             {
@@ -231,6 +254,7 @@ namespace DesktopSchedule.Character
                     _onOneShotCompleted = OnOneShotCompleted;
                 }
 
+                _nextMotion = next;
                 handle.OnComplete(_onOneShotCompleted);
             }
 
@@ -239,10 +263,27 @@ namespace DesktopSchedule.Character
 
         private void OnOneShotCompleted()
         {
-            if (HasMotion(CharacterMotion.Idle))
+            CharacterMotion next = _nextMotion;
+            _nextMotion = CharacterMotion.Idle;
+            if (HasMotion(next))
+            {
+                Play(next);
+            }
+            else if (next != CharacterMotion.Idle && HasMotion(CharacterMotion.Idle))
             {
                 Play(CharacterMotion.Idle);
             }
+        }
+
+        private SpriteClip FindSheetClip(string clipName)
+        {
+            if (string.IsNullOrEmpty(clipName))
+            {
+                return null;
+            }
+
+            SpriteSheetAsset sheet = SpriteAnimator.Sheet;
+            return sheet != null ? sheet.FindClip(clipName) : null;
         }
 
         private MotionBinding FindBinding(CharacterMotion motion)

@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.UI",
     "rootNamespace": "DesktopSchedule.UI",
-    "references": ["DesktopSchedule.Core", "CocoaLib"],
+    "references": ["DesktopSchedule.Core", "CocoaLib", "CocoaLib.Desktop"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -13,7 +13,7 @@ Assets/
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
 │  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save)
-│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  Win32 오버레이, 알림 수집
+│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  알림 수집 (예정, 지금은 비어 있음)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
 │  ├─ UI/                DesktopSchedule.UI                캘린더·알림 목록 UI
 │  └─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩)
@@ -25,14 +25,16 @@ Assets/
 
 ```
 App ──► Data ─────────────┐
- │  ──► Platform.Windows ─┤
+ │  ──► Platform.Windows ─┤   (알림 수집 코드가 생기면 다시 참조)
  │  ──► Character ────────┼──► Core
  │  ──► UI ───────────────┘
- └────► CocoaLib (Data, Character, UI도 필요 시 참조)
+ ├────► CocoaLib (Data, Character, UI도 필요 시 참조)
+ └────► CocoaLib.Desktop (바탕화면 창, UI도 히트 테스터 때문에 참조)
 Tests.EditMode ──► Core
 ```
 
 - **Core**는 아무것도 참조하지 않는다. 도메인 모델과 인터페이스(계약)만 둔다. UnityEngine도 참조하지 않으므로 EditMode 테스트로 전부 검증 가능하다.
+- 바탕화면 창(투명, 항상 위, 클릭 통과, 끌기, 위치 기억, 트레이, 자동 실행)은 CocoaLib `Desktop` 모듈을 쓴다. 우리 쪽에는 창 제어 코드를 두지 않는다.
 - **Character / UI / Data / Platform.Windows**는 서로 참조하지 않는다. 서로 알아야 할 일은 Core 모델 + CocoaLib `EventBus` 메시지로 주고받는다.
 - **App**만 구현체를 알고 조립한다. 씬에 배치된 부트스트랩 하나가 모든 서비스를 생성·연결한다.
 - 모든 asmdef는 `autoReferenced: false`. Assembly-CSharp에 코드를 두지 않는다.
@@ -45,7 +47,6 @@ Tests.EditMode ──► Core
 | Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델, 저장소 계약 |
-| Platform | `IDesktopOverlay` | 투명·최상위·클릭 통과 창 제어 계약 |
 | Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
@@ -56,12 +57,11 @@ Tests.EditMode ──► Core
 - 추후 모바일 연동 시 Google Drive appDataFolder 동기화 구현을 같은 인터페이스 뒤에 추가한다.
 
 ### Platform.Windows
-- `WindowsDesktopOverlay : IDesktopOverlay` — user32 (`SetWindowLong`, `SetWindowPos`, `GetCursorPos`) + dwmapi (`DwmExtendFrameIntoClientArea`).
-- `NullDesktopOverlay` — 에디터·비지원 환경용. 아무것도 하지 않는다.
+- 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다. 이 어셈블리는 알림 수집 자리로 남겨 둔다.
 - 알림 수집 구현 (프로토타입으로 결정):
   - A안 `UserNotificationListener` (WinRT): 패키지 ID가 필요해 Unity에서 직접 호출이 어렵다 → 별도 .NET 헬퍼 프로세스 + IPC.
   - B안 `wpndatabase.db` (SQLite) 읽기 전용: ID 불필요, 비공식 포맷.
-- P/Invoke 호출부는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR`로 감싸고, 에디터에서는 Null 구현이 선택되도록 팩토리에서 분기한다.
+- P/Invoke 호출부는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR`로 감싸고, 에디터에서는 아무것도 하지 않는 구현이 선택되도록 팩토리에서 분기한다.
 
 ### Character
 - 그림은 CocoaLib `SpriteSheetAnimator`(스프라이트 시트 애니메이션)로 그린다.
@@ -74,19 +74,23 @@ Tests.EditMode ──► Core
 - 잠자기: 한동안 입력이 없으면 `doze_start`(하품하고 무릎 꿇고 앉아 고양이 식빵 자세 2800ms, 한 번) 뒤 `doze`(식빵 자세로 자기 2400ms 반복, Zzz 오버레이)로 넘긴다. 깨어날 때는 `doze_end`(잠들기를 거꾸로, 조금 빠르게 재생해 일어난 뒤 서서 기지개, 5250ms, 한 번)를 재생하고 Idle 로 돌아간다.
 - 클릭 반응: 클릭한 부위(머리, 가슴, 꼬리)마다 다른 반응을 한 번 재생하고 Idle 로 돌아간다. 머리는 `touch_head`(수줍지만 티 안 내는 표정, 볼 터치 오버레이), 가슴은 `touch_body`(움찔해서 팔로 가리고 경계, 느낌표와 볼 터치 오버레이), 꼬리는 `touch_tail`(살짝 싫어하며 꼬리를 손으로 잡아 감춤, 흘기는 동안 작은 골뱅이 오버레이). 부위 판정 방법은 아직 정하지 않았다. 툴이 시트 슬라이스를 기준점(점)으로만 가져와 사각형 영역이 남지 않으므로, 슬라이스만으로는 영역을 담을 수 없다.
 - `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
-- `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다.
-- `CharacterPointer`: 캐릭터 위 마우스 입력(Input System). 지금은 우클릭, 이어서 클릭 반응·드래그를 붙인다. 판정은 `SpriteRenderer.bounds`.
+- `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다. `PlayClipThen(애니메이션, 다음 동작)` 은 시트의 애니메이션을 한 번 재생하고 끝나면 다음 동작으로 넘어간다(시작·끝 연출용, 애니메이션이 없으면 바로 다음 동작).
+- `CharacterPointer`: 캐릭터 위 우클릭(Input System). CocoaLib 에 오른쪽 버튼 처리가 없어 여기서 다룬다. 판정은 `SpriteRenderer.bounds`.
+- 왼쪽 클릭과 끌기는 CocoaLib `DesktopDragHandle` 이 운영체제에서 직접 읽는다. 4px(배율 반영) 넘게 움직이면 끌기, 그 전에 놓으면 `Clicked`.
 - 동작 전환 규칙(상태 머신)은 POCO로 분리할 예정. 프레임 구동은 얇은 MonoBehaviour.
 
 ### UI
 - 캘린더(월/일 보기), 일정 편집, 알림 목록. 캐릭터와 같은 투명 창 하나 안에 표시한다.
 - 화면 스택은 CocoaLib `UIStack`을 쓴다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴. 첫 버전은 IMGUI, 캘린더 UI를 만들 때 `UIStack` 기반으로 바꾼다.
+- `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
 - `AppBootstrap` (씬 배치): 서비스 생성 → 의존성 주입 → 폴링·알람 타이머 시작.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`.
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `CharacterDesktopController`: `DesktopWindow.DragStarted` → `hang_start` 뒤 Hang, `DragEnded` → `hang_end` 뒤 Idle, `DesktopDragHandle.Clicked` → Interact.
+- 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 아이콘 내장 메뉴로 항상 위, 클릭 통과, 불투명도, 위치 초기화, Windows 시작 시 실행, 종료를 제공한다.
 
 ## 3. 런타임 흐름
 
@@ -100,29 +104,29 @@ Tests.EditMode ──► Core
           → AlarmPlanner 재계산 → Scheduler 예약
           → 시각 도래 → EventBus: AlarmTriggered → Character: Alarm 반응
 
-[창]    매 프레임 커서 위치 검사 (캐릭터/UI 영역 안인가?)
-          → IDesktopOverlay.SetClickThrough(영역 밖)
+[창]    CocoaLib DesktopWindow: 커서가 움직이거나 0.15초마다(Overlay 는 최소 0.05초 간격) 히트 테스터에 묻는다
+          → PixelAlphaHitTester(캐릭터 불투명 픽셀) 또는 ContextMenuHitTester(메뉴 열림) 중 하나라도 Hit 이면 클릭을 받고, 아니면 클릭 통과
+[입력]  캐릭터 누름 → DesktopDragHandle: 문턱 넘으면 끌기(DragStarted → hang_start → Hang, DragEnded → hang_end → Idle), 아니면 Clicked → Interact
+        캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView
 ```
 
-## 4. 투명 오버레이 체크리스트
+## 4. 투명 창 설정 (CocoaLib Desktop)
 
-- Camera: Clear Flags = Solid Color, 배경 (0, 0, 0, 0).
-- URP: HDR 끄기, 후처리 끄기 (알파 보존).
-- Player Settings: Use DXGI flip model swapchain 끄기, Run In Background 켜기, Fullscreen Mode = Windowed, Force Single Instance 켜기.
-- 카메라 배경·HDR은 `OverlayBootstrap`이 시작 시 강제로 맞춘다.
-- 종료: 캐릭터 우클릭 메뉴에서 제공한다. 그 전까지는 작업 표시줄에서 닫는다. 작업 표시줄·Alt+Tab 숨김(`WS_EX_TOOLWINDOW`)은 우클릭 메뉴가 생긴 뒤 적용한다.
-- 창 스타일: `WS_POPUP` + `WS_EX_LAYERED` (클릭 통과 시 `WS_EX_TRANSPARENT` 추가), `HWND_TOPMOST`.
+- 씬 구성: `GameObject > Cocoa > Lib > Desktop Pet Setup` 으로 `DesktopWindow` 를 만들고 카메라를 투명 배경(Solid Color, 알파 0)·직교·HDR 끔으로 맞춘다. `DesktopWindow` 기본 설정의 모드는 `Overlay`, `Overlay Drag Target` 은 캐릭터.
+- 프로젝트 설정: `Cocoa > Lib > Desktop > 프로젝트 설정 점검` 의 `필수 항목 고치기`. DXGI flip model 끔, Windowed, Run In Background, Graphics API D3D11 우선, 카메라 알파 0, URP HDR 끔을 점검한다(그래픽 API 변경은 확인 후 따로 고침).
+- 에디터: 게임 뷰를 창으로 보는 모의 모드. 초록 테두리 = 클릭 받음, 회색 = 통과. 인스펙터에서 트레이 메뉴를 눌러 볼 수 있다.
+- 종료: 트레이 메뉴 `종료` 또는 캐릭터 우클릭 메뉴 `종료`. 작업 표시줄 숨김은 트레이 아이콘이 있을 때만 적용된다.
 
 ## 5. 작업 순서 (출퇴근 1회 단위)
 
 1. 구조 골격: asmdef, Core 계약, 이 문서 ✅
 2. Core: `NotificationInbox`, `NotificationAppResolver` + EditMode 테스트 ✅
 3. Core: `AlarmPlanner` + EditMode 테스트 ✅
-4. Platform: `WindowsDesktopOverlay` 투명·최상위 — 코드 완료, 빌드 검증 대기
-5. Platform: 클릭 통과 토글
+4. 창: 투명·최상위 — CocoaLib `DesktopWindow` 로 교체, 빌드 검증 대기
+5. 창: 클릭 통과 — CocoaLib `PixelAlphaHitTester` + `ContextMenuHitTester`, 빌드 검증 대기
 6. Character: 스프라이트 표시 + Idle/Drag
    - 6-1. 동작 연결(`CharacterAnimator`) + 우클릭 메뉴(애니메이션 목록, 종료) — 코드 완료, 씬 구성·검증 대기
-   - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`)
+   - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` 코드 완료, 씬 구성·검증 대기. 부위별 클릭 반응은 판정 방법을 정한 뒤
 7. Data: `JsonScheduleRepository`
 8. App: `AppBootstrap` 조립
 9. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)

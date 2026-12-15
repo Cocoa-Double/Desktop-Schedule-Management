@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Character;
 using DesktopSchedule.Core.Interaction;
@@ -12,6 +13,8 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// Character 와 UI 는 서로 모르므로 App 이 둘을 잇습니다. 메뉴 항목을 늘릴 때는 BuildItems 에 추가합니다.
+    /// 메뉴가 열린 동안 창이 클릭을 받게 하려면 ContextMenuView 와 같은 오브젝트에 ContextMenuHitTester 를 붙입니다.
+    /// 종료는 트레이 메뉴(DesktopWindow 내장 항목)에도 있습니다.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class CharacterMenuPresenter : MonoBehaviour
@@ -72,6 +75,13 @@ namespace DesktopSchedule.App
 
         private void OnCharacterRightClicked(Vector2 screenPosition)
         {
+            //== 끄는 중에는 열지 않는다. 끌기가 끝나면 놓는 자리에서 메뉴가 갑자기 뜨는 것을 막는다
+            DesktopWindow window = DesktopWindow.Current;
+            if (window != null && window.IsDragging)
+            {
+                return;
+            }
+
             BuildItems();
             _menuView.Open(_items, screenPosition);
         }
@@ -98,10 +108,17 @@ namespace DesktopSchedule.App
             _items.Add(new ContextMenuItem(QuitLabel, QuitApplication));
         }
 
-        //== 에디터에서는 Application.Quit 가 아무것도 하지 않는다
+        //== DesktopWindow 가 있으면 설정·위치를 저장하고 끈다(에디터에서는 플레이 모드를 끝냄)
         private static void QuitApplication()
         {
             Log.Info("[CharacterMenu] 우클릭 메뉴에서 종료.");
+            DesktopWindow window = DesktopWindow.Current;
+            if (window != null)
+            {
+                window.Quit();
+                return;
+            }
+
             Application.Quit();
         }
 
