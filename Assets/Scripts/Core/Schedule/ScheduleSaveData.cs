@@ -17,8 +17,8 @@ namespace DesktopSchedule.Core.Schedule
         //== 시작 시각 순
         public List<ScheduleEntry> Entries = new List<ScheduleEntry>();
 
-        //== 구글에 올린 뒤 로컬에서 지운 일정의 구글 일정 ID. 구글 연동 때 처리할지 정하기 전까지 기록만 남긴다
-        public List<string> RemovedGoogleEventIds = new List<string>();
+        //== 구글에 올린 뒤 로컬에서 지운 일정의 구글 일정 ID. 다음 구글 연동 때 구글에서도 지우고 목록에서 뺀다
+        public List<string> PendingGoogleDeleteIds = new List<string>();
 
         #endregion
     }

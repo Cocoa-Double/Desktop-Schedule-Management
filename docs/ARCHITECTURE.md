@@ -47,7 +47,7 @@ Tests.EditMode ──► Core
 | Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
-| Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림 기록)과 저장 형식 |
+| Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림·삭제 대기 기록)과 저장 형식 |
 | Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
@@ -61,7 +61,7 @@ Tests.EditMode ──► Core
 ### 구글 캘린더 (예정)
 - 사용자가 연동 메뉴를 눌렀을 때만 로컬 일정을 구글 캘린더에 올린다(한쪽 방향). 구글에서 받아 오지는 않는다.
 - 대상은 `ScheduleEntry.NeedsGooglePush`(올린 적 없음 → 추가, 올린 뒤 고침 → 수정). 올린 뒤 `MarkGooglePushed` 로 구글 일정 ID 와 기준 수정 시각을 남긴다.
-- 로컬에서 지운 일정의 구글 일정 ID 는 `RemovedGoogleEventIds` 에 남겨 둔다. 구글에서도 지울지는 연동 작업 때 정한다.
+- 구글에 올린 일정을 로컬에서 지우면 구글 일정 ID 가 `PendingGoogleDeleteIds` 에 쌓이고, 다음 연동 때 구글에서도 지운 뒤 `MarkGoogleDeleted` 로 뺀다. 구글에 이미 없으면(404·410) 지운 것으로 본다.
 - 로그인은 데스크톱 OAuth(브라우저 + 로컬 포트). 앱이 테스트 상태면 승인이 7일마다 만료되므로, 만료되면 연동 메뉴를 누를 때 다시 로그인한다.
 
 ### Platform.Windows
@@ -110,7 +110,7 @@ Tests.EditMode ──► Core
           → Character: Notify 반응 / UI: 목록 갱신
 
 [일정]  UI 편집 → IScheduleRepository.Upsert → 즉시 파일 저장 → Changed → AlarmPlanner.Rebuild·화면 갱신
-        우클릭 메뉴 '구글 연동' → NeedsGooglePush 인 일정을 구글 캘린더에 추가·수정 → MarkGooglePushed
+        우클릭 메뉴 '구글 연동' → NeedsGooglePush 인 일정을 구글 캘린더에 추가·수정 → MarkGooglePushed, PendingGoogleDeleteIds 를 구글에서 삭제 → MarkGoogleDeleted
           → AlarmPlanner 재계산 → Scheduler 예약
           → 시각 도래 → EventBus: AlarmTriggered → Character: Alarm 반응
 
@@ -139,7 +139,7 @@ Tests.EditMode ──► Core
    - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` + 부위별 반응(`CharacterBodyRegions`) 코드 완료, 씬 구성·검증 대기
 7. Data: `JsonScheduleRepository` — 코드 완료(`ScheduleBook` EditMode 테스트 포함), 검증 대기
 8. App: `AppBootstrap` 조립
-9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정)
+9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정·삭제)
 10. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 11. UI: 캘린더 골격
 

@@ -11,6 +11,7 @@ namespace DesktopSchedule.Core.Schedule
     /// 저장은 하지 않는다. 파일 저장소(JsonScheduleRepository)가 이 클래스를 감싸 Changed 때마다 SaveData 를 기록한다.
     /// Upsert 는 넘겨받은 일정의 복사본을 보관하므로, 호출한 쪽이 그 객체를 계속 고쳐도 목록은 바뀌지 않는다.
     /// 넘겨받은 객체에도 발급된 Id 와 수정 시각을 적어 준다.
+    /// 구글에 올린 일정을 지우면 구글 일정 ID 를 PendingGoogleDeleteIds 에 남겨, 다음 연동 때 구글에서도 지우게 한다.
     /// </remarks>
     public sealed class ScheduleBook : IScheduleRepository
     {
@@ -35,10 +36,10 @@ namespace DesktopSchedule.Core.Schedule
             get { return _data; }
         }
 
-        /// <summary>구글에 올린 뒤 로컬에서 지운 일정의 구글 일정 ID.</summary>
-        public IReadOnlyList<string> RemovedGoogleEventIds
+        /// <summary>다음 구글 연동 때 구글에서 지울 일정 ID. 구글에 올린 뒤 로컬에서 지운 일정이 쌓인다.</summary>
+        public IReadOnlyList<string> PendingGoogleDeleteIds
         {
-            get { return _data.RemovedGoogleEventIds; }
+            get { return _data.PendingGoogleDeleteIds; }
         }
 
         #endregion
@@ -66,9 +67,9 @@ namespace DesktopSchedule.Core.Schedule
                 _data.Entries = new List<ScheduleEntry>();
             }
 
-            if (_data.RemovedGoogleEventIds == null)
+            if (_data.PendingGoogleDeleteIds == null)
             {
-                _data.RemovedGoogleEventIds = new List<string>();
+                _data.PendingGoogleDeleteIds = new List<string>();
             }
 
             _data.Entries.RemoveAll(entry => entry == null);
@@ -165,9 +166,11 @@ namespace DesktopSchedule.Core.Schedule
 
             ScheduleEntry removed = _data.Entries[index];
             _data.Entries.RemoveAt(index);
-            if (removed.HasGoogleEvent && _data.RemovedGoogleEventIds.Contains(removed.GoogleEventId) == false)
+
+            //== 구글에 올라가 있던 일정은 다음 연동 때 구글에서도 지운다
+            if (removed.HasGoogleEvent && _data.PendingGoogleDeleteIds.Contains(removed.GoogleEventId) == false)
             {
-                _data.RemovedGoogleEventIds.Add(removed.GoogleEventId);
+                _data.PendingGoogleDeleteIds.Add(removed.GoogleEventId);
             }
 
             Changed?.Invoke();
@@ -189,10 +192,10 @@ namespace DesktopSchedule.Core.Schedule
             return true;
         }
 
-        /// <summary>지운 일정의 구글 일정 ID 기록을 뺀다. 구글에서 지웠거나 남기기로 했을 때 쓴다.</summary>
-        public bool ForgetRemovedGoogleEvent(string googleEventId)
+        /// <summary>구글에서 지웠다고 기록한다(이미 구글에 없던 경우 포함). 지울 목록에서 뺀다.</summary>
+        public bool MarkGoogleDeleted(string googleEventId)
         {
-            if (_data.RemovedGoogleEventIds.Remove(googleEventId) == false)
+            if (_data.PendingGoogleDeleteIds.Remove(googleEventId) == false)
             {
                 return false;
             }

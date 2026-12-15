@@ -140,7 +140,7 @@ namespace DesktopSchedule.Tests.Schedule
         }
 
         [Test]
-        public void Remove_PushedEntry_RecordsGoogleEventId()
+        public void Remove_PushedEntry_QueuesGoogleDelete()
         {
             ScheduleBook book = CreateBook(out _);
             long pushed = book.Upsert(Create(0));
@@ -151,9 +151,10 @@ namespace DesktopSchedule.Tests.Schedule
             Assert.IsTrue(book.Remove(local));
             Assert.IsFalse(book.Remove(local));
 
-            CollectionAssert.AreEqual(new[] { "g1" }, book.RemovedGoogleEventIds);
-            Assert.IsTrue(book.ForgetRemovedGoogleEvent("g1"));
-            Assert.AreEqual(0, book.RemovedGoogleEventIds.Count);
+            CollectionAssert.AreEqual(new[] { "g1" }, book.PendingGoogleDeleteIds);
+            Assert.IsTrue(book.MarkGoogleDeleted("g1"));
+            Assert.IsFalse(book.MarkGoogleDeleted("g1"));
+            Assert.AreEqual(0, book.PendingGoogleDeleteIds.Count);
         }
 
         #endregion
