@@ -17,8 +17,8 @@
   - `doze_start`: 잠들기 2800ms, 한 번. 하품 → 천천히 무릎 꿇고 앉음 → 앞으로 숙여 고양이 식빵 자세. 끝나면 `doze` 로 넘긴다
   - `doze`: 식빵 자세로 자기 2400ms 반복. 숨 쉬는 정도로만 움직이고, 머리 위에 z 가 하나씩 늘어 0~1800ms 에 Zzz, 나머지는 비움
   - `doze_end`: 깨어나기 5250ms, 한 번. 잠들기 프레임을 거꾸로 이어 식빵 자세에서 서서 하품까지 일어나고(2100ms, 잠들기보다 빠르게), 이어서 서서 기지개(`stretch_body`, 3150ms). 끝 자세가 기본 자세라 Idle 로 이어진다
-  - `notify`: 메시지 1차 안내 2050ms, 한 번. 귀 쫑긋 → 쳐다봄 → 작은 흰 종이를 얼굴 앞에 들어 보임 → 내림. 효과 없음
-  - `notify_poke`: 메시지 2차 재촉 3000ms, 한 번. 오른손을 가슴 섶에 넣어 종이를 꺼내 보는 사람 쪽으로 콕콕 내밂. 1050·1350·1650·1950ms 에 종이 왼쪽 짧은 선(150ms), 2100~2700ms 에 종이 위 "…" 이 하나씩 늘어남. 효과음은 내미는 박자(1050, 1350, 1650, 1950ms)에 맞추면 된다
+  - `notify`: 메시지 1차 안내 2750ms, 한 번. 귀 쫑긋 → 오른손으로 가슴 섶에서 작은 흰 종이를 꺼내 얼굴 앞에 들어 보임(눈은 뜬 채 윗눈꺼풀이 내려온 질린 지토메) → 다시 넣음. 효과 없음
+  - `notify_poke`: 메시지 2차 재촉 3000ms, 한 번. 오른손을 가슴 섶에 넣어 종이를 꺼내 1차와 같은 질린 지토메로 보는 사람 쪽에 콕콕 내밂. 900·1500·1950ms 에 종이 왼쪽 짧은 선(150ms). 효과음은 내미는 박자(900, 1500, 1950ms)에 맞추면 된다
 
 ## 폴더
 
@@ -34,8 +34,8 @@
 | `PixelLab/TouchTail_south-west.gif` | PixelLab 꼬리 클릭 반응 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 1~3 꼬리를 피함, 4~9 꼬리를 잡아 앞으로, 10~15 쥐고 흘김, 16~20 놓아주고 원래대로 |
 | `PixelLab/Doze_south-west.gif` | PixelLab 잠자기 원본 (92x92, 21프레임, 200ms). 고양이 식빵 자세. 0 기본 자세, 1~12 하품하고 무릎 꿇고 앉아 앞으로 숙여 식빵 자세, 13~20 식빵 자세로 자기 (20 다음 13 으로 이어 반복) |
 | `PixelLab/Stretch_south-west.gif` | PixelLab 서서 기지개 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 3~6 팔이 올라감, 7~12 깍지 끼고 눈 감고 버팀, 13~15 팔을 내림, 16~20 원래 자세 |
-| `PixelLab/Notify_south-west.gif` | PixelLab 메시지 1차 안내 원본 (92x92, 13프레임, 200ms). 0 기본 자세, 1~2 귀 쫑긋, 3~5 쳐다보며 손을 듦, 6~10 종이를 들어 보임, 11~12 내림 |
-| `PixelLab/NotifyPoke_south-west.gif` | PixelLab 메시지 2차 재촉 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 1~5 가슴 섶에서 종이를 꺼냄, 6~16 콕콕 내밂, 17~20 다시 넣음. 2번째 프레임에 손을 넣기 전인데 종이가 보이는 픽셀이 있어 빌드 때 지운다 |
+| `PixelLab/Notify_south-west.gif` | PixelLab 메시지 1차 안내 원본 (92x92, 17프레임, 200ms). 0 기본 자세, 1~2 귀 쫑긋, 3~6 오른손으로 가슴 섶에서 종이를 꺼냄, 7~13 질린 지토메로 종이를 들어 보임, 14~16 다시 넣음(14~15 짧게 눈 깜빡임) |
+| `PixelLab/NotifyPoke_south-west.gif` | PixelLab 메시지 2차 재촉 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 1~5 가슴 섶에서 종이를 꺼냄, 6~16 콕콕 내밂(7, 11, 14 에 가장 멀리 내밂), 17~20 다시 넣음. 원본 눈은 평소처럼 떠 있어, 빌드 때 7~16 의 눈을 1차 원본 10번째 프레임의 지토메 눈으로 덮는다 |
 | `PixelLab/WakeLowStretch_south-west.gif` | 쓰지 않는 보관본. 식빵 자세에서 시작하는 깨어나기를 뽑으려다 서 있는 자세에서 시작해 버린 결과. 6~10번째의 바닥에 손을 뻗는 고양이 기지개는 나중에 쓸 수 있다 |
 | `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
 | `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle` 결과 미리보기 |
@@ -101,7 +101,7 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `stretch_body` | JSON 태그 | X | 서서 기지개 (재료) |
 | `notify_body` | JSON 태그 | X | 메시지 1차 안내 몸 동작 (재료) |
 | `notify_poke_body` | JSON 태그 | X | 메시지 2차 재촉 몸 동작 (재료) |
-| `tick_a`, `tick_b`, `dots_1~3` | JSON 태그 | X | 재촉 효과 오버레이 (재료) |
+| `tick_a`, `tick_b` | JSON 태그 | X | 재촉 효과 오버레이 (재료) |
 | `notify` | `Neko_timeline` 굽기 | X | 메시지가 왔을 때 한 번. 끝나면 Idle |
 | `notify_poke` | `Neko_timeline` 굽기 | X | 확인하지 않으면 일정 간격으로 한 번씩. 끝나면 Idle |
 | `doze_end` | `Neko_timeline` 굽기 | X | 깨어날 때 한 번. 끝나면 Idle |
@@ -127,10 +127,9 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 | `scribble_in`, `scribble_a~d` | 골뱅이(짜증) 오버레이. 옅은 남회색 작은 소용돌이(8x7칸), 머리 위 왼쪽 (x 10~26, y 4~20). `a~d` 는 시계 방향 90도씩 돌린 모양이고 `b`, `d` 는 한 칸(2px) 아래. `scribble_in` 은 나타나고 사라질 때 쓰는 작은 모양. alignSocket 없음 |
 | `doze_start_body_00~11` | 잠들기 (원본 2~13번째 프레임). 길이: 하품 300ms, 앉고 숙이기 200ms, 자리 잡기 250~300ms (스크립트의 `DOZE_START_MS`, 합계 2800ms) |
 | `doze_body_00~07` | 식빵 자세로 자기 (원본 14~21번째 프레임, 300ms). 모든 프레임에 입이 있다. 프레임 크기 132x136 은 예전 옆으로 눕는 잠자기 때문에 넓힌 것으로, 그대로 둔다 |
-| `notify_body_00~11` | 메시지 1차 안내 (원본 2~13번째 프레임). 길이: 150ms, 종이를 들어 보이는 5장만 200ms (스크립트의 `NOTIFY_MS`, 합계 2050ms) |
-| `notify_poke_body_00~19` | 메시지 2차 재촉 (원본 2~21번째 프레임, 150ms, 합계 3000ms). 원본 3번째 프레임의 미리 보이는 종이 11픽셀은 다음 프레임 픽셀로 덮음 (`NOTIFY_POKE_ERASE`). `notify_poke_body_04`, `notify_poke_body_16` 은 종이를 들어 올리며 입을 가려 입이 안 보이는 게 맞다 |
+| `notify_body_00~15` | 메시지 1차 안내 (원본 2~17번째 프레임). 길이: 150ms, 종이를 들어 보이는 7장만 200ms (스크립트의 `NOTIFY_MS`, 합계 2750ms). `notify_body_05` 는 종이가 입을 가려 입이 안 보이는 게 맞다 |
+| `notify_poke_body_00~19` | 메시지 2차 재촉 (원본 2~21번째 프레임, 150ms, 합계 3000ms). 종이를 들고 있는 `notify_poke_body_06~15` 는 눈 영역(1차 원본 좌표 x 32~46, y 36~40)을 1차 원본 10번째 프레임의 질린 지토메 눈으로 덮고, 2차 얼굴이 1px 왼쪽이라 1px 옮겨 붙임 (`NOTIFY_POKE_EYES`). 원본에서 지울 픽셀이 생기면 `NOTIFY_POKE_ERASE` 에 적는다 |
 | `tick_a`, `tick_b` | 재촉 표시. 종이 바로 왼쪽의 짧은 선 세 줄(위로 비스듬, 가로, 아래로 비스듬), 골뱅이와 같은 옅은 남회색. b 는 a 보다 2px 오른쪽 아래라 번갈아 쓰면 들썩인다. alignSocket 없음 |
-| `dots_1~3` | 종이 바로 위의 "…" (점 1, 2, 3개). alignSocket 없음 |
 | `stretch_body_00~19` | 서서 기지개 (원본 2~21번째 프레임). 길이: 팔 올리기 150ms, 버티기 200ms, 내리기 150ms, 원래 자세 120ms (스크립트의 `STRETCH_MS`, 합계 3150ms) |
 | `zzz_1`, `zzz_2`, `zzz_3` | Zzz 오버레이. 골뱅이와 같은 옅은 남회색, 머리 오른쪽 위로 작은 z, 작은 z, 큰 z 가 비스듬히 올라간다(1, 2, 3개). alignSocket 없음 |
 | `blush_1`, `blush_2` | 볼 터치 오버레이 (연함, 조금 진함). 가까운 쪽 눈 아래와 먼 쪽 볼에 몇 점, 맨살 위에만. alignSocket = `eyes` |
@@ -164,8 +163,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 13. 타임라인 `doze_start`: 반복 끔, 2800ms, 레이어 body 에 `doze_start_body` (마지막 프레임 유지)
 14. 타임라인 `doze`: 반복 켬, 2400ms, 레이어 body 에 `doze_body` (반복), 레이어 zzz 에 `zzz_1` 0~500, `zzz_2` 500~1000, `zzz_3` 1000~1800 (alignSocket 없음)
 15. 타임라인 `doze_end`: 반복 끔, 5250ms, 레이어 body 에 프레임 블록 `doze_start_body_11` → `00` 12개를 0~2100 에 이어 붙이고(길이는 스크립트의 `DOZE_RISE_MS`: 220, 200, 180, 150×7, 220, 230), `stretch_body` 2100~5250 (마지막 프레임 유지). 일어나는 구간은 잠들기와 프레임을 공유해 시트 길이를 바꿀 수 없어서 블록 길이로 속도를 따로 준다
-16. 타임라인 `notify`: 반복 끔, 2050ms, 레이어 body 에 `notify_body` (마지막 프레임 유지)
-17. 타임라인 `notify_poke`: 반복 끔, 3000ms, 레이어 body 에 `notify_poke_body` (마지막 프레임 유지), 레이어 tick 에 `tick_a` 1050, `tick_b` 1350, `tick_a` 1650, `tick_b` 1950 (각 150ms), 레이어 dots 에 `dots_1` 2100~2250, `dots_2` 2250~2400, `dots_3` 2400~2700 (alignSocket 없음)
+16. 타임라인 `notify`: 반복 끔, 2750ms, 레이어 body 에 `notify_body` (마지막 프레임 유지)
+17. 타임라인 `notify_poke`: 반복 끔, 3000ms, 레이어 body 에 `notify_poke_body` (마지막 프레임 유지), 레이어 tick 에 `tick_a` 900, `tick_b` 1500, `tick_a` 1950 (각 150ms) (alignSocket 없음)
 18. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
