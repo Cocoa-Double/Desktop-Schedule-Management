@@ -76,6 +76,7 @@ Tests.EditMode ──► Core
 - `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
 - `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다. `PlayClipThen(애니메이션, 다음 동작)` 은 시트의 애니메이션을 한 번 재생하고 끝나면 다음 동작으로 넘어간다(시작·끝 연출용, 애니메이션이 없으면 바로 다음 동작).
 - `CharacterPointer`: 캐릭터 위 우클릭(Input System). CocoaLib 에 오른쪽 버튼 처리가 없어 여기서 다룬다. 판정은 `SpriteRenderer.bounds`.
+- `CharacterBodyRegions`: 화면 좌표 → 부위(`CharacterPart`: Head, Body, Tail). 프레임 픽셀 사각형(왼쪽 위 원점, idle·walk 기준)으로 판정하고 위에 있는 부위가 먼저. flipX 반영, 선택 시 씬 뷰에 사각형 표시.
 - 왼쪽 클릭과 끌기는 CocoaLib `DesktopDragHandle` 이 운영체제에서 직접 읽는다. 4px(배율 반영) 넘게 움직이면 끌기, 그 전에 놓으면 `Clicked`.
 - 동작 전환 규칙(상태 머신)은 POCO로 분리할 예정. 프레임 구동은 얇은 MonoBehaviour.
 
@@ -89,7 +90,7 @@ Tests.EditMode ──► Core
 - `AppBootstrap` (씬 배치): 서비스 생성 → 의존성 주입 → 폴링·알람 타이머 시작.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
-- `CharacterDesktopController`: `DesktopWindow.DragStarted` → `hang_start` 뒤 Hang, `DragEnded` → `hang_end` 뒤 Idle, `DesktopDragHandle.Clicked` → Interact.
+- `CharacterDesktopController`: `DesktopWindow.DragStarted` → `hang_start` 뒤 Hang, `DragEnded` → `hang_end` 뒤 Idle, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail` 한 번 뒤 Idle, 그 밖에는 Interact. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
 - 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 아이콘 내장 메뉴로 항상 위, 클릭 통과, 불투명도, 위치 초기화, Windows 시작 시 실행, 종료를 제공한다.
 
 ## 3. 런타임 흐름
@@ -106,7 +107,7 @@ Tests.EditMode ──► Core
 
 [창]    CocoaLib DesktopWindow: 커서가 움직이거나 0.15초마다(Overlay 는 최소 0.05초 간격) 히트 테스터에 묻는다
           → PixelAlphaHitTester(캐릭터 불투명 픽셀) 또는 ContextMenuHitTester(메뉴 열림) 중 하나라도 Hit 이면 클릭을 받고, 아니면 클릭 통과
-[입력]  캐릭터 누름 → DesktopDragHandle: 문턱 넘으면 끌기(DragStarted → hang_start → Hang, DragEnded → hang_end → Idle), 아니면 Clicked → Interact
+[입력]  캐릭터 누름 → DesktopDragHandle: 문턱 넘으면 끌기(DragStarted → hang_start → Hang, DragEnded → hang_end → Idle), 아니면 Clicked → 부위별 터치(머리·몸·꼬리) 또는 Interact
         캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView
 ```
 
@@ -126,7 +127,7 @@ Tests.EditMode ──► Core
 5. 창: 클릭 통과 — CocoaLib `PixelAlphaHitTester` + `ContextMenuHitTester`, 빌드 검증 대기
 6. Character: 스프라이트 표시 + Idle/Drag
    - 6-1. 동작 연결(`CharacterAnimator`) + 우클릭 메뉴(애니메이션 목록, 종료) — 코드 완료, 씬 구성·검증 대기
-   - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` 코드 완료, 씬 구성·검증 대기. 부위별 클릭 반응은 판정 방법을 정한 뒤
+   - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` + 부위별 반응(`CharacterBodyRegions`) 코드 완료, 씬 구성·검증 대기
 7. Data: `JsonScheduleRepository`
 8. App: `AppBootstrap` 조립
 9. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)

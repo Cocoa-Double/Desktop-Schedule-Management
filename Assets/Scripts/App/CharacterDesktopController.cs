@@ -18,7 +18,8 @@ namespace DesktopSchedule.App
     /// 연출 애니메이션이 시트에 없으면 바로 다음 동작을 재생합니다.
     /// </para>
     /// <para>
-    /// 클릭: Interact 동작을 재생합니다. 부위(머리, 가슴, 꼬리)별 반응은 판정 방법을 정한 뒤 여기서 나눕니다.
+    /// 클릭: 서 있는 자세(Idle, Walk)이고 CharacterBodyRegions 가 있으면 누른 부위의 터치 애니메이션(touch_head, touch_body, touch_tail)을 한 번 재생하고 Idle 로 돌아갑니다.
+    /// 다른 자세이거나 부위 밖, 애니메이션이 없는 경우에는 Interact 동작을 재생합니다. 커서 위치는 운영체제에서 읽어 창 포커스와 관계없습니다.
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(CharacterAnimator))]
@@ -36,8 +37,23 @@ namespace DesktopSchedule.App
         [SerializeField]
         private string _hangEndClip = "hang_end";
 
+        [Tooltip("머리를 눌렀을 때 재생할 애니메이션.")]
+        [SerializeField]
+        private string _touchHeadClip = "touch_head";
+
+        [Tooltip("몸(가슴)을 눌렀을 때 재생할 애니메이션.")]
+        [SerializeField]
+        private string _touchBodyClip = "touch_body";
+
+        [Tooltip("꼬리를 눌렀을 때 재생할 애니메이션.")]
+        [SerializeField]
+        private string _touchTailClip = "touch_tail";
+
         private CharacterAnimator _character;
         private DesktopDragHandle _dragHandle;
+
+        //== 없으면 부위 구분 없이 Interact
+        private CharacterBodyRegions _regions;
 
         //== 이벤트를 단 창. DesktopWindow 는 씬마다 하나라 처음 찾은 것을 끝까지 쓴다
         private DesktopWindow _window;
@@ -50,6 +66,7 @@ namespace DesktopSchedule.App
         {
             _character = GetComponent<CharacterAnimator>();
             _dragHandle = GetComponent<DesktopDragHandle>();
+            _regions = GetComponent<CharacterBodyRegions>();
         }
 
         private void OnEnable()
@@ -131,7 +148,52 @@ namespace DesktopSchedule.App
 
         private void OnClicked()
         {
+            string clip = GetTouchClip(GetClickedPart());
+            //== PlayClipThen 은 애니메이션이 없으면 Idle 로 넘어가므로 미리 확인해 Interact 로 대신한다
+            if (string.IsNullOrEmpty(clip) == false && _character.SpriteAnimator.HasAnimation(clip))
+            {
+                _character.PlayClipThen(clip, CharacterMotion.Idle);
+                return;
+            }
+
             _character.Play(CharacterMotion.Interact);
+        }
+
+        //== 부위 사각형은 서 있는 자세 기준이라 Idle, Walk 일 때만 판정한다
+        private CharacterPart GetClickedPart()
+        {
+            if (_regions == null)
+            {
+                return CharacterPart.None;
+            }
+
+            CharacterMotion motion = _character.CurrentMotion;
+            if (motion != CharacterMotion.Idle && motion != CharacterMotion.Walk)
+            {
+                return CharacterPart.None;
+            }
+
+            if (DesktopSpace.TryGetCursor(out Vector2Int cursor) == false)
+            {
+                return CharacterPart.None;
+            }
+
+            return _regions.GetPartAtScreen(DesktopSpace.DesktopToScreen(cursor));
+        }
+
+        private string GetTouchClip(CharacterPart part)
+        {
+            switch (part)
+            {
+                case CharacterPart.Head:
+                    return _touchHeadClip;
+                case CharacterPart.Body:
+                    return _touchBodyClip;
+                case CharacterPart.Tail:
+                    return _touchTailClip;
+                default:
+                    return null;
+            }
         }
 
         #endregion
