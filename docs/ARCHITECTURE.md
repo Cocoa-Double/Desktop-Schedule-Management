@@ -46,15 +46,23 @@ Tests.EditMode ──► Core
 |---|---|---|
 | Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
-| Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델, 저장소 계약 |
+| Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
+| Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림 기록)과 저장 형식 |
 | Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림 |
 
 ### Data
-- `JsonScheduleRepository : IScheduleRepository` — CocoaLib `SaveManager` + `FileSaveStorage`로 로컬 JSON 저장.
-- 추후 모바일 연동 시 Google Drive appDataFolder 동기화 구현을 같은 인터페이스 뒤에 추가한다.
+- `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
+- 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
+- 일정은 PC 로컬에만 저장한다. 모바일 연동(Drive 동기화 등)은 하지 않는다.
+
+### 구글 캘린더 (예정)
+- 사용자가 연동 메뉴를 눌렀을 때만 로컬 일정을 구글 캘린더에 올린다(한쪽 방향). 구글에서 받아 오지는 않는다.
+- 대상은 `ScheduleEntry.NeedsGooglePush`(올린 적 없음 → 추가, 올린 뒤 고침 → 수정). 올린 뒤 `MarkGooglePushed` 로 구글 일정 ID 와 기준 수정 시각을 남긴다.
+- 로컬에서 지운 일정의 구글 일정 ID 는 `RemovedGoogleEventIds` 에 남겨 둔다. 구글에서도 지울지는 연동 작업 때 정한다.
+- 로그인은 데스크톱 OAuth(브라우저 + 로컬 포트). 앱이 테스트 상태면 승인이 7일마다 만료되므로, 만료되면 연동 메뉴를 누를 때 다시 로그인한다.
 
 ### Platform.Windows
 - 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다. 이 어셈블리는 알림 수집 자리로 남겨 둔다.
@@ -101,7 +109,8 @@ Tests.EditMode ──► Core
           → EventBus: NotificationReceived
           → Character: Notify 반응 / UI: 목록 갱신
 
-[일정]  UI 편집 → IScheduleRepository.Upsert
+[일정]  UI 편집 → IScheduleRepository.Upsert → 즉시 파일 저장 → Changed → AlarmPlanner.Rebuild·화면 갱신
+        우클릭 메뉴 '구글 연동' → NeedsGooglePush 인 일정을 구글 캘린더에 추가·수정 → MarkGooglePushed
           → AlarmPlanner 재계산 → Scheduler 예약
           → 시각 도래 → EventBus: AlarmTriggered → Character: Alarm 반응
 
@@ -128,10 +137,11 @@ Tests.EditMode ──► Core
 6. Character: 스프라이트 표시 + Idle/Drag
    - 6-1. 동작 연결(`CharacterAnimator`) + 우클릭 메뉴(애니메이션 목록, 종료) — 코드 완료, 씬 구성·검증 대기
    - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` + 부위별 반응(`CharacterBodyRegions`) 코드 완료, 씬 구성·검증 대기
-7. Data: `JsonScheduleRepository`
+7. Data: `JsonScheduleRepository` — 코드 완료(`ScheduleBook` EditMode 테스트 포함), 검증 대기
 8. App: `AppBootstrap` 조립
-9. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
-10. UI: 캘린더 골격
+9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정)
+10. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
+11. UI: 캘린더 골격
 
 ## 6. 컨벤션
 

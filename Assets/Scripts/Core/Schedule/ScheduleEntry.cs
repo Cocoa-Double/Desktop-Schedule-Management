@@ -5,6 +5,10 @@ namespace DesktopSchedule.Core.Schedule
     /// <summary>
     /// 일정 하나. 저장 직렬화를 위해 필드는 public으로 둔다.
     /// </summary>
+    /// <remarks>
+    /// 저장소에서 받은 일정을 고쳤으면 반드시 IScheduleRepository.Upsert 로 다시 넣는다. 그래야 저장되고 수정 시각이 갱신된다.
+    /// 구글 캘린더에는 사용자가 연동 메뉴를 눌렀을 때만 올린다. 올린 적 없거나 올린 뒤 고친 일정이 대상이다(NeedsGooglePush).
+    /// </remarks>
     [Serializable]
     public sealed class ScheduleEntry
     {
@@ -25,6 +29,15 @@ namespace DesktopSchedule.Core.Schedule
 
         //== 시작 몇 분 전에 알람을 울릴지. 음수면 알람 없음
         public int AlarmMinutesBefore = -1;
+
+        //== 마지막으로 Upsert 된 시각. 저장소가 채운다
+        public long UpdatedTicks;
+
+        //== 구글 캘린더 일정 ID. 비어 있으면 아직 올리지 않음
+        public string GoogleEventId;
+
+        //== 구글에 올린 내용이 어느 수정 시각(UpdatedTicks) 기준인지. UpdatedTicks 와 같으면 최신 상태로 올라가 있음
+        public long GoogleSyncedTicks;
 
         #endregion
 
@@ -50,6 +63,28 @@ namespace DesktopSchedule.Core.Schedule
         public DateTime AlarmAt
         {
             get { return StartAt.AddMinutes(-AlarmMinutesBefore); }
+        }
+
+        /// <summary>구글 캘린더에 올린 적이 있는지.</summary>
+        public bool HasGoogleEvent
+        {
+            get { return string.IsNullOrEmpty(GoogleEventId) == false; }
+        }
+
+        /// <summary>구글 연동 때 올려야 하는지. 올린 적 없거나, 올린 뒤에 고쳤으면 true.</summary>
+        public bool NeedsGooglePush
+        {
+            get { return HasGoogleEvent == false || GoogleSyncedTicks != UpdatedTicks; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>필드를 모두 복사한 새 일정. 편집 화면에서 원본을 건드리지 않고 고칠 때 쓴다.</summary>
+        public ScheduleEntry Clone()
+        {
+            return (ScheduleEntry)MemberwiseClone();
         }
 
         #endregion
