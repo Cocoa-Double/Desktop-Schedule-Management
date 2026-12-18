@@ -32,6 +32,9 @@ namespace DesktopSchedule.Core.Schedule
         public int AlarmMinutesBefore = -1;
 
         //== 반복 규칙. None 이면 한 번
+        //== 알람 소리. 빈 글은 설정의 기본 소리, "none" 은 소리 없음, 그 밖에는 소리 Id(IAlarmSounds)
+        public string AlarmSound;
+
         public ScheduleRepeat Repeat;
 
         //== 반복 마지막 날(그날 포함, 0시). 0 이면 끝없이
@@ -65,6 +68,12 @@ namespace DesktopSchedule.Core.Schedule
         public bool HasAlarm
         {
             get { return AlarmMinutesBefore >= 0; }
+        }
+
+        /// <summary>AlarmSound 가 '소리 없음' 인지.</summary>
+        public bool IsAlarmSilent
+        {
+            get { return AlarmSound == AlarmSounds.None; }
         }
 
         public bool IsRepeating
