@@ -82,6 +82,7 @@ Tests.EditMode ──► Core
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 | Schedule | `IAlarmSounds`, `AlarmSounds` | 알람 소리 목록·이름·미리 듣기 계약(App 의 `AppAudio` 가 구현, 일정 편집이 씀). 특별한 값 Default("")·None("none"), 선택지 순환 |
 | Schedule | `UpcomingSchedule` | now 이후 정한 시간 안에 시작하는 가장 이른 시간 일정(종일 제외, 반복은 발생으로) — 임박 연출용 |
+| Schedule | `IcsCalendar` | iCalendar(.ics) 쓰기·읽기. 시간 일정은 UTC, 종일은 날짜(끝은 다음 날), 반복은 RRULE, 알람은 VALARM. 읽을 때 TZID·떠 있는 시각은 PC 시각으로, 앱에 없는 반복은 첫 발생만(Unsupported), 취소·예외 일정은 건너뜀 |
 | Schedule | `CalendarGrid` | 월간 달력 6주(42칸) 시작일(주 시작 요일 기준), 칸마다 걸친 일정 수(여러 날 일정은 걸친 날마다, 0시 정각 끝은 그날 제외) |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본). `Snooze` 로 N분 뒤 한 번 더(메모리에만, 일정이 지워지거나 알람이 꺼지면 버림, 일정당 하나) |
 
@@ -89,6 +90,7 @@ Tests.EditMode ──► Core
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - `JsonTodoRepository : ITodoRepository` — `TodoBook` 을 감싸 키 `todos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - 세 저장소 모두 `Export()`(깊은 복사)와 `Replace(data)`(통째로 바꾸고 바로 기록, 읽기 전용 해제)를 둔다. 일정 `Replace` 는 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정을 `PendingGoogleDeleteIds` 에 넣어, 다음 연동 때 구글에서도 지운다.
+- `ScheduleIcsService` — 모든 일정을 Exports 에 `schedules_*.ics`(UTF-8, BOM 없음)로 내보내고, 문서\Desktop Schedule\Imports 와 다운로드 폴더의 .ics 를 골라 가져온다. 제목·시작·종일이 같은 일정은 건너뛴다.
 - `MemoExportService` — 메모를 문서\Desktop Schedule\Exports 에 `memos_yyyyMMdd_HHmmss.md/.txt` 로 쓴다(UTF-8 BOM, Windows 줄바꿈).
 - `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남긴다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
@@ -169,7 +171,7 @@ Tests.EditMode ──► Core
 - `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 일정 임박 연출, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김). 첫 실행 안내: `HasSeenOnboarding` 이 false 면 시작할 때 5쪽(인사·언어 / 캐릭터 다루기 / 한 줄 입력·단축키 / 메시지 알림 / 시작 시 실행·자동 백업)을 열고, 끝내거나 건너뛰면 기록한다. 설정 > 일반의 '안내 다시 보기' 로 다시 연다.
 - `AlarmRinger`: 알람 소리. 일정의 `AlarmSound`(빈 글 = 설정의 기본 소리, "none" = 소리 없음)를 `AppAudio` 로 한 번, 또는 설정 '확인할 때까지 울리기' 면 15초마다 최대 3분 다시 울린다. 말풍선 클릭·"확인"·"N분 뒤" 로 멈춘다(`BubblePresenter`). 울리는 동안은 백그라운드 음소거를 푼다.
 - `ImminentController`: 15초마다 `UpcomingSchedule` 로 시작 N분 전(설정 `ImminentMinutes`, 기본 10, 0 이면 끔) 안의 시간 일정을 찾아, 들어올 때 한 번과 3분마다 캐릭터 `imminent`(시계 보며 안절부절)를 `CharacterDirector.PlayImminent` 로 재생한다. 말풍선은 없다(알람 몫). 쉬는 중 등으로 못 했으면 다음 확인 때 다시 시도.
-- `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기).
+- `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기). 같은 백업 탭의 캘린더 파일(.ics) 내보내기·가져오기·가져오기 폴더 열기도 맡는다(`ScheduleIcsService`).
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다. 알람 소리(`IAlarmSounds`): 코드로 만든 기본 소리 `AlarmTones`(차임·삐삐삐·부드러운 종)에 인스펙터의 Alarm Library(CocoaLib `SoundLibrary`)의 SoundDefinition 을 더한 목록. 기본 소리는 설정 `AlarmSound`.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
