@@ -18,6 +18,8 @@ namespace DesktopSchedule.UI.Dashboard
     {
         #region Constants
 
+        //== 줄 위에 커서를 이만큼 두면 전체 내용을 펼친다(지나가기만 할 때 깜빡이지 않게)
+        private const float HoverDelaySeconds = 0.35f;
 
         #endregion
 
@@ -29,6 +31,7 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
 
         private readonly List<NotificationItem> _items = new List<NotificationItem>();
+
         //== 필터 칸: 전체 + 알림이 있는 메신저 + 기타. 알림이 오갈 때마다 Layout 에서 다시 만든다
         private readonly List<NotificationApp?> _filterApps = new List<NotificationApp?>();
         private readonly List<NotificationApp> _presentApps = new List<NotificationApp>();
@@ -37,6 +40,15 @@ namespace DesktopSchedule.UI.Dashboard
         private NotificationApp? _filterApp;
         private bool _isDirty = true;
         private Vector2 _scroll;
+
+        //== 커서를 올려 둔 알림(전체 내용 펼치기)
+        private long _hoverId;
+        private float _hoverSince;
+        private GUIStyle _detailSource;
+        private GUIStyle _detailBox;
+        private GUIStyle _detailSmall;
+        private GUIStyle _detailTitle;
+        private GUIStyle _detailBody;
 
         //== 진단: 누르면 결과 글을 목록 위에 보인다. 저장하지 않는다
         private Func<string> _diagnose;
@@ -76,7 +88,8 @@ namespace DesktopSchedule.UI.Dashboard
             get { return _inbox.GetUnreadCount(); }
         }
 
-        public void Draw(UiStyles styles)
+        /// <param name="contentWidth">탭 안쪽 너비. 목록 줄을 이 너비에 맞춰 스크롤바에 가리지 않게 합니다.</param>
+        public void Draw(UiStyles styles, float contentWidth)
         {
             _deferred.RunOnLayout();
             if (_isDirty && Event.current.type == EventType.Layout)
@@ -132,7 +145,12 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
             GUILayout.Space(styles.Px(6f));
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            float listWidth = UiControls.ListWidth(contentWidth, styles);
+            bool isRepaint = Event.current.type == EventType.Repaint;
+            NotificationItem hovered = null;
+            Rect hoveredRect = default;
+            _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(listWidth));
             if (_items.Count == 0)
             {
                 GUILayout.Label(Texts.Get("notification.empty"), styles.MutedLabel);
@@ -151,16 +169,35 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.FlexibleSpace();
                 GUILayout.EndVertical();
                 GUILayout.Space(styles.Px(6f));
-                if (UiControls.LayoutButton(FormatRow(item), item.IsRead ? styles.Row : styles.SelectedRow, GUILayout.Height(rowHeight)))
+                string row = FormatRow(item);
+                GUIStyle rowStyle = item.IsRead ? styles.Row : styles.SelectedRow;
+                if (UiControls.LayoutButton(row, rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     long id = item.Id;
                     _deferred.Add(() => _inbox.MarkRead(id));
                 }
 
+                //== 한 줄에 다 안 보이는 알림만, 커서가 올라간 줄을 기억해 둔다(스크롤 밖에서 그 줄 아래에 펼침)
+                if (isRepaint)
+                {
+                    Rect rect = GUILayoutUtility.GetLastRect();
+                    if (rect.Contains(Event.current.mousePosition) && rowStyle.CalcSize(new GUIContent(row)).x > rect.width)
+                    {
+                        hovered = item;
+                        hoveredRect = GUIUtility.GUIToScreenRect(rect);
+                    }
+                }
+
                 GUILayout.EndHorizontal();
             }
 
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
+            if (isRepaint)
+            {
+                DrawHoverDetail(styles, hovered, hoveredRect, GUILayoutUtility.GetLastRect());
+            }
+
             GUILayout.Space(styles.Px(6f));
 
             GUILayout.BeginHorizontal();
@@ -280,6 +317,77 @@ namespace DesktopSchedule.UI.Dashboard
                     _inbox.MarkRead(_items[i].Id);
                 }
             }
+        }
+
+        //== 커서를 잠깐 올려 둔 알림의 전체 내용. 커서를 따라가지 않고 그 줄 바로 아래(공간이 없으면 위)에 고정해서 그린다
+        private void DrawHoverDetail(UiStyles styles, NotificationItem hovered, Rect hoveredScreenRect, Rect listRect)
+        {
+            float now = Time.realtimeSinceStartup;
+            if (hovered == null || listRect.Contains(Event.current.mousePosition) == false)
+            {
+                _hoverId = 0;
+                return;
+            }
+
+            if (hovered.Id != _hoverId)
+            {
+                _hoverId = hovered.Id;
+                _hoverSince = now;
+                return;
+            }
+
+            if (now - _hoverSince < HoverDelaySeconds)
+            {
+                return;
+            }
+
+            EnsureDetailStyles(styles);
+            Rect row = GUIUtility.ScreenToGUIRect(hoveredScreenRect);
+            float padding = styles.Px(10f);
+            float width = Mathf.Max(styles.Px(120f), row.width);
+            string header = $"{GetAppName(hovered.App)} · {Texts.FormatDate(hovered.ArrivedAt, "format.memo_time")}";
+            string title = string.IsNullOrEmpty(hovered.Title) ? "-" : hovered.Title;
+            string body = hovered.Body ?? string.Empty;
+            float textWidth = width - padding * 2f;
+            float headerHeight = _detailSmall.CalcHeight(new GUIContent(header), textWidth);
+            float titleHeight = _detailTitle.CalcHeight(new GUIContent(title), textWidth);
+            float bodyHeight = body.Length > 0 ? _detailBody.CalcHeight(new GUIContent(body), textWidth) : 0f;
+            float height = Mathf.Min(listRect.height, headerHeight + titleHeight + bodyHeight + padding * 2f + styles.Px(4f));
+
+            float y = row.yMax + styles.Px(2f);
+            if (y + height > listRect.yMax)
+            {
+                y = Mathf.Max(listRect.yMin, row.yMin - height - styles.Px(2f));
+            }
+
+            Rect box = new Rect(row.x, y, width, height);
+            _detailBox.Draw(box, false, false, false, false);
+            GUI.BeginClip(new Rect(box.x + padding, box.y + padding, textWidth, box.height - padding * 2f));
+            float cursor = 0f;
+            GUI.Label(new Rect(0f, cursor, textWidth, headerHeight), header, _detailSmall);
+            cursor += headerHeight;
+            GUI.Label(new Rect(0f, cursor, textWidth, titleHeight), title, _detailTitle);
+            cursor += titleHeight + styles.Px(4f);
+            if (bodyHeight > 0f)
+            {
+                GUI.Label(new Rect(0f, cursor, textWidth, bodyHeight), body, _detailBody);
+            }
+
+            GUI.EndClip();
+        }
+
+        private void EnsureDetailStyles(UiStyles styles)
+        {
+            if (_detailSource == styles.Label)
+            {
+                return;
+            }
+
+            _detailSource = styles.Label;
+            _detailBox = new GUIStyle(styles.Window);
+            _detailSmall = new GUIStyle(styles.SmallLabel) { wordWrap = true, margin = new RectOffset(), padding = new RectOffset() };
+            _detailTitle = new GUIStyle(styles.StrongLabel) { wordWrap = true, margin = new RectOffset(), padding = new RectOffset() };
+            _detailBody = new GUIStyle(styles.Label) { wordWrap = true, alignment = TextAnchor.UpperLeft, margin = new RectOffset(), padding = new RectOffset() };
         }
 
         private static string FormatRow(NotificationItem item)
