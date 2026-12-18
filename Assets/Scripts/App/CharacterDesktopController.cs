@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Character;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace DesktopSchedule.App
 {
@@ -20,7 +22,13 @@ namespace DesktopSchedule.App
     /// 클릭: 서 있는 자세(Idle, Walk)이고 CharacterBodyRegions 가 있으면 누른 부위의 터치 애니메이션(touch_head, touch_body, touch_tail)을 고릅니다.
     /// 부위 밖이거나 애니메이션이 없으면 Interact 동작을 재생합니다. 쉬는 중이거나 드래그 중이면 반응하지 않습니다. 커서 위치는 운영체제에서 읽어 창 포커스와 관계없습니다.
     /// </para>
+    /// <para>
+    /// UI 가림: 일정·메모 창, 설정 창, 말풍선 같은 UI 가 캐릭터 위에 떠 있으면 그 위의 누름은 UI 몫입니다.
+    /// DesktopDragHandle 은 캐릭터 경계만 보므로, 커서가 UI Root 의 히트 테스터 위에 있는 동안은 드래그 핸들과 우클릭(CharacterPointer)을 꺼서
+    /// 창을 끌 때 캐릭터가 같이 끌리거나 클릭 반응이 나오지 않게 합니다. 누른 채로 켜고 끄면 판정이 엉키므로 버튼이 떨어져 있을 때만 바꿉니다.
+    /// </para>
     /// </remarks>
+    [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(CharacterAnimator))]
     [RequireComponent(typeof(CharacterDirector))]
     [RequireComponent(typeof(DesktopDragHandle))]
@@ -40,6 +48,15 @@ namespace DesktopSchedule.App
         [Tooltip("꼬리를 눌렀을 때 재생할 애니메이션.")]
         [SerializeField]
         private string _touchTailClip = "touch_tail";
+
+        [Tooltip("UI 히트 테스터(일정 창, 설정 창, 말풍선 등)가 붙은 오브젝트. 그 위에서는 캐릭터를 끌거나 누를 수 없습니다. 비우면 가림 판정을 하지 않습니다.")]
+        [SerializeField]
+        private GameObject _uiRoot;
+
+        private readonly List<DesktopHitTesterBehaviour> _uiTesters = new List<DesktopHitTesterBehaviour>();
+
+        //== 같은 오브젝트에 없으면 null(우클릭 가림을 건너뜀)
+        private CharacterPointer _pointer;
 
         private CharacterAnimator _character;
         private CharacterDirector _director;
@@ -61,6 +78,39 @@ namespace DesktopSchedule.App
             _director = GetComponent<CharacterDirector>();
             _dragHandle = GetComponent<DesktopDragHandle>();
             _regions = GetComponent<CharacterBodyRegions>();
+            _pointer = GetComponent<CharacterPointer>();
+            if (_uiRoot != null)
+            {
+                _uiRoot.GetComponents(_uiTesters);
+            }
+        }
+
+        //== DesktopDragHandle.Update 보다 먼저 돌아야 같은 프레임의 누름을 막는다(DefaultExecutionOrder)
+        private void Update()
+        {
+            if (_uiTesters.Count == 0)
+            {
+                return;
+            }
+
+            Mouse mouse = Mouse.current;
+            bool isButtonDown = mouse != null && (mouse.leftButton.isPressed || mouse.rightButton.isPressed);
+            DesktopWindow window = DesktopWindow.Current;
+            if (isButtonDown || _dragHandle.IsPressed || (window != null && window.IsDragging))
+            {
+                return;
+            }
+
+            bool isBlocked = IsCursorOverUi();
+            if (_dragHandle.enabled == isBlocked)
+            {
+                _dragHandle.enabled = isBlocked == false;
+            }
+
+            if (_pointer != null && _pointer.enabled == isBlocked)
+            {
+                _pointer.enabled = isBlocked == false;
+            }
         }
 
         private void OnEnable()
@@ -87,6 +137,26 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Private Helpers
+
+        private bool IsCursorOverUi()
+        {
+            if (DesktopSpace.TryGetCursor(out Vector2Int cursor) == false)
+            {
+                return false;
+            }
+
+            Vector2 screenPoint = DesktopSpace.DesktopToScreen(cursor);
+            for (int i = 0; i < _uiTesters.Count; i++)
+            {
+                DesktopHitTesterBehaviour tester = _uiTesters[i];
+                if (tester != null && tester.IsActive && tester.HitTest(screenPoint) == DesktopHitResult.Hit)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         private bool TrySubscribeWindow()
         {

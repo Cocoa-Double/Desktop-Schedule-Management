@@ -973,6 +973,7 @@ MonoBehaviour:
   _touchHeadClip: touch_head
   _touchBodyClip: touch_body
   _touchTailClip: touch_tail
+  _uiRoot: {fileID: 121847122}
 --- !u!114 &1886963848
 MonoBehaviour:
   m_ObjectHideFlags: 0
