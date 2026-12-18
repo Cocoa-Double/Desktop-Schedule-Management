@@ -1064,6 +1064,22 @@ MonoBehaviour:
     m_Localized: Ok, te lo ricordo alle {0}.
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: Segnale evento imminente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: Il personaggio guarda l'ora agitato prima di un evento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: Da {0} min prima
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

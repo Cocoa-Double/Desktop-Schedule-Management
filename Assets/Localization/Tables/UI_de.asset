@@ -1061,6 +1061,22 @@ MonoBehaviour:
     m_Localized: Okay, ich erinnere dich um {0} nochmal.
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: Hinweis vor Terminen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: Die Figur wird vor einem Termin unruhig und schaut auf die Uhr.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: Ab {0} Min. vorher
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

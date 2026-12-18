@@ -1059,6 +1059,22 @@ MonoBehaviour:
     m_Localized: Oke, nanti kuingatkan lagi jam {0}.
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: Isyarat jadwal dekat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: Karakter gelisah melihat jam sebelum jadwal dimulai.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: Mati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: Mulai {0} mnt sebelum
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

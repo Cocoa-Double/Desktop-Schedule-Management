@@ -1059,6 +1059,22 @@ MonoBehaviour:
     m_Localized: Okay, I'll remind you at {0}.
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: Upcoming event cue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: The character fidgets and checks the time before a timed event.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: From {0} min before
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

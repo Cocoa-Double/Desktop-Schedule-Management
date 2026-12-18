@@ -1061,6 +1061,22 @@ MonoBehaviour:
     m_Localized: "T\xE1, te lembro de novo \xE0s {0}."
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: "Aviso de evento pr\xF3ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: A personagem fica inquieta olhando as horas antes de um evento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: A partir de {0} min antes
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

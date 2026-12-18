@@ -1060,6 +1060,22 @@ MonoBehaviour:
     m_Localized: Vale, te aviso otra vez a las {0}.
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Localized: "Aviso de evento pr\xF3ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Localized: El personaje mira la hora inquieto antes de un evento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Localized: Desde {0} min antes
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

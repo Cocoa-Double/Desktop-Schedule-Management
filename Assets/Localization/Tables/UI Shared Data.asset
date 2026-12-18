@@ -1051,6 +1051,22 @@ MonoBehaviour:
     m_Key: bubble.alarm.snoozed
     m_Metadata:
       m_Items: []
+  - m_Id: 28526659448832
+    m_Key: settings.imminent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003264
+    m_Key: settings.imminent.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003265
+    m_Key: settings.imminent.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 28526693003266
+    m_Key: settings.imminent.item
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
