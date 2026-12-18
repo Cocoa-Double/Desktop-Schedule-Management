@@ -57,7 +57,6 @@ namespace DesktopSchedule.Data
             get { return _loadStatus != SaveStatus.Success && _loadStatus != SaveStatus.NotFound; }
         }
 
-        /// <summary>다음 구글 연동 때 구글에서 지울 일정 ID.</summary>
         public IReadOnlyList<string> PendingGoogleDeleteIds
         {
             get { return _book.PendingGoogleDeleteIds; }
@@ -138,12 +137,11 @@ namespace DesktopSchedule.Data
             return RejectIfReadOnly() == false && _book.Remove(id);
         }
 
-        public bool MarkGooglePushed(long id, string googleEventId)
+        public bool MarkGooglePushed(long id, string googleEventId, long pushedUpdatedTicks)
         {
-            return RejectIfReadOnly() == false && _book.MarkGooglePushed(id, googleEventId);
+            return RejectIfReadOnly() == false && _book.MarkGooglePushed(id, googleEventId, pushedUpdatedTicks);
         }
 
-        /// <summary>구글에서 지웠다고 기록합니다(이미 구글에 없던 경우 포함). 지울 목록에서 뺍니다.</summary>
         public bool MarkGoogleDeleted(string googleEventId)
         {
             return RejectIfReadOnly() == false && _book.MarkGoogleDeleted(googleEventId);

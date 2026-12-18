@@ -36,7 +36,6 @@ namespace DesktopSchedule.Core.Schedule
             get { return _data; }
         }
 
-        /// <summary>다음 구글 연동 때 구글에서 지울 일정 ID. 구글에 올린 뒤 로컬에서 지운 일정이 쌓인다.</summary>
         public IReadOnlyList<string> PendingGoogleDeleteIds
         {
             get { return _data.PendingGoogleDeleteIds; }
@@ -177,7 +176,7 @@ namespace DesktopSchedule.Core.Schedule
             return true;
         }
 
-        public bool MarkGooglePushed(long id, string googleEventId)
+        public bool MarkGooglePushed(long id, string googleEventId, long pushedUpdatedTicks)
         {
             int index = IndexOf(id);
             if (index < 0 || string.IsNullOrEmpty(googleEventId))
@@ -187,12 +186,11 @@ namespace DesktopSchedule.Core.Schedule
 
             ScheduleEntry entry = _data.Entries[index];
             entry.GoogleEventId = googleEventId;
-            entry.GoogleSyncedTicks = entry.UpdatedTicks;
+            entry.GoogleSyncedTicks = pushedUpdatedTicks;
             Changed?.Invoke();
             return true;
         }
 
-        /// <summary>구글에서 지웠다고 기록한다(이미 구글에 없던 경우 포함). 지울 목록에서 뺀다.</summary>
         public bool MarkGoogleDeleted(string googleEventId)
         {
             if (_data.PendingGoogleDeleteIds.Remove(googleEventId) == false)

@@ -26,7 +26,13 @@ namespace DesktopSchedule.Core.Schedule
 
         bool Remove(long id);
 
-        //== 구글에 올린 결과를 기록. 수정 시각은 건드리지 않고 현재 수정 시각을 올린 기준으로 남긴다
-        bool MarkGooglePushed(long id, string googleEventId);
+        //== 다음 구글 연동 때 구글에서 지울 일정 ID. 구글에 올린 뒤 로컬에서 지운 일정이 쌓인다
+        IReadOnlyList<string> PendingGoogleDeleteIds { get; }
+
+        //== 구글에 올린 결과를 기록. pushedUpdatedTicks 는 올릴 때 읽은 수정 시각. 올리는 사이에 고쳤으면 다음 연동 때 다시 올린다
+        bool MarkGooglePushed(long id, string googleEventId, long pushedUpdatedTicks);
+
+        //== 구글에서 지웠다고 기록(이미 구글에 없던 경우 포함). 지울 목록에서 뺀다
+        bool MarkGoogleDeleted(string googleEventId);
     }
 }

@@ -125,7 +125,7 @@ namespace DesktopSchedule.Tests.Schedule
             book.TryGet(id, out ScheduleEntry stored);
             Assert.IsTrue(stored.NeedsGooglePush);
 
-            book.MarkGooglePushed(id, "g1");
+            book.MarkGooglePushed(id, "g1", stored.UpdatedTicks);
             book.TryGet(id, out stored);
             Assert.IsFalse(stored.NeedsGooglePush);
             Assert.AreEqual("g1", stored.GoogleEventId);
@@ -140,12 +140,34 @@ namespace DesktopSchedule.Tests.Schedule
         }
 
         [Test]
+        public void MarkGooglePushed_EditedWhilePushing_StillNeedsPush()
+        {
+            ScheduleBook book = CreateBook(out FakeClock clock);
+            long id = book.Upsert(Create(0));
+            book.TryGet(id, out ScheduleEntry stored);
+            long sentTicks = stored.UpdatedTicks;
+
+            //== 올리는 요청이 가는 사이에 사용자가 고친다
+            clock.Advance(TimeSpan.FromSeconds(5));
+            ScheduleEntry edit = stored.Clone();
+            edit.Title = "edited";
+            book.Upsert(edit);
+
+            book.MarkGooglePushed(id, "g1", sentTicks);
+            book.TryGet(id, out stored);
+
+            Assert.AreEqual("g1", stored.GoogleEventId);
+            Assert.IsTrue(stored.NeedsGooglePush);
+        }
+
+        [Test]
         public void Remove_PushedEntry_QueuesGoogleDelete()
         {
             ScheduleBook book = CreateBook(out _);
             long pushed = book.Upsert(Create(0));
             long local = book.Upsert(Create(30));
-            book.MarkGooglePushed(pushed, "g1");
+            book.TryGet(pushed, out ScheduleEntry pushedEntry);
+            book.MarkGooglePushed(pushed, "g1", pushedEntry.UpdatedTicks);
 
             Assert.IsTrue(book.Remove(pushed));
             Assert.IsTrue(book.Remove(local));
