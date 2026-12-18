@@ -69,6 +69,7 @@ Tests.EditMode ──► Core
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄), `SyncRead`(플랫폼에서 사라진 알림 = 읽음) |
 | Notification | `ToastPayload` | 토스트 XML 에서 제목(첫 text)·본문(나머지 text, attribution·actions 제외), FILETIME → 이 PC 시각 |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
+| Schedule | `UpcomingSchedule` | now 이후 정한 시간 안에 시작하는 가장 이른 시간 일정(종일 제외, 반복은 발생으로) — 임박 연출용 |
 | Schedule | `CalendarGrid` | 월간 달력 6주(42칸) 시작일(주 시작 요일 기준), 칸마다 걸친 일정 수(여러 날 일정은 걸친 날마다, 0시 정각 끝은 그날 제외) |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본). `Snooze` 로 N분 뒤 한 번 더(메모리에만, 일정이 지워지거나 알람이 꺼지면 버림, 일정당 하나) |
 
@@ -114,6 +115,7 @@ Tests.EditMode ──► Core
 - 걷기: 같은 타임라인의 `walk`(제자리걸음 `walk_base` 3바퀴 4800ms 반복, 1000ms·3700ms 에 깜빡임)를 Walk 동작에 연결한다. 그림은 왼쪽 방향이고 오른쪽은 flipX 로 뒤집는다.
 - 매달림: 드래그를 시작하면 `hang_start`(들려 올라가기 1000ms, 한 번)를 재생하고 이어서 `hang`(대롱대롱 3600ms 반복, 2500ms 에 깜빡임)으로 넘긴다. 내려놓으면 `hang_end`(`hang_start` 역재생 1000ms, 한 번) 뒤에 Idle 로 돌아간다. 커서는 프레임마다 있는 `grab` 기준점(목덜미)에 맞춘다.
 - 알림: 알람이 울리면 `alarm`(3270ms, 한 번)을 재생한다. 깜짝 놀라 꼬리털이 부풀고 좌우를 둘러본 뒤 안심하고 몸을 정돈하며, 놀라는 순간 느낌표가 잠깐 뜬다. 끝 자세가 서 있는 자세라 그대로 Idle 로 돌아간다.
+- 일정 임박: `imminent`(소매에서 회중시계를 꺼내 보고 귀 쫑긋·꼬리 탁탁 → 넣고 정색, 한 번). 아직 제작 전(인계 문서 `claude/neko-idle-actions-handoff.md`). 시트에 없으면 재생하지 않는다.
 - 메시지 알림: 슬랙·PC카카오톡에 안 읽은 메시지가 오면 `notify`(가슴 섶에서 작은 흰 종이를 꺼내 질린 표정으로 들어 보임 2750ms, 한 번)로 조용히 알리고, 일정 시간 확인하지 않으면 `notify_poke`(가슴 섶에서 종이를 꺼내 1차와 같은 질린 표정으로 콕콕 내밀며 재촉 3000ms, 한 번)를 일정 간격으로 재생한다. 재촉 효과음은 종이를 내미는 900·1500·1950ms 에 맞춘다. 기다리는 간격은 코드에서 정한다.
 - 잠자기: 한동안 입력이 없으면 `doze_start`(하품하고 무릎 꿇고 앉아 고양이 식빵 자세 2800ms, 한 번) 뒤 `doze`(식빵 자세로 자기 2400ms 반복, Zzz 오버레이)로 넘긴다. 깨어날 때는 `doze_end`(잠들기를 거꾸로, 조금 빠르게 재생해 일어난 뒤 서서 기지개, 5250ms, 한 번)를 재생하고 Idle 로 돌아간다.
 - 클릭 반응: 클릭한 부위(머리, 가슴, 꼬리)마다 다른 반응을 한 번 재생하고 Idle 로 돌아간다. 머리는 `touch_head`(수줍지만 티 안 내는 표정, 볼 터치 오버레이), 가슴은 `touch_body`(움찔해서 팔로 가리고 경계, 느낌표와 볼 터치 오버레이), 꼬리는 `touch_tail`(살짝 싫어하며 꼬리를 손으로 잡아 감춤, 흘기는 동안 작은 골뱅이 오버레이). 부위는 `CharacterBodyRegions` 의 프레임 픽셀 사각형으로 판정한다.
@@ -148,7 +150,8 @@ Tests.EditMode ──► Core
 - `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonTodoRepository`·`JsonMemoRepository`·`BackupService`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Todos`·`Memos`·`Backup` 으로 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
-- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 일정 임박 연출, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `ImminentController`: 15초마다 `UpcomingSchedule` 로 시작 N분 전(설정 `ImminentMinutes`, 기본 10, 0 이면 끔) 안의 시간 일정을 찾아, 들어올 때 한 번과 3분마다 캐릭터 `imminent`(시계 보며 안절부절)를 `CharacterDirector.PlayImminent` 로 재생한다. 말풍선은 없다(알람 몫). 쉬는 중 등으로 못 했으면 다음 확인 때 다시 시도.
 - `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기).
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
