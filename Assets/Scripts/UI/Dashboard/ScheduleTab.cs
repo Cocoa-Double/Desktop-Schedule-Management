@@ -60,6 +60,10 @@ namespace DesktopSchedule.UI.Dashboard
         private string _end = string.Empty;
         private bool _isAllDay;
         private int _alarmIndex;
+        private string _alarmSound = AlarmSounds.Default;
+
+        //== 알람 소리 목록·미리 듣기. 없으면 소리 줄을 숨긴다
+        private readonly IAlarmSounds _alarmSounds;
         private int _repeatIndex;
         private string _repeatUntil = string.Empty;
         private string _memo = string.Empty;
@@ -75,8 +79,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Initialization
 
-        public ScheduleTab(IScheduleRepository repository, IClock clock)
+        /// <param name="alarmSounds">알람 소리 고르기·미리 듣기. null 이면 소리 줄을 숨깁니다.</param>
+        public ScheduleTab(IScheduleRepository repository, IClock clock, IAlarmSounds alarmSounds = null)
         {
+            _alarmSounds = alarmSounds;
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _day = _clock.Now.Date;
@@ -295,6 +301,31 @@ namespace DesktopSchedule.UI.Dashboard
                 _alarmIndex = alarmIndex;
             }
 
+            //== 알람이 있을 때만: ◀ 소리 이름 ▶ 와 미리 듣기
+            if (_alarmSounds != null && AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)] >= 0)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(Texts.Get("schedule.field.alarm_sound"), styles.Label, GUILayout.ExpandWidth(false));
+                if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                {
+                    _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, -1));
+                }
+
+                GUILayout.Label(_alarmSounds.GetLabel(_alarmSound), styles.StrongLabel, GUILayout.ExpandWidth(true));
+                if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                {
+                    _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, 1));
+                }
+
+                if (_alarmSound != AlarmSounds.None && UiControls.LayoutButton(Texts.Get("schedule.alarm_sound.preview"), styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                {
+                    string sound = _alarmSound;
+                    _alarmSounds.Preview(sound);
+                }
+
+                GUILayout.EndHorizontal();
+            }
+
             GUILayout.Label(Texts.Get("schedule.field.repeat"), styles.Label);
             int repeatIndex = GUILayout.SelectionGrid(_repeatIndex, GetRepeatLabels(), 3, styles.Tab);
             if (repeatIndex != _repeatIndex)
@@ -457,6 +488,7 @@ namespace DesktopSchedule.UI.Dashboard
                 _end = DateTimeInput.FormatTime(start.AddHours(1) > _day.AddDays(1) ? _day.AddDays(1).AddMinutes(-1) : start.AddHours(1));
                 _isAllDay = false;
                 _alarmIndex = 3;
+                _alarmSound = AlarmSounds.Default;
                 _repeatIndex = 0;
                 _repeatUntil = string.Empty;
                 _memo = string.Empty;
@@ -469,6 +501,7 @@ namespace DesktopSchedule.UI.Dashboard
             _end = DateTimeInput.FormatTime(entry.EndAt);
             _isAllDay = entry.IsAllDay;
             _alarmIndex = Math.Max(0, Array.IndexOf(AlarmMinutes, entry.AlarmMinutesBefore));
+            _alarmSound = entry.AlarmSound ?? AlarmSounds.Default;
             _repeatIndex = Math.Max(0, Array.IndexOf(Repeats, entry.Repeat));
             _repeatUntil = entry.RepeatUntil.HasValue ? DateTimeInput.FormatDate(entry.RepeatUntil.Value) : string.Empty;
             _memo = entry.Memo ?? string.Empty;
@@ -533,6 +566,7 @@ namespace DesktopSchedule.UI.Dashboard
             entry.EndAt = endAt;
             entry.IsAllDay = _isAllDay;
             entry.AlarmMinutesBefore = AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)];
+            entry.AlarmSound = string.IsNullOrEmpty(_alarmSound) ? null : _alarmSound;
             entry.Memo = string.IsNullOrWhiteSpace(_memo) ? null : _memo;
             entry.Repeat = repeat;
             entry.RepeatUntil = repeatUntil;

@@ -53,6 +53,12 @@ namespace DesktopSchedule.App
         //== 일정 임박 연출을 시작 몇 분 전부터 할지. 0 이면 끔
         public int ImminentMinutes = 10;
 
+        //== 일정에서 '기본' 을 고른 알람의 소리 Id(AlarmTones 또는 SoundLibrary). "none" 이면 소리 없음
+        public string AlarmSound = "alarm.chime";
+
+        //== 켜면 알람을 확인할 때까지(최대 3분) 다시 울린다
+        public bool IsAlarmRepeat;
+
         //== 전역 단축키("Ctrl+Alt+Space" 형식, 빈 글이면 끔). HotkeyBinding.TryParse 로 읽는다
         public string QuickEntryHotkey = "Ctrl+Alt+Space";
 

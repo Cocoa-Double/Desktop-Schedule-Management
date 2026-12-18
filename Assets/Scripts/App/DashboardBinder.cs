@@ -32,6 +32,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private NotificationController _notifications;
 
+        [Tooltip("일정 편집의 알람 소리 고르기·미리 듣기. 비우면 소리 줄을 숨깁니다.")]
+        [SerializeField]
+        private AppAudio _audio;
+
         #endregion
 
         #region Properties
@@ -72,7 +76,8 @@ namespace DesktopSchedule.App
                 saveFocusSettings,
                 _notifications != null ? _notifications.Inbox : null,
                 _notifications != null ? new Func<bool>(() => _notifications.IsAvailable) : null,
-                _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null);
+                _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null,
+                _audio);
         }
 
         #endregion

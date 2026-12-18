@@ -4,6 +4,7 @@ using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Settings;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
@@ -16,7 +17,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
-    /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
+    /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거, 기본 알람 소리·미리 듣기, 확인할 때까지 울리기(소리) · UI 크기(화면) ·
     /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
@@ -67,6 +68,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private ImminentController _imminent;
 
+        [Tooltip("알람 반복 설정을 적용할 곳.")]
+        [SerializeField]
+        private AlarmRinger _ringer;
+
         [Tooltip("단축키 탭의 조합을 적용할 곳.")]
         [SerializeField]
         private HotkeyController _hotkeys;
@@ -86,6 +91,9 @@ namespace DesktopSchedule.App
         private readonly List<string> _uiScaleOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
         private readonly List<string> _imminentOptions = new List<string>();
+        private readonly List<string> _alarmSoundOptions = new List<string>();
+        private readonly List<string> _alarmSoundValues = new List<string>();
+        private int _alarmSoundOptionsVersion = -1;
         private int _optionsVersion = -1;
         private int _monitorSignature = -1;
 
@@ -204,7 +212,11 @@ namespace DesktopSchedule.App
             SettingsPage sound = new SettingsPage("settings.tab.sound")
                 .Header("settings.section.volume")
                 .Slider("settings.volume", "settings.volume.desc", 0f, 1f, () => _audio != null ? _audio.Volume : 1f, SetVolume, value => Texts.Format("settings.percent", Mathf.RoundToInt(value * 100f)), () => _audio != null)
-                .Toggle("settings.background_mute", "settings.background_mute.desc", () => _settings.IsBackgroundMuted, SetBackgroundMuted, () => _audio != null);
+                .Toggle("settings.background_mute", "settings.background_mute.desc", () => _settings.IsBackgroundMuted, SetBackgroundMuted, () => _audio != null)
+                .Header("settings.section.alarm")
+                .Choice("settings.alarm_sound", "settings.alarm_sound.desc", GetAlarmSoundOptions, GetAlarmSoundIndex, SetAlarmSound, () => _audio != null)
+                .Button("settings.alarm_preview", null, "settings.alarm_preview.button", () => _audio.Preview(_settings.AlarmSound), () => _audio != null)
+                .Toggle("settings.alarm_repeat", "settings.alarm_repeat.desc", () => _settings.IsAlarmRepeat, SetAlarmRepeat, () => _ringer != null);
 
             SettingsPage display = new SettingsPage("settings.tab.display")
                 .Header("settings.section.graphics")
@@ -403,6 +415,12 @@ namespace DesktopSchedule.App
             if (_audio != null)
             {
                 _audio.IsBackgroundMuted = _settings.IsBackgroundMuted;
+                _audio.DefaultAlarmSound = _settings.AlarmSound;
+            }
+
+            if (_ringer != null)
+            {
+                _ringer.IsRepeatUntilConfirmed = _settings.IsAlarmRepeat;
             }
 
             if (_imminent != null)
@@ -511,6 +529,74 @@ namespace DesktopSchedule.App
             if (_imminent != null)
             {
                 _imminent.LeadMinutes = _settings.ImminentMinutes;
+            }
+
+            Save();
+        }
+
+        //== 기본 알람 소리 선택지: 소리들 + 없음. 이름은 언어가 바뀌면 다시 만든다
+        private IReadOnlyList<string> GetAlarmSoundOptions()
+        {
+            if (_alarmSoundOptionsVersion == Texts.Version && _alarmSoundOptions.Count > 0)
+            {
+                return _alarmSoundOptions;
+            }
+
+            _alarmSoundOptionsVersion = Texts.Version;
+            _alarmSoundOptions.Clear();
+            _alarmSoundValues.Clear();
+            if (_audio == null)
+            {
+                return _alarmSoundOptions;
+            }
+
+            for (int i = 0; i < _audio.Ids.Count; i++)
+            {
+                _alarmSoundValues.Add(_audio.Ids[i]);
+            }
+
+            _alarmSoundValues.Add(AlarmSounds.None);
+            for (int i = 0; i < _alarmSoundValues.Count; i++)
+            {
+                _alarmSoundOptions.Add(_audio.GetLabel(_alarmSoundValues[i]));
+            }
+
+            return _alarmSoundOptions;
+        }
+
+        private int GetAlarmSoundIndex()
+        {
+            if (_alarmSoundValues.Count == 0)
+            {
+                GetAlarmSoundOptions();
+            }
+
+            return Mathf.Max(0, _alarmSoundValues.IndexOf(_settings.AlarmSound));
+        }
+
+        private void SetAlarmSound(int index)
+        {
+            if (index < 0 || index >= _alarmSoundValues.Count)
+            {
+                return;
+            }
+
+            _settings.AlarmSound = _alarmSoundValues[index];
+            if (_audio != null)
+            {
+                _audio.DefaultAlarmSound = _settings.AlarmSound;
+                _audio.Preview(_settings.AlarmSound);
+            }
+
+            Save();
+        }
+
+        private void SetAlarmRepeat(bool value)
+        {
+            _settings.IsAlarmRepeat = value;
+            if (_ringer != null)
+            {
+                _ringer.IsRepeatUntilConfirmed = value;
             }
 
             Save();

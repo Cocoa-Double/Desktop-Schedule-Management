@@ -160,8 +160,9 @@ namespace DesktopSchedule.UI.Dashboard
         /// <param name="notifications">모은 알림. null 이면 알림 탭을 비워 둡니다.</param>
         /// <param name="isNotificationAvailable">이 PC 에서 알림을 읽을 수 있는지.</param>
         /// <param name="isNotificationEnabled">설정에서 알림 수집을 켰는지.</param>
+        /// <param name="alarmSounds">일정 편집의 알람 소리 고르기. null 이면 소리 줄을 숨깁니다.</param>
         public void Bind(IScheduleRepository schedules, ITodoRepository todos, IMemoRepository memos, FocusTimer focusTimer, Action stopFocus, Action<FocusSettings> saveFocusSettings,
-            NotificationInbox notifications = null, Func<bool> isNotificationAvailable = null, Func<bool> isNotificationEnabled = null)
+            NotificationInbox notifications = null, Func<bool> isNotificationAvailable = null, Func<bool> isNotificationEnabled = null, IAlarmSounds alarmSounds = null)
         {
             _scheduleTab?.Dispose();
             _todoTab?.Dispose();
@@ -169,7 +170,7 @@ namespace DesktopSchedule.UI.Dashboard
             _searchTab?.Dispose();
             _notificationTab?.Dispose();
 
-            _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default) : null;
+            _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default, alarmSounds) : null;
             _todoTab = todos != null ? new TodoTab(todos, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
             _searchTab = new SearchTab(schedules, todos, memos, SystemClock.Default);
