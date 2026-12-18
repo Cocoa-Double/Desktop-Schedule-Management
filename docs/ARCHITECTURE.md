@@ -59,6 +59,7 @@ Tests.EditMode ──► Core
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
 | Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일. 반복 낱말(매일·평일·매주·매월/매달·매년/해마다, "매월 25일")이 있으면 반복 일정(날짜가 없으면 오늘부터 종일). "할일"·"할 일"·"todo" 로 시작하면 할 일 |
 | Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
+| Search | `GlobalSearch`, `SearchHit` | 일정·할 일·메모 한 번에 찾기. 낱말 모두 포함(대소문자 무시), 일정은 제목·메모(다가오는 순 → 지난 것 최근 순, 반복은 다음 발생 날), 할 일은 글, 메모는 MemoQuery 규칙. 종류마다 30개, 찾은 곳 둘레 한 줄 미리보기 |
 | Backup | `BackupData` | 백업 파일 형식(버전, 만든 시각, 일정·할 일·메모 저장 형식). 더 새 버전은 되돌리지 않는다 |
 | Focus | `FocusTimer`, `FocusSettings`, `FocusPhase`, `FocusText` | 뽀모도로 타이머(집중 → 짧은 휴식, n회마다 긴 휴식, 일시정지·건너뛰기·중지, 오늘 횟수), 설정, 표시 글 |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
@@ -133,8 +134,9 @@ Tests.EditMode ──► Core
 - 글꼴: 한국어 맑은 고딕, 일본어 Yu Gothic UI, 간체 Microsoft YaHei UI, 번체 Microsoft JhengHei UI, 태국어 Leelawadee UI, 그 밖 Segoe UI. 앞 글꼴에 없는 글자는 뒤 글꼴로 채운다(언어 목록처럼 여러 문자가 섞인 글).
 - 조합 입력(한글·일본어·중국어): IMGUI 입력 칸은 조합 중인 글자를 기존 입력 관리자에서 받으므로 Active Input Handling 을 **Both** 로 둔다(Input System 만이면 조합이 안 됨). `UiIme.Sync` 가 입력 칸에 커서가 있는 동안만 IME 를 켠다(`Input.imeCompositionMode`, `Keyboard.SetIMEEnabled`). IME 없이 치는 언어(영어·유럽어·러시아어·태국어 등)는 설정과 관계없이 입력된다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
-- `DashboardView`(+ `DashboardHitTester`): 일정·할 일·메모·집중·알림 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
+- `DashboardView`(+ `DashboardHitTester`): 일정·할 일·메모·집중·알림·찾기 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
   - `ScheduleTab`: '하루/달력' 전환. 달력(`ScheduleMonthView`)은 6주 칸에 날짜·일정 수, 주 시작 요일·요일 이름은 현재 언어 문화권, ◀ ▶ 는 한 달씩, 칸을 누르면 그날 목록으로. 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다.
+  - `SearchTab`: 검색 칸 하나, 결과를 종류별(일정·할 일·메모) 머리글과 함께. 누르면 `DashboardView` 가 그 탭으로 옮겨 연다(일정은 그 날 목록 + 고치기, 할 일은 위 칸으로 가져와 고치기, 메모는 골라 열기). 우클릭 메뉴 '찾기'.
   - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 칸(선택), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
@@ -156,7 +158,7 @@ Tests.EditMode ──► Core
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 찾기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
