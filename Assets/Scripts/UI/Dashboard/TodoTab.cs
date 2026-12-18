@@ -14,6 +14,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// <para>
     /// 기한 칸은 비워도 된다(일정 탭의 날짜 칸과 같은 규칙: 내일, 12/24, 금요일 등). 기한이 지난 할 일은 빨간 글로 표시한다.
     /// 글을 누르면 위 칸으로 가져와 고친다. 끝낸 할 일은 아래로 내려가고 '끝낸 n개 지우기' 로 한 번에 지운다.
+    /// '일정으로' 를 누르면 그 글과 기한(없으면 오늘)으로 새 일정 입력을 연다(ScheduleRequested → DashboardView). 할 일은 그대로 둔다.
     /// </para>
     /// <para>
     /// 한글 등 IME 로 글자를 조합하는 중의 Enter 는 조합을 끝내는 키이므로 추가로 보지 않는다.
@@ -49,6 +50,13 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _richRowSource;
         private GUIStyle _richRow;
         private GUIStyle _richSelectedRow;
+
+        #endregion
+
+        #region Events
+
+        /// <summary>'일정으로' 를 눌렀다. 새 일정 입력을 열도록 DashboardView 가 받습니다.</summary>
+        public event Action<TodoEntry> ScheduleRequested;
 
         #endregion
 
@@ -175,6 +183,12 @@ namespace DesktopSchedule.UI.Dashboard
                 if (UiControls.LayoutButton(FormatRow(entry, today), rowStyle, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
+                }
+
+                if (entry.IsDone == false && UiControls.LayoutButton(Texts.Get("todo.to_schedule"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(rowHeight)))
+                {
+                    TodoEntry captured = entry;
+                    _deferred.Add(() => ScheduleRequested?.Invoke(captured));
                 }
 
                 if (UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))

@@ -170,10 +170,18 @@ namespace DesktopSchedule.UI.Dashboard
             _searchTab?.Dispose();
             _notificationTab?.Dispose();
 
-            _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default, alarmSounds) : null;
+            _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default, alarmSounds, todos) : null;
             _todoTab = todos != null ? new TodoTab(todos, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
             _searchTab = new SearchTab(schedules, todos, memos, SystemClock.Default);
+
+            //== 할 일 ↔ 일정: 하루 목록의 할 일을 누르면 할 일 탭에서, 할 일의 '일정으로' 는 새 일정 입력으로
+            if (_scheduleTab != null && _todoTab != null)
+            {
+                _scheduleTab.TodoOpened += OpenTodoById;
+                _todoTab.ScheduleRequested += OpenScheduleFromTodo;
+            }
+
             _searchTab.Opened += OpenSearchHit;
             _focusTab = focusTimer != null ? new FocusTab(focusTimer, stopFocus, saveFocusSettings) : null;
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
@@ -260,6 +268,18 @@ namespace DesktopSchedule.UI.Dashboard
         #endregion
 
         #region Private Helpers
+
+        private void OpenTodoById(long id)
+        {
+            _todoTab.EditById(id);
+            Open(Tab.Todo);
+        }
+
+        private void OpenScheduleFromTodo(TodoEntry todo)
+        {
+            _scheduleTab.BeginNewFrom(todo.Text, todo.Due ?? SystemClock.Default.Now.Date);
+            Open(Tab.Schedule);
+        }
 
         //== 찾기 결과를 그 종류의 탭에서 연다. 찾기 탭 안에서 불리므로 탭 전환은 미룬다
         private void OpenSearchHit(SearchHit hit)

@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정 탭의 월간 달력. 6주 칸에 날짜와 그날 일정 수를 보여 주고, 칸을 누르면 그 날을 알린다.
+    /// 일정 탭의 월간 달력. 6주 칸에 날짜와 그날 일정 수(●), 기한인 안 끝낸 할 일 수(☐)를 보여 주고, 칸을 누르면 그 날을 알린다.
     /// </summary>
     /// <remarks>
     /// 주 시작 요일과 요일 이름은 현재 언어의 문화권(Texts.Culture)을 따른다.
@@ -22,6 +23,8 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly IScheduleRepository _repository;
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
         private readonly int[] _counts = new int[CalendarGrid.Days];
+        private readonly ITodoRepository _todos;
+        private readonly int[] _todoCounts = new int[CalendarGrid.Days];
         private readonly string[] _dayNames = new string[7];
 
         private DateTime _loadedGridStart;
@@ -41,8 +44,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Initialization
 
-        public ScheduleMonthView(IScheduleRepository repository)
+        /// <param name="todos">기한 있는 할 일 수도 칸에 보입니다. null 이면 일정만. 바뀜 알림은 ScheduleTab 이 MarkDirty 로 전합니다.</param>
+        public ScheduleMonthView(IScheduleRepository repository, ITodoRepository todos = null)
         {
+            _todos = todos;
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
@@ -69,6 +74,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 ScheduleRecurrence.Collect(_repository.GetAll(), gridStart, gridStart.AddDays(CalendarGrid.Days), _occurrences);
                 CalendarGrid.CountByDay(_occurrences, gridStart, CalendarGrid.Days, _counts);
+                TodoCalendar.CountDue(_todos?.GetAll(), gridStart, CalendarGrid.Days, _todoCounts);
                 _loadedGridStart = gridStart;
                 _isDirty = false;
             }
@@ -90,7 +96,7 @@ namespace DesktopSchedule.UI.Dashboard
                     int index = week * 7 + column;
                     DateTime day = _loadedGridStart.AddDays(index);
                     GUIStyle style = day == selected.Date ? _cellSelected : day == today.Date ? _cellToday : day.Month == month.Month ? _cell : _cellOther;
-                    string label = _counts[index] > 0 ? $"{day.Day}\n● {_counts[index]}" : day.Day.ToString(CultureInfo.InvariantCulture);
+                    string label = FormatCell(day, _counts[index], _todoCounts[index]);
                     if (UiControls.LayoutButton(label, style, GUILayout.ExpandWidth(true), GUILayout.Height(cellHeight)))
                     {
                         onPick?.Invoke(day);
@@ -104,6 +110,23 @@ namespace DesktopSchedule.UI.Dashboard
         #endregion
 
         #region Private Helpers
+
+        private static string FormatCell(DateTime day, int scheduleCount, int todoCount)
+        {
+            string text = day.Day.ToString(CultureInfo.InvariantCulture);
+            if (scheduleCount == 0 && todoCount == 0)
+            {
+                return text;
+            }
+
+            string marks = scheduleCount > 0 ? "● " + scheduleCount : string.Empty;
+            if (todoCount > 0)
+            {
+                marks += (marks.Length > 0 ? " " : string.Empty) + "☐ " + todoCount;
+            }
+
+            return text + "\n" + marks;
+        }
 
         private void RefreshDayNames()
         {

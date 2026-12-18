@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
@@ -43,6 +44,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         private DateTime _day;
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
+
+        //== 그날이 기한인 안 끝낸 할 일. 할 일 저장소가 없으면 늘 비어 있다
+        private readonly ITodoRepository _todos;
+        private readonly List<TodoEntry> _dueTodos = new List<TodoEntry>();
         private bool _isDirty = true;
         private Vector2 _listScroll;
         private long _confirmDeleteId;
@@ -77,16 +82,30 @@ namespace DesktopSchedule.UI.Dashboard
 
         #endregion
 
+        #region Events
+
+        /// <summary>하루 목록의 할 일을 눌렀다(Id). 할 일 탭에서 열도록 DashboardView 가 받습니다.</summary>
+        public event Action<long> TodoOpened;
+
+        #endregion
+
         #region Initialization
 
         /// <param name="alarmSounds">알람 소리 고르기·미리 듣기. null 이면 소리 줄을 숨깁니다.</param>
-        public ScheduleTab(IScheduleRepository repository, IClock clock, IAlarmSounds alarmSounds = null)
+        /// <param name="todos">기한 있는 할 일을 달력·하루 목록에 함께 보입니다. null 이면 일정만.</param>
+        public ScheduleTab(IScheduleRepository repository, IClock clock, IAlarmSounds alarmSounds = null, ITodoRepository todos = null)
         {
             _alarmSounds = alarmSounds;
+            _todos = todos;
+            if (_todos != null)
+            {
+                _todos.Changed += MarkDirty;
+            }
+
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _day = _clock.Now.Date;
-            _monthView = new ScheduleMonthView(repository);
+            _monthView = new ScheduleMonthView(repository, todos);
             _repository.Changed += MarkDirty;
         }
 
@@ -97,6 +116,24 @@ namespace DesktopSchedule.UI.Dashboard
         public void Dispose()
         {
             _repository.Changed -= MarkDirty;
+            if (_todos != null)
+            {
+                _todos.Changed -= MarkDirty;
+            }
+        }
+
+        /// <summary>제목과 날을 채운 새 일정 입력을 엽니다(할 일을 일정으로). 저장 전까지는 아무것도 만들지 않습니다.</summary>
+        public void BeginNewFrom(string title, DateTime day)
+        {
+            _deferred.Add(() =>
+            {
+                _day = day.Date;
+                _isDirty = true;
+                _isMonthView = false;
+                BeginEdit(null);
+                _title = title ?? string.Empty;
+                _isAllDay = true;
+            });
         }
 
         public void Draw(UiStyles styles)
@@ -107,6 +144,7 @@ namespace DesktopSchedule.UI.Dashboard
             if (_isDirty && Event.current.type == EventType.Layout)
             {
                 ScheduleRecurrence.Collect(_repository.GetAll(), _day, _day.AddDays(1), _occurrences);
+                TodoCalendar.CollectDue(_todos?.GetAll(), _day, _dueTodos);
                 _isDirty = false;
             }
 
@@ -223,7 +261,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void DrawList(UiStyles styles)
         {
             _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
-            if (_occurrences.Count == 0)
+            if (_occurrences.Count == 0 && _dueTodos.Count == 0)
             {
                 GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
             }
@@ -264,7 +302,42 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.EndHorizontal();
             }
 
+            DrawDueTodos(styles, rowHeight);
             GUILayout.EndScrollView();
+        }
+
+        //== 그날이 기한인 할 일. 네모로 끝내고, 글을 누르면 할 일 탭에서 연다
+        private void DrawDueTodos(UiStyles styles, float rowHeight)
+        {
+            if (_dueTodos.Count == 0)
+            {
+                return;
+            }
+
+            GUILayout.Space(styles.Px(6f));
+            GUILayout.Label(Texts.Format("schedule.due_todos", _dueTodos.Count), styles.SectionHeader);
+            for (int i = 0; i < _dueTodos.Count; i++)
+            {
+                TodoEntry todo = _dueTodos[i];
+                GUILayout.BeginHorizontal();
+                if (UiControls.LayoutButton("☐", styles.SecondaryButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))
+                {
+                    _deferred.Add(() =>
+                    {
+                        TodoEntry copy = todo.Clone();
+                        copy.IsDone = true;
+                        _todos.Upsert(copy);
+                    });
+                }
+
+                if (UiControls.LayoutButton(todo.Text, styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                {
+                    long id = todo.Id;
+                    _deferred.Add(() => TodoOpened?.Invoke(id));
+                }
+
+                GUILayout.EndHorizontal();
+            }
         }
 
         private void DrawEditor(UiStyles styles)
