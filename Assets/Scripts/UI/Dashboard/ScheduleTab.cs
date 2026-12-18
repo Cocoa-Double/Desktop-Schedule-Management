@@ -50,6 +50,7 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly List<TodoEntry> _dueTodos = new List<TodoEntry>();
         private bool _isDirty = true;
         private Vector2 _listScroll;
+        private float _contentWidth;
         private long _confirmDeleteId;
 
         //== 월간 달력으로 보는 중인지. 달력에서 날을 누르면 그날 목록으로 간다
@@ -78,10 +79,17 @@ namespace DesktopSchedule.UI.Dashboard
         private Vector2 _editorScroll;
         private readonly DatePickerPanel _datePicker = new DatePickerPanel();
         private readonly DatePickerPanel _untilPicker = new DatePickerPanel();
+        private readonly TimePickerPanel _startPicker = new TimePickerPanel();
+        private readonly TimePickerPanel _endPicker = new TimePickerPanel();
 
         //== 입력 칸처럼 보이는 단추(왼쪽 정렬). 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _pickerSource;
         private GUIStyle _pickerButton;
+
+        //== 머리줄 제목·오늘 표시. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _headerSource;
+        private GUIStyle _headerTitle;
+        private GUIStyle _headerMuted;
 
         //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
         private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
@@ -152,8 +160,10 @@ namespace DesktopSchedule.UI.Dashboard
             });
         }
 
-        public void Draw(UiStyles styles)
+        /// <param name="contentWidth">탭 안쪽 너비. 목록 줄을 이 너비에 맞춰 스크롤바에 가리지 않게 합니다.</param>
+        public void Draw(UiStyles styles, float contentWidth)
         {
+            _contentWidth = contentWidth;
             _deferred.RunOnLayout();
 
             //== 목록 개수가 Layout 과 그리기 사이에 바뀌면 IMGUI 가 오류를 내므로 Layout 때만 다시 읽는다
@@ -227,28 +237,47 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
+        //== [◀] 제목 [▶] [오늘] [달력/하루] — 단추 자리는 늘 같은 곳. 오늘이거나 편집 중이라 단추가 없어도 자리는 비워 둔다
         private void DrawDayHeader(UiStyles styles)
         {
-            GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.Width(styles.Px(40f))))
+            float height = styles.Px(32f);
+            float arrow = styles.Px(40f);
+            float gap = styles.Px(4f);
+            float todayWidth = ButtonWidth(styles, Texts.Get("common.today"));
+            float toggleWidth = Mathf.Max(ButtonWidth(styles, Texts.Get("schedule.view.day")), ButtonWidth(styles, Texts.Get("schedule.view.month")));
+            Rect line = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
+
+            float x = line.x;
+            if (UiControls.Button(new Rect(x, line.y, arrow, height), "◀", styles.SecondaryButton))
             {
                 MoveDay(-1);
             }
 
+            float right = line.xMax;
+            Rect toggleRect = new Rect(right - toggleWidth, line.y, toggleWidth, height);
+            right = toggleRect.x - gap;
+            Rect todayRect = new Rect(right - todayWidth, line.y, todayWidth, height);
+            right = todayRect.x - gap;
+            Rect nextRect = new Rect(right - arrow, line.y, arrow, height);
+            Rect titleRect = new Rect(x + arrow, line.y, nextRect.x - x - arrow, height);
+
             bool isMonth = _isMonthView && _isEditing == false;
             DateTime today = _clock.Now.Date;
             bool isToday = isMonth ? _day.Year == today.Year && _day.Month == today.Month : _day == today;
-            string title = isMonth
-                ? Texts.FormatDate(_day, "format.month_title")
-                : Texts.FormatDate(_day, "format.day_title") + (isToday ? "  · " + Texts.Get("common.today") : string.Empty);
-            GUILayout.Label(title, styles.Title, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(32f)));
+            string title = isMonth ? Texts.FormatDate(_day, "format.month_title") : Texts.FormatDate(_day, "format.day_title");
+            GUI.Label(titleRect, title, HeaderTitle(styles));
 
-            if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(styles.Px(40f))))
+            if (UiControls.Button(nextRect, "▶", styles.SecondaryButton))
             {
                 MoveDay(1);
             }
 
-            if (isToday == false && UiControls.LayoutButton(Texts.Get("common.today"), styles.SecondaryButton))
+            //== 오늘이면 '오늘' 단추 대신 같은 자리에 표시만
+            if (isToday)
+            {
+                GUI.Label(todayRect, Texts.Get("common.today"), HeaderMuted(styles));
+            }
+            else if (UiControls.Button(todayRect, Texts.Get("common.today"), styles.SecondaryButton))
             {
                 _deferred.Add(() =>
                 {
@@ -260,7 +289,7 @@ namespace DesktopSchedule.UI.Dashboard
             if (_isEditing == false)
             {
                 string toggle = Texts.Get(_isMonthView ? "schedule.view.day" : "schedule.view.month");
-                if (UiControls.LayoutButton(toggle, styles.SecondaryButton))
+                if (UiControls.Button(toggleRect, toggle, styles.SecondaryButton))
                 {
                     _deferred.Add(() =>
                     {
@@ -270,13 +299,41 @@ namespace DesktopSchedule.UI.Dashboard
                     });
                 }
             }
+        }
 
-            GUILayout.EndHorizontal();
+        private static float ButtonWidth(UiStyles styles, string text)
+        {
+            return Mathf.Max(styles.Px(52f), styles.SecondaryButton.CalcSize(new GUIContent(text)).x + styles.Px(12f));
+        }
+
+        private GUIStyle HeaderTitle(UiStyles styles)
+        {
+            EnsureHeaderStyles(styles);
+            return _headerTitle;
+        }
+
+        private GUIStyle HeaderMuted(UiStyles styles)
+        {
+            EnsureHeaderStyles(styles);
+            return _headerMuted;
+        }
+
+        private void EnsureHeaderStyles(UiStyles styles)
+        {
+            if (_headerSource == styles.Title)
+            {
+                return;
+            }
+
+            _headerSource = styles.Title;
+            _headerTitle = new GUIStyle(styles.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+            _headerMuted = new GUIStyle(styles.MutedLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
         }
 
         private void DrawList(UiStyles styles)
         {
-            _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
+            _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_occurrences.Count == 0 && _dueTodos.Count == 0)
             {
                 GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
@@ -288,7 +345,7 @@ namespace DesktopSchedule.UI.Dashboard
                 ScheduleOccurrence occurrence = _occurrences[i];
                 ScheduleEntry entry = occurrence.Entry;
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutButton(FormatRow(occurrence), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(FormatRow(occurrence), styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
@@ -319,6 +376,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             DrawDueTodos(styles, rowHeight);
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 
@@ -346,7 +404,7 @@ namespace DesktopSchedule.UI.Dashboard
                     });
                 }
 
-                if (UiControls.LayoutButton(todo.Text, styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(todo.Text, styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     long id = todo.Id;
                     _deferred.Add(() => TodoOpened?.Invoke(id));
@@ -362,7 +420,8 @@ namespace DesktopSchedule.UI.Dashboard
             float labelWidth = LabelWidth(styles);
             DateTime today = _clock.Now.Date;
 
-            _editorScroll = GUILayout.BeginScrollView(_editorScroll, GUILayout.ExpandHeight(true));
+            _editorScroll = UiControls.BeginVerticalScroll(_editorScroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             _title = LabeledField(styles, Texts.Get("schedule.field.title"), _title, labelWidth);
 
             //== 날짜는 눌러서 달력으로 고른다
@@ -390,14 +449,35 @@ namespace DesktopSchedule.UI.Dashboard
 
             if (_isAllDay == false)
             {
+                //== 시작·끝은 눌러서 시·분 칸으로 고른다(입력하지 않음)
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(Texts.Get("schedule.field.start"), styles.Label, GUILayout.Width(labelWidth));
-                _start = GUILayout.TextField(_start, styles.TextField, GUILayout.Width(styles.Px(90f)));
+                if (UiControls.LayoutButton(_start + "  ▾", PickerButton(styles), GUILayout.Width(styles.Px(96f))))
+                {
+                    _endPicker.Close();
+                    _startPicker.Toggle(ParseTimeOr(_start, 9));
+                }
+
                 GUILayout.Space(styles.Px(8f));
                 GUILayout.Label(Texts.Get("schedule.field.end"), styles.Label, GUILayout.ExpandWidth(false));
-                _end = GUILayout.TextField(_end, styles.TextField, GUILayout.Width(styles.Px(90f)));
+                if (UiControls.LayoutButton(_end + "  ▾", PickerButton(styles), GUILayout.Width(styles.Px(96f))))
+                {
+                    _startPicker.Close();
+                    _endPicker.Toggle(ParseTimeOr(_end, 10));
+                }
+
                 GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
+
+                if (_startPicker.Draw(styles))
+                {
+                    SetStart(_startPicker.Selected);
+                }
+
+                if (_endPicker.Draw(styles))
+                {
+                    _end = TimeGrid.Format(_endPicker.Selected.Hours, _endPicker.Selected.Minutes);
+                }
             }
 
             GUILayout.Label(Texts.Get("schedule.field.alarm"), styles.Label);
@@ -475,6 +555,7 @@ namespace DesktopSchedule.UI.Dashboard
             _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(styles.Px(54f)));
 
             GUILayout.Label(Texts.Get("schedule.input_help"), styles.SmallLabel);
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
 
             //== 오류와 저장·취소는 스크롤 밖, 창 아래에 늘 보이게
@@ -500,6 +581,30 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.EndHorizontal();
+        }
+
+        private static TimeSpan ParseTimeOr(string text, int fallbackHour)
+        {
+            return DateTimeInput.TryParseTime(text, out TimeSpan time) ? time : TimeSpan.FromHours(fallbackHour);
+        }
+
+        //== 시작을 옮기면 길이를 지켜 끝도 같이 옮긴다(끝이 시작보다 앞이거나 읽지 못하면 한 시간 뒤)
+        private void SetStart(TimeSpan start)
+        {
+            TimeSpan duration = TimeSpan.FromHours(1);
+            if (DateTimeInput.TryParseTime(_start, out TimeSpan oldStart) && DateTimeInput.TryParseTime(_end, out TimeSpan oldEnd) && oldEnd > oldStart)
+            {
+                duration = oldEnd - oldStart;
+            }
+
+            TimeSpan end = start + duration;
+            if (end.TotalHours >= 24)
+            {
+                end = new TimeSpan(23, 55, 0);
+            }
+
+            _start = TimeGrid.Format(start.Hours, start.Minutes);
+            _end = TimeGrid.Format(end.Hours, end.Minutes);
         }
 
         private GUIStyle PickerButton(UiStyles styles)
@@ -615,6 +720,8 @@ namespace DesktopSchedule.UI.Dashboard
             _editorScroll = Vector2.zero;
             _datePicker.Close();
             _untilPicker.Close();
+            _startPicker.Close();
+            _endPicker.Close();
 
             if (entry == null)
             {

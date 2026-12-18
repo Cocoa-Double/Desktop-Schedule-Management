@@ -38,6 +38,8 @@ namespace DesktopSchedule.UI.Dashboard
         private int _doneCount;
         private bool _isDirty = true;
         private Vector2 _listScroll;
+        private float _contentWidth;
+        private Vector2 _pickerScroll;
 
         //== 입력 칸. 고치는 중이면 _editingId 가 0 이 아니다
         private string _text = string.Empty;
@@ -106,16 +108,27 @@ namespace DesktopSchedule.UI.Dashboard
             });
         }
 
-        public void Draw(UiStyles styles)
+        /// <param name="contentWidth">탭 안쪽 너비. 목록 줄을 이 너비에 맞춰 스크롤바에 가리지 않게 합니다.</param>
+        public void Draw(UiStyles styles, float contentWidth)
         {
+            _contentWidth = contentWidth;
             _deferred.RunOnLayout();
             if (_isDirty && Event.current.type == EventType.Layout)
             {
                 Reload();
             }
 
+            _duePicker.Sync();
             DrawInput(styles);
             GUILayout.Space(styles.Px(6f));
+
+            //== 기한 고르기는 달력과 시·분 칸까지 있어 길다. 펼친 동안은 목록 자리에서 스크롤로 보인다
+            if (_duePicker.IsOpen)
+            {
+                DrawDuePicker(styles);
+                return;
+            }
+
             DrawList(styles);
             GUILayout.Space(styles.Px(6f));
             DrawFooter(styles);
@@ -152,7 +165,26 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.EndHorizontal();
 
-            switch (_duePicker.Draw(styles, _clock.Now.Date))
+            if (_errorKey != null)
+            {
+                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
+            }
+
+            if (_isFocusRequested && Event.current.type == EventType.Repaint)
+            {
+                GUI.FocusControl(InputControlName);
+                _isFocusRequested = false;
+            }
+        }
+
+        private void DrawDuePicker(UiStyles styles)
+        {
+            _pickerScroll = UiControls.BeginVerticalScroll(_pickerScroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
+            DatePickerPanel.Result result = _duePicker.Draw(styles, _clock.Now.Date);
+            GUILayout.EndVertical();
+            GUILayout.EndScrollView();
+            switch (result)
             {
                 case DatePickerPanel.Result.Picked:
                 {
@@ -174,22 +206,12 @@ namespace DesktopSchedule.UI.Dashboard
                     });
                     break;
             }
-
-            if (_errorKey != null)
-            {
-                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
-            }
-
-            if (_isFocusRequested && Event.current.type == EventType.Repaint)
-            {
-                GUI.FocusControl(InputControlName);
-                _isFocusRequested = false;
-            }
         }
 
         private void DrawList(UiStyles styles)
         {
-            _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
+            _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_entries.Count == 0)
             {
                 GUILayout.Label(Texts.Get("todo.empty"), styles.MutedLabel);
@@ -213,7 +235,7 @@ namespace DesktopSchedule.UI.Dashboard
                 }
 
                 GUIStyle rowStyle = entry.Id == _editingId ? _richSelectedRow : _richRow;
-                if (UiControls.LayoutButton(FormatRow(entry, today), rowStyle, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(FormatRow(entry, today), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
@@ -239,6 +261,7 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.EndHorizontal();
             }
 
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 
