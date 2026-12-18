@@ -9,12 +9,13 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 캐릭터를 우클릭하면 메뉴를 엽니다. 메뉴에는 시트의 모든 애니메이션과 종료가 있고, 애니메이션을 고르면 캐릭터가 재생합니다.
+    /// 캐릭터를 우클릭하면 메뉴를 엽니다. 메뉴에는 시트의 모든 애니메이션, 구글 캘린더에 올리기, 종료가 있고, 애니메이션을 고르면 캐릭터가 재생합니다.
     /// </summary>
     /// <remarks>
     /// Character 와 UI 는 서로 모르므로 App 이 둘을 잇습니다. 메뉴 항목을 늘릴 때는 BuildItems 에 추가합니다.
     /// 메뉴가 열린 동안 창이 클릭을 받게 하려면 ContextMenuView 와 같은 오브젝트에 ContextMenuHitTester 를 붙입니다.
     /// 종료는 트레이 메뉴(DesktopWindow 내장 항목)에도 있습니다.
+    /// AppBootstrap 을 연결하면 '구글 캘린더에 올리기'가 생기고, 연동 중에는 눌리지 않는 '구글 연동 중…'으로 바뀝니다.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class CharacterMenuPresenter : MonoBehaviour
@@ -23,6 +24,8 @@ namespace DesktopSchedule.App
 
         private const string EmptyLabel = "(애니메이션 없음)";
         private const string QuitLabel = "종료";
+        private const string GooglePushLabel = "구글 캘린더에 올리기";
+        private const string GooglePushingLabel = "구글 연동 중…";
 
         #endregion
 
@@ -36,6 +39,10 @@ namespace DesktopSchedule.App
 
         [SerializeField]
         private ContextMenuView _menuView;
+
+        [Tooltip("구글 연동 메뉴를 보일 때 연결합니다. 비우면 메뉴에 나오지 않습니다.")]
+        [SerializeField]
+        private AppBootstrap _app;
 
         private readonly List<ContextMenuItem> _items = new List<ContextMenuItem>();
         private readonly List<string> _clipNames = new List<string>();
@@ -102,6 +109,14 @@ namespace DesktopSchedule.App
             if (_clipNames.Count == 0)
             {
                 _items.Add(new ContextMenuItem(EmptyLabel, null));
+            }
+
+            if (_app != null)
+            {
+                _items.Add(ContextMenuItem.CreateSeparator());
+                _items.Add(_app.IsGooglePushing
+                    ? new ContextMenuItem(GooglePushingLabel, null)
+                    : new ContextMenuItem(GooglePushLabel, _app.PushToGoogle));
             }
 
             _items.Add(ContextMenuItem.CreateSeparator());

@@ -12,7 +12,7 @@ Assets/
 │  └─ Character/Neko/            부품 시트 (Neko_parts.png + .json → Neko_parts.asset), 타임라인 (Neko_timeline.asset)
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
-│  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save)
+│  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
 │  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  알림 수집 (예정, 지금은 비어 있음)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
 │  ├─ UI/                DesktopSchedule.UI                캘린더·알림 목록 UI
@@ -58,11 +58,16 @@ Tests.EditMode ──► Core
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
 - 일정은 PC 로컬에만 저장한다. 모바일 연동(Drive 동기화 등)은 하지 않는다.
 
-### 구글 캘린더 (예정)
-- 사용자가 연동 메뉴를 눌렀을 때만 로컬 일정을 구글 캘린더에 올린다(한쪽 방향). 구글에서 받아 오지는 않는다.
-- 대상은 `ScheduleEntry.NeedsGooglePush`(올린 적 없음 → 추가, 올린 뒤 고침 → 수정). 올린 뒤 `MarkGooglePushed` 로 구글 일정 ID 와 기준 수정 시각을 남긴다.
-- 구글에 올린 일정을 로컬에서 지우면 구글 일정 ID 가 `PendingGoogleDeleteIds` 에 쌓이고, 다음 연동 때 구글에서도 지운 뒤 `MarkGoogleDeleted` 로 뺀다. 구글에 이미 없으면(404·410) 지운 것으로 본다.
-- 로그인은 데스크톱 OAuth(브라우저 + 로컬 포트). 앱이 테스트 상태면 승인이 7일마다 만료되므로, 만료되면 연동 메뉴를 누를 때 다시 로그인한다.
+### 구글 캘린더 (Data/Google)
+- 사용자가 우클릭 메뉴 '구글 캘린더에 올리기'를 눌렀을 때만 로컬 일정을 구글 기본 캘린더에 올린다(한쪽 방향, 로컬이 기준). 구글에서 받아 오지는 않는다.
+- 대상은 `ScheduleEntry.NeedsGooglePush`(올린 적 없음 → POST 추가, 올린 뒤 고침 → PUT 수정, 구글에서 지워졌으면 다시 추가). 올린 뒤 `MarkGooglePushed(id, 구글 ID, 올릴 때의 수정 시각)` 으로 기록해, 올리는 사이에 고친 일정은 다음에 다시 올린다.
+- 구글에 올린 일정을 로컬에서 지우면 구글 일정 ID 가 `PendingGoogleDeleteIds` 에 쌓이고, 다음 연동 때 DELETE 뒤 `MarkGoogleDeleted` 로 뺀다. 구글에 이미 없으면(404·410) 지운 것으로 본다.
+- 이벤트 JSON 은 Core `GoogleEventBody` 가 만든다(시간 일정은 PC 시간대 오프셋, 종일 일정은 다음 날을 끝으로, 알람은 팝업 하나 또는 기본 알림 끔). EditMode 테스트 있음.
+- 통신은 CocoaLib `NetworkClient`(재시도, 401 이면 토큰 갱신 후 재요청). 추가(POST)는 중복을 막으려고 재시도하지 않는다.
+- 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`.
+- 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
+- OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
+- 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과 표시(말풍선, 캐릭터 반응)는 아직 없다.
 
 ### Platform.Windows
 - 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다. 이 어셈블리는 알림 수집 자리로 남겨 둔다.
@@ -139,7 +144,7 @@ Tests.EditMode ──► Core
    - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` + 부위별 반응(`CharacterBodyRegions`) 코드 완료, 씬 구성·검증 대기
 7. Data: `JsonScheduleRepository` — 코드 완료(`ScheduleBook` EditMode 테스트 포함), 검증 대기
 8. App: `AppBootstrap` 조립 — 일정 저장소 + 알람 → 캐릭터 `Alarm` 코드 완료, 씬 구성·검증 대기
-9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정·삭제)
+9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정·삭제) — 코드 완료(`GoogleEventBody` 테스트 포함), Google Cloud 설정·검증 대기
 10. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 11. UI: 캘린더 골격
 

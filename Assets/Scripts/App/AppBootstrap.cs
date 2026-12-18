@@ -1,16 +1,19 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Cocoa.Lib.Util;
+using Cysharp.Threading.Tasks;
 using DesktopSchedule.Character;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data;
+using DesktopSchedule.Data.Google;
 using UnityEngine;
 
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 앱을 조립합니다. 일정 저장소와 알람 계산을 만들고, 알람 시각이 되면 캐릭터에게 Alarm 동작을 재생시킵니다. 씬에 하나만 둡니다.
+    /// 앱을 조립합니다. 일정 저장소와 알람 계산을 만들고, 알람 시각이 되면 캐릭터에게 Alarm 동작을 재생시킵니다. 구글 캘린더 연동의 진입점도 둡니다. 씬에 하나만 둡니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -20,6 +23,10 @@ namespace DesktopSchedule.App
     /// <para>
     /// 일정이 추가·수정·삭제되면(저장소 Changed) 알람을 다시 계산합니다. 다른 컴포넌트는 Schedules 로 저장소를 받아 씁니다.
     /// 일정 편집 화면이 생기기 전까지는 인스펙터 우측 메뉴 '테스트 알람 일정 추가'로 알람을 확인합니다.
+    /// </para>
+    /// <para>
+    /// 구글 연동(PushToGoogle)은 처음 부를 때 persistentDataPath 의 google_client.json 을 읽어 준비합니다. 파일이 없으면 경로를 로그로 알리고 끝냅니다.
+    /// 앱이 꺼지면 진행 중이던 연동은 취소됩니다.
     /// </para>
     /// </remarks>
     [DefaultExecutionOrder(-100)]
@@ -47,12 +54,21 @@ namespace DesktopSchedule.App
 
         private readonly List<ScheduleEntry> _dueEntries = new List<ScheduleEntry>();
 
+        //== 처음 연동할 때 만든다
+        private GoogleCalendarPusher _googlePusher;
+
+        //== 앱이 꺼질 때 진행 중인 연동을 취소한다
+        private CancellationTokenSource _lifetime;
+
         #endregion
 
         #region Events
 
         /// <summary>알람이 울렸습니다. 말풍선 등 다른 표시를 붙일 때 씁니다.</summary>
         public event Action<ScheduleEntry> AlarmTriggered;
+
+        /// <summary>구글 연동이 끝났습니다. 결과 표시를 붙일 때 씁니다.</summary>
+        public event Action<GooglePushResult> GooglePushCompleted;
 
         #endregion
 
@@ -62,6 +78,12 @@ namespace DesktopSchedule.App
         public IScheduleRepository Schedules
         {
             get { return _repository; }
+        }
+
+        /// <summary>구글 연동 중인지. 메뉴에서 다시 누르지 못하게 할 때 씁니다.</summary>
+        public bool IsGooglePushing
+        {
+            get { return _googlePusher != null && _googlePusher.IsPushing; }
         }
 
         #endregion
@@ -75,6 +97,7 @@ namespace DesktopSchedule.App
                 Log.Warning("[App] 캐릭터가 연결되지 않아 알람을 표시하지 않는다.");
             }
 
+            _lifetime = new CancellationTokenSource();
             _clock = SystemClock.Default;
             _repository = new JsonScheduleRepository(_clock);
             _planner = new AlarmPlanner(_clock);
@@ -95,6 +118,16 @@ namespace DesktopSchedule.App
             {
                 _planner.AlarmTriggered -= OnAlarmTriggered;
             }
+
+            if (_lifetime != null)
+            {
+                _lifetime.Cancel();
+                _lifetime.Dispose();
+                _lifetime = null;
+            }
+
+            _googlePusher?.Dispose();
+            _googlePusher = null;
         }
 
         #endregion
@@ -118,6 +151,14 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Public API
+
+        /// <summary>
+        /// 로컬 일정을 구글 캘린더에 올립니다(추가·수정·삭제). 로그인이 필요하면 브라우저를 엽니다. 연동 중이면 무시합니다.
+        /// </summary>
+        public void PushToGoogle()
+        {
+            PushToGoogleAsync().Forget();
+        }
 
         /// <summary>테스트용: 1분 뒤 시작하는 알람 일정을 추가합니다.</summary>
         [ContextMenu("테스트 알람 일정 추가 (1분 뒤)")]
@@ -157,6 +198,38 @@ namespace DesktopSchedule.App
         private void UpdateNextAlarm()
         {
             _nextAlarmTicks = _planner.TryGetNextAlarmAt(out DateTime alarmAt) ? alarmAt.Ticks : long.MaxValue;
+        }
+
+        private async UniTaskVoid PushToGoogleAsync()
+        {
+            if (IsGooglePushing || _lifetime == null)
+            {
+                return;
+            }
+
+            if (_googlePusher == null)
+            {
+                if (GoogleClientSecrets.TryLoad(out GoogleClientSecrets secrets) == false)
+                {
+                    GooglePushCompleted?.Invoke(GooglePushResult.LoginFailed());
+                    return;
+                }
+
+                _googlePusher = new GoogleCalendarPusher(_repository, secrets);
+            }
+
+            GooglePushResult result = await _googlePusher.PushAsync(_lifetime.Token);
+            if (result.Status == GooglePushResult.Kind.Canceled || result.Status == GooglePushResult.Kind.Busy)
+            {
+                return;
+            }
+
+            if (result.IsAllSucceeded == false)
+            {
+                Log.Error($"[App] 구글 연동이 모두 끝나지 않았다: {result}");
+            }
+
+            GooglePushCompleted?.Invoke(result);
         }
 
         private void OnAlarmTriggered(ScheduleEntry entry)
