@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정 탭. 하루 단위로 일정을 보고, 추가·수정·삭제합니다.
+    /// 일정 탭. 하루 단위 목록과 월간 달력을 오가며 일정을 보고, 추가·수정·삭제합니다.
     /// </summary>
     /// <remarks>
     /// 날짜·시각 칸은 너그럽게 받습니다(예: 내일, 12/24, 9, 930, 오후 3시). 규칙은 DateTimeInput 참고.
@@ -47,6 +47,10 @@ namespace DesktopSchedule.UI.Dashboard
         private Vector2 _listScroll;
         private long _confirmDeleteId;
 
+        //== 월간 달력으로 보는 중인지. 달력에서 날을 누르면 그날 목록으로 간다
+        private bool _isMonthView;
+        private readonly ScheduleMonthView _monthView;
+
         //== 편집 칸. 편집 중이 아니면 _isEditing 이 false
         private bool _isEditing;
         private ScheduleEntry _editing;
@@ -76,6 +80,7 @@ namespace DesktopSchedule.UI.Dashboard
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _day = _clock.Now.Date;
+            _monthView = new ScheduleMonthView(repository);
             _repository.Changed += MarkDirty;
         }
 
@@ -108,7 +113,16 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            DrawList(styles);
+            if (_isMonthView)
+            {
+                _monthView.Draw(styles, _day, _day, _clock.Now.Date, PickDay);
+                GUILayout.FlexibleSpace();
+            }
+            else
+            {
+                DrawList(styles);
+            }
+
             GUILayout.Space(6f);
             if (UiControls.LayoutButton(Texts.Get("schedule.new_button"), styles.Button, GUILayout.Height(styles.Px(36f))))
             {
@@ -123,6 +137,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 _day = _clock.Now.Date;
                 _isDirty = true;
+                _isMonthView = false;
                 BeginEdit(null);
             });
         }
@@ -139,8 +154,12 @@ namespace DesktopSchedule.UI.Dashboard
                 MoveDay(-1);
             }
 
-            bool isToday = _day == _clock.Now.Date;
-            string title = Texts.FormatDate(_day, "format.day_title") + (isToday ? "  · " + Texts.Get("common.today") : string.Empty);
+            bool isMonth = _isMonthView && _isEditing == false;
+            DateTime today = _clock.Now.Date;
+            bool isToday = isMonth ? _day.Year == today.Year && _day.Month == today.Month : _day == today;
+            string title = isMonth
+                ? Texts.FormatDate(_day, "format.month_title")
+                : Texts.FormatDate(_day, "format.day_title") + (isToday ? "  · " + Texts.Get("common.today") : string.Empty);
             GUILayout.Label(title, styles.Title, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(32f)));
 
             if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(styles.Px(40f))))
@@ -155,6 +174,20 @@ namespace DesktopSchedule.UI.Dashboard
                     _day = _clock.Now.Date;
                     _isDirty = true;
                 });
+            }
+
+            if (_isEditing == false)
+            {
+                string toggle = Texts.Get(_isMonthView ? "schedule.view.day" : "schedule.view.month");
+                if (UiControls.LayoutButton(toggle, styles.SecondaryButton))
+                {
+                    _deferred.Add(() =>
+                    {
+                        _isMonthView = _isMonthView == false;
+                        _confirmDeleteId = 0;
+                        _isDirty = true;
+                    });
+                }
             }
 
             GUILayout.EndHorizontal();
@@ -501,19 +534,31 @@ namespace DesktopSchedule.UI.Dashboard
             _isDirty = true;
         }
 
+        //== 월간 달력에서는 한 달씩 옮긴다
         private void MoveDay(int delta)
         {
             _deferred.Add(() =>
             {
-                _day = _day.AddDays(delta);
+                _day = _isMonthView && _isEditing == false ? _day.AddMonths(delta) : _day.AddDays(delta);
                 _isDirty = true;
                 _confirmDeleteId = 0;
+            });
+        }
+
+        private void PickDay(DateTime day)
+        {
+            _deferred.Add(() =>
+            {
+                _day = day.Date;
+                _isMonthView = false;
+                _isDirty = true;
             });
         }
 
         private void MarkDirty()
         {
             _isDirty = true;
+            _monthView.MarkDirty();
         }
 
         #endregion

@@ -11,6 +11,7 @@ namespace DesktopSchedule.Core.Schedule
     /// 일정이 추가·수정·삭제되면 Rebuild를 다시 호출해야 한다. 이미 울린 알람은 (일정 Id, 알람 시각) 기준으로 기억하므로,
     /// 일정 시각을 바꾸면 새 시각에 다시 울린다. 앱이 꺼져 있는 동안 지나간 알람은 MissedGrace 이내면 울리고 그보다 오래되면 건너뛴다.
     /// 반복 일정은 다음 발생 하나만 기다리고, 울리면 그다음 발생을 바로 이어 기다린다. AlarmTriggered 에는 그 발생의 시각을 가진 일정 복사본이 온다.
+    /// Snooze 로 울린 알람을 N분 뒤에 한 번 더 울릴 수 있다. 다시 울림은 메모리에만 두고(앱을 끄면 사라짐), 일정이 지워지거나 알람이 꺼지면 버린다.
     /// </remarks>
     public sealed class AlarmPlanner
     {
@@ -27,11 +28,15 @@ namespace DesktopSchedule.Core.Schedule
             //== 저장된 원래 일정. 반복이면 울린 뒤 다음 발생을 찾는 데 쓴다
             public readonly ScheduleEntry Source;
 
-            public PendingAlarm(ScheduleEntry entry, long alarmTicks, ScheduleEntry source)
+            //== 다시 울림(Snooze). 울려도 처리 기록을 남기지 않고 다음 발생도 잇지 않는다
+            public readonly bool IsSnooze;
+
+            public PendingAlarm(ScheduleEntry entry, long alarmTicks, ScheduleEntry source, bool isSnooze = false)
             {
                 Entry = entry;
                 AlarmTicks = alarmTicks;
                 Source = source;
+                IsSnooze = isSnooze;
             }
         }
 
@@ -58,6 +63,9 @@ namespace DesktopSchedule.Core.Schedule
         private readonly HashSet<long> _aliveIds = new HashSet<long>();
 
         private readonly List<long> _staleIds = new List<long>();
+
+        //== 기다리는 다시 울림. Rebuild 때 _pending 에 다시 넣는다
+        private readonly List<PendingAlarm> _snoozes = new List<PendingAlarm>();
 
         #endregion
 
@@ -144,6 +152,18 @@ namespace DesktopSchedule.Core.Schedule
                 }
             }
 
+            //== 다시 울림: 일정이 남아 있고 알람이 켜져 있을 때만
+            for (int i = _snoozes.Count - 1; i >= 0; i--)
+            {
+                if (_aliveIds.Contains(_snoozes[i].Entry.Id) == false || _snoozes[i].AlarmTicks < skipBeforeTicks)
+                {
+                    _snoozes.RemoveAt(i);
+                    continue;
+                }
+
+                _pending.Add(_snoozes[i]);
+            }
+
             _pending.Sort(Compare);
             RemoveStaleHandled();
             return _pending.Count;
@@ -161,6 +181,15 @@ namespace DesktopSchedule.Core.Schedule
             {
                 PendingAlarm alarm = _pending[0];
                 _pending.RemoveAt(0);
+                if (alarm.IsSnooze)
+                {
+                    RemoveSnooze(alarm);
+                    results?.Add(alarm.Entry);
+                    count++;
+                    AlarmTriggered?.Invoke(alarm.Entry);
+                    continue;
+                }
+
                 _handledTicksById[alarm.Entry.Id] = alarm.AlarmTicks;
 
                 results?.Add(alarm.Entry);
@@ -179,6 +208,35 @@ namespace DesktopSchedule.Core.Schedule
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// 울린 알람을 minutes 분 뒤에 한 번 더 울린다. entry 는 AlarmTriggered 로 받은 일정(반복이면 그 발생의 복사본)을 넘긴다.
+        /// </summary>
+        /// <returns>다시 울릴 시각.</returns>
+        public DateTime Snooze(ScheduleEntry entry, int minutes)
+        {
+            if (entry == null)
+            {
+                throw new ArgumentNullException(nameof(entry));
+            }
+
+            DateTime at = _clock.Now.AddMinutes(Math.Max(1, minutes));
+            PendingAlarm alarm = new PendingAlarm(entry, at.Ticks, entry, true);
+
+            //== 같은 일정의 다시 울림은 하나만 둔다
+            for (int i = _snoozes.Count - 1; i >= 0; i--)
+            {
+                if (_snoozes[i].Entry.Id == entry.Id)
+                {
+                    _pending.Remove(_snoozes[i]);
+                    _snoozes.RemoveAt(i);
+                }
+            }
+
+            _snoozes.Add(alarm);
+            InsertSorted(alarm);
+            return at;
         }
 
         public bool TryGetNextAlarmAt(out DateTime alarmAt)
@@ -258,6 +316,18 @@ namespace DesktopSchedule.Core.Schedule
             }
 
             _pending.Insert(index, alarm);
+        }
+
+        private void RemoveSnooze(PendingAlarm alarm)
+        {
+            for (int i = 0; i < _snoozes.Count; i++)
+            {
+                if (_snoozes[i].Entry.Id == alarm.Entry.Id && _snoozes[i].AlarmTicks == alarm.AlarmTicks)
+                {
+                    _snoozes.RemoveAt(i);
+                    return;
+                }
+            }
         }
 
         private bool IsHandled(long id, long alarmTicks)

@@ -262,5 +262,62 @@ namespace DesktopSchedule.Tests.Schedule
         }
 
         #endregion
+
+        #region Snooze
+
+        [Test]
+        public void Snooze_FiresAgain_AndSurvivesRebuild()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry entry = Create(1, 0);
+            planner.Rebuild(new[] { entry });
+            List<ScheduleEntry> fired = new List<ScheduleEntry>();
+            Assert.AreEqual(1, planner.CollectDue(fired));
+
+            DateTime at = planner.Snooze(fired[0], 5);
+            Assert.AreEqual(BaseTime.AddMinutes(5), at);
+
+            planner.Rebuild(new[] { entry });
+            Assert.IsTrue(planner.TryGetNextAlarmAt(out DateTime next));
+            Assert.AreEqual(at, next);
+
+            clock.Advance(TimeSpan.FromMinutes(5));
+            Assert.AreEqual(1, planner.CollectDue(null));
+
+            //== 다시 울린 뒤에도 원래 알람은 다시 울리지 않는다
+            planner.Rebuild(new[] { entry });
+            Assert.AreEqual(0, planner.CollectDue(null));
+        }
+
+        [Test]
+        public void Snooze_DroppedWhenEntryRemoved()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry entry = Create(1, 0);
+            planner.Rebuild(new[] { entry });
+            planner.CollectDue(null);
+            planner.Snooze(entry, 5);
+
+            Assert.AreEqual(0, planner.Rebuild(new ScheduleEntry[0]));
+        }
+
+        [Test]
+        public void Snooze_SameEntryKeepsLatestOnly()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry entry = Create(1, 120);
+            planner.Rebuild(new[] { entry });
+            planner.Snooze(entry, 5);
+            planner.Snooze(entry, 10);
+
+            Assert.IsTrue(planner.TryGetNextAlarmAt(out DateTime next));
+            Assert.AreEqual(BaseTime.AddMinutes(10), next);
+            Assert.AreEqual(2, planner.PendingCount);
+        }
+
+        #endregion
     }
 }
