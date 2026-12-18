@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.UI.Theme;
+using UnityEngine;
+
+namespace DesktopSchedule.UI.Dashboard
+{
+    /// <summary>
+    /// 일정 탭의 월간 달력. 6주 칸에 날짜와 그날 일정 수를 보여 주고, 칸을 누르면 그 날을 알린다.
+    /// </summary>
+    /// <remarks>
+    /// 주 시작 요일과 요일 이름은 현재 언어의 문화권(Texts.Culture)을 따른다.
+    /// 일정 수는 저장소가 바뀌거나 달이 바뀔 때 Layout 에서만 다시 센다.
+    /// </remarks>
+    public sealed class ScheduleMonthView
+    {
+        #region Fields
+
+        private readonly IScheduleRepository _repository;
+        private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
+        private readonly int[] _counts = new int[CalendarGrid.Days];
+        private readonly string[] _dayNames = new string[7];
+
+        private DateTime _loadedGridStart;
+        private bool _isDirty = true;
+        private int _dayNamesVersion = -1;
+        private DayOfWeek _firstDayOfWeek = DayOfWeek.Sunday;
+
+        //== 칸 모양. 원본이 바뀌면(배율, 언어) 다시 만든다
+        private GUIStyle _source;
+        private GUIStyle _cell;
+        private GUIStyle _cellSelected;
+        private GUIStyle _cellToday;
+        private GUIStyle _cellOther;
+        private GUIStyle _dayName;
+
+        #endregion
+
+        #region Initialization
+
+        public ScheduleMonthView(IScheduleRepository repository)
+        {
+            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void MarkDirty()
+        {
+            _isDirty = true;
+        }
+
+        /// <param name="month">보여 줄 달(그 달의 아무 날).</param>
+        /// <param name="selected">고른 날(강조).</param>
+        /// <param name="today">오늘(테두리 강조).</param>
+        /// <param name="onPick">칸을 눌렀을 때. 다음 Layout 에 적용하도록 호출한 쪽이 미룬다.</param>
+        public void Draw(UiStyles styles, DateTime month, DateTime selected, DateTime today, Action<DateTime> onPick)
+        {
+            EnsureStyles(styles);
+            RefreshDayNames();
+
+            DateTime gridStart = CalendarGrid.GetGridStart(month, _firstDayOfWeek);
+            if (Event.current.type == EventType.Layout && (_isDirty || gridStart != _loadedGridStart))
+            {
+                ScheduleRecurrence.Collect(_repository.GetAll(), gridStart, gridStart.AddDays(CalendarGrid.Days), _occurrences);
+                CalendarGrid.CountByDay(_occurrences, gridStart, CalendarGrid.Days, _counts);
+                _loadedGridStart = gridStart;
+                _isDirty = false;
+            }
+
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < 7; i++)
+            {
+                GUILayout.Label(_dayNames[i], _dayName, GUILayout.ExpandWidth(true));
+            }
+
+            GUILayout.EndHorizontal();
+
+            float cellHeight = styles.Px(50f);
+            for (int week = 0; week < CalendarGrid.Weeks; week++)
+            {
+                GUILayout.BeginHorizontal();
+                for (int column = 0; column < 7; column++)
+                {
+                    int index = week * 7 + column;
+                    DateTime day = _loadedGridStart.AddDays(index);
+                    GUIStyle style = day == selected.Date ? _cellSelected : day == today.Date ? _cellToday : day.Month == month.Month ? _cell : _cellOther;
+                    string label = _counts[index] > 0 ? $"{day.Day}\n● {_counts[index]}" : day.Day.ToString(CultureInfo.InvariantCulture);
+                    if (UiControls.LayoutButton(label, style, GUILayout.ExpandWidth(true), GUILayout.Height(cellHeight)))
+                    {
+                        onPick?.Invoke(day);
+                    }
+                }
+
+                GUILayout.EndHorizontal();
+            }
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void RefreshDayNames()
+        {
+            if (_dayNamesVersion == Texts.Version)
+            {
+                return;
+            }
+
+            DateTimeFormatInfo format = (Texts.Culture ?? CultureInfo.InvariantCulture).DateTimeFormat;
+            _firstDayOfWeek = format.FirstDayOfWeek;
+            for (int i = 0; i < 7; i++)
+            {
+                _dayNames[i] = format.AbbreviatedDayNames[((int)_firstDayOfWeek + i) % 7];
+            }
+
+            _dayNamesVersion = Texts.Version;
+            _isDirty = true;
+        }
+
+        private void EnsureStyles(UiStyles styles)
+        {
+            if (_source == styles.Row)
+            {
+                return;
+            }
+
+            _source = styles.Row;
+            _cell = Cell(styles.Row);
+            _cellSelected = Cell(styles.SelectedRow);
+            _cellToday = Cell(styles.Row);
+            _cellToday.fontStyle = FontStyle.Bold;
+            SetTextColor(_cellToday, UiTheme.Accent);
+            _cellOther = Cell(styles.Row);
+            SetTextColor(_cellOther, UiTheme.InkMuted);
+            _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter };
+        }
+
+        private static GUIStyle Cell(GUIStyle source)
+        {
+            return new GUIStyle(source)
+            {
+                alignment = TextAnchor.UpperCenter,
+                wordWrap = false,
+                margin = new RectOffset(1, 1, 1, 1),
+                padding = new RectOffset(2, 2, 4, 2)
+            };
+        }
+
+        private static void SetTextColor(GUIStyle style, Color color)
+        {
+            style.normal.textColor = color;
+            style.hover.textColor = color;
+            style.active.textColor = color;
+        }
+
+        #endregion
+    }
+}
