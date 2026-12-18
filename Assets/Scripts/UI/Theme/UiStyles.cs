@@ -1,0 +1,358 @@
+using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
+using UnityEngine;
+
+namespace DesktopSchedule.UI.Theme
+{
+    /// <summary>
+    /// 모든 IMGUI 화면이 쓰는 스타일 묶음. 하늘색 테마(UiTheme), UI 크기 배율(UiScale), 현재 언어의 글꼴을 반영합니다.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// OnGUI 안에서 Get(기본 글자 크기)으로 받습니다. 배율·언어가 바뀌면 다음 Get 에서 새로 만듭니다.
+    /// 화면은 OnGUI 처음에 Begin 을 불러 스킨(스크롤바·커서 색)을 맞춥니다.
+    /// </para>
+    /// <para>
+    /// 크기 값(여백, 너비, 높이)은 배율을 곱해 씁니다. 코드에서는 Px(값)으로 바꿉니다.
+    /// </para>
+    /// </remarks>
+    public sealed class UiStyles
+    {
+        #region Static Fields
+
+        private static readonly Dictionary<int, UiStyles> _cache = new Dictionary<int, UiStyles>();
+        private static float _cacheScale = -1f;
+        private static int _cacheTextVersion = -1;
+
+        #endregion
+
+        #region Properties - Metrics
+
+        public float Scale { get; private set; }
+
+        /// <summary>배율을 곱한 기본 글자 크기.</summary>
+        public int FontSize { get; private set; }
+
+        public Font Font { get; private set; }
+
+        public GUISkin Skin { get; private set; }
+
+        #endregion
+
+        #region Properties - Window
+
+        public GUIStyle Window { get; private set; }
+        public GUIStyle TitleBar { get; private set; }
+        public GUIStyle TitleText { get; private set; }
+        public GUIStyle CloseButton { get; private set; }
+        public GUIStyle Sidebar { get; private set; }
+
+        #endregion
+
+        #region Properties - Text
+
+        public GUIStyle Label { get; private set; }
+        public GUIStyle StrongLabel { get; private set; }
+        public GUIStyle MutedLabel { get; private set; }
+        public GUIStyle SmallLabel { get; private set; }
+        public GUIStyle ErrorLabel { get; private set; }
+        public GUIStyle Title { get; private set; }
+        public GUIStyle BigLabel { get; private set; }
+        public GUIStyle SectionHeader { get; private set; }
+
+        #endregion
+
+        #region Properties - Controls
+
+        public GUIStyle Button { get; private set; }
+        public GUIStyle SecondaryButton { get; private set; }
+        public GUIStyle SmallButton { get; private set; }
+        public GUIStyle Tab { get; private set; }
+        public GUIStyle SidebarTab { get; private set; }
+        public GUIStyle Row { get; private set; }
+        public GUIStyle SelectedRow { get; private set; }
+        public GUIStyle SettingRow { get; private set; }
+        public GUIStyle Chip { get; private set; }
+        public GUIStyle SelectedChip { get; private set; }
+        public GUIStyle TextField { get; private set; }
+        public GUIStyle TextArea { get; private set; }
+        public GUIStyle Dropdown { get; private set; }
+        public GUIStyle DropdownList { get; private set; }
+        public GUIStyle DropdownItem { get; private set; }
+        public GUIStyle DropdownItemSelected { get; private set; }
+        public GUIStyle SwitchOnText { get; private set; }
+        public GUIStyle SwitchOffText { get; private set; }
+
+        #endregion
+
+        #region Properties - Menu, Bubble
+
+        public GUIStyle MenuPanel { get; private set; }
+        public GUIStyle MenuItem { get; private set; }
+        public GUIStyle MenuItemChecked { get; private set; }
+        public GUIStyle Bubble { get; private set; }
+        public GUIStyle BubbleTitle { get; private set; }
+        public GUIStyle BubbleBody { get; private set; }
+        public GUIStyle BubbleHint { get; private set; }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>기본 글자 크기(배율 1 기준)의 스타일. OnGUI 안에서만 부릅니다.</summary>
+        public static UiStyles Get(int baseFontSize)
+        {
+            float scale = UiScale.Factor;
+            if (Mathf.Approximately(scale, _cacheScale) == false || _cacheTextVersion != Texts.Version)
+            {
+                _cache.Clear();
+                _cacheScale = scale;
+                _cacheTextVersion = Texts.Version;
+            }
+
+            if (_cache.TryGetValue(baseFontSize, out UiStyles styles))
+            {
+                return styles;
+            }
+
+            styles = Create(baseFontSize, scale);
+            _cache[baseFontSize] = styles;
+            return styles;
+        }
+
+        /// <summary>OnGUI 처음에 부릅니다. 스크롤바·커서 색 등 스킨을 이 테마로 바꿉니다.</summary>
+        public void Begin()
+        {
+            GUI.skin = Skin;
+        }
+
+        /// <summary>배율 1 기준 픽셀을 지금 배율로.</summary>
+        public float Px(float value)
+        {
+            return value * Scale;
+        }
+
+        public int PxInt(float value)
+        {
+            return Mathf.RoundToInt(value * Scale);
+        }
+
+        #endregion
+
+        #region Private Helpers - Create
+
+        private static UiStyles Create(int baseFontSize, float scale)
+        {
+            UiStyles s = new UiStyles();
+            s.Scale = scale;
+            s.FontSize = Mathf.Max(8, Mathf.RoundToInt(baseFontSize * scale));
+            s.Font = UiTheme.GetFont(Texts.LanguageCode, 16);
+            int size = s.FontSize;
+
+            int radius = s.PxInt(12f);
+            int smallRadius = s.PxInt(8f);
+            int line = Mathf.Max(1, s.PxInt(1f));
+            int frame = Mathf.Max(2, s.PxInt(3f));
+
+            //== 창
+            s.Window = Background(UiTextures.Rounded(UiTheme.Panel, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
+            s.TitleBar = Background(UiTextures.Rounded(UiTheme.TitleBar, UiTheme.TitleBar, radius, 0), UiTextures.Border(radius, 0));
+            s.TitleText = Text(s, size + 1, UiTheme.InkOnAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
+            s.CloseButton = ButtonStyle(s, size + 2, UiTheme.InkOnAccent, Color.clear, UiTheme.WithAlpha(Color.white, 0.25f), UiTheme.WithAlpha(Color.white, 0.4f), smallRadius);
+            s.CloseButton.padding = new RectOffset(0, 0, 0, s.PxInt(2f));
+            s.Sidebar = Background(UiTextures.Rounded(UiTheme.Sidebar, UiTheme.Sidebar, smallRadius, 0), UiTextures.Border(smallRadius, 0));
+
+            //== 글
+            s.Label = Text(s, size, UiTheme.Ink, TextAnchor.MiddleLeft, FontStyle.Normal);
+            s.Label.wordWrap = true;
+            s.Label.margin = Offset(s, 4f, 4f, 3f, 3f);
+            s.StrongLabel = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold };
+            s.MutedLabel = new GUIStyle(s.Label);
+            SetTextColor(s.MutedLabel, UiTheme.InkMuted);
+            s.SmallLabel = new GUIStyle(s.MutedLabel) { fontSize = Mathf.Max(8, size - s.PxInt(2f)) };
+            s.ErrorLabel = new GUIStyle(s.Label);
+            SetTextColor(s.ErrorLabel, UiTheme.Error);
+            s.Title = new GUIStyle(s.Label) { fontSize = size + s.PxInt(3f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            s.BigLabel = new GUIStyle(s.Label) { fontSize = size * 3, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            SetTextColor(s.BigLabel, UiTheme.Accent);
+            s.SectionHeader = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, wordWrap = false };
+            SetTextColor(s.SectionHeader, UiTheme.Accent);
+
+            //== 버튼
+            s.Button = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
+            s.SecondaryButton = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.SmallButton = new GUIStyle(s.SecondaryButton) { fontSize = Mathf.Max(8, size - s.PxInt(2f)), padding = Offset(s, 8f, 8f, 3f, 3f) };
+
+            //== 탭(툴바). 고른 탭은 on 상태
+            s.Tab = ButtonStyle(s, size, UiTheme.InkMuted, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.Tab.fontStyle = FontStyle.Bold;
+            Texture2D tabOn = UiTextures.Rounded(UiTheme.Accent, UiTheme.Accent, smallRadius, 0);
+            s.Tab.onNormal.background = tabOn;
+            s.Tab.onHover.background = tabOn;
+            s.Tab.onActive.background = tabOn;
+            s.Tab.onNormal.textColor = UiTheme.InkOnAccent;
+            s.Tab.onHover.textColor = UiTheme.InkOnAccent;
+            s.Tab.onActive.textColor = UiTheme.InkOnAccent;
+
+            s.SidebarTab = ButtonStyle(s, size, UiTheme.InkMuted, Color.clear, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.SidebarTab.alignment = TextAnchor.MiddleLeft;
+            s.SidebarTab.padding = Offset(s, 14f, 8f, 6f, 6f);
+            s.SidebarTab.fontStyle = FontStyle.Bold;
+            Texture2D sideOn = UiTextures.Rounded(Color.white, UiTheme.RowBorder, smallRadius, line);
+            s.SidebarTab.onNormal.background = sideOn;
+            s.SidebarTab.onHover.background = sideOn;
+            s.SidebarTab.onActive.background = sideOn;
+            s.SidebarTab.onNormal.textColor = UiTheme.Accent;
+            s.SidebarTab.onHover.textColor = UiTheme.Accent;
+            s.SidebarTab.onActive.textColor = UiTheme.Accent;
+
+            //== 목록 줄
+            s.Row = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.Row.alignment = TextAnchor.MiddleLeft;
+            s.Row.wordWrap = false;
+            s.Row.clipping = TextClipping.Clip;
+            s.Row.padding = Offset(s, 10f, 10f, 6f, 6f);
+            s.SelectedRow = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
+            s.SelectedRow.alignment = TextAnchor.MiddleLeft;
+            s.SelectedRow.wordWrap = false;
+            s.SelectedRow.clipping = TextClipping.Clip;
+            s.SelectedRow.padding = s.Row.padding;
+            s.SelectedRow.fontStyle = FontStyle.Bold;
+            s.SettingRow = Background(UiTextures.Rounded(UiTheme.Row, UiTheme.RowBorder, smallRadius, line), UiTextures.Border(smallRadius, line));
+
+            s.Chip = new GUIStyle(s.SmallButton);
+            s.SelectedChip = ButtonStyle(s, s.SmallButton.fontSize, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
+            s.SelectedChip.padding = s.SmallButton.padding;
+            s.SelectedChip.fontStyle = FontStyle.Bold;
+
+            //== 입력 칸
+            Texture2D field = UiTextures.Rounded(UiTheme.Field, UiTheme.FieldBorder, smallRadius, line);
+            Texture2D fieldFocused = UiTextures.Rounded(UiTheme.Field, UiTheme.Accent, smallRadius, Mathf.Max(2, line * 2));
+            s.TextField = Text(s, size, UiTheme.Ink, TextAnchor.MiddleLeft, FontStyle.Normal);
+            s.TextField.normal.background = field;
+            s.TextField.hover.background = field;
+            s.TextField.focused.background = fieldFocused;
+            s.TextField.active.background = fieldFocused;
+            s.TextField.border = UiTextures.Border(smallRadius, Mathf.Max(2, line * 2));
+            s.TextField.padding = Offset(s, 8f, 8f, 5f, 5f);
+            s.TextField.margin = Offset(s, 4f, 4f, 3f, 3f);
+            s.TextField.clipping = TextClipping.Clip;
+            s.TextArea = new GUIStyle(s.TextField) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+
+            s.Dropdown = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Field, UiTheme.Field, UiTheme.Row, smallRadius);
+            s.Dropdown.normal.background = field;
+            s.Dropdown.hover.background = fieldFocused;
+            s.Dropdown.border = s.TextField.border;
+            s.Dropdown.alignment = TextAnchor.MiddleLeft;
+            s.Dropdown.clipping = TextClipping.Clip;
+            s.Dropdown.padding = Offset(s, 10f, 26f, 4f, 4f);
+            s.DropdownList = Background(UiTextures.Rounded(Color.white, UiTheme.Accent, smallRadius, Mathf.Max(2, line * 2)), UiTextures.Border(smallRadius, Mathf.Max(2, line * 2)));
+            s.DropdownList.padding = Offset(s, 4f, 4f, 4f, 4f);
+            s.DropdownItem = ButtonStyle(s, size, UiTheme.Ink, Color.clear, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.DropdownItem.alignment = TextAnchor.MiddleLeft;
+            s.DropdownItem.padding = Offset(s, 10f, 10f, 3f, 3f);
+            s.DropdownItemSelected = new GUIStyle(s.DropdownItem) { fontStyle = FontStyle.Bold };
+            SetTextColor(s.DropdownItemSelected, UiTheme.Accent);
+
+            s.SwitchOnText = Text(s, Mathf.Max(8, size - s.PxInt(3f)), UiTheme.InkOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
+            s.SwitchOffText = Text(s, Mathf.Max(8, size - s.PxInt(3f)), UiTheme.InkMuted, TextAnchor.MiddleCenter, FontStyle.Bold);
+
+            //== 우클릭 메뉴
+            s.MenuPanel = Background(UiTextures.Rounded(UiTheme.Panel, UiTheme.Frame, radius, Mathf.Max(2, line * 2)), UiTextures.Border(radius, Mathf.Max(2, line * 2)));
+            s.MenuItem = ButtonStyle(s, size, UiTheme.Ink, Color.clear, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
+            s.MenuItem.alignment = TextAnchor.MiddleLeft;
+            s.MenuItem.padding = Offset(s, 12f, 12f, 2f, 2f);
+            s.MenuItem.wordWrap = false;
+            s.MenuItemChecked = new GUIStyle(s.MenuItem) { fontStyle = FontStyle.Bold };
+            SetTextColor(s.MenuItemChecked, UiTheme.Accent);
+
+            //== 말풍선
+            s.Bubble = Background(UiTextures.Rounded(Color.white, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
+            s.BubbleTitle = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, margin = new RectOffset() };
+            SetTextColor(s.BubbleTitle, UiTheme.Accent);
+            s.BubbleBody = new GUIStyle(s.Label) { margin = new RectOffset() };
+            s.BubbleHint = new GUIStyle(s.SmallLabel) { wordWrap = false, margin = new RectOffset() };
+
+            s.Skin = CreateSkin(s, line);
+            return s;
+        }
+
+        //== 기본 스킨을 복사해 스크롤바·커서·선택 색만 테마에 맞춘다. 기본 스킨 자체는 건드리지 않는다
+        private static GUISkin CreateSkin(UiStyles s, int line)
+        {
+            GUISkin skin = Object.Instantiate(GUI.skin);
+            skin.hideFlags = HideFlags.HideAndDontSave;
+            skin.font = s.Font;
+            skin.settings.cursorColor = UiTheme.Ink;
+            skin.settings.selectionColor = UiTheme.Selection;
+
+            int barWidth = Mathf.Max(6, s.PxInt(8f));
+            int barRadius = barWidth / 2;
+            skin.verticalScrollbar.normal.background = UiTextures.Rounded(UiTheme.WithAlpha(UiTheme.Row, 0.8f), UiTheme.Row, barRadius, 0);
+            skin.verticalScrollbar.border = UiTextures.Border(barRadius, 0);
+            skin.verticalScrollbar.fixedWidth = barWidth;
+            skin.verticalScrollbar.margin = new RectOffset(s.PxInt(4f), 0, 0, 0);
+            skin.verticalScrollbarThumb.normal.background = UiTextures.Rounded(UiTheme.Frame, UiTheme.Frame, barRadius, 0);
+            skin.verticalScrollbarThumb.border = UiTextures.Border(barRadius, 0);
+            skin.verticalScrollbarThumb.fixedWidth = barWidth;
+            skin.verticalScrollbarUpButton.fixedHeight = 0f;
+            skin.verticalScrollbarDownButton.fixedHeight = 0f;
+            skin.horizontalScrollbar.fixedHeight = 0f;
+            skin.scrollView.normal.background = null;
+            return skin;
+        }
+
+        private static GUIStyle Background(Texture2D texture, RectOffset border)
+        {
+            GUIStyle style = new GUIStyle();
+            style.normal.background = texture;
+            style.border = border;
+            return style;
+        }
+
+        private static GUIStyle Text(UiStyles s, int size, Color color, TextAnchor anchor, FontStyle fontStyle)
+        {
+            GUIStyle style = new GUIStyle();
+            style.font = s.Font;
+            style.fontSize = size;
+            style.alignment = anchor;
+            style.fontStyle = fontStyle;
+            style.richText = false;
+            SetTextColor(style, color);
+            return style;
+        }
+
+        private static GUIStyle ButtonStyle(UiStyles s, int size, Color textColor, Color normal, Color hover, Color pressed, int radius)
+        {
+            GUIStyle style = Text(s, size, textColor, TextAnchor.MiddleCenter, FontStyle.Normal);
+            style.normal.background = normal.a > 0f ? UiTextures.Rounded(normal, normal, radius, 0) : null;
+            style.hover.background = hover.a > 0f ? UiTextures.Rounded(hover, hover, radius, 0) : null;
+            style.active.background = pressed.a > 0f ? UiTextures.Rounded(pressed, pressed, radius, 0) : null;
+            style.focused.background = style.normal.background;
+            style.border = UiTextures.Border(radius, 0);
+            style.padding = Offset(s, 12f, 12f, 6f, 6f);
+            style.margin = Offset(s, 3f, 3f, 3f, 3f);
+            style.clipping = TextClipping.Clip;
+            return style;
+        }
+
+        private static void SetTextColor(GUIStyle style, Color color)
+        {
+            style.normal.textColor = color;
+            style.hover.textColor = color;
+            style.active.textColor = color;
+            style.focused.textColor = color;
+            style.onNormal.textColor = color;
+            style.onHover.textColor = color;
+            style.onActive.textColor = color;
+            style.onFocused.textColor = color;
+        }
+
+        private static RectOffset Offset(UiStyles s, float left, float right, float top, float bottom)
+        {
+            return new RectOffset(s.PxInt(left), s.PxInt(right), s.PxInt(top), s.PxInt(bottom));
+        }
+
+        #endregion
+    }
+}

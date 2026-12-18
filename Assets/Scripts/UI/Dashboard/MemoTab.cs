@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
@@ -45,7 +47,7 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isPinned;
         private bool _isEdited;
         private bool _isConfirmingDelete;
-        private string _error;
+        private string _errorKey;
 
         #endregion
 
@@ -73,7 +75,7 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         /// <param name="contentWidth">탭 안쪽 너비. 태그 버튼 줄바꿈에 씁니다.</param>
-        public void Draw(DashboardStyles styles, float contentWidth)
+        public void Draw(UiStyles styles, float contentWidth)
         {
             _deferred.RunOnLayout();
             if (Event.current.type == EventType.Layout && (_isDirty || _appliedQuery != _query))
@@ -86,9 +88,9 @@ namespace DesktopSchedule.UI.Dashboard
 
             DrawSearch(styles);
             DrawTagButtons(styles, contentWidth);
-            GUILayout.Space(4f);
+            GUILayout.Space(styles.Px(4f));
             DrawList(styles);
-            GUILayout.Space(6f);
+            GUILayout.Space(styles.Px(6f));
             DrawEditor(styles);
         }
 
@@ -96,13 +98,13 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
-        private void DrawSearch(DashboardStyles styles)
+        private void DrawSearch(UiStyles styles)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label("검색", styles.Label, GUILayout.Width(40f));
+            GUILayout.Label(Texts.Get("memo.search"), styles.Label, GUILayout.ExpandWidth(false));
             _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true));
             //== 글자를 치는 이벤트 안에서 버튼이 생기지 않도록 Layout 때 반영한 검색어로 판단한다
-            if (string.IsNullOrEmpty(_appliedQuery) == false && GUILayout.Button("지우기", styles.SmallButton, GUILayout.Width(52f)))
+            if (string.IsNullOrEmpty(_appliedQuery) == false && UiControls.LayoutButton(Texts.Get("memo.clear"), styles.SmallButton, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(() => _query = string.Empty);
             }
@@ -111,7 +113,7 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         //== 많이 쓴 태그 몇 개를 버튼으로. 한 줄에 넘치면 다음 줄로
-        private void DrawTagButtons(DashboardStyles styles, float contentWidth)
+        private void DrawTagButtons(UiStyles styles, float contentWidth)
         {
             if (_tagCounts.Count == 0)
             {
@@ -120,7 +122,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             MemoQuery query = MemoQuery.Parse(_appliedQuery);
             int count = Math.Min(MaxTagButtons, _tagCounts.Count);
-            float maxWidth = Mathf.Max(120f, contentWidth);
+            float maxWidth = Mathf.Max(styles.Px(120f), contentWidth);
             float lineWidth = 0f;
 
             GUILayout.BeginHorizontal();
@@ -140,8 +142,8 @@ namespace DesktopSchedule.UI.Dashboard
                     lineWidth = 0f;
                 }
 
-                lineWidth += width + 4f;
-                if (GUILayout.Button(label, style, GUILayout.Width(width)))
+                lineWidth += width + style.margin.horizontal;
+                if (UiControls.LayoutButton(label, style, GUILayout.Width(width)))
                 {
                     string captured = tag;
                     bool wasSelected = isSelected;
@@ -153,21 +155,21 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
-        private void DrawList(DashboardStyles styles)
+        private void DrawList(UiStyles styles)
         {
-            _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.Height(150f));
+            _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.Height(styles.Px(150f)));
             if (_results.Count == 0)
             {
-                GUILayout.Label(string.IsNullOrWhiteSpace(_query) ? "아직 메모가 없어요." : "찾는 메모가 없어요.", styles.MutedLabel);
+                GUILayout.Label(Texts.Get(string.IsNullOrWhiteSpace(_query) ? "memo.empty" : "memo.not_found"), styles.MutedLabel);
             }
 
             for (int i = 0; i < _results.Count; i++)
             {
                 MemoEntry entry = _results[i];
-                string pin = entry.IsPinned ? "[고정] " : string.Empty;
+                string pin = entry.IsPinned ? Texts.Get("memo.pinned_mark") + " " : string.Empty;
                 string tags = MemoTags.Format(entry.AllTags);
-                string label = $"{pin}{entry.Title}   {entry.UpdatedAt:MM-dd HH:mm}" + (tags.Length > 0 ? "   " + tags : string.Empty);
-                if (GUILayout.Button(label, entry.Id == _selectedId ? styles.SelectedRow : styles.Row))
+                string label = $"{pin}{entry.Title}   {Texts.FormatDate(entry.UpdatedAt, "format.memo_time")}" + (tags.Length > 0 ? "   " + tags : string.Empty);
+                if (UiControls.LayoutButton(label, entry.Id == _selectedId ? styles.SelectedRow : styles.Row, GUILayout.Height(styles.Px(32f))))
                 {
                     _deferred.Add(() => Select(entry));
                 }
@@ -176,27 +178,30 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndScrollView();
         }
 
-        private void DrawEditor(DashboardStyles styles)
+        private void DrawEditor(UiStyles styles)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(_selectedId == 0 ? "새 메모" : "메모 수정", styles.Label);
+            GUILayout.Label(Texts.Get(_selectedId == 0 ? "memo.edit.new" : "memo.edit.existing"), styles.SectionHeader, GUILayout.ExpandWidth(false));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(_isEdited ? "저장 안 됨" : string.Empty, styles.MutedLabel);
-            if (GUILayout.Button("+ 새 메모", styles.SmallButton))
+            GUILayout.Label(_isEdited ? Texts.Get("memo.unsaved") : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(false));
+            if (UiControls.LayoutButton(Texts.Get("memo.new_button"), styles.SmallButton, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(() => Select(null));
             }
 
             GUILayout.EndHorizontal();
 
-            _textScroll = GUILayout.BeginScrollView(_textScroll, GUILayout.Height(110f));
+            _textScroll = GUILayout.BeginScrollView(_textScroll, GUILayout.Height(styles.Px(110f)));
             string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.ExpandHeight(true));
             GUILayout.EndScrollView();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label("태그", styles.Label, GUILayout.Width(40f));
+            GUILayout.Label(Texts.Get("memo.field.tags"), styles.Label, GUILayout.ExpandWidth(false));
             string tags = GUILayout.TextField(_tags, styles.TextField, GUILayout.ExpandWidth(true));
-            bool isPinned = GUILayout.Toggle(_isPinned, " 고정", styles.Toggle, GUILayout.Width(64f));
+            GUILayout.Space(styles.Px(8f));
+            GUILayout.Label(Texts.Get("memo.field.pin"), styles.Label, GUILayout.ExpandWidth(false));
+            Rect pinRect = GUILayoutUtility.GetRect(styles.Px(64f), styles.Px(26f), GUILayout.Width(styles.Px(64f)), GUILayout.Height(styles.Px(26f)));
+            bool isPinned = UiControls.Switch(pinRect, _isPinned, styles);
             GUILayout.EndHorizontal();
 
             if (text != _text || tags != _tags || isPinned != _isPinned)
@@ -207,10 +212,11 @@ namespace DesktopSchedule.UI.Dashboard
                 _isEdited = true;
             }
 
-            GUILayout.Label(_error ?? "본문에 #태그를 쓰면 자동으로 태그가 붙어요.", _error != null ? styles.ErrorLabel : styles.MutedLabel);
+            GUILayout.Label(_errorKey != null ? Texts.Get(_errorKey) : Texts.Get("memo.hashtag_hint"), _errorKey != null ? styles.ErrorLabel : styles.SmallLabel);
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("저장", styles.Button))
+            float buttonHeight = styles.Px(36f);
+            if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(Save);
             }
@@ -219,17 +225,17 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 if (_isConfirmingDelete)
                 {
-                    if (GUILayout.Button("정말 삭제", styles.Button))
+                    if (UiControls.LayoutButton(Texts.Get("memo.delete_confirm"), styles.Button, GUILayout.Height(buttonHeight)))
                     {
                         _deferred.Add(Delete);
                     }
 
-                    if (GUILayout.Button("취소", styles.Button))
+                    if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(buttonHeight)))
                     {
                         _deferred.Add(() => _isConfirmingDelete = false);
                     }
                 }
-                else if (GUILayout.Button("삭제", styles.Button))
+                else if (UiControls.LayoutButton(Texts.Get("common.delete"), styles.SecondaryButton, GUILayout.Height(buttonHeight)))
                 {
                     _deferred.Add(() => _isConfirmingDelete = true);
                 }
@@ -250,7 +256,7 @@ namespace DesktopSchedule.UI.Dashboard
             _isPinned = entry != null && entry.IsPinned;
             _isEdited = false;
             _isConfirmingDelete = false;
-            _error = null;
+            _errorKey = null;
             _textScroll = Vector2.zero;
             GUIUtility.keyboardControl = 0;
         }
@@ -259,7 +265,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             if (string.IsNullOrWhiteSpace(_text))
             {
-                _error = "내용을 입력하세요.";
+                _errorKey = "memo.error.empty";
                 return;
             }
 
@@ -280,14 +286,14 @@ namespace DesktopSchedule.UI.Dashboard
             long id = _repository.Upsert(entry);
             if (id <= 0)
             {
-                _error = "저장하지 못했어요. 메모 파일을 읽지 못한 상태일 수 있어요.";
+                _errorKey = "memo.error.save";
                 return;
             }
 
             _selectedId = id;
             _tags = string.Join(", ", entry.Tags);
             _isEdited = false;
-            _error = null;
+            _errorKey = null;
         }
 
         private void Delete()

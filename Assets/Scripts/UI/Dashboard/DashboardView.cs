@@ -3,16 +3,17 @@ using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정·메모·집중을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 표시줄을 끌어 옮깁니다.
+    /// 일정·메모·집중을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 프리팹 없이 IMGUI 로 그리는 첫 버전입니다. 쓰기 편한지 확인한 뒤 모양을 다듬거나 uGUI·UI Toolkit 으로 바꿉니다.
+    /// 프리팹 없이 IMGUI 로 그립니다. 모양은 UiStyles(하늘색 테마), 크기는 UiScale 배율을 따릅니다.
     /// 앱이 Bind 로 저장소와 타이머를 넘겨야 그립니다. 묶지 않은 탭은 "준비되지 않음"으로 보입니다.
     /// </para>
     /// <para>
@@ -39,26 +40,27 @@ namespace DesktopSchedule.UI.Dashboard
         private const int WindowId = 0x5D5D;
         private const string PositionKeyX = "DesktopSchedule.Dashboard.X";
         private const string PositionKeyY = "DesktopSchedule.Dashboard.Y";
+        private const float TitleHeight = 34f;
+        private const float Inset = 6f;
 
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
-        private static readonly string[] TabLabels = { "일정", "메모", "집중" };
+        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.memo", "dashboard.tab.focus" };
 
         #endregion
 
         #region Fields
 
-        [Tooltip("글자 크기.")]
+        [Tooltip("글자 크기(UI 크기 1배 기준).")]
         [SerializeField]
         private int _fontSize = 14;
 
-        [Tooltip("창 크기(픽셀).")]
+        [Tooltip("창 크기(UI 크기 1배 기준, 픽셀).")]
         [SerializeField]
-        private Vector2 _size = new Vector2(460f, 560f);
+        private Vector2 _size = new Vector2(480f, 580f);
 
-        private DashboardStyles _styles;
-        private int _stylesFontSize;
+        private UiStyles _styles;
 
         private bool _isOpen;
         private Tab _tab;
@@ -68,6 +70,9 @@ namespace DesktopSchedule.UI.Dashboard
         private ScheduleTab _scheduleTab;
         private MemoTab _memoTab;
         private FocusTab _focusTab;
+
+        private readonly string[] _tabLabels = new string[TabKeys.Length];
+        private int _tabLabelsVersion = -1;
 
         private readonly DeferredActions _deferred = new DeferredActions();
 
@@ -104,12 +109,8 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUI.depth = GuiDepth;
-            if (_styles == null || _stylesFontSize != _fontSize)
-            {
-                _styles = DashboardStyles.Create(_fontSize);
-                _stylesFontSize = _fontSize;
-            }
-
+            _styles = UiStyles.Get(_fontSize);
+            _styles.Begin();
             EnsureRect();
 
             Event current = Event.current;
@@ -120,7 +121,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            _rect = GUI.Window(WindowId, _rect, DrawWindow, "Desktop Schedule", _styles.Window);
+            _rect = GUI.Window(WindowId, _rect, DrawWindow, GUIContent.none, _styles.Window);
             _rect = ClampToScreen(_rect);
         }
 
@@ -222,38 +223,58 @@ namespace DesktopSchedule.UI.Dashboard
         private void DrawWindow(int id)
         {
             _deferred.RunOnLayout();
+            UiStyles s = _styles;
 
-            //== 오른쪽 위 닫기 단추
-            if (GUI.Button(new Rect(_rect.width - 30f, 4f, 24f, 22f), "×", _styles.SmallButton))
+            Rect titleRect = new Rect(s.Px(Inset), s.Px(Inset), _rect.width - s.Px(Inset * 2f), s.Px(TitleHeight));
+            if (UiControls.TitleBar(titleRect, Texts.Get("app.title"), s))
             {
                 _deferred.Add(Close);
             }
 
-            int selected = GUILayout.Toolbar((int)_tab, TabLabels, _styles.Tab);
+            GUILayout.BeginArea(new Rect(s.Px(14f), titleRect.yMax + s.Px(10f), _rect.width - s.Px(28f), _rect.height - titleRect.yMax - s.Px(22f)));
+            int selected = GUILayout.Toolbar((int)_tab, GetTabLabels(), s.Tab, GUILayout.Height(s.Px(32f)));
             if (selected != (int)_tab)
             {
+                UiControls.RaiseClicked();
                 Tab next = (Tab)selected;
                 _deferred.Add(() => _tab = next);
             }
 
-            GUILayout.Space(8f);
-            float contentWidth = _rect.width - _styles.Window.padding.horizontal;
+            GUILayout.Space(s.Px(8f));
+            float contentWidth = _rect.width - s.Px(28f);
 
             switch (_tab)
             {
                 case Tab.Schedule:
-                    DrawOrPlaceholder(_scheduleTab != null, () => _scheduleTab.Draw(_styles));
+                    DrawOrPlaceholder(_scheduleTab != null, () => _scheduleTab.Draw(s));
                     break;
                 case Tab.Memo:
-                    DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(_styles, contentWidth));
+                    DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(s, contentWidth));
                     break;
                 default:
-                    DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(_styles));
+                    DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s));
                     break;
             }
 
-            //== 제목 표시줄(위쪽 28픽셀)을 끌어 창을 옮긴다
-            GUI.DragWindow(new Rect(0f, 0f, _rect.width - 34f, 28f));
+            GUILayout.EndArea();
+
+            //== 제목 띠(닫기 단추 제외)를 끌어 창을 옮긴다
+            GUI.DragWindow(new Rect(0f, 0f, titleRect.xMax - titleRect.height, titleRect.yMax));
+        }
+
+        private string[] GetTabLabels()
+        {
+            if (_tabLabelsVersion != Texts.Version)
+            {
+                for (int i = 0; i < TabKeys.Length; i++)
+                {
+                    _tabLabels[i] = Texts.Get(TabKeys[i]);
+                }
+
+                _tabLabelsVersion = Texts.Version;
+            }
+
+            return _tabLabels;
         }
 
         private void DrawOrPlaceholder(bool isReady, Action draw)
@@ -264,23 +285,26 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            GUILayout.Label("준비되지 않았어요. 앱 설정(DashboardBinder)을 확인하세요.", _styles.MutedLabel);
+            GUILayout.Label(Texts.Get("common.not_ready"), _styles.MutedLabel);
         }
 
-        //== 처음 열 때 저장된 위치, 없으면 화면 오른쪽 아래(작업 표시줄 위 여유)
+        //== 처음 열 때 저장된 위치, 없으면 화면 오른쪽 아래(작업 표시줄 위 여유). 배율이 바뀌면 크기만 바꾼다
         private void EnsureRect()
         {
+            Vector2 size = _size * _styles.Scale;
+            size.x = Mathf.Min(size.x, Screen.width);
+            size.y = Mathf.Min(size.y, Screen.height);
             if (_hasRect)
             {
-                _rect.size = _size;
+                _rect.size = size;
                 return;
             }
 
-            float defaultX = Screen.width - _size.x - 40f;
-            float defaultY = Screen.height - _size.y - 120f;
+            float defaultX = Screen.width - size.x - 40f;
+            float defaultY = Screen.height - size.y - 120f;
             float x = PlayerPrefs.GetFloat(PositionKeyX, defaultX);
             float y = PlayerPrefs.GetFloat(PositionKeyY, defaultY);
-            _rect = ClampToScreen(new Rect(x, y, _size.x, _size.y));
+            _rect = ClampToScreen(new Rect(x, y, size.x, size.y));
             _hasRect = true;
         }
 

@@ -1,6 +1,8 @@
 using System;
 using System.Globalization;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
@@ -28,7 +30,7 @@ namespace DesktopSchedule.UI.Dashboard
         private string _longBreakEvery;
         private bool _autoStartBreak;
         private bool _autoStartFocus;
-        private string _message;
+        private string _messageKey;
 
         #endregion
 
@@ -48,31 +50,37 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Public API
 
-        public void Draw(DashboardStyles styles)
+        public void Draw(UiStyles styles)
         {
             _deferred.RunOnLayout();
 
             FocusPhase phase = _timer.Phase;
-            string phaseLabel = phase == FocusPhase.Idle ? $"대기 · 다음은 {FocusText.GetPhaseLabel(_timer.NextPhase)}" : FocusText.GetPhaseLabel(phase) + (_timer.IsPaused ? " · 일시정지" : string.Empty);
+            string phaseLabel = phase == FocusPhase.Idle
+                ? Texts.Format("focus.idle_next", FocusText.GetPhaseLabel(_timer.NextPhase))
+                : FocusText.GetPhaseLabel(phase) + (_timer.IsPaused ? " · " + Texts.Get("focus.paused") : string.Empty);
             GUILayout.Label(phaseLabel, styles.Title);
 
             TimeSpan shown = phase == FocusPhase.Idle ? _timer.Settings.GetDuration(_timer.NextPhase) : _timer.Remaining;
             GUILayout.Label(FocusText.FormatRemaining(shown), styles.BigLabel, GUILayout.Height(styles.BigLabel.fontSize * 1.6f));
 
-            Rect bar = GUILayoutUtility.GetRect(10f, 10f, GUILayout.ExpandWidth(true));
-            DashboardStyles.DrawProgress(bar, _timer.Progress);
-            GUILayout.Space(8f);
+            Rect bar = GUILayoutUtility.GetRect(styles.Px(10f), styles.Px(10f), GUILayout.ExpandWidth(true));
+            UiControls.Progress(bar, _timer.Progress);
+            GUILayout.Space(styles.Px(10f));
 
             DrawControls(styles, phase);
 
-            GUILayout.Space(6f);
-            GUILayout.Label($"오늘 집중 {_timer.CompletedToday}회", styles.MutedLabel);
-            GUILayout.Space(10f);
+            GUILayout.Space(styles.Px(6f));
+            GUILayout.Label(Texts.Format("focus.completed_today", _timer.CompletedToday), styles.MutedLabel);
+            GUILayout.Space(styles.Px(10f));
 
-            if (GUILayout.Button(_isSettingsOpen ? "설정 닫기" : "설정", styles.SmallButton, GUILayout.Width(80f)))
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutButton(Texts.Get(_isSettingsOpen ? "focus.settings_close" : "focus.settings_open"), styles.SmallButton, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(ToggleSettings);
             }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
 
             if (_isSettingsOpen)
             {
@@ -85,34 +93,35 @@ namespace DesktopSchedule.UI.Dashboard
         #region Private Helpers - Draw
 
         //== 버튼 수가 상태에 따라 달라도 같은 이벤트 안에서 바뀌지 않도록 누른 동작은 미룬다
-        private void DrawControls(DashboardStyles styles, FocusPhase phase)
+        private void DrawControls(UiStyles styles, FocusPhase phase)
         {
+            float height = styles.Px(38f);
             GUILayout.BeginHorizontal();
             if (phase == FocusPhase.Idle)
             {
-                if (GUILayout.Button($"{FocusText.GetPhaseLabel(_timer.NextPhase)} 시작", styles.Button))
+                if (UiControls.LayoutButton(Texts.Format("focus.start", FocusText.GetPhaseLabel(_timer.NextPhase)), styles.Button, GUILayout.Height(height)))
                 {
                     _deferred.Add(_timer.StartNext);
                 }
 
-                if (_timer.NextPhase != FocusPhase.Focus && GUILayout.Button("휴식 없이 집중", styles.Button))
+                if (_timer.NextPhase != FocusPhase.Focus && UiControls.LayoutButton(Texts.Get("focus.skip_break"), styles.SecondaryButton, GUILayout.Height(height)))
                 {
                     _deferred.Add(() => _timer.Start(FocusPhase.Focus));
                 }
             }
             else
             {
-                if (GUILayout.Button(_timer.IsPaused ? "계속" : "일시정지", styles.Button))
+                if (UiControls.LayoutButton(Texts.Get(_timer.IsPaused ? "focus.resume" : "focus.pause"), styles.Button, GUILayout.Height(height)))
                 {
                     _deferred.Add(_timer.TogglePause);
                 }
 
-                if (GUILayout.Button("건너뛰기", styles.Button))
+                if (UiControls.LayoutButton(Texts.Get("focus.skip"), styles.SecondaryButton, GUILayout.Height(height)))
                 {
                     _deferred.Add(_timer.Skip);
                 }
 
-                if (GUILayout.Button("중지", styles.Button))
+                if (UiControls.LayoutButton(Texts.Get("focus.stop"), styles.SecondaryButton, GUILayout.Height(height)))
                 {
                     _deferred.Add(_stop);
                 }
@@ -121,30 +130,30 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
-        private void DrawSettings(DashboardStyles styles)
+        private void DrawSettings(UiStyles styles)
         {
-            _focusMinutes = NumberField(styles, "집중 (분)", _focusMinutes);
-            _shortBreakMinutes = NumberField(styles, "짧은 휴식 (분)", _shortBreakMinutes);
-            _longBreakMinutes = NumberField(styles, "긴 휴식 (분)", _longBreakMinutes);
-            _longBreakEvery = NumberField(styles, "긴 휴식 간격 (집중 n회)", _longBreakEvery);
-            _autoStartBreak = GUILayout.Toggle(_autoStartBreak, " 집중이 끝나면 휴식 바로 시작", styles.Toggle);
-            _autoStartFocus = GUILayout.Toggle(_autoStartFocus, " 휴식이 끝나면 집중 바로 시작", styles.Toggle);
+            _focusMinutes = NumberField(styles, Texts.Get("focus.setting.focus_minutes"), _focusMinutes);
+            _shortBreakMinutes = NumberField(styles, Texts.Get("focus.setting.short_break_minutes"), _shortBreakMinutes);
+            _longBreakMinutes = NumberField(styles, Texts.Get("focus.setting.long_break_minutes"), _longBreakMinutes);
+            _longBreakEvery = NumberField(styles, Texts.Get("focus.setting.long_break_every"), _longBreakEvery);
+            _autoStartBreak = UiControls.LayoutSwitch(Texts.Get("focus.setting.auto_start_break"), _autoStartBreak, styles);
+            _autoStartFocus = UiControls.LayoutSwitch(Texts.Get("focus.setting.auto_start_focus"), _autoStartFocus, styles);
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("설정 저장", styles.Button, GUILayout.Width(100f)))
+            if (UiControls.LayoutButton(Texts.Get("focus.settings_save"), styles.Button, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(SaveSettings);
             }
 
-            GUILayout.Label(_message ?? string.Empty, styles.MutedLabel);
+            GUILayout.Label(_messageKey != null ? Texts.Get(_messageKey) : string.Empty, styles.SmallLabel);
             GUILayout.EndHorizontal();
         }
 
-        private static string NumberField(DashboardStyles styles, string label, string value)
+        private static string NumberField(UiStyles styles, string label, string value)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.Width(170f));
-            string text = GUILayout.TextField(value ?? string.Empty, 3, styles.TextField, GUILayout.Width(60f));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true));
+            string text = GUILayout.TextField(value ?? string.Empty, 3, styles.TextField, GUILayout.Width(styles.Px(64f)));
             GUILayout.EndHorizontal();
 
             //== 숫자만 남긴다
@@ -167,7 +176,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void ToggleSettings()
         {
             _isSettingsOpen = _isSettingsOpen == false;
-            _message = null;
+            _messageKey = null;
             if (_isSettingsOpen == false)
             {
                 return;
@@ -196,7 +205,7 @@ namespace DesktopSchedule.UI.Dashboard
             //== 범위를 벗어난 값은 타이머가 고치므로 고친 값을 다시 보여 준다
             _isSettingsOpen = false;
             ToggleSettings();
-            _message = "저장했어요. 다음 단계부터 적용돼요.";
+            _messageKey = "focus.settings_saved";
         }
 
         private static int ParseOr(string text, int fallback)

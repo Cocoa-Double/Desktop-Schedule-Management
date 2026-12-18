@@ -1,5 +1,6 @@
 using System;
-using DesktopSchedule.UI.Dashboard;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Quick
@@ -22,8 +23,10 @@ namespace DesktopSchedule.UI.Quick
         #region Constants
 
         private const string FieldName = "DesktopSchedule.QuickEntry";
-        private const float Width = 520f;
-        private const float Padding = 12f;
+
+        //== UI 크기 1배 기준
+        private const float Width = 560f;
+        private const float Padding = 14f;
 
         //== 말풍선(-60)보다 위
         private const int GuiDepth = -70;
@@ -36,19 +39,14 @@ namespace DesktopSchedule.UI.Quick
         [SerializeField]
         private int _fontSize = 16;
 
-        [Tooltip("입력 칸 아래에 보일 사용법.")]
-        [SerializeField]
-        private string _help = "날짜·시각이 있으면 일정, 없으면 메모 · Enter 저장 · ESC 닫기";
-
         private bool _isOpen;
         private bool _needsFocus;
         private string _text = string.Empty;
         private Rect _rect;
         private bool _hasRect;
 
-        private DashboardStyles _styles;
+        private UiStyles _styles;
         private GUIStyle _fieldStyle;
-        private int _stylesFontSize;
 
         #endregion
 
@@ -82,11 +80,13 @@ namespace DesktopSchedule.UI.Quick
 
             GUI.depth = GuiDepth;
             EnsureStyles();
+            _styles.Begin();
 
-            float lineHeight = _styles.Label.lineHeight + 6f;
-            float fieldHeight = _fieldStyle.lineHeight + 14f;
-            float height = Padding * 2f + fieldHeight + lineHeight * 2f + 4f;
-            float width = Mathf.Min(Width, Screen.width - 20f);
+            float padding = _styles.Px(Padding);
+            float lineHeight = _styles.Label.lineHeight + _styles.Px(6f);
+            float fieldHeight = _fieldStyle.lineHeight + _styles.Px(16f);
+            float height = padding * 2f + fieldHeight + lineHeight * 2f + _styles.Px(4f);
+            float width = Mathf.Min(_styles.Px(Width), Screen.width - 20f);
             _rect = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.18f, width, height);
             _hasRect = true;
 
@@ -110,18 +110,18 @@ namespace DesktopSchedule.UI.Quick
             }
 
             GUI.Box(_rect, GUIContent.none, _styles.Window);
-            float x = _rect.x + Padding;
-            float y = _rect.y + Padding;
-            float inner = _rect.width - Padding * 2f;
+            float x = _rect.x + padding;
+            float y = _rect.y + padding;
+            float inner = _rect.width - padding * 2f;
 
             GUI.SetNextControlName(FieldName);
             _text = GUI.TextField(new Rect(x, y, inner, fieldHeight), _text ?? string.Empty, 300, _fieldStyle);
-            y += fieldHeight + 4f;
+            y += fieldHeight + _styles.Px(4f);
 
             string preview = Preview != null && string.IsNullOrWhiteSpace(_text) == false ? Preview(_text) : string.Empty;
-            GUI.Label(new Rect(x, y, inner, lineHeight), preview, _styles.Label);
+            GUI.Label(new Rect(x, y, inner, lineHeight), preview, _styles.StrongLabel);
             y += lineHeight;
-            GUI.Label(new Rect(x, y, inner, lineHeight), _help, _styles.MutedLabel);
+            GUI.Label(new Rect(x, y, inner, lineHeight), Texts.Get("quick.help"), _styles.SmallLabel);
 
             if (_needsFocus && current.type == EventType.Repaint)
             {
@@ -186,14 +186,14 @@ namespace DesktopSchedule.UI.Quick
 
         private void EnsureStyles()
         {
-            if (_styles != null && _stylesFontSize == _fontSize)
+            UiStyles styles = UiStyles.Get(_fontSize);
+            if (styles == _styles)
             {
                 return;
             }
 
-            _styles = DashboardStyles.Create(_fontSize);
-            _stylesFontSize = _fontSize;
-            _fieldStyle = new GUIStyle(_styles.TextField) { fontSize = _fontSize + 2, padding = new RectOffset(10, 10, 6, 6) };
+            _styles = styles;
+            _fieldStyle = new GUIStyle(styles.TextField) { fontSize = styles.FontSize + styles.PxInt(2f), padding = new RectOffset(styles.PxInt(12f), styles.PxInt(12f), styles.PxInt(7f), styles.PxInt(7f)) };
         }
 
         #endregion

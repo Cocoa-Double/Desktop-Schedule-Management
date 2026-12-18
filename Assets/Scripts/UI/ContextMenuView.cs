@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Interaction;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI
@@ -9,7 +10,7 @@ namespace DesktopSchedule.UI
     /// 우클릭 메뉴를 그립니다. 항목(ContextMenuItem)을 받아 연 위치에 세로로 나열하고, 고르면 그 항목을 실행한 뒤 닫힙니다.
     /// </summary>
     /// <remarks>
-    /// 프리팹·패널 설정 없이 바로 쓸 수 있도록 IMGUI 로 그리는 첫 버전입니다. 캘린더 UI 를 만들 때 UIStack 기반 화면으로 바꿉니다.
+    /// 프리팹·패널 설정 없이 IMGUI 로 그립니다. 모양은 UiStyles(하늘색 테마), 크기는 UiScale 배율을 따릅니다(아래 상수는 1배 기준).
     /// 메뉴 밖을 누르거나 ESC 를 누르면 아무것도 실행하지 않고 닫힙니다.
     /// </remarks>
     [DisallowMultipleComponent]
@@ -17,11 +18,11 @@ namespace DesktopSchedule.UI
     {
         #region Constants
 
-        private const float Padding = 4f;
-        private const float ItemHeight = 26f;
-        private const float SeparatorHeight = 9f;
-        private const float MinWidth = 140f;
-        private const float ItemTextPadding = 24f;
+        private const float Padding = 6f;
+        private const float ItemHeight = 30f;
+        private const float SeparatorHeight = 11f;
+        private const float MinWidth = 160f;
+        private const float ItemTextPadding = 28f;
 
         //== 숫자가 작을수록 다른 OnGUI 보다 위에 그린다
         private const int GuiDepth = -100;
@@ -48,8 +49,7 @@ namespace DesktopSchedule.UI
         //== 메뉴를 연 프레임. 그 우클릭이 바로 "메뉴 밖 클릭"으로 처리되지 않게 한다
         private int _openedFrame = -1;
 
-        private GUIStyle _itemStyle;
-        private GUIStyle _checkedItemStyle;
+        private UiStyles _styles;
 
         #endregion
 
@@ -79,7 +79,14 @@ namespace DesktopSchedule.UI
             }
 
             GUI.depth = GuiDepth;
-            EnsureStyles();
+            UiStyles styles = UiStyles.Get(_fontSize);
+            if (styles != _styles)
+            {
+                _styles = styles;
+                _isLayoutDirty = true;
+            }
+
+            _styles.Begin();
             if (_isLayoutDirty)
             {
                 CalculateLayout();
@@ -167,27 +174,34 @@ namespace DesktopSchedule.UI
 
         private void DrawMenu()
         {
-            GUI.Box(_rect, GUIContent.none);
+            UiStyles s = _styles;
+            if (Event.current.type == EventType.Repaint)
+            {
+                s.MenuPanel.Draw(_rect, false, false, false, false);
+            }
 
-            float y = _rect.y + Padding;
-            float width = _rect.width - Padding * 2f;
+            float padding = s.Px(Padding);
+            float itemHeight = s.Px(ItemHeight);
+            float separatorHeight = s.Px(SeparatorHeight);
+            float y = _rect.y + padding;
+            float width = _rect.width - padding * 2f;
             for (int i = 0; i < _items.Count; i++)
             {
                 ContextMenuItem item = _items[i];
                 if (item.IsSeparator)
                 {
-                    Rect line = new Rect(_rect.x + Padding * 2f, y + SeparatorHeight * 0.5f, width - Padding * 2f, 1f);
-                    GUI.DrawTexture(line, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, new Color(1f, 1f, 1f, 0.3f), 0f, 0f);
-                    y += SeparatorHeight;
+                    Rect line = new Rect(_rect.x + padding * 2f, y + separatorHeight * 0.5f, width - padding * 2f, Mathf.Max(1f, s.Px(1f)));
+                    UiControls.DrawLine(line, UiTheme.RowBorder);
+                    y += separatorHeight;
                     continue;
                 }
 
-                Rect itemRect = new Rect(_rect.x + Padding, y, width, ItemHeight);
-                y += ItemHeight;
+                Rect itemRect = new Rect(_rect.x + padding, y, width, itemHeight);
+                y += itemHeight;
 
                 bool isEnabled = GUI.enabled;
                 GUI.enabled = item.IsEnabled;
-                bool isClicked = GUI.Button(itemRect, item.Label, item.IsChecked ? _checkedItemStyle : _itemStyle);
+                bool isClicked = UiControls.Button(itemRect, item.Label, item.IsChecked ? s.MenuItemChecked : s.MenuItem);
                 GUI.enabled = isEnabled;
 
                 if (isClicked)
@@ -204,49 +218,27 @@ namespace DesktopSchedule.UI
         //== 가장 긴 글자에 맞춰 너비를 정하고, 화면 밖으로 나가지 않게 위치를 당긴다
         private void CalculateLayout()
         {
-            float width = MinWidth;
-            float height = Padding * 2f;
+            UiStyles s = _styles;
+            float width = s.Px(MinWidth);
+            float height = s.Px(Padding) * 2f;
             for (int i = 0; i < _items.Count; i++)
             {
                 ContextMenuItem item = _items[i];
                 if (item.IsSeparator)
                 {
-                    height += SeparatorHeight;
+                    height += s.Px(SeparatorHeight);
                     continue;
                 }
 
-                GUIStyle style = item.IsChecked ? _checkedItemStyle : _itemStyle;
-                float textWidth = style.CalcSize(new GUIContent(item.Label)).x + ItemTextPadding;
+                GUIStyle style = item.IsChecked ? s.MenuItemChecked : s.MenuItem;
+                float textWidth = style.CalcSize(new GUIContent(item.Label)).x + s.Px(ItemTextPadding);
                 width = Mathf.Max(width, textWidth);
-                height += ItemHeight;
+                height += s.Px(ItemHeight);
             }
 
             float x = Mathf.Clamp(_anchor.x, 0f, Mathf.Max(0f, Screen.width - width));
             float y = Mathf.Clamp(_anchor.y, 0f, Mathf.Max(0f, Screen.height - height));
             _rect = new Rect(x, y, width, height);
-        }
-
-        //== GUI.skin 은 OnGUI 안에서만 읽을 수 있어 처음 그릴 때 만든다
-        private void EnsureStyles()
-        {
-            if (_itemStyle != null && _itemStyle.fontSize == _fontSize)
-            {
-                return;
-            }
-
-            _itemStyle = new GUIStyle(GUI.skin.button)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                fontSize = _fontSize,
-                padding = new RectOffset(10, 10, 2, 2)
-            };
-
-            _checkedItemStyle = new GUIStyle(_itemStyle)
-            {
-                fontStyle = FontStyle.Bold
-            };
-
-            _isLayoutDirty = true;
         }
 
         #endregion

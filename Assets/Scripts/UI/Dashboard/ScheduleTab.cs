@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
@@ -19,7 +20,6 @@ namespace DesktopSchedule.UI.Dashboard
     {
         #region Static
 
-        private static readonly string[] AlarmLabels = { "없음", "정각", "5분 전", "10분 전", "30분 전", "1시간 전" };
         private static readonly int[] AlarmMinutes = { -1, 0, 5, 10, 30, 60 };
 
         #endregion
@@ -46,7 +46,11 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isAllDay;
         private int _alarmIndex;
         private string _memo = string.Empty;
-        private string _error;
+        private string _errorKey;
+
+        //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
+        private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
+        private int _alarmLabelsVersion = -1;
 
         #endregion
 
@@ -69,7 +73,7 @@ namespace DesktopSchedule.UI.Dashboard
             _repository.Changed -= MarkDirty;
         }
 
-        public void Draw(DashboardStyles styles)
+        public void Draw(UiStyles styles)
         {
             _deferred.RunOnLayout();
 
@@ -91,7 +95,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             DrawList(styles);
             GUILayout.Space(6f);
-            if (GUILayout.Button("+ 새 일정", styles.Button))
+            if (UiControls.LayoutButton(Texts.Get("schedule.new_button"), styles.Button, GUILayout.Height(styles.Px(36f))))
             {
                 _deferred.Add(() => BeginEdit(null));
             }
@@ -112,23 +116,24 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
-        private void DrawDayHeader(DashboardStyles styles)
+        private void DrawDayHeader(UiStyles styles)
         {
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("◀", styles.Button, GUILayout.Width(40f)))
+            if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.Width(styles.Px(40f))))
             {
                 MoveDay(-1);
             }
 
             bool isToday = _day == _clock.Now.Date;
-            GUILayout.Label(DateTimeInput.FormatDayTitle(_day) + (isToday ? "  오늘" : string.Empty), styles.Title, GUILayout.ExpandWidth(true));
+            string title = Texts.FormatDate(_day, "format.day_title") + (isToday ? "  · " + Texts.Get("common.today") : string.Empty);
+            GUILayout.Label(title, styles.Title, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(32f)));
 
-            if (GUILayout.Button("▶", styles.Button, GUILayout.Width(40f)))
+            if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(styles.Px(40f))))
             {
                 MoveDay(1);
             }
 
-            if (isToday == false && GUILayout.Button("오늘", styles.Button, GUILayout.Width(56f)))
+            if (isToday == false && UiControls.LayoutButton(Texts.Get("common.today"), styles.SecondaryButton))
             {
                 _deferred.Add(() =>
                 {
@@ -140,26 +145,27 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
-        private void DrawList(DashboardStyles styles)
+        private void DrawList(UiStyles styles)
         {
             _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
             if (_entries.Count == 0)
             {
-                GUILayout.Label("이 날은 일정이 없어요.", styles.MutedLabel);
+                GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
             }
 
+            float rowHeight = styles.Px(34f);
             for (int i = 0; i < _entries.Count; i++)
             {
                 ScheduleEntry entry = _entries[i];
                 GUILayout.BeginHorizontal();
-                if (GUILayout.Button(FormatRow(entry), styles.Row, GUILayout.ExpandWidth(true)))
+                if (UiControls.LayoutButton(FormatRow(entry), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
 
                 if (_confirmDeleteId == entry.Id)
                 {
-                    if (GUILayout.Button("삭제", styles.SmallButton, GUILayout.Width(48f)))
+                    if (UiControls.LayoutButton(Texts.Get("common.delete"), styles.Button, GUILayout.Height(rowHeight)))
                     {
                         _deferred.Add(() =>
                         {
@@ -168,12 +174,12 @@ namespace DesktopSchedule.UI.Dashboard
                         });
                     }
 
-                    if (GUILayout.Button("취소", styles.SmallButton, GUILayout.Width(48f)))
+                    if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(rowHeight)))
                     {
                         _deferred.Add(() => _confirmDeleteId = 0);
                     }
                 }
-                else if (GUILayout.Button("×", styles.SmallButton, GUILayout.Width(30f)))
+                else if (UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => _confirmDeleteId = entry.Id);
                 }
@@ -184,71 +190,127 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndScrollView();
         }
 
-        private void DrawEditor(DashboardStyles styles)
+        private void DrawEditor(UiStyles styles)
         {
-            GUILayout.Label(_editing == null ? "새 일정" : "일정 수정", styles.Label);
+            GUILayout.Label(Texts.Get(_editing == null ? "schedule.edit.new" : "schedule.edit.existing"), styles.SectionHeader);
+            float labelWidth = LabelWidth(styles);
 
-            _title = LabeledField(styles, "제목", _title);
-            _date = LabeledField(styles, "날짜", _date);
+            _title = LabeledField(styles, Texts.Get("schedule.field.title"), _title, labelWidth);
+            _date = LabeledField(styles, Texts.Get("schedule.field.date"), _date, labelWidth);
 
-            bool isAllDay = GUILayout.Toggle(_isAllDay, " 종일", styles.Toggle);
+            bool isAllDay = UiControls.LayoutSwitch(Texts.Get("schedule.field.all_day"), _isAllDay, styles);
             if (isAllDay != _isAllDay)
             {
                 _deferred.Add(() => _isAllDay = isAllDay);
             }
+
             if (_isAllDay == false)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label("시작", styles.Label, GUILayout.Width(48f));
-                _start = GUILayout.TextField(_start, styles.TextField, GUILayout.Width(90f));
-                GUILayout.Label("끝", styles.Label, GUILayout.Width(24f));
-                _end = GUILayout.TextField(_end, styles.TextField, GUILayout.Width(90f));
+                GUILayout.Label(Texts.Get("schedule.field.start"), styles.Label, GUILayout.Width(labelWidth));
+                _start = GUILayout.TextField(_start, styles.TextField, GUILayout.Width(styles.Px(90f)));
+                GUILayout.Space(styles.Px(8f));
+                GUILayout.Label(Texts.Get("schedule.field.end"), styles.Label, GUILayout.ExpandWidth(false));
+                _end = GUILayout.TextField(_end, styles.TextField, GUILayout.Width(styles.Px(90f)));
+                GUILayout.FlexibleSpace();
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.Label("알람", styles.Label);
-            _alarmIndex = GUILayout.SelectionGrid(_alarmIndex, AlarmLabels, 3, styles.SmallButton);
+            GUILayout.Label(Texts.Get("schedule.field.alarm"), styles.Label);
+            int alarmIndex = GUILayout.SelectionGrid(_alarmIndex, GetAlarmLabels(), 3, styles.Tab);
+            if (alarmIndex != _alarmIndex)
+            {
+                UiControls.RaiseClicked();
+                _alarmIndex = alarmIndex;
+            }
 
-            GUILayout.Label("메모", styles.Label);
-            _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(54f));
+            GUILayout.Label(Texts.Get("schedule.field.memo"), styles.Label);
+            _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(styles.Px(54f)));
 
-            GUILayout.Label("날짜: 2026-12-24, 12/24, 내일 · 시각: 9, 930, 14:30, 오후 3시", styles.MutedLabel);
-            GUILayout.Label(_error ?? string.Empty, styles.ErrorLabel);
+            GUILayout.Label(Texts.Get("schedule.input_help"), styles.SmallLabel);
+            GUILayout.Label(_errorKey != null ? Texts.Get(_errorKey) : string.Empty, styles.ErrorLabel);
 
             GUILayout.FlexibleSpace();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("저장", styles.Button))
+            if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(styles.Px(36f))))
             {
                 _deferred.Add(Save);
             }
 
-            if (GUILayout.Button("취소", styles.Button))
+            if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(styles.Px(36f))))
             {
                 _deferred.Add(() =>
                 {
                     _isEditing = false;
-                    _error = null;
+                    _errorKey = null;
                 });
             }
 
             GUILayout.EndHorizontal();
         }
 
-        private static string LabeledField(DashboardStyles styles, string label, string value)
+        private static string LabeledField(UiStyles styles, string label, string value, float labelWidth)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.Width(48f));
+            GUILayout.Label(label, styles.Label, GUILayout.Width(labelWidth));
             string result = GUILayout.TextField(value ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
             return result;
         }
 
+        //== 언어마다 낱말 길이가 달라 가장 긴 칸 이름에 맞춘다
+        private static float LabelWidth(UiStyles styles)
+        {
+            float width = styles.Px(48f);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.title"))).x);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.date"))).x);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.start"))).x);
+            return width + styles.Px(4f);
+        }
+
+        private string[] GetAlarmLabels()
+        {
+            if (_alarmLabelsVersion == Texts.Version)
+            {
+                return _alarmLabels;
+            }
+
+            for (int i = 0; i < AlarmMinutes.Length; i++)
+            {
+                int minutes = AlarmMinutes[i];
+                if (minutes < 0)
+                {
+                    _alarmLabels[i] = Texts.Get("schedule.alarm.none");
+                }
+                else if (minutes == 0)
+                {
+                    _alarmLabels[i] = Texts.Get("schedule.alarm.on_time");
+                }
+                else if (minutes % 60 == 0)
+                {
+                    _alarmLabels[i] = Texts.Format("schedule.alarm.hours_before", minutes / 60);
+                }
+                else
+                {
+                    _alarmLabels[i] = Texts.Format("schedule.alarm.minutes_before", minutes);
+                }
+            }
+
+            _alarmLabelsVersion = Texts.Version;
+            return _alarmLabels;
+        }
+
         private static string FormatRow(ScheduleEntry entry)
         {
-            string time = entry.IsAllDay ? "종일" : $"{DateTimeInput.FormatTime(entry.StartAt)}–{DateTimeInput.FormatTime(entry.EndAt)}";
-            string alarm = entry.HasAlarm ? (entry.AlarmMinutesBefore == 0 ? "  · 알림 정각" : $"  · 알림 {entry.AlarmMinutesBefore}분 전") : string.Empty;
-            string google = entry.HasGoogleEvent && entry.NeedsGooglePush == false ? "  · 구글" : string.Empty;
-            string title = string.IsNullOrEmpty(entry.Title) ? "(제목 없음)" : entry.Title;
+            string time = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : $"{DateTimeInput.FormatTime(entry.StartAt)}–{DateTimeInput.FormatTime(entry.EndAt)}";
+            string alarm = string.Empty;
+            if (entry.HasAlarm)
+            {
+                alarm = "  · " + (entry.AlarmMinutesBefore == 0 ? Texts.Get("schedule.row.alarm_on_time") : Texts.Format("schedule.row.alarm_before", entry.AlarmMinutesBefore));
+            }
+
+            string google = entry.HasGoogleEvent && entry.NeedsGooglePush == false ? "  · " + Texts.Get("schedule.row.google") : string.Empty;
+            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             return $"{time}  {title}{alarm}{google}";
         }
 
@@ -259,7 +321,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void BeginEdit(ScheduleEntry entry)
         {
             _isEditing = true;
-            _error = null;
+            _errorKey = null;
             _confirmDeleteId = 0;
             _editing = entry;
 
@@ -296,13 +358,13 @@ namespace DesktopSchedule.UI.Dashboard
         {
             if (string.IsNullOrWhiteSpace(_title))
             {
-                _error = "제목을 입력하세요.";
+                _errorKey = "schedule.error.title";
                 return;
             }
 
             if (DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime date) == false)
             {
-                _error = "날짜를 알아볼 수 없어요.";
+                _errorKey = "schedule.error.date";
                 return;
             }
 
@@ -312,13 +374,13 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 if (DateTimeInput.TryParseTime(_start, out TimeSpan startTime) == false)
                 {
-                    _error = "시작 시각을 알아볼 수 없어요.";
+                    _errorKey = "schedule.error.start";
                     return;
                 }
 
                 if (DateTimeInput.TryParseTime(_end, out TimeSpan endTime) == false)
                 {
-                    _error = "끝 시각을 알아볼 수 없어요.";
+                    _errorKey = "schedule.error.end";
                     return;
                 }
 
@@ -342,12 +404,12 @@ namespace DesktopSchedule.UI.Dashboard
 
             if (_repository.Upsert(entry) <= 0)
             {
-                _error = "저장하지 못했어요. 일정 파일을 읽지 못한 상태일 수 있어요.";
+                _errorKey = "schedule.error.save";
                 return;
             }
 
             _isEditing = false;
-            _error = null;
+            _errorKey = null;
             _day = date;
             _isDirty = true;
         }

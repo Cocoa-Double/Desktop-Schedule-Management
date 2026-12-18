@@ -1,0 +1,241 @@
+using System;
+using DesktopSchedule.Core.Common;
+using UnityEngine;
+
+namespace DesktopSchedule.UI.Theme
+{
+    /// <summary>
+    /// 테마에 맞춘 IMGUI 컨트롤. 버튼은 여기를 거쳐 그려야 클릭 소리(Clicked)가 납니다.
+    /// </summary>
+    /// <remarks>
+    /// 스위치(ON/OFF 알약), 슬라이더, 진행 막대는 기본 스킨 모양이 테마와 맞지 않아 직접 그립니다.
+    /// GUILayout 안에서 쓰는 Layout* 함수와 사각형을 받는 함수가 있습니다.
+    /// </remarks>
+    public static class UiControls
+    {
+        #region Static Fields
+
+        private static readonly int SliderHash = "DesktopSchedule.UiSlider".GetHashCode();
+
+        #endregion
+
+        #region Events
+
+        /// <summary>버튼·스위치를 눌렀습니다. 앱이 클릭 소리를 붙입니다.</summary>
+        public static event Action Clicked;
+
+        #endregion
+
+        #region Public API - Buttons
+
+        public static bool Button(Rect rect, string text, GUIStyle style)
+        {
+            if (GUI.Button(rect, text, style) == false)
+            {
+                return false;
+            }
+
+            RaiseClicked();
+            return true;
+        }
+
+        public static bool LayoutButton(string text, GUIStyle style, params GUILayoutOption[] options)
+        {
+            if (GUILayout.Button(text, style, options) == false)
+            {
+                return false;
+            }
+
+            RaiseClicked();
+            return true;
+        }
+
+        /// <summary>앱 밖에서 직접 그린 컨트롤(말풍선 클릭 등)도 같은 소리를 내도록 부릅니다.</summary>
+        public static void RaiseClicked()
+        {
+            Clicked?.Invoke();
+        }
+
+        #endregion
+
+        #region Public API - Window
+
+        /// <summary>창 위쪽 제목 띠. 제목과 오른쪽 닫기(×) 단추를 그리고, 닫기를 눌렀으면 true.</summary>
+        public static bool TitleBar(Rect rect, string title, UiStyles styles)
+        {
+            if (Event.current.type == EventType.Repaint)
+            {
+                styles.TitleBar.Draw(rect, false, false, false, false);
+            }
+
+            float closeSize = rect.height - styles.Px(8f);
+            Rect close = new Rect(rect.xMax - closeSize - styles.Px(6f), rect.y + styles.Px(4f), closeSize, closeSize);
+            GUI.Label(new Rect(rect.x + styles.Px(14f), rect.y, rect.width - closeSize - styles.Px(26f), rect.height), title, styles.TitleText);
+            return Button(close, "×", styles.CloseButton);
+        }
+
+        #endregion
+
+        #region Public API - Switch
+
+        /// <summary>ON/OFF 알약 스위치. 누르면 바뀐 값을 돌려줍니다.</summary>
+        public static bool Switch(Rect rect, bool value, UiStyles styles, bool isEnabled = true)
+        {
+            if (Event.current.type == EventType.Repaint)
+            {
+                DrawSwitch(rect, value, styles, isEnabled);
+            }
+
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && isEnabled;
+            bool clicked = GUI.Button(rect, GUIContent.none, GUIStyle.none);
+            GUI.enabled = wasEnabled;
+            if (clicked)
+            {
+                RaiseClicked();
+                return value == false;
+            }
+
+            return value;
+        }
+
+        /// <summary>GUILayout 한 줄: 왼쪽 글, 오른쪽 스위치.</summary>
+        public static bool LayoutSwitch(string label, bool value, UiStyles styles)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true));
+            Rect rect = GUILayoutUtility.GetRect(styles.Px(64f), styles.Px(26f), GUILayout.Width(styles.Px(64f)), GUILayout.Height(styles.Px(26f)));
+            bool result = Switch(rect, value, styles);
+            GUILayout.EndHorizontal();
+            return result;
+        }
+
+        #endregion
+
+        #region Public API - Slider, Progress
+
+        /// <summary>둥근 막대 슬라이더. 막대 어디를 눌러도 그 값으로 옮기고 끌 수 있습니다.</summary>
+        public static float Slider(Rect rect, float value, float min, float max, UiStyles styles)
+        {
+            int id = GUIUtility.GetControlID(SliderHash, FocusType.Passive, rect);
+            Event current = Event.current;
+            float knob = rect.height;
+            Rect track = new Rect(rect.x + knob * 0.5f, rect.y + rect.height * 0.35f, rect.width - knob, rect.height * 0.3f);
+
+            switch (current.GetTypeForControl(id))
+            {
+                case EventType.MouseDown:
+                    if (current.button == 0 && rect.Contains(current.mousePosition))
+                    {
+                        GUIUtility.hotControl = id;
+                        value = ValueAt(current.mousePosition.x, track, min, max);
+                        GUI.changed = true;
+                        current.Use();
+                    }
+
+                    break;
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl == id)
+                    {
+                        value = ValueAt(current.mousePosition.x, track, min, max);
+                        GUI.changed = true;
+                        current.Use();
+                    }
+
+                    break;
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl == id)
+                    {
+                        GUIUtility.hotControl = 0;
+                        current.Use();
+                        RaiseClicked();
+                    }
+
+                    break;
+                case EventType.Repaint:
+                    float t = Mathf.InverseLerp(min, max, value);
+                    DrawRounded(track, UiTheme.Track, track.height * 0.5f);
+                    DrawRounded(new Rect(track.x, track.y, track.width * t, track.height), UiTheme.Accent, track.height * 0.5f);
+                    Rect knobRect = new Rect(track.x + track.width * t - knob * 0.5f, rect.y, knob, knob);
+                    DrawRounded(knobRect, UiTheme.Accent, knob * 0.5f);
+                    DrawRounded(new Rect(knobRect.x + knob * 0.2f, knobRect.y + knob * 0.2f, knob * 0.6f, knob * 0.6f), UiTheme.Knob, knob * 0.3f);
+                    break;
+            }
+
+            return Mathf.Clamp(value, min, max);
+        }
+
+        /// <summary>진행 막대. value 는 0~1.</summary>
+        public static void Progress(Rect rect, float value)
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            DrawRounded(rect, UiTheme.Track, rect.height * 0.5f);
+            Rect fill = new Rect(rect.x, rect.y, rect.width * Mathf.Clamp01(value), rect.height);
+            if (fill.width > 0.5f)
+            {
+                DrawRounded(fill, UiTheme.Accent, rect.height * 0.5f);
+            }
+        }
+
+        #endregion
+
+        #region Public API - Drawing
+
+        public static void DrawRounded(Rect rect, Color color, float radius)
+        {
+            if (rect.width <= 0f || rect.height <= 0f)
+            {
+                return;
+            }
+
+            radius = Mathf.Min(radius, Mathf.Min(rect.width, rect.height) * 0.5f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, radius);
+        }
+
+        public static void DrawLine(Rect rect, Color color)
+        {
+            if (Event.current.type == EventType.Repaint)
+            {
+                GUI.DrawTexture(rect, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0f, color, 0f, 0f);
+            }
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private static void DrawSwitch(Rect rect, bool value, UiStyles styles, bool isEnabled)
+        {
+            float alpha = isEnabled ? 1f : 0.45f;
+            Color track = UiTheme.WithAlpha(value ? UiTheme.Accent : UiTheme.Track, alpha);
+            DrawRounded(rect, track, rect.height * 0.5f);
+
+            float inset = Mathf.Max(2f, rect.height * 0.12f);
+            float knob = rect.height - inset * 2f;
+            float knobX = value ? rect.xMax - inset - knob : rect.x + inset;
+            DrawRounded(new Rect(knobX, rect.y + inset, knob, knob), UiTheme.WithAlpha(UiTheme.Knob, alpha), knob * 0.5f);
+
+            //== 알약 안에 ON/OFF 글자. 손잡이 반대쪽에 둔다
+            GUIStyle text = value ? styles.SwitchOnText : styles.SwitchOffText;
+            Rect label = value
+                ? new Rect(rect.x + inset, rect.y, rect.width - knob - inset * 3f, rect.height)
+                : new Rect(rect.x + knob + inset * 2f, rect.y, rect.width - knob - inset * 3f, rect.height);
+            Color previous = GUI.color;
+            GUI.color = UiTheme.WithAlpha(previous, alpha);
+            GUI.Label(label, value ? Texts.Get("common.on") : Texts.Get("common.off"), text);
+            GUI.color = previous;
+        }
+
+        private static float ValueAt(float x, Rect track, float min, float max)
+        {
+            float t = track.width > 0f ? Mathf.Clamp01((x - track.x) / track.width) : 0f;
+            return Mathf.Lerp(min, max, t);
+        }
+
+        #endregion
+    }
+}

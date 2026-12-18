@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using DesktopSchedule.UI.Dashboard;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -25,10 +25,12 @@ namespace DesktopSchedule.UI.Bubble
         #region Constants
 
         private const int MaxQueue = 5;
-        private const float MaxWidth = 280f;
+
+        //== UI 크기 1배 기준. 그릴 때 배율을 곱한다
+        private const float MaxWidth = 300f;
         private const float MinWidth = 120f;
-        private const float Padding = 10f;
-        private const float GapAboveAnchor = 8f;
+        private const float Padding = 12f;
+        private const float GapAboveAnchor = 10f;
 
         //== 대시보드 창(-50)보다 위
         private const int GuiDepth = -60;
@@ -52,12 +54,12 @@ namespace DesktopSchedule.UI.Bubble
         private Rect _rect;
         private bool _hasRect;
 
-        private DashboardStyles _baseStyles;
+        private UiStyles _styles;
         private GUIStyle _bubbleStyle;
         private GUIStyle _titleStyle;
         private GUIStyle _bodyStyle;
         private GUIStyle _hintStyle;
-        private int _stylesFontSize;
+        private GUIStyle _tailStyle;
 
         #endregion
 
@@ -103,6 +105,7 @@ namespace DesktopSchedule.UI.Bubble
 
             GUI.depth = GuiDepth;
             EnsureStyles();
+            _styles.Begin();
             CalculateRect();
 
             Event current = Event.current;
@@ -111,38 +114,41 @@ namespace DesktopSchedule.UI.Bubble
                 current.Use();
                 BubbleMessage clicked = _current;
                 _current = null;
+                UiControls.RaiseClicked();
                 clicked.OnClick?.Invoke();
                 ShowNext();
                 return;
             }
 
+            //== 아래쪽 꼬리를 먼저 그려 테두리가 꼬리 위를 덮게 한다. 말풍선이 캐릭터를 가리킨다
+            float tailSize = _styles.Px(18f);
+            float tailX = Mathf.Clamp(_anchor.x, _rect.x + tailSize, _rect.xMax - tailSize);
+            GUI.Label(new Rect(tailX - tailSize * 0.5f, _rect.yMax - tailSize * 0.45f, tailSize, tailSize), "▼", _tailStyle);
+
             GUI.Box(_rect, GUIContent.none, _bubbleStyle);
-            float x = _rect.x + Padding;
-            float y = _rect.y + Padding;
-            float width = _rect.width - Padding * 2f;
+            float padding = _styles.Px(Padding);
+            float x = _rect.x + padding;
+            float y = _rect.y + padding;
+            float width = _rect.width - padding * 2f;
 
             if (string.IsNullOrEmpty(_current.Title) == false)
             {
                 float titleHeight = _titleStyle.CalcHeight(new GUIContent(_current.Title), width);
                 GUI.Label(new Rect(x, y, width, titleHeight), _current.Title, _titleStyle);
-                y += titleHeight + 2f;
+                y += titleHeight + _styles.Px(2f);
             }
 
             if (string.IsNullOrEmpty(_current.Body) == false)
             {
                 float bodyHeight = _bodyStyle.CalcHeight(new GUIContent(_current.Body), width);
                 GUI.Label(new Rect(x, y, width, bodyHeight), _current.Body, _bodyStyle);
-                y += bodyHeight + 2f;
+                y += bodyHeight + _styles.Px(2f);
             }
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
-                GUI.Label(new Rect(x, y, width, _hintStyle.lineHeight + 4f), _current.ClickHint, _hintStyle);
+                GUI.Label(new Rect(x, y, width, _hintStyle.lineHeight + _styles.Px(4f)), _current.ClickHint, _hintStyle);
             }
-
-            //== 아래쪽 꼬리. 말풍선이 캐릭터를 가리키게 한다
-            float tailX = Mathf.Clamp(_anchor.x, _rect.x + 12f, _rect.xMax - 12f);
-            GUI.Label(new Rect(tailX - 8f, _rect.yMax - 6f, 16f, 14f), "▼", _hintStyle);
         }
 
         #endregion
@@ -218,22 +224,23 @@ namespace DesktopSchedule.UI.Bubble
 
         private void CalculateRect()
         {
-            float width = Mathf.Clamp(MeasureWidth(), MinWidth, MaxWidth);
-            float inner = width - Padding * 2f;
-            float height = Padding * 2f;
+            float padding = _styles.Px(Padding);
+            float width = Mathf.Clamp(MeasureWidth(), _styles.Px(MinWidth), _styles.Px(MaxWidth));
+            float inner = width - padding * 2f;
+            float height = padding * 2f;
             if (string.IsNullOrEmpty(_current.Title) == false)
             {
-                height += _titleStyle.CalcHeight(new GUIContent(_current.Title), inner) + 2f;
+                height += _titleStyle.CalcHeight(new GUIContent(_current.Title), inner) + _styles.Px(2f);
             }
 
             if (string.IsNullOrEmpty(_current.Body) == false)
             {
-                height += _bodyStyle.CalcHeight(new GUIContent(_current.Body), inner) + 2f;
+                height += _bodyStyle.CalcHeight(new GUIContent(_current.Body), inner) + _styles.Px(2f);
             }
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
-                height += _hintStyle.lineHeight + 4f;
+                height += _hintStyle.lineHeight + _styles.Px(4f);
             }
 
             if (_hasAnchor == false)
@@ -244,7 +251,7 @@ namespace DesktopSchedule.UI.Bubble
             //== 앵커는 왼쪽 아래 원점이므로 IMGUI(왼쪽 위 원점)로 바꾼다
             float anchorY = Screen.height - _anchor.y;
             float x = Mathf.Clamp(_anchor.x - width * 0.5f, 0f, Mathf.Max(0f, Screen.width - width));
-            float y = Mathf.Clamp(anchorY - height - GapAboveAnchor, 0f, Mathf.Max(0f, Screen.height - height));
+            float y = Mathf.Clamp(anchorY - height - _styles.Px(GapAboveAnchor), 0f, Mathf.Max(0f, Screen.height - height));
             _rect = new Rect(x, y, width, height);
             _hasRect = true;
         }
@@ -267,24 +274,29 @@ namespace DesktopSchedule.UI.Bubble
                 }
             }
 
-            return width + Padding * 2f + 4f;
+            if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
+            {
+                width = Mathf.Max(width, _hintStyle.CalcSize(new GUIContent(_current.ClickHint)).x);
+            }
+
+            return width + _styles.Px(Padding) * 2f + _styles.Px(4f);
         }
 
         private void EnsureStyles()
         {
-            if (_bubbleStyle != null && _stylesFontSize == _fontSize)
+            UiStyles styles = UiStyles.Get(_fontSize);
+            if (styles == _styles)
             {
                 return;
             }
 
-            _baseStyles = DashboardStyles.Create(_fontSize);
-            _stylesFontSize = _fontSize;
-
-            _bubbleStyle = new GUIStyle(_baseStyles.Window) { padding = new RectOffset(0, 0, 0, 0) };
-            _titleStyle = new GUIStyle(_baseStyles.Label) { fontStyle = FontStyle.Bold };
-            _titleStyle.normal.textColor = DashboardStyles.AccentColor;
-            _bodyStyle = new GUIStyle(_baseStyles.Label);
-            _hintStyle = new GUIStyle(_baseStyles.MutedLabel) { fontSize = Mathf.Max(10, _fontSize - 3), alignment = TextAnchor.MiddleLeft, wordWrap = false };
+            _styles = styles;
+            _bubbleStyle = styles.Bubble;
+            _titleStyle = new GUIStyle(styles.BubbleTitle) { wordWrap = true };
+            _bodyStyle = new GUIStyle(styles.BubbleBody) { wordWrap = true };
+            _hintStyle = styles.BubbleHint;
+            _tailStyle = new GUIStyle(styles.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = styles.PxInt(16f), margin = new RectOffset(), padding = new RectOffset() };
+            _tailStyle.normal.textColor = UiTheme.Frame;
         }
 
         #endregion
