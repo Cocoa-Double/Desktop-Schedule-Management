@@ -393,8 +393,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Com data/hora vira evento, sem vira nota \xB7 Enter salva \xB7
-      Esc fecha"
+    m_Localized: "Data/hora \u2192 evento, sen\xE3o nota \xB7 Comece com 'todo' para
+      tarefa \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 repete \xB7
+      Enter salva \xB7 Esc fecha"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -824,6 +825,216 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Repetir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Nunca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: Diariamente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: "Dias \xFAteis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Semanal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Mensal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: Anual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: "At\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Vazio = sempre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: "As altera\xE7\xF5es valem para todas as repeti\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Excluir todas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: "Data final inv\xE1lida (n\xE3o pode ser antes do in\xEDcio)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "Tarefa \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: Tarefa adicionada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: "Talvez o arquivo de tarefas n\xE3o tenha carregado. Veja o log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: Tarefas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: Prazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: Adicionar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: Nada a fazer. Escreva acima e tecle Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: Tudo feito!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: Faltam {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: Limpar {0} feitas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: "at\xE9 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: Atrasada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: Escreva uma tarefa.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: "Prazo inv\xE1lido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: "N\xE3o foi poss\xEDvel salvar. Talvez o arquivo de tarefas n\xE3o
+      tenha carregado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: Ver tarefas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: E faltam {0} tarefas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Eventos \xB7 Tarefas \xB7 Notas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: "Backup autom\xE1tico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: "Uma vez por dia, mant\xE9m os 7 mais recentes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Fazer backup agora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Salvo em Documentos\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Backup a restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Nenhum backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: "Substitui os dados pelo backup escolhido. O estado atual \xE9 salvo
+      antes. Pressione duas vezes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Pasta de backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Backup feito. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: Falha no backup. Veja o log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: Restaurar {0}? Pressione de novo para confirmar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: "Restaurado. O estado anterior tamb\xE9m foi salvo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: "N\xE3o foi poss\xEDvel restaurar. Veja o log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:

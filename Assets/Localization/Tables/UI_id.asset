@@ -391,8 +391,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Ada tanggal/jam jadi jadwal, tanpa itu jadi catatan \xB7 Enter
-      simpan \xB7 Esc tutup"
+    m_Localized: "Ada tanggal/jam \u2192 jadwal, tanpa itu \u2192 catatan \xB7 Awali
+      'todo' untuk tugas \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4
+      untuk ulang \xB7 Enter simpan \xB7 Esc tutup"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -823,6 +824,215 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: Mati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Ulangi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Tidak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: Setiap hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: Hari kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Setiap minggu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Setiap bulan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: Setiap tahun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Sampai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Kosong = selamanya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: Perubahan berlaku untuk semua pengulangan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Hapus semua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: Tanggal akhir tidak terbaca (tidak boleh sebelum mulai).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "Tugas \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: Tugas ditambahkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: Mungkin file tugas gagal dimuat. Cek log-nya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: Tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: Tenggat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: Tambah
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: Tidak ada tugas. Ketik di atas lalu Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: Semua selesai!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: Sisa {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: Hapus {0} yang selesai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: s.d. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: Terlambat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: Tulis tugasnya dulu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: Tanggal tenggat tidak terbaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: Gagal menyimpan. Mungkin file tugas gagal dimuat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: Lihat tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: Masih ada {0} tugas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Cadangan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Jadwal \xB7 Tugas \xB7 Catatan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: Cadangan otomatis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: Sehari sekali, menyimpan 7 terbaru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Cadangkan sekarang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Disimpan di Dokumen\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Cadangkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Cadangan untuk dipulihkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Tidak ada cadangan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (otomatis)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Pulihkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: Mengganti data dengan cadangan pilihan. Kondisi sekarang dicadangkan
+      dulu. Tekan dua kali.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Pulihkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Folder cadangan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Buka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Cadangan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Sudah dicadangkan. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: Gagal mencadangkan. Cek log-nya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: Pulihkan {0}? Tekan lagi untuk konfirmasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: Sudah dipulihkan. Kondisi sebelumnya juga dicadangkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: Gagal memulihkan. Cek log-nya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:

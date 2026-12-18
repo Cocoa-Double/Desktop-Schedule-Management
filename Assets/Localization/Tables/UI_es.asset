@@ -391,8 +391,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Con fecha u hora es un evento, si no, una nota \xB7 Enter guarda
-      \xB7 Esc cierra"
+    m_Localized: "Fecha/hora \u2192 evento, si no, nota \xB7 Empieza con 'todo' para
+      tarea \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 repite \xB7
+      Enter guarda \xB7 Esc cierra"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -824,6 +825,215 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Repetir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Nunca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: A diario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: Laborables
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Semanal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Mensual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: Anual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Hasta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: "Vac\xEDo = siempre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: Los cambios se aplican a todas las repeticiones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Eliminar todas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: No se entiende la fecha final (no puede ser anterior al inicio).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "Tarea \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: "Tarea a\xF1adida"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: Puede que el archivo de tareas no cargara. Mira el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: Tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: Fecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: "A\xF1adir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: No hay tareas. Escribe arriba y pulsa Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: "\xA1Todo hecho!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: Quedan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: Borrar {0} hechas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: hasta {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: Vencida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: Escribe una tarea.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: No se entiende la fecha.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: No se pudo guardar. Puede que el archivo de tareas no cargara.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: Ver tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: Y quedan {0} tareas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Copia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Eventos \xB7 Tareas \xB7 Notas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: "Copia autom\xE1tica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: "Una copia al d\xEDa; guarda las 7 \xFAltimas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Copiar ahora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Se guarda en Documentos\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Copiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Copia a restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Sin copias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: "Sustituye los datos por la copia elegida. Antes se guarda una copia
+      autom\xE1tica. Pulsa dos veces."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Restaurar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Carpeta de copias
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Copia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Copia hecha. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: No se pudo copiar. Mira el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: "\xBFRestaurar {0}? Pulsa otra vez para confirmar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: "Restaurado. El estado anterior tambi\xE9n est\xE1 guardado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: No se pudo restaurar. Mira el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:

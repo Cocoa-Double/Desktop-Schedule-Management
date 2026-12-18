@@ -391,8 +391,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Mit Datum/Uhrzeit ein Termin, sonst eine Notiz \xB7 Enter speichert
-      \xB7 Esc schlie\xDFt"
+    m_Localized: "Datum/Uhrzeit \u2192 Termin, sonst Notiz \xB7 Mit 'todo' beginnen
+      f\xFCr Aufgabe \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 wiederholt
+      \xB7 Enter speichert \xB7 Esc schlie\xDFt"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -825,6 +826,215 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Wiederholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Nie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: "T\xE4glich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: Werktags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: "W\xF6chentlich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Monatlich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: "J\xE4hrlich"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Bis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Leer = immer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: "\xC4nderungen gelten f\xFCr alle Wiederholungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: "Alle l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: Enddatum unlesbar (darf nicht vor dem Start liegen).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "Aufgabe \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: "Aufgabe hinzugef\xFCgt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: Die Aufgabendatei wurde evtl. nicht geladen. Schau ins Log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: Aufgaben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: "F\xE4llig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: "Hinzuf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: Keine Aufgaben. Oben eintippen und Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: Alles erledigt!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: Noch {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: "{0} erledigte l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: bis {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: "\xDCberf\xE4llig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: Schreib eine Aufgabe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: "F\xE4lligkeitsdatum unlesbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: Speichern fehlgeschlagen. Die Aufgabendatei wurde evtl. nicht geladen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: Aufgaben anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: Und noch {0} Aufgaben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Sicherung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Termine \xB7 Aufgaben \xB7 Notizen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: Automatische Sicherung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: "Einmal t\xE4glich, die letzten 7 bleiben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Jetzt sichern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Gespeichert unter Dokumente\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Sichern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Wiederherzustellende Sicherung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Keine Sicherungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Wiederherstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: "Ersetzt die Daten durch die gew\xE4hlte Sicherung. Der aktuelle
+      Stand wird vorher gesichert. Zweimal dr\xFCcken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Wiederherstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Sicherungsordner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: "\xD6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Sicherung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Gesichert. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: Sicherung fehlgeschlagen. Schau ins Log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: "{0} wiederherstellen? Nochmal dr\xFCcken zum Best\xE4tigen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: Wiederhergestellt. Der vorherige Stand ist auch gesichert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: Wiederherstellung fehlgeschlagen. Schau ins Log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d.M.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd.MM.yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:

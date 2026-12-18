@@ -393,8 +393,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Avec date/heure : \xE9v\xE9nement, sinon note \xB7 Entr\xE9e enregistre
-      \xB7 \xC9chap ferme"
+    m_Localized: "Date/heure \u2192 \xE9v\xE9nement, sinon note \xB7 Commence par
+      'todo' pour une t\xE2che \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4
+      pour r\xE9p\xE9ter \xB7 Entr\xE9e enregistre \xB7 \xC9chap ferme"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -830,6 +831,217 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: Jamais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: "R\xE9p\xE9ter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Jamais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: Chaque jour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: En semaine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Chaque semaine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Chaque mois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: "Chaque ann\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Jusqu'au
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Vide = toujours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: "Les modifications s'appliquent \xE0 toutes les occurrences."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Tout supprimer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: "Date de fin illisible (elle ne peut pas pr\xE9c\xE9der le d\xE9but)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "\xC0 faire \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: "T\xE2che ajout\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: "Le fichier des t\xE2ches n'a peut-\xEAtre pas \xE9t\xE9 charg\xE9.
+      Regarde le journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: "\xC0 faire"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: "\xC9ch\xE9ance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: Ajouter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: "Rien \xE0 faire. \xC9cris au-dessus et appuie sur Entr\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: Tout est fait !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: '{0} restantes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: "Effacer {0} termin\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: pour le {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: En retard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: "\xC9cris une t\xE2che."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: "Date d'\xE9ch\xE9ance illisible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: "Enregistrement impossible. Le fichier des t\xE2ches n'a peut-\xEAtre
+      pas \xE9t\xE9 charg\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: "Voir les t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: "Et il reste {0} t\xE2ches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Sauvegarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "\xC9v\xE9nements \xB7 T\xE2ches \xB7 Notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: Sauvegarde auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: "Une fois par jour, garde les 7 derni\xE8res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Sauvegarder maintenant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: "Enregistr\xE9 dans Documents\\Desktop Schedule\\Backups."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Sauvegarder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: "Sauvegarde \xE0 restaurer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Aucune sauvegarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Restaurer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: "Remplace les donn\xE9es par la sauvegarde choisie. L'\xE9tat actuel
+      est sauvegard\xE9 avant. Appuie deux fois."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Restaurer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Dossier de sauvegarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Ouvrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Sauvegarde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: "Sauvegard\xE9. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: "Sauvegarde rat\xE9e. Regarde le journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: Restaurer {0} ? Appuie encore pour confirmer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: "Restaur\xE9. L'\xE9tat pr\xE9c\xE9dent est aussi sauvegard\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: Restauration impossible. Regarde le journal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:

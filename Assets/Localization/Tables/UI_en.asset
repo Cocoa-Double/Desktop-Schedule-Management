@@ -391,8 +391,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "With a date/time it's an event, otherwise a note \xB7 Enter to
-      save \xB7 Esc to close"
+    m_Localized: "Date/time \u2192 event, otherwise note \xB7 Start with 'todo' for
+      a to-do \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 to repeat
+      \xB7 Enter save \xB7 Esc close"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -823,6 +824,215 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Repeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: Daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: Weekdays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Weekly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Monthly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: Yearly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Until
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Blank = forever
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: Changes apply to every occurrence.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Delete all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: Couldn't read the end date (it can't be before the start).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "To-do \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: To-do added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: The to-do file may not have loaded. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: To-do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: Due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: Add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: Nothing to do. Type above and press Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: All done!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: Clear {0} done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: due {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: Overdue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: Write something to do.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: Couldn't read the due date.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: Couldn't save. The to-do file may not have loaded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: To-do list
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: And {0} to-dos left.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Events \xB7 To-dos \xB7 Notes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: Auto backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: Backs up once a day and keeps the latest 7.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Back up now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Saved to Documents\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Back up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Backup to restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: No backups
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: Replaces current data with the chosen backup. The current state
+      is auto-backed up first. Press twice.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Backup folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Backed up. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: Backup failed. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: Restore {0}? Press again to confirm.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: Restored. The previous state is backed up too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: Couldn't restore. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: M'/'d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: yyyy'/'MM'/'dd HH':'mm
     m_Metadata:
       m_Items: []
   references:

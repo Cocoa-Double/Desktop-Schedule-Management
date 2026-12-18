@@ -393,8 +393,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Con data/ora \xE8 un evento, altrimenti una nota \xB7 Invio salva
-      \xB7 Esc chiude"
+    m_Localized: "Data/ora \u2192 evento, altrimenti nota \xB7 Inizia con 'todo'
+      per un'attivit\xE0 \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4
+      ripete \xB7 Invio salva \xB7 Esc chiude"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -826,6 +827,217 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9691797598219
     m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656239603712
+    m_Localized: Ripeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656264769536
+    m_Localized: Mai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963840
+    m_Localized: Ogni giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963841
+    m_Localized: Feriali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963842
+    m_Localized: Ogni settimana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963843
+    m_Localized: Ogni mese
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963844
+    m_Localized: Ogni anno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963845
+    m_Localized: Fino al
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963846
+    m_Localized: Vuoto = sempre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963847
+    m_Localized: Le modifiche valgono per tutte le ripetizioni.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963848
+    m_Localized: Elimina tutte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963849
+    m_Localized: "Data di fine non valida (non pu\xF2 precedere l'inizio)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963850
+    m_Localized: "Attivit\xE0 \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963851
+    m_Localized: "Attivit\xE0 aggiunta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963852
+    m_Localized: "Forse il file delle attivit\xE0 non \xE8 stato caricato. Guarda
+      il log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963853
+    m_Localized: "Attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963854
+    m_Localized: Scadenza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963855
+    m_Localized: Aggiungi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963856
+    m_Localized: "Nessuna attivit\xE0. Scrivi sopra e premi Invio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963857
+    m_Localized: Tutto fatto!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963858
+    m_Localized: Ne restano {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963859
+    m_Localized: Cancella {0} fatte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963860
+    m_Localized: entro {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963861
+    m_Localized: Scaduta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963862
+    m_Localized: "Scrivi un'attivit\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963863
+    m_Localized: Data di scadenza non valida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963864
+    m_Localized: "Impossibile salvare. Forse il file delle attivit\xE0 non \xE8 stato
+      caricato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963865
+    m_Localized: "Vedi attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963866
+    m_Localized: "E restano {0} attivit\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963867
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963868
+    m_Localized: "Eventi \xB7 Attivit\xE0 \xB7 Note"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963869
+    m_Localized: Backup automatico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963870
+    m_Localized: Una volta al giorno, conserva le ultime 7.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963871
+    m_Localized: Esegui backup ora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963872
+    m_Localized: Salvato in Documenti\Desktop Schedule\Backups.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963873
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963874
+    m_Localized: Backup da ripristinare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963875
+    m_Localized: Nessun backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963876
+    m_Localized: '{0} (auto)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963877
+    m_Localized: Ripristina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963878
+    m_Localized: Sostituisce i dati con il backup scelto. Lo stato attuale viene
+      salvato prima. Premi due volte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963879
+    m_Localized: Ripristina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963880
+    m_Localized: Cartella backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963881
+    m_Localized: Apri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963882
+    m_Localized: Backup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963883
+    m_Localized: Backup fatto. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963884
+    m_Localized: Backup fallito. Guarda il log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963885
+    m_Localized: Ripristinare {0}? Premi di nuovo per confermare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963886
+    m_Localized: "Ripristinato. Anche lo stato precedente \xE8 salvato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963887
+    m_Localized: Ripristino non riuscito. Guarda il log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963888
+    m_Localized: d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24656268963889
+    m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
   references:
