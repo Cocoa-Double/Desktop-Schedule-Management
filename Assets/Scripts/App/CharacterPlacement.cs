@@ -15,6 +15,7 @@ namespace DesktopSchedule.App
     /// </para>
     /// <para>
     /// 발 위치는 서 있는 그림(Idle)의 아래 끝으로 잽니다. 애니메이션마다 그림 크기가 달라도 바닥이 흔들리지 않게 Idle 일 때만 다시 잽니다.
+    /// 그림의 아래 끝은 앞쪽 신발 밑창 외곽선 몇 칸뿐이라 그대로 세우면 떠 보입니다. 그래서 발 박힘(그림 픽셀)만큼 바닥 아래로 내려 세웁니다. 그림 픽셀 단위라 크기 배율을 바꿔도 같은 비율로 박힙니다.
     /// 모니터 정보가 없으면(에디터 등) 카메라 화면 아래쪽을 바닥으로 씁니다. 자리를 옮긴 뒤에는 DesktopWindow 에 저장해 다음 실행에 복원됩니다.
     /// </para>
     /// </remarks>
@@ -39,6 +40,11 @@ namespace DesktopSchedule.App
         [Tooltip("위치 초기화 때 화면 오른쪽 끝과의 여백(화면 픽셀).")]
         [SerializeField]
         private float _cornerMarginPixels = 24f;
+
+        [Tooltip("발을 바닥 아래로 얼마나 박아 세울지(스프라이트 그림 픽셀). 그림 아래 끝이 신발 외곽선뿐이라 0 이면 떠 보입니다. 플레이 중에 바꾸면 바로 바닥에 다시 맞춥니다.")]
+        [Min(0f)]
+        [SerializeField]
+        private float _feetSinkPixels = 8f;
 
         private SpriteRenderer _renderer;
         private CharacterAnimator _character;
@@ -137,6 +143,15 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Unity Events
+
+        private void OnValidate()
+        {
+            //== 플레이 중에 발 박힘을 바꾸면 다음 프레임에 바닥에 다시 맞춘다
+            if (Application.isPlaying && _isTaskbarAttached)
+            {
+                _snapFrames = 0;
+            }
+        }
 
         private void Update()
         {
@@ -437,14 +452,31 @@ namespace DesktopSchedule.App
             _halfWidthPerScale = bounds.extents.x / scaleX;
         }
 
+        //== 오브젝트 위치에서 바닥에 닿는 점까지 거리(월드). 그림 아래 끝에서 발 박힘만큼 올라간 곳이 바닥에 닿는다
         private float FeetOffset()
         {
+            float bottom;
             if (float.IsNaN(_feetPerScale))
             {
-                return _renderer.sprite != null ? transform.position.y - _renderer.bounds.min.y : 0f;
+                bottom = _renderer.sprite != null ? transform.position.y - _renderer.bounds.min.y : 0f;
+            }
+            else
+            {
+                bottom = _feetPerScale * Mathf.Abs(transform.lossyScale.y);
             }
 
-            return _feetPerScale * Mathf.Abs(transform.lossyScale.y);
+            return bottom - FeetSink();
+        }
+
+        //== 발 박힘(그림 픽셀)을 월드 거리로. 크기 배율을 따라간다
+        private float FeetSink()
+        {
+            if (_feetSinkPixels <= 0f || _renderer.sprite == null)
+            {
+                return 0f;
+            }
+
+            return _feetSinkPixels / _renderer.sprite.pixelsPerUnit * Mathf.Abs(transform.lossyScale.y);
         }
 
         private float HalfWidth()
