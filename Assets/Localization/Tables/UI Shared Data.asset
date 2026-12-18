@@ -1095,6 +1095,118 @@ MonoBehaviour:
     m_Key: search.kind.memo
     m_Metadata:
       m_Items: []
+  - m_Id: 78021338279936
+    m_Key: menu.quick_entry_plain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445760
+    m_Key: settings.tab.hotkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445761
+    m_Key: settings.section.hotkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445762
+    m_Key: settings.hotkey.quick_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445763
+    m_Key: settings.hotkey.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445764
+    m_Key: settings.hotkey.dashboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445765
+    m_Key: settings.hotkey.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445766
+    m_Key: settings.hotkey.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445767
+    m_Key: settings.hotkey.press
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445768
+    m_Key: settings.hotkey.need_modifier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445769
+    m_Key: settings.hotkey.conflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445770
+    m_Key: settings.hotkey.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445771
+    m_Key: settings.hotkey.reset.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445772
+    m_Key: sound.alarm.chime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445773
+    m_Key: sound.alarm.beep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445774
+    m_Key: sound.alarm.bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445775
+    m_Key: sound.alarm.default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445776
+    m_Key: sound.alarm.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445777
+    m_Key: schedule.field.alarm_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445778
+    m_Key: schedule.alarm_sound.preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445779
+    m_Key: settings.section.alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445780
+    m_Key: settings.alarm_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445781
+    m_Key: settings.alarm_sound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445782
+    m_Key: settings.alarm_preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445783
+    m_Key: settings.alarm_preview.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445784
+    m_Key: settings.alarm_repeat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445785
+    m_Key: settings.alarm_repeat.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445786
+    m_Key: bubble.alarm.confirm
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

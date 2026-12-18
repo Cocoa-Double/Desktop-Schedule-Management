@@ -1108,6 +1108,120 @@ MonoBehaviour:
     m_Localized: Note {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 78021338279936
+    m_Localized: Inserimento rapido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445760
+    m_Localized: Scorciatoie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445761
+    m_Localized: Scorciatoie globali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445762
+    m_Localized: Inserimento rapido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445763
+    m_Localized: Funziona anche in altre app, al rilascio. Clicca e premi la combinazione
+      (Esc annulla, Backspace cancella).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445764
+    m_Localized: Apri/chiudi agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445765
+    m_Localized: Cerca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445766
+    m_Localized: Nessuno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445767
+    m_Localized: "Premi una combinazione\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445768
+    m_Localized: Usa Ctrl, Alt o Win, tranne per i tasti F.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445769
+    m_Localized: "Un'altra azione usa gi\xE0 questa combinazione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445770
+    m_Localized: Ripristina predefiniti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445771
+    m_Localized: Ripristina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445772
+    m_Localized: Carillon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445773
+    m_Localized: Bip bip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445774
+    m_Localized: Campana dolce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445775
+    m_Localized: Predefinito ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445776
+    m_Localized: Nessun suono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445777
+    m_Localized: Suono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445778
+    m_Localized: Ascolta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445779
+    m_Localized: Allarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445780
+    m_Localized: Suono di allarme predefinito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445781
+    m_Localized: Puoi sceglierlo anche per ogni evento.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445782
+    m_Localized: Ascolta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445783
+    m_Localized: "\u25B6 Ascolta"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445784
+    m_Localized: Suona fino a conferma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445785
+    m_Localized: "Suona ogni 15 s finch\xE9 non tocchi il fumetto, Conferma o Posticipa
+      (max 3 min), anche in altre finestre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445786
+    m_Localized: Ok
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

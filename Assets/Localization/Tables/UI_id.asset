@@ -1103,6 +1103,120 @@ MonoBehaviour:
     m_Localized: Catatan {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 78021338279936
+    m_Localized: Input cepat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445760
+    m_Localized: Pintasan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445761
+    m_Localized: Pintasan global
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445762
+    m_Localized: Input cepat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445763
+    m_Localized: Berfungsi di aplikasi lain, aktif saat dilepas. Klik lalu tekan
+      kombinasi (Esc batal, Backspace hapus).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445764
+    m_Localized: Buka/tutup jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445765
+    m_Localized: Cari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445766
+    m_Localized: Tidak ada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445767
+    m_Localized: "Tekan kombinasi\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445768
+    m_Localized: Selain tombol F, gunakan Ctrl, Alt, atau Win.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445769
+    m_Localized: Kombinasi ini sudah dipakai aksi lain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445770
+    m_Localized: Kembalikan bawaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445771
+    m_Localized: Atur ulang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445772
+    m_Localized: Lonceng
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445773
+    m_Localized: Bip bip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445774
+    m_Localized: Bel lembut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445775
+    m_Localized: Bawaan ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445776
+    m_Localized: Tanpa suara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445777
+    m_Localized: Suara alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445778
+    m_Localized: Dengar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445779
+    m_Localized: Alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445780
+    m_Localized: Suara alarm bawaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445781
+    m_Localized: Bisa juga dipilih per jadwal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445782
+    m_Localized: Dengar contoh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445783
+    m_Localized: "\u25B6 Putar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445784
+    m_Localized: Bunyi sampai dikonfirmasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445785
+    m_Localized: Berbunyi tiap 15 dtk sampai gelembung, Konfirmasi, atau Tunda ditekan
+      (maks. 3 mnt), meski di jendela lain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445786
+    m_Localized: Oke
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

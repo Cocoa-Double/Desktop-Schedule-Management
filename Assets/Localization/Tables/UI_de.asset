@@ -1106,6 +1106,120 @@ MonoBehaviour:
     m_Localized: Notizen {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 78021338279936
+    m_Localized: Schnelleingabe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445760
+    m_Localized: "Tastenk\xFCrzel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445761
+    m_Localized: "Globale Tastenk\xFCrzel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445762
+    m_Localized: Schnelleingabe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445763
+    m_Localized: "Wirkt auch in anderen Apps, beim Loslassen. Klicken und Kombination
+      dr\xFCcken (Esc abbrechen, R\xFCcktaste l\xF6schen)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445764
+    m_Localized: "Terminfenster \xF6ffnen/schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445765
+    m_Localized: Suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445766
+    m_Localized: Keins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445767
+    m_Localized: "Kombination dr\xFCcken\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445768
+    m_Localized: "Au\xDFer bei F-Tasten mit Strg, Alt oder Win kombinieren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445769
+    m_Localized: Diese Kombination nutzt schon eine andere Aktion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445770
+    m_Localized: Standard wiederherstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445771
+    m_Localized: "Zur\xFCcksetzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445772
+    m_Localized: Glockenspiel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445773
+    m_Localized: Piep piep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445774
+    m_Localized: Sanfte Glocke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445775
+    m_Localized: Standard ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445776
+    m_Localized: Kein Ton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445777
+    m_Localized: Alarmton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445778
+    m_Localized: "Anh\xF6ren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445779
+    m_Localized: Alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445780
+    m_Localized: Standard-Alarmton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445781
+    m_Localized: "Kann auch pro Termin gew\xE4hlt werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445782
+    m_Localized: "Probeh\xF6ren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445783
+    m_Localized: "\u25B6 Abspielen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445784
+    m_Localized: "Klingeln bis zur Best\xE4tigung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445785
+    m_Localized: "Klingelt alle 15 s bis zum Klick auf Blase, Best\xE4tigen oder
+      Schlummern (max. 3 Min.), auch in anderen Fenstern."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445786
+    m_Localized: Okay
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

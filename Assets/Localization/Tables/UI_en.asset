@@ -1103,6 +1103,120 @@ MonoBehaviour:
     m_Localized: Notes {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 78021338279936
+    m_Localized: Quick entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445760
+    m_Localized: Shortcuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445761
+    m_Localized: Global shortcuts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445762
+    m_Localized: Quick entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445763
+    m_Localized: Works while using other apps, fires when released. Click and press
+      a combo (Esc cancel, Backspace clear).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445764
+    m_Localized: Open/close schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445765
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445766
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445767
+    m_Localized: "Press a combo\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445768
+    m_Localized: Use Ctrl, Alt or Win unless it's an F key.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445769
+    m_Localized: Another action already uses this combo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445770
+    m_Localized: Restore defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445771
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445772
+    m_Localized: Chime
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445773
+    m_Localized: Beep beep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445774
+    m_Localized: Soft bell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445775
+    m_Localized: Default ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445776
+    m_Localized: No sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445777
+    m_Localized: Alarm sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445778
+    m_Localized: Play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445779
+    m_Localized: Alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445780
+    m_Localized: Default alarm sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445781
+    m_Localized: You can also pick one per event.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445782
+    m_Localized: Preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445783
+    m_Localized: "\u25B6 Play"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445784
+    m_Localized: Ring until confirmed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445785
+    m_Localized: Rings every 15 s until you click the bubble, Confirm or Snooze (up
+      to 3 min), even while using other windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 78021363445786
+    m_Localized: Got it
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
