@@ -11911,6 +11911,21 @@ MonoBehaviour:
         loopMode: 0
         offset: {x: 0, y: 0}
         alignSocket: eyes
+  - name: hair_fix
+    loop: 0
+    lengthMs: 8000
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: hair_fix_body
+        startMs: 0
+        durationMs: 8000
+        clipOffsetMs: 0
+        loopMode: 2
+        offset: {x: 0, y: 0}
+        alignSocket: 
   _output:
     padding: 1
     extrude: 1

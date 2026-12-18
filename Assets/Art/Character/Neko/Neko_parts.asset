@@ -41319,6 +41319,15 @@ MonoBehaviour:
       - wake_pop
       - shock
       relatedJsons: []
+    - sourceFolder: 
+      includeSubfolders: 0
+      sourceFiles: []
+      images: []
+      slicedTexture: 
+      importSource: Assets/Art/Character/Neko/Parts/Neko_hair_fix.json
+      generatedClips: []
+      importedClips: []
+      relatedJsons: []
     generatedClips: []
     importedClips:
     - idle_breath

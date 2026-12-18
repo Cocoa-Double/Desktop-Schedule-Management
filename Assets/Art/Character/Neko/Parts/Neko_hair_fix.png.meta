@@ -1,0 +1,1183 @@
+fileFormatVersion: 2
+guid: 2fa53728466f67141800c3a77ac8caaa
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1446783420015573119
+    second: Neko_hair_fix_0
+  - first:
+      213: -7601350788899554466
+    second: Neko_hair_fix_1
+  - first:
+      213: -7164231736071707569
+    second: Neko_hair_fix_2
+  - first:
+      213: 5030898676492777461
+    second: Neko_hair_fix_3
+  - first:
+      213: -3401026712639259683
+    second: Neko_hair_fix_4
+  - first:
+      213: 7095655637976019684
+    second: Neko_hair_fix_5
+  - first:
+      213: -1100516726493116789
+    second: Neko_hair_fix_6
+  - first:
+      213: -8173249432241341369
+    second: Neko_hair_fix_7
+  - first:
+      213: 4908069699260308883
+    second: Neko_hair_fix_8
+  - first:
+      213: -5622095145037105539
+    second: Neko_hair_fix_9
+  - first:
+      213: -2697761280339597252
+    second: Neko_hair_fix_10
+  - first:
+      213: -807939656134877557
+    second: Neko_hair_fix_11
+  - first:
+      213: -8646229083887354853
+    second: Neko_hair_fix_12
+  - first:
+      213: 7790688647472718913
+    second: Neko_hair_fix_13
+  - first:
+      213: 8502358574964341590
+    second: Neko_hair_fix_14
+  - first:
+      213: -5525381475271471148
+    second: Neko_hair_fix_15
+  - first:
+      213: -1387727544014797600
+    second: Neko_hair_fix_16
+  - first:
+      213: 7332516232270431356
+    second: Neko_hair_fix_17
+  - first:
+      213: -5500881869967102743
+    second: Neko_hair_fix_18
+  - first:
+      213: -8216109769076173168
+    second: Neko_hair_fix_19
+  - first:
+      213: -8405853115744567046
+    second: Neko_hair_fix_20
+  - first:
+      213: -3310274177070524235
+    second: Neko_hair_fix_21
+  - first:
+      213: -1418005861589454455
+    second: Neko_hair_fix_22
+  - first:
+      213: 7827097398127848497
+    second: Neko_hair_fix_23
+  - first:
+      213: -8589200647689502192
+    second: Neko_hair_fix_24
+  - first:
+      213: -2186948528834996039
+    second: Neko_hair_fix_25
+  - first:
+      213: 2505967084230337696
+    second: Neko_hair_fix_26
+  - first:
+      213: -8474313748013342042
+    second: Neko_hair_fix_27
+  - first:
+      213: 7940613744578785911
+    second: Neko_hair_fix_28
+  - first:
+      213: 1314702175913891994
+    second: Neko_hair_fix_29
+  - first:
+      213: 2268360918301700405
+    second: Neko_hair_fix_30
+  - first:
+      213: 3107485955005315564
+    second: Neko_hair_fix_31
+  - first:
+      213: -2236332851293128029
+    second: Neko_hair_fix_32
+  - first:
+      213: -1561581413986621493
+    second: Neko_hair_fix_33
+  - first:
+      213: -3656118028808576076
+    second: Neko_hair_fix_34
+  - first:
+      213: -3979631639232145064
+    second: Neko_hair_fix_35
+  - first:
+      213: -943416325036681478
+    second: Neko_hair_fix_36
+  - first:
+      213: 4075680454387871365
+    second: Neko_hair_fix_37
+  - first:
+      213: -337478241789245189
+    second: Neko_hair_fix_38
+  - first:
+      213: 6740409717328127043
+    second: Neko_hair_fix_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_hair_fix_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 554
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f78f3f8ead1041410800000000000000
+      internalID: 1446783420015573119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 554
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5bb18e2bb3928690800000000000000
+      internalID: -7601350788899554466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 554
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f44adda9139839c90800000000000000
+      internalID: -7164231736071707569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_3
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 554
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f7b55101b751d540800000000000000
+      internalID: 5030898676492777461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_4
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 554
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddbb58969302dc0d0800000000000000
+      internalID: -3401026712639259683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_5
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 554
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4e2fe065535d87260800000000000000
+      internalID: 7095655637976019684
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_6
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 554
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8680083edd2ab0f0800000000000000
+      internalID: -1100516726493116789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_7
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 554
+        width: 100
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74c7792f1f8c29e80800000000000000
+      internalID: -8173249432241341369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_8
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 417
+        width: 98
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39dd44d2367fc1440800000000000000
+      internalID: 4908069699260308883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_9
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 417
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d767d92b04e4af1b0800000000000000
+      internalID: -5622095145037105539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_10
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c382e8ca860af8ad0800000000000000
+      internalID: -2697761280339597252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_11
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e1124d92f99c4f0800000000000000
+      internalID: -807939656134877557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_12
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1c3e38357c620880800000000000000
+      internalID: -8646229083887354853
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_13
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 144a74c4c061e1c60800000000000000
+      internalID: 7790688647472718913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_14
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65bfeb593127ef570800000000000000
+      internalID: 8502358574964341590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_15
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 417
+        width: 98
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4df8beda2d6e153b0800000000000000
+      internalID: -5525381475271471148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_16
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 280
+        width: 104
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e409f5b62dcdbce0800000000000000
+      internalID: -1387727544014797600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_17
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 280
+        width: 106
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c74c346f9a452c560800000000000000
+      internalID: 7332516232270431356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_18
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 280
+        width: 106
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ec693d8511f8a3b0800000000000000
+      internalID: -5500881869967102743
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_19
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 280
+        width: 102
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 096199222b38afd80800000000000000
+      internalID: -8216109769076173168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_20
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 280
+        width: 102
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af04fe99029685b80800000000000000
+      internalID: -8405853115744567046
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_21
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 280
+        width: 104
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b8109eac2b8f02d0800000000000000
+      internalID: -3310274177070524235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_22
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 280
+        width: 104
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 981f98a8e2b325ce0800000000000000
+      internalID: -1418005861589454455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_23
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 280
+        width: 102
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13c6bc52d9f6f9c60800000000000000
+      internalID: 7827097398127848497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_24
+      rect:
+        serializedVersion: 2
+        x: 20
+        y: 143
+        width: 100
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01289e9b4870dc880800000000000000
+      internalID: -8589200647689502192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_25
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 143
+        width: 98
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b81ab466e566a1e0800000000000000
+      internalID: -2186948528834996039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_26
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 143
+        width: 102
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a4ee5239cbf6c220800000000000000
+      internalID: 2505967084230337696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_27
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 143
+        width: 104
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a2a4768b80356a80800000000000000
+      internalID: -8474313748013342042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_28
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 143
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 772f338212ab23e60800000000000000
+      internalID: 7940613744578785911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_29
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 143
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a98d7c4d9a2ce3210800000000000000
+      internalID: 1314702175913891994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_30
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53170c5ac36da7f10800000000000000
+      internalID: 2268360918301700405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_31
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce97b9c0302002b20800000000000000
+      internalID: 3107485955005315564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_32
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 6
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3aaf22fce13f6f0e0800000000000000
+      internalID: -2236332851293128029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_33
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 6
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc7a9734af5245ae0800000000000000
+      internalID: -1561581413986621493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_34
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 6
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b3a6f3160cd24dc0800000000000000
+      internalID: -3656118028808576076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_35
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 6
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85999aeeb1285c8c0800000000000000
+      internalID: -3979631639232145064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_36
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 6
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af652eec9df48e2f0800000000000000
+      internalID: -943416325036681478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_37
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 6
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58eaac587c9bf8830800000000000000
+      internalID: 4075680454387871365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_38
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 6
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf88abeb359015bf0800000000000000
+      internalID: -337478241789245189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hair_fix_39
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 6
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3442fe9fceeba8d50800000000000000
+      internalID: 6740409717328127043
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_hair_fix_0: 1446783420015573119
+      Neko_hair_fix_1: -7601350788899554466
+      Neko_hair_fix_10: -2697761280339597252
+      Neko_hair_fix_11: -807939656134877557
+      Neko_hair_fix_12: -8646229083887354853
+      Neko_hair_fix_13: 7790688647472718913
+      Neko_hair_fix_14: 8502358574964341590
+      Neko_hair_fix_15: -5525381475271471148
+      Neko_hair_fix_16: -1387727544014797600
+      Neko_hair_fix_17: 7332516232270431356
+      Neko_hair_fix_18: -5500881869967102743
+      Neko_hair_fix_19: -8216109769076173168
+      Neko_hair_fix_2: -7164231736071707569
+      Neko_hair_fix_20: -8405853115744567046
+      Neko_hair_fix_21: -3310274177070524235
+      Neko_hair_fix_22: -1418005861589454455
+      Neko_hair_fix_23: 7827097398127848497
+      Neko_hair_fix_24: -8589200647689502192
+      Neko_hair_fix_25: -2186948528834996039
+      Neko_hair_fix_26: 2505967084230337696
+      Neko_hair_fix_27: -8474313748013342042
+      Neko_hair_fix_28: 7940613744578785911
+      Neko_hair_fix_29: 1314702175913891994
+      Neko_hair_fix_3: 5030898676492777461
+      Neko_hair_fix_30: 2268360918301700405
+      Neko_hair_fix_31: 3107485955005315564
+      Neko_hair_fix_32: -2236332851293128029
+      Neko_hair_fix_33: -1561581413986621493
+      Neko_hair_fix_34: -3656118028808576076
+      Neko_hair_fix_35: -3979631639232145064
+      Neko_hair_fix_36: -943416325036681478
+      Neko_hair_fix_37: 4075680454387871365
+      Neko_hair_fix_38: -337478241789245189
+      Neko_hair_fix_39: 6740409717328127043
+      Neko_hair_fix_4: -3401026712639259683
+      Neko_hair_fix_5: 7095655637976019684
+      Neko_hair_fix_6: -1100516726493116789
+      Neko_hair_fix_7: -8173249432241341369
+      Neko_hair_fix_8: 4908069699260308883
+      Neko_hair_fix_9: -5622095145037105539
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
