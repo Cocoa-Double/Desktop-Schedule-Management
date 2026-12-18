@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Character;
+using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Interaction;
 using DesktopSchedule.UI;
 using UnityEngine;
@@ -9,13 +10,18 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 캐릭터를 우클릭하면 메뉴를 엽니다. 메뉴에는 시트의 모든 애니메이션, 구글 캘린더에 올리기, 종료가 있고, 애니메이션을 고르면 캐릭터가 재생합니다.
+    /// 캐릭터를 우클릭하면 메뉴를 엽니다. 일정·메모·집중 타이머·구글 연동·종료를 고를 수 있습니다.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// Character 와 UI 는 서로 모르므로 App 이 둘을 잇습니다. 메뉴 항목을 늘릴 때는 BuildItems 에 추가합니다.
     /// 메뉴가 열린 동안 창이 클릭을 받게 하려면 ContextMenuView 와 같은 오브젝트에 ContextMenuHitTester 를 붙입니다.
-    /// 종료는 트레이 메뉴(DesktopWindow 내장 항목)에도 있습니다.
-    /// AppBootstrap 을 연결하면 '구글 캘린더에 올리기'가 생기고, 연동 중에는 눌리지 않는 '구글 연동 중…'으로 바뀝니다.
+    /// </para>
+    /// <para>
+    /// 연결한 것만 메뉴에 나옵니다. DashboardBinder → 일정·메모, FocusController → 집중 타이머, AppBootstrap → 구글 연동.
+    /// 집중 타이머가 돌고 있으면 남은 시간과 일시정지·중지가 보입니다.
+    /// 애니메이션 목록(개발 확인용)은 Show Animation Items 를 켰을 때만 맨 아래에 나옵니다.
+    /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class CharacterMenuPresenter : MonoBehaviour
@@ -40,9 +46,21 @@ namespace DesktopSchedule.App
         [SerializeField]
         private ContextMenuView _menuView;
 
+        [Tooltip("일정·메모 창 메뉴. 비우면 나오지 않습니다.")]
+        [SerializeField]
+        private DashboardBinder _dashboard;
+
+        [Tooltip("집중 타이머 메뉴. 비우면 나오지 않습니다.")]
+        [SerializeField]
+        private FocusController _focus;
+
         [Tooltip("구글 연동 메뉴를 보일 때 연결합니다. 비우면 메뉴에 나오지 않습니다.")]
         [SerializeField]
         private AppBootstrap _app;
+
+        [Tooltip("시트의 모든 애니메이션을 메뉴 아래에 보입니다(개발 확인용).")]
+        [SerializeField]
+        private bool _showAnimationItems = true;
 
         private readonly List<ContextMenuItem> _items = new List<ContextMenuItem>();
         private readonly List<string> _clipNames = new List<string>();
@@ -93,11 +111,69 @@ namespace DesktopSchedule.App
             _menuView.Open(_items, screenPosition);
         }
 
-        //== 메뉴를 열 때마다 새로 만든다. 재생 중 표시와 시트 변경이 바로 반영된다
+        //== 메뉴를 열 때마다 새로 만든다. 남은 시간, 재생 중 표시, 시트 변경이 바로 반영된다
         private void BuildItems()
         {
             _items.Clear();
 
+            if (_dashboard != null && _dashboard.IsReady)
+            {
+                _items.Add(new ContextMenuItem("일정 보기", _dashboard.OpenSchedule));
+                _items.Add(new ContextMenuItem("일정 추가", _dashboard.OpenNewSchedule));
+                _items.Add(new ContextMenuItem("메모 보기", _dashboard.OpenMemo));
+                _items.Add(new ContextMenuItem("메모 쓰기", _dashboard.OpenNewMemo));
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            if (_focus != null && _focus.Timer != null)
+            {
+                AddFocusItems();
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            if (_app != null)
+            {
+                _items.Add(_app.IsGooglePushing
+                    ? new ContextMenuItem(GooglePushingLabel, null)
+                    : new ContextMenuItem(GooglePushLabel, _app.PushToGoogle));
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            if (_showAnimationItems)
+            {
+                AddAnimationItems();
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            _items.Add(new ContextMenuItem(QuitLabel, QuitApplication));
+        }
+
+        private void AddFocusItems()
+        {
+            FocusTimer timer = _focus.Timer;
+            if (timer.IsRunning == false)
+            {
+                FocusPhase next = timer.NextPhase;
+                int minutes = (int)timer.Settings.GetDuration(next).TotalMinutes;
+                _items.Add(new ContextMenuItem($"{FocusText.GetPhaseLabel(next)} 시작 ({minutes}분)", timer.StartNext));
+            }
+            else
+            {
+                string state = timer.IsPaused ? "일시정지" : $"{FocusText.FormatRemaining(timer.Remaining)} 남음";
+                _items.Add(new ContextMenuItem($"{FocusText.GetPhaseLabel(timer.Phase)} · {state}", null));
+                _items.Add(new ContextMenuItem(timer.IsPaused ? "계속" : "일시정지", timer.TogglePause));
+                _items.Add(new ContextMenuItem("건너뛰기", timer.Skip));
+                _items.Add(new ContextMenuItem("중지", _focus.Stop));
+            }
+
+            if (_dashboard != null && _dashboard.IsReady)
+            {
+                _items.Add(new ContextMenuItem("집중 타이머 열기", _dashboard.OpenFocus));
+            }
+        }
+
+        private void AddAnimationItems()
+        {
             _character.GetClipNames(_clipNames);
             string currentClip = _character.CurrentClipName;
             for (int i = 0; i < _clipNames.Count; i++)
@@ -110,17 +186,6 @@ namespace DesktopSchedule.App
             {
                 _items.Add(new ContextMenuItem(EmptyLabel, null));
             }
-
-            if (_app != null)
-            {
-                _items.Add(ContextMenuItem.CreateSeparator());
-                _items.Add(_app.IsGooglePushing
-                    ? new ContextMenuItem(GooglePushingLabel, null)
-                    : new ContextMenuItem(GooglePushLabel, _app.PushToGoogle));
-            }
-
-            _items.Add(ContextMenuItem.CreateSeparator());
-            _items.Add(new ContextMenuItem(QuitLabel, QuitApplication));
         }
 
         //== DesktopWindow 가 있으면 설정·위치를 저장하고 끈다(에디터에서는 플레이 모드를 끝냄)

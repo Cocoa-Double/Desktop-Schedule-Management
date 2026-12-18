@@ -11,31 +11,23 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 입력은 CocoaLib Desktop 이 운영체제에서 직접 읽습니다. DesktopDragHandle 이 캐릭터를 눌러 문턱 이상 움직이면 DesktopWindow 가 끌기를 시작하고,
-    /// 그보다 적게 움직이고 놓으면 Clicked 를 보냅니다. 이 컴포넌트는 그 결과만 받아 동작을 고릅니다.
+    /// 그보다 적게 움직이고 놓으면 Clicked 를 보냅니다. 이 컴포넌트는 그 결과를 CharacterDirector 에 넘기고, 재생할지는 디렉터가 정합니다.
     /// </para>
     /// <para>
-    /// 끌기: 시작하면 hang_start 를 한 번 재생하고 Hang(대롱대롱 반복)으로, 놓으면 hang_end 를 한 번 재생하고 Idle 로 넘어갑니다.
-    /// 연출 애니메이션이 시트에 없으면 바로 다음 동작을 재생합니다.
+    /// 끌기: 디렉터가 hang_start → Hang, 놓으면 hang_end 를 재생합니다(애니메이션 이름은 CharacterDirector 에서 정함).
     /// </para>
     /// <para>
-    /// 클릭: 서 있는 자세(Idle, Walk)이고 CharacterBodyRegions 가 있으면 누른 부위의 터치 애니메이션(touch_head, touch_body, touch_tail)을 한 번 재생하고 Idle 로 돌아갑니다.
-    /// 다른 자세이거나 부위 밖, 애니메이션이 없는 경우에는 Interact 동작을 재생합니다. 커서 위치는 운영체제에서 읽어 창 포커스와 관계없습니다.
+    /// 클릭: 서 있는 자세(Idle, Walk)이고 CharacterBodyRegions 가 있으면 누른 부위의 터치 애니메이션(touch_head, touch_body, touch_tail)을 고릅니다.
+    /// 부위 밖이거나 애니메이션이 없으면 Interact 동작을 재생합니다. 쉬는 중이거나 드래그 중이면 반응하지 않습니다. 커서 위치는 운영체제에서 읽어 창 포커스와 관계없습니다.
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(CharacterAnimator))]
+    [RequireComponent(typeof(CharacterDirector))]
     [RequireComponent(typeof(DesktopDragHandle))]
     [DisallowMultipleComponent]
     public sealed class CharacterDesktopController : MonoBehaviour
     {
         #region Fields
-
-        [Tooltip("끌기를 시작할 때 한 번 재생할 애니메이션. 끝나면 Hang 동작으로 넘어갑니다.")]
-        [SerializeField]
-        private string _hangStartClip = "hang_start";
-
-        [Tooltip("내려놓을 때 한 번 재생할 애니메이션. 끝나면 Idle 로 돌아갑니다.")]
-        [SerializeField]
-        private string _hangEndClip = "hang_end";
 
         [Tooltip("머리를 눌렀을 때 재생할 애니메이션.")]
         [SerializeField]
@@ -50,6 +42,7 @@ namespace DesktopSchedule.App
         private string _touchTailClip = "touch_tail";
 
         private CharacterAnimator _character;
+        private CharacterDirector _director;
         private DesktopDragHandle _dragHandle;
 
         //== 없으면 부위 구분 없이 Interact
@@ -65,6 +58,7 @@ namespace DesktopSchedule.App
         private void Awake()
         {
             _character = GetComponent<CharacterAnimator>();
+            _director = GetComponent<CharacterDirector>();
             _dragHandle = GetComponent<DesktopDragHandle>();
             _regions = GetComponent<CharacterBodyRegions>();
         }
@@ -134,7 +128,7 @@ namespace DesktopSchedule.App
         {
             if (IsMine(target))
             {
-                _character.PlayClipThen(_hangStartClip, CharacterMotion.Hang);
+                _director.BeginDrag();
             }
         }
 
@@ -142,21 +136,14 @@ namespace DesktopSchedule.App
         {
             if (IsMine(target))
             {
-                _character.PlayClipThen(_hangEndClip, CharacterMotion.Idle);
+                _director.EndDrag();
             }
         }
 
         private void OnClicked()
         {
-            string clip = GetTouchClip(GetClickedPart());
-            //== PlayClipThen 은 애니메이션이 없으면 Idle 로 넘어가므로 미리 확인해 Interact 로 대신한다
-            if (string.IsNullOrEmpty(clip) == false && _character.SpriteAnimator.HasAnimation(clip))
-            {
-                _character.PlayClipThen(clip, CharacterMotion.Idle);
-                return;
-            }
-
-            _character.Play(CharacterMotion.Interact);
+            //== 애니메이션이 없거나 부위 밖이면 디렉터가 Interact 로 대신한다. 쉬는 중·드래그 중이면 반응하지 않는다
+            _director.PlayTouch(GetTouchClip(GetClickedPart()));
         }
 
         //== 부위 사각형은 서 있는 자세 기준이라 Idle, Walk 일 때만 판정한다

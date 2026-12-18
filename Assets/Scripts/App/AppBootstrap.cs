@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Threading;
 using Cocoa.Lib.Util;
 using Cysharp.Threading.Tasks;
-using DesktopSchedule.Character;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data;
 using DesktopSchedule.Data.Google;
@@ -13,7 +13,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 앱을 조립합니다. 일정 저장소와 알람 계산을 만들고, 알람 시각이 되면 캐릭터에게 Alarm 동작을 재생시킵니다. 구글 캘린더 연동의 진입점도 둡니다. 씬에 하나만 둡니다.
+    /// 앱을 조립합니다. 일정·메모 저장소와 알람 계산을 만들고, 알람 시각이 되면 캐릭터에게 Alarm 동작을 재생시킵니다. 구글 캘린더 연동의 진입점도 둡니다. 씬에 하나만 둡니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -43,10 +43,11 @@ namespace DesktopSchedule.App
 
         [Tooltip("알람을 알릴 캐릭터.")]
         [SerializeField]
-        private CharacterAnimator _character;
+        private CharacterDirector _character;
 
         private IClock _clock;
         private JsonScheduleRepository _repository;
+        private JsonMemoRepository _memos;
         private AlarmPlanner _planner;
 
         //== 다음 알람 시각. 없으면 long.MaxValue
@@ -80,6 +81,12 @@ namespace DesktopSchedule.App
             get { return _repository; }
         }
 
+        /// <summary>메모 저장소. Awake 이후부터 쓸 수 있습니다.</summary>
+        public IMemoRepository Memos
+        {
+            get { return _memos; }
+        }
+
         /// <summary>구글 연동 중인지. 메뉴에서 다시 누르지 못하게 할 때 씁니다.</summary>
         public bool IsGooglePushing
         {
@@ -100,6 +107,7 @@ namespace DesktopSchedule.App
             _lifetime = new CancellationTokenSource();
             _clock = SystemClock.Default;
             _repository = new JsonScheduleRepository(_clock);
+            _memos = new JsonMemoRepository(_clock);
             _planner = new AlarmPlanner(_clock);
 
             _planner.AlarmTriggered += OnAlarmTriggered;
@@ -238,7 +246,7 @@ namespace DesktopSchedule.App
 
             if (_character != null)
             {
-                _character.Play(CharacterMotion.Alarm);
+                _character.PlayAlarm();
             }
 
             AlarmTriggered?.Invoke(entry);

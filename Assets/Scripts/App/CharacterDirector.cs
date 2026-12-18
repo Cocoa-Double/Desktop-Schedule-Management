@@ -1,0 +1,224 @@
+using System;
+using DesktopSchedule.Character;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Platform.Windows;
+using UnityEngine;
+
+namespace DesktopSchedule.App
+{
+    /// <summary>
+    /// 캐릭터 반응을 한곳에서 정합니다. 드래그·알람·클릭·쉬는 시간·자리 비움이 서로 끊지 않도록 우선순위를 둡니다. 캐릭터 오브젝트에 붙입니다.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>드래그 중(가장 우선): 매달려 있습니다. 클릭 반응은 버리고, 알람은 내려놓은 뒤 이어서 재생합니다.</item>
+    /// <item>알람: 쉬는 중이어도 일어나 알리고, 끝나면 하던 상태(서 있기·졸기)로 돌아갑니다.</item>
+    /// <item>쉬는 중(집중 타이머 휴식 또는 자리 비움): 엎드려 좁니다. 클릭해도 깨지 않습니다.</item>
+    /// <item>클릭 반응: 서 있을 때만 합니다.</item>
+    /// </list>
+    /// <para>
+    /// 자리 비움: PC 전체 입력이 Away Minutes 동안 없으면 졸기 시작하고, 마우스나 키보드를 다시 쓰면 일어납니다. 0 이면 끕니다.
+    /// 반응할 애니메이션 이름은 인스펙터에서 바꿀 수 있습니다. Doze 동작에 doze(반복), Alarm 동작에 alarm(한 번)을 연결해 두어야 합니다.
+    /// </para>
+    /// </remarks>
+    [RequireComponent(typeof(CharacterAnimator))]
+    [DisallowMultipleComponent]
+    public sealed class CharacterDirector : MonoBehaviour
+    {
+        #region Constants
+
+        //== 입력이 이보다 최근이면 돌아온 것으로 본다
+        private const double ReturnThresholdSeconds = 1.0;
+
+        //== 자리 비움을 확인하는 간격
+        private const float AwayCheckIntervalSeconds = 1f;
+
+        #endregion
+
+        #region Fields
+
+        [Tooltip("끌기를 시작할 때 한 번 재생하고 Hang 으로 넘어갈 애니메이션.")]
+        [SerializeField]
+        private string _hangStartClip = "hang_start";
+
+        [Tooltip("내려놓을 때 한 번 재생할 애니메이션.")]
+        [SerializeField]
+        private string _hangEndClip = "hang_end";
+
+        [Tooltip("쉬기 시작할 때 한 번 재생하고 Doze 로 넘어갈 애니메이션.")]
+        [SerializeField]
+        private string _sleepStartClip = "doze_start";
+
+        [Tooltip("쉬기가 끝날 때 한 번 재생하고 Idle 로 넘어갈 애니메이션.")]
+        [SerializeField]
+        private string _wakeClip = "doze_end";
+
+        [Tooltip("PC 입력이 이 시간(분) 동안 없으면 졸기 시작합니다. 0 이면 끕니다.")]
+        [SerializeField]
+        private float _awayMinutes = 5f;
+
+        private CharacterAnimator _character;
+        private IUserActivity _activity;
+        private float _nextAwayCheckTime;
+
+        private bool _isDragging;
+        private bool _isFocusResting;
+        private bool _isAway;
+        private bool _hasPendingAlarm;
+
+        //== 마지막으로 보여 준 쉬는 상태. 바뀔 때만 일어나기·눕기 연출을 한다
+        private bool _isShowingRest;
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>쉬는 중인지(집중 휴식 또는 자리 비움).</summary>
+        public bool IsResting
+        {
+            get { return _isFocusResting || _isAway; }
+        }
+
+        public bool IsDragging
+        {
+            get { return _isDragging; }
+        }
+
+        public CharacterAnimator Character
+        {
+            get { return _character; }
+        }
+
+        #endregion
+
+        #region Initialization
+
+        private void Awake()
+        {
+            _character = GetComponent<CharacterAnimator>();
+            _activity = new WindowsUserActivity();
+        }
+
+        #endregion
+
+        #region Unity Events
+
+        private void Update()
+        {
+            if (_awayMinutes <= 0f || Time.unscaledTime < _nextAwayCheckTime)
+            {
+                return;
+            }
+
+            _nextAwayCheckTime = Time.unscaledTime + AwayCheckIntervalSeconds;
+            TimeSpan idle = _activity.IdleTime;
+            if (_isAway == false && idle.TotalMinutes >= _awayMinutes)
+            {
+                _isAway = true;
+                RefreshRest();
+            }
+            else if (_isAway && idle.TotalSeconds < ReturnThresholdSeconds)
+            {
+                _isAway = false;
+                RefreshRest();
+            }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void BeginDrag()
+        {
+            _isDragging = true;
+
+            //== 들어 올리면 사용자가 돌아온 것이므로 자리 비움은 끝낸다. 집중 휴식은 내려놓은 뒤 다시 눕는다
+            _isAway = false;
+            _character.PlayClipThen(_hangStartClip, CharacterMotion.Hang);
+        }
+
+        public void EndDrag()
+        {
+            _isDragging = false;
+            _isShowingRest = IsResting;
+            _character.RestMotion = IsResting ? CharacterMotion.Doze : CharacterMotion.Idle;
+
+            if (_hasPendingAlarm)
+            {
+                _hasPendingAlarm = false;
+                _character.PlayClipThen(_hangEndClip, CharacterMotion.Alarm);
+                return;
+            }
+
+            _character.PlayClipThen(_hangEndClip, IsResting ? CharacterMotion.Doze : CharacterMotion.Idle);
+        }
+
+        /// <summary>클릭 반응. 서 있을 때만 재생합니다. 재생했으면 true.</summary>
+        public bool PlayTouch(string clipName)
+        {
+            if (_isDragging || IsResting)
+            {
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(clipName) == false && _character.SpriteAnimator.HasAnimation(clipName))
+            {
+                return _character.PlayClipThen(clipName, CharacterMotion.Idle);
+            }
+
+            return _character.Play(CharacterMotion.Interact);
+        }
+
+        /// <summary>일정 알람. 드래그 중이면 내려놓은 뒤 재생합니다.</summary>
+        public void PlayAlarm()
+        {
+            if (_isDragging)
+            {
+                _hasPendingAlarm = true;
+                return;
+            }
+
+            _character.Play(CharacterMotion.Alarm);
+        }
+
+        /// <summary>집중 타이머 휴식 상태. 휴식이 시작되면 눕고, 끝나면 일어납니다.</summary>
+        public void SetFocusResting(bool isResting)
+        {
+            if (_isFocusResting == isResting)
+            {
+                return;
+            }
+
+            _isFocusResting = isResting;
+            RefreshRest();
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void RefreshRest()
+        {
+            bool isResting = IsResting;
+            _character.RestMotion = isResting ? CharacterMotion.Doze : CharacterMotion.Idle;
+
+            //== 들고 있는 동안은 연출하지 않는다. 내려놓을 때 EndDrag 가 맞춘다
+            if (_isDragging || isResting == _isShowingRest)
+            {
+                return;
+            }
+
+            _isShowingRest = isResting;
+            if (isResting)
+            {
+                _character.PlayClipThen(_sleepStartClip, CharacterMotion.Doze);
+            }
+            else
+            {
+                _character.PlayClipThen(_wakeClip, CharacterMotion.Idle);
+            }
+        }
+
+        #endregion
+    }
+}

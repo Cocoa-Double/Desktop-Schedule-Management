@@ -12,10 +12,10 @@ Assets/
 │  └─ Character/Neko/            부품 시트 (Neko_parts.png + .json → Neko_parts.asset), 타임라인 (Neko_timeline.asset)
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
-│  ├─ Data/              DesktopSchedule.Data              저장소 구현 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
-│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  알림 수집 (예정, 지금은 비어 있음)
+│  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
+│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지 (GetLastInputInfo), 알림 수집 (예정)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
-│  ├─ UI/                DesktopSchedule.UI                캘린더·알림 목록 UI
+│  ├─ UI/                DesktopSchedule.UI                우클릭 메뉴, 일정·메모·집중 창 (IMGUI 첫 버전)
 │  └─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
@@ -45,6 +45,11 @@ Tests.EditMode ──► Core
 | 영역 | 타입 | 설명 |
 |---|---|---|
 | Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
+| Common | `DateTimeInput` | 입력 칸의 날짜·시각을 너그럽게 해석(내일, 12/24, 9, 930, 오후 3시) + 표시용 형식 |
+| Common | `IUserActivity` | PC 전체 마지막 입력 뒤 지난 시간(자리 비움 감지 계약) |
+| Memo | `MemoEntry`, `MemoTags`, `MemoQuery` | 메모 모델(직접 단 태그 + 본문 #해시태그 = `AllTags`), 태그 정리·입력 해석·추출, 검색어 해석("회의 #업무" = 낱말과 태그 모두 만족) |
+| Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
+| Focus | `FocusTimer`, `FocusSettings`, `FocusPhase`, `FocusText` | 뽀모도로 타이머(집중 → 짧은 휴식, n회마다 긴 휴식, 일시정지·건너뛰기·중지, 오늘 횟수), 설정, 표시 글 |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
 | Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림·삭제 대기 기록)과 저장 형식 |
@@ -54,6 +59,7 @@ Tests.EditMode ──► Core
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림 |
 
 ### Data
+- `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
 - 일정은 PC 로컬에만 저장한다. 모바일 연동(Drive 동기화 등)은 하지 않는다.
@@ -70,7 +76,8 @@ Tests.EditMode ──► Core
 - 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과 표시(말풍선, 캐릭터 반응)는 아직 없다.
 
 ### Platform.Windows
-- 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다. 이 어셈블리는 알림 수집 자리로 남겨 둔다.
+- 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다.
+- `WindowsUserActivity : IUserActivity` — `GetLastInputInfo` 로 PC 전체 마지막 입력 뒤 시간. Windows 가 아니면 늘 0.
 - 알림 수집 구현 (프로토타입으로 결정):
   - A안 `UserNotificationListener` (WinRT): 패키지 ID가 필요해 Unity에서 직접 호출이 어렵다 → 별도 .NET 헬퍼 프로세스 + IPC.
   - B안 `wpndatabase.db` (SQLite) 읽기 전용: ID 불필요, 비공식 포맷.
@@ -85,25 +92,33 @@ Tests.EditMode ──► Core
 - 알림: 알람이 울리면 `alarm`(3270ms, 한 번)을 재생한다. 깜짝 놀라 꼬리털이 부풀고 좌우를 둘러본 뒤 안심하고 몸을 정돈하며, 놀라는 순간 느낌표가 잠깐 뜬다. 끝 자세가 서 있는 자세라 그대로 Idle 로 돌아간다.
 - 메시지 알림: 슬랙·PC카카오톡에 안 읽은 메시지가 오면 `notify`(가슴 섶에서 작은 흰 종이를 꺼내 질린 표정으로 들어 보임 2750ms, 한 번)로 조용히 알리고, 일정 시간 확인하지 않으면 `notify_poke`(가슴 섶에서 종이를 꺼내 1차와 같은 질린 표정으로 콕콕 내밀며 재촉 3000ms, 한 번)를 일정 간격으로 재생한다. 재촉 효과음은 종이를 내미는 900·1500·1950ms 에 맞춘다. 기다리는 간격은 코드에서 정한다.
 - 잠자기: 한동안 입력이 없으면 `doze_start`(하품하고 무릎 꿇고 앉아 고양이 식빵 자세 2800ms, 한 번) 뒤 `doze`(식빵 자세로 자기 2400ms 반복, Zzz 오버레이)로 넘긴다. 깨어날 때는 `doze_end`(잠들기를 거꾸로, 조금 빠르게 재생해 일어난 뒤 서서 기지개, 5250ms, 한 번)를 재생하고 Idle 로 돌아간다.
-- 클릭 반응: 클릭한 부위(머리, 가슴, 꼬리)마다 다른 반응을 한 번 재생하고 Idle 로 돌아간다. 머리는 `touch_head`(수줍지만 티 안 내는 표정, 볼 터치 오버레이), 가슴은 `touch_body`(움찔해서 팔로 가리고 경계, 느낌표와 볼 터치 오버레이), 꼬리는 `touch_tail`(살짝 싫어하며 꼬리를 손으로 잡아 감춤, 흘기는 동안 작은 골뱅이 오버레이). 부위 판정 방법은 아직 정하지 않았다. 툴이 시트 슬라이스를 기준점(점)으로만 가져와 사각형 영역이 남지 않으므로, 슬라이스만으로는 영역을 담을 수 없다.
+- 클릭 반응: 클릭한 부위(머리, 가슴, 꼬리)마다 다른 반응을 한 번 재생하고 Idle 로 돌아간다. 머리는 `touch_head`(수줍지만 티 안 내는 표정, 볼 터치 오버레이), 가슴은 `touch_body`(움찔해서 팔로 가리고 경계, 느낌표와 볼 터치 오버레이), 꼬리는 `touch_tail`(살짝 싫어하며 꼬리를 손으로 잡아 감춤, 흘기는 동안 작은 골뱅이 오버레이). 부위는 `CharacterBodyRegions` 의 프레임 픽셀 사각형으로 판정한다.
 - `CharacterMotion`: `Idle`, `Walk`, `Hang`(드래그 중 매달림), `Alarm`, `Interact`(클릭 반응), `Doze`(졸기).
-- `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `Idle`로 돌아간다. `PlayClipThen(애니메이션, 다음 동작)` 은 시트의 애니메이션을 한 번 재생하고 끝나면 다음 동작으로 넘어간다(시작·끝 연출용, 애니메이션이 없으면 바로 다음 동작).
+- `CharacterAnimator`: 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결한다. 반복하지 않는 동작은 끝나면 `RestMotion`(기본 Idle, 쉬는 중이면 Doze)으로 돌아간다. `PlayClipThen(애니메이션, 다음 동작)` 은 시트의 애니메이션을 한 번 재생하고 끝나면 다음 동작으로 넘어간다(시작·끝 연출용, 애니메이션이 없으면 바로 다음 동작).
 - `CharacterPointer`: 캐릭터 위 우클릭(Input System). CocoaLib 에 오른쪽 버튼 처리가 없어 여기서 다룬다. 판정은 `SpriteRenderer.bounds`.
 - `CharacterBodyRegions`: 화면 좌표 → 부위(`CharacterPart`: Head, Body, Tail). 프레임 픽셀 사각형(왼쪽 위 원점, idle·walk 기준)으로 판정하고 위에 있는 부위가 먼저. flipX 반영, 선택 시 씬 뷰에 사각형 표시.
 - 왼쪽 클릭과 끌기는 CocoaLib `DesktopDragHandle` 이 운영체제에서 직접 읽는다. 4px(배율 반영) 넘게 움직이면 끌기, 그 전에 놓으면 `Clicked`.
-- 동작 전환 규칙(상태 머신)은 POCO로 분리할 예정. 프레임 구동은 얇은 MonoBehaviour.
+- 반응 우선순위는 App 의 `CharacterDirector` 가 정한다(아래 App 참고).
 
 ### UI
-- 캘린더(월/일 보기), 일정 편집, 알림 목록. 캐릭터와 같은 투명 창 하나 안에 표시한다.
-- 화면 스택은 CocoaLib `UIStack`을 쓴다.
-- `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴. 첫 버전은 IMGUI, 캘린더 UI를 만들 때 `UIStack` 기반으로 바꾼다.
+- 캐릭터와 같은 투명 창 하나 안에 표시한다. 첫 버전은 프리팹 없이 IMGUI 로 그리고, 쓰기 편한지 확인한 뒤 모양을 다듬거나 uGUI·UI Toolkit(+ CocoaLib `UIStack`)으로 바꾼다.
+- 한글: 글꼴은 Windows 맑은 고딕(`Font.CreateDynamicFontFromOSFont`). IME 입력은 Unity 가 엔진에서 처리하지만, Input System 만 켠 상태에서 IMGUI 입력 칸의 한글 조합이 제대로 되는지는 빌드에서 확인해야 한다(안 되면 Active Input Handling 을 Both 로).
+- `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴(IMGUI).
+- `DashboardView`(+ `DashboardHitTester`): 일정·메모·집중 탭이 있는 창. 제목 표시줄을 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
+  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30·60분 전, 메모), 삭제 확인.
+  - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정), 삭제 확인.
+  - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
+  - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
-- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
+- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonMemoRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Memos` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
-- `CharacterDesktopController`: `DesktopWindow.DragStarted` → `hang_start` 뒤 Hang, `DragEnded` → `hang_end` 뒤 Idle, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail` 한 번 뒤 Idle, 그 밖에는 Interact. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `DashboardBinder`: `DashboardView` 에 저장소·타이머를 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
+- `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
+- `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
+- `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
 - 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 아이콘 내장 메뉴로 항상 위, 클릭 통과, 불투명도, 위치 초기화, Windows 시작 시 실행, 종료를 제공한다.
 
 ## 3. 런타임 흐름
@@ -120,9 +135,14 @@ Tests.EditMode ──► Core
           → 시각 도래 → EventBus: AlarmTriggered → Character: Alarm 반응
 
 [창]    CocoaLib DesktopWindow: 커서가 움직이거나 0.15초마다(Overlay 는 최소 0.05초 간격) 히트 테스터에 묻는다
-          → PixelAlphaHitTester(캐릭터 불투명 픽셀) 또는 ContextMenuHitTester(메뉴 열림) 중 하나라도 Hit 이면 클릭을 받고, 아니면 클릭 통과
+          → PixelAlphaHitTester(캐릭터 불투명 픽셀), ContextMenuHitTester(메뉴 열림), DashboardHitTester(창 위) 중 하나라도 Hit 이면 클릭을 받고, 아니면 클릭 통과
 [입력]  캐릭터 누름 → DesktopDragHandle: 문턱 넘으면 끌기(DragStarted → hang_start → Hang, DragEnded → hang_end → Idle), 아니면 Clicked → 부위별 터치(머리·몸·꼬리) 또는 Interact
-        캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView
+        캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView → DashboardBinder(창) / FocusController / AppBootstrap(구글)
+
+[메모]  MemoTab 저장 → IMemoRepository.Upsert(태그 정리) → 즉시 파일 저장 → Changed → 목록·태그 버튼 갱신
+[집중]  FocusController.Update → FocusTimer.Tick → 휴식 시작: CharacterDirector.SetFocusResting(true) → doze_start → Doze
+                                              → 휴식 끝·중지: SetFocusResting(false) → doze_end → Idle
+[자리]  CharacterDirector: IUserActivity.IdleTime ≥ 5분 → 졸기, 입력이 오면 일어나기
 ```
 
 ## 4. 투명 창 설정 (CocoaLib Desktop)
@@ -145,8 +165,11 @@ Tests.EditMode ──► Core
 7. Data: `JsonScheduleRepository` — 코드 완료(`ScheduleBook` EditMode 테스트 포함), 검증 대기
 8. App: `AppBootstrap` 조립 — 일정 저장소 + 알람 → 캐릭터 `Alarm` 코드 완료, 씬 구성·검증 대기
 9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정·삭제) — 코드 완료(`GoogleEventBody` 테스트 포함), Google Cloud 설정·검증 대기
-10. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
-11. UI: 캘린더 골격
+10. 메모 + 태그 검색 — 코드 완료(`MemoTests`), 검증 대기
+11. 집중 타이머 — 코드 완료(`FocusTimerTests`), 검증 대기
+12. UI: 일정·메모·집중 창(IMGUI 첫 버전) — 코드 완료(`DateTimeInputTests`), 한글 입력·사용성 검증 대기
+13. 캐릭터 반응 우선순위·자리 비움 — `CharacterDirector` 코드 완료, 검증 대기
+14. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 
 ## 6. 컨벤션
 
