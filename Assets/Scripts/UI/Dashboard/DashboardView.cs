@@ -4,6 +4,7 @@ using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Search;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
@@ -11,7 +12,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정·할 일·메모·집중·알림을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
+    /// 일정·할 일·메모·집중·알림·찾기를 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -34,7 +35,8 @@ namespace DesktopSchedule.UI.Dashboard
             Todo = 1,
             Memo = 2,
             Focus = 3,
-            Notification = 4
+            Notification = 4,
+            Search = 5
         }
 
         #endregion
@@ -50,7 +52,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
-        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification" };
+        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification", "dashboard.tab.search" };
 
         #endregion
 
@@ -74,6 +76,7 @@ namespace DesktopSchedule.UI.Dashboard
         private ScheduleTab _scheduleTab;
         private TodoTab _todoTab;
         private MemoTab _memoTab;
+        private SearchTab _searchTab;
         private FocusTab _focusTab;
         private NotificationTab _notificationTab;
 
@@ -143,6 +146,7 @@ namespace DesktopSchedule.UI.Dashboard
             _scheduleTab?.Dispose();
             _todoTab?.Dispose();
             _memoTab?.Dispose();
+            _searchTab?.Dispose();
             _notificationTab?.Dispose();
         }
 
@@ -162,11 +166,14 @@ namespace DesktopSchedule.UI.Dashboard
             _scheduleTab?.Dispose();
             _todoTab?.Dispose();
             _memoTab?.Dispose();
+            _searchTab?.Dispose();
             _notificationTab?.Dispose();
 
             _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default) : null;
             _todoTab = todos != null ? new TodoTab(todos, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
+            _searchTab = new SearchTab(schedules, todos, memos, SystemClock.Default);
+            _searchTab.Opened += OpenSearchHit;
             _focusTab = focusTimer != null ? new FocusTab(focusTimer, stopFocus, saveFocusSettings) : null;
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
         }
@@ -197,6 +204,13 @@ namespace DesktopSchedule.UI.Dashboard
         {
             Open(Tab.Todo);
             _todoTab?.FocusInput();
+        }
+
+        /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
+        public void OpenSearch()
+        {
+            Open(Tab.Search);
+            _searchTab?.FocusInput();
         }
 
         /// <summary>새 메모 입력을 연 채로 창을 엽니다.</summary>
@@ -246,6 +260,26 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers
 
+        //== 찾기 결과를 그 종류의 탭에서 연다. 찾기 탭 안에서 불리므로 탭 전환은 미룬다
+        private void OpenSearchHit(SearchHit hit)
+        {
+            switch (hit.Kind)
+            {
+                case SearchKind.Schedule:
+                    _scheduleTab?.ShowEntry(hit.Id, hit.Date ?? SystemClock.Default.Now);
+                    Open(Tab.Schedule);
+                    break;
+                case SearchKind.Todo:
+                    _todoTab?.EditById(hit.Id);
+                    Open(Tab.Todo);
+                    break;
+                case SearchKind.Memo:
+                    _memoTab?.SelectById(hit.Id);
+                    Open(Tab.Memo);
+                    break;
+            }
+        }
+
         private void DrawWindow(int id)
         {
             _deferred.RunOnLayout();
@@ -282,6 +316,9 @@ namespace DesktopSchedule.UI.Dashboard
                     break;
                 case Tab.Focus:
                     DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s));
+                    break;
+                case Tab.Search:
+                    DrawOrPlaceholder(_searchTab != null, () => _searchTab.Draw(s));
                     break;
                 default:
                     DrawOrPlaceholder(_notificationTab != null, () => _notificationTab.Draw(s));

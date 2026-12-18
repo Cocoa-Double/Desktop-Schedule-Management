@@ -74,6 +74,19 @@ namespace DesktopSchedule.UI.Dashboard
             _deferred.Add(() => Select(null));
         }
 
+        /// <summary>메모 하나를 골라 엽니다(찾기 결과). 검색 칸은 비워 목록에 보이게 합니다.</summary>
+        public void SelectById(long id)
+        {
+            _deferred.Add(() =>
+            {
+                if (_repository.TryGet(id, out MemoEntry entry))
+                {
+                    _query = string.Empty;
+                    Select(entry);
+                }
+            });
+        }
+
         /// <param name="contentWidth">탭 안쪽 너비. 태그 버튼 줄바꿈에 씁니다.</param>
         public void Draw(UiStyles styles, float contentWidth)
         {

@@ -132,6 +132,7 @@ namespace DesktopSchedule.App
                 _items.Add(new ContextMenuItem(Texts.Get("menu.schedule_view"), _dashboard.OpenSchedule));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.schedule_add"), _dashboard.OpenNewSchedule));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.todo_view"), _dashboard.OpenTodo));
+                _items.Add(new ContextMenuItem(Texts.Get("menu.search"), _dashboard.OpenSearch));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.memo_view"), _dashboard.OpenMemo));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.memo_write"), _dashboard.OpenNewMemo));
                 _items.Add(ContextMenuItem.CreateSeparator());

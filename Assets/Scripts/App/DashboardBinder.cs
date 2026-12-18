@@ -95,6 +95,18 @@ namespace DesktopSchedule.App
             FocusDesktopWindow();
         }
 
+        /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
+        public void OpenSearch()
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            _view.OpenSearch();
+            FocusDesktopWindow();
+        }
+
         /// <summary>할 일 탭을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다.</summary>
         public void OpenTodo()
         {

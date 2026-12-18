@@ -130,6 +130,27 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
+        /// <summary>일정 하나를 그 날 목록에서 고치기로 엽니다(찾기 결과). 없는 일정이면 그 날 목록만 엽니다.</summary>
+        /// <param name="day">보일 날(반복이면 그 발생의 날).</param>
+        public void ShowEntry(long id, DateTime day)
+        {
+            _deferred.Add(() =>
+            {
+                _day = day.Date;
+                _isDirty = true;
+                _isMonthView = false;
+                _confirmDeleteId = 0;
+                if (_repository.TryGet(id, out ScheduleEntry entry))
+                {
+                    BeginEdit(entry);
+                }
+                else
+                {
+                    _isEditing = false;
+                }
+            });
+        }
+
         /// <summary>새 일정 입력을 바로 엽니다(메뉴의 '일정 추가').</summary>
         public void BeginNew()
         {

@@ -80,6 +80,18 @@ namespace DesktopSchedule.UI.Dashboard
             });
         }
 
+        /// <summary>할 일 하나를 위 칸으로 가져와 고치기로 엽니다(찾기 결과).</summary>
+        public void EditById(long id)
+        {
+            _deferred.Add(() =>
+            {
+                if (_repository.TryGet(id, out TodoEntry entry))
+                {
+                    BeginEdit(entry);
+                }
+            });
+        }
+
         public void Draw(UiStyles styles)
         {
             _deferred.RunOnLayout();
