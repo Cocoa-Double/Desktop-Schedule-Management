@@ -940,12 +940,44 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterAmbient
   _idleSeconds: {x: 12, y: 40}
-  _walkChance: 0.6
+  _walkChance: 0.4
   _walkSeconds: {x: 2, y: 6}
   _walkSpeedPixels: 60
   _isWalkClipFacingRight: 0
-  _idleClips:
-  - stretch
+  _idleActions:
+  - Clip: groom_paw
+    Weight: 1
+    IsSleepy: 0
+  - Clip: groom_tail
+    Weight: 0.6
+    IsSleepy: 0
+  - Clip: ear_flick
+    Weight: 2
+    IsSleepy: 0
+  - Clip: shake_off
+    Weight: 1
+    IsSleepy: 0
+  - Clip: yawn_small
+    Weight: 1
+    IsSleepy: 1
+  - Clip: eye_rub
+    Weight: 1
+    IsSleepy: 1
+  - Clip: nod_off
+    Weight: 0.5
+    IsSleepy: 1
+  - Clip: sleeve_fix
+    Weight: 1
+    IsSleepy: 0
+  - Clip: hair_fix
+    Weight: 1.5
+    IsSleepy: 0
+  _nightHours: {x: 22, y: 6}
+  _nightSleepyMultiplier: 3
+  _lookLeftClip: look_left
+  _lookRightClip: look_right
+  _lookDistancePixels: 320
+  _lookChance: 0.5
 --- !u!1 &1919623166
 GameObject:
   m_ObjectHideFlags: 0
