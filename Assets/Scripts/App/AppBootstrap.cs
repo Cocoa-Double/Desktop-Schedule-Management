@@ -186,6 +186,22 @@ namespace DesktopSchedule.App
             PushToGoogleAsync().Forget();
         }
 
+        /// <summary>울린 알람을 minutes 분 뒤에 한 번 더 울립니다(말풍선의 "5분 뒤"). 앱을 끄면 사라집니다.</summary>
+        /// <param name="entry">AlarmTriggered 로 받은 일정.</param>
+        /// <returns>다시 울릴 시각. 준비 전이면 null.</returns>
+        public DateTime? Snooze(ScheduleEntry entry, int minutes)
+        {
+            if (_planner == null || entry == null)
+            {
+                return null;
+            }
+
+            DateTime at = _planner.Snooze(entry, minutes);
+            UpdateNextAlarm();
+            Log.Info($"[App] 다시 알림: {entry.Title} → {at:HH:mm}");
+            return at;
+        }
+
         /// <summary>테스트용: 1분 뒤 시작하는 알람 일정을 추가합니다.</summary>
         [ContextMenu("테스트 알람 일정 추가 (1분 뒤)")]
         public void AddTestAlarmSchedule()
