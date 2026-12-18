@@ -3,7 +3,7 @@
 데스크톱 캐릭터 Neko의 원본과 시트 생성 스크립트. Unity가 가져가지 않도록 `Assets` 밖에 둔다.
 게임에서 쓰는 결과물은 `Assets/Art/Character/Neko/`에 있다.
 
-- `Neko_parts.png` / `.json` → `Neko_parts.asset`: 타임라인 재료 시트 (아래 "부품 시트")
+- `Parts/Neko_<묶음>.png` / `.json` 14쌍 → `Neko_parts.asset`: 타임라인 재료 시트 (아래 "부품 시트"). 한 장에 모든 프레임을 넣지 않고 애니메이션 묶음마다 PNG·JSON 을 따로 두며, 시트 에셋이 첫 원본(`Neko_idle.json`)과 추가 원본(나머지 13개)으로 한 시트에 합친다
 - `Neko_timeline.asset`: 타임라인. 구운 결과를 `Neko_parts` 시트에 애니메이션으로 넣는다 (텍스처 `Neko_timeline_0.png`)
   - `idle`: 숨쉬기 3바퀴 4800ms 반복, 386ms 에 눈 깜빡임
   - `walk`: 걷기 3바퀴 4800ms 반복, 1000ms 와 3700ms 에 눈 깜빡임
@@ -47,7 +47,7 @@
 | `PixelLab/EyeRub_south-west.gif` | PixelLab 딴짓 눈 비비기 원본 (92x92, 41프레임, 200ms, Custom 모드). 0~3 기본 자세, 4~7 손을 눈으로, 8~31 손을 댄 채 거의 멈춤, 32~34 손을 내림, 35~40 졸린 눈. 빌드 때 골라 2.5초로 줄이고, 멈춘 구간은 한 장 걸러 넘겨 비비적거리게 한다 |
 | `PixelLab/NodOff_south-west.gif` | PixelLab 딴짓 서서 졸기 원본 (92x92, 41프레임, 200ms, Custom 모드). 0~3 기본 자세, 4~6 눈이 감김, 7~21 꾸벅꾸벅(9 부터 꼬리가 처짐), 22 머리가 툭, 23~24 화들짝(귀가 서고 꼬리가 솟음), 25~29 꼬리가 부푼 채 정색, 30~33 꼬리가 가라앉음, 34~40 기본 자세. 꼬리 처짐·부풂은 프롬프트로 그리게 했다. 빌드 때 골라 4.6초로 줄인다 |
 | `PixelLab/WakeLowStretch_south-west.gif` | 쓰지 않는 보관본. 식빵 자세에서 시작하는 깨어나기를 뽑으려다 서 있는 자세에서 시작해 버린 결과. 6~10번째의 바닥에 손을 뻗는 고양이 기지개는 나중에 쓸 수 있다 |
-| `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
+| `Parts/Neko_<묶음>.png` / `.json` | 부품 시트 원본, 애니메이션 묶음별 14쌍 (Assets 의 `Parts/` 와 같은 파일) |
 | `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif`, `Neko_groom_paw_preview.gif`, `Neko_ear_flick_preview.gif`, `Neko_yawn_small_preview.gif`, `Neko_eye_rub_preview.gif`, `Neko_nod_off_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle`, `groom_paw`→`idle`, `idle`→`ear_flick`→`idle`, `idle`→`yawn_small`→`idle`, `idle`→`eye_rub`→`idle`, `idle`→`nod_off`→`idle` 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 딴짓 원본 후처리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
@@ -57,15 +57,15 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif
-cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif
+cp ../../../Assets/Art/Character/Neko/Parts/Neko_*.png ../../../Assets/Art/Character/Neko/Parts/Neko_*.json Parts/
 ```
 
 스크립트가 하는 일:
 1. 꼬리 끝 정리: 1, 2번째 프레임의 퍼진 털끝을 오므리고, 7번째 프레임의 뾰족한 끝을 둥글게, 끊긴 외곽선과 자주색 잡티를 정리
 2. 눈 오버레이 `eye_half`, `eye_closed` 생성 (2번째 프레임 얼굴 기준으로 눈만 남김)
 3. 걷기·매달림 프레임을 뒤에 붙이고, 프레임마다 눈 영역을 idle 얼굴과 비교해 머리 위치(좌우·위아래)를 자동으로 찾아 `eyes`, `grab` 기준점을 옮김
-4. 캐릭터 영역 66x68(원본 x 12~77, y 12~79)을 잘라 2배(132x136)로 키우고 1px 여백, 한 줄 8칸으로 시트 배치. 위아래로 여유를 둬서 들려 올라갈 때 귀, 걸을 때 앞발이 잘리지 않게 하고, 왼쪽에 여유를 둬서 누워 잘 때 귀가 잘리지 않게 한다
+4. 캐릭터 영역 66x68(원본 x 12~77, y 12~79)을 잘라 2배(132x136)로 키우고 1px 여백, 애니메이션 묶음(`RESOURCES`)마다 한 줄 8칸으로 따로 배치. 위아래로 여유를 둬서 들려 올라갈 때 귀, 걸을 때 앞발이 잘리지 않게 하고, 왼쪽에 여유를 둬서 누워 잘 때 귀가 잘리지 않게 한다
 4-1. 딴짓(`groom_paw`) 원본 후처리, 원본 92 좌표에서 시트에 넣기 전에 한다
    - 머리카락 자글거림 고정 (`stabilize_hair`): PixelLab 이 프레임마다 머리카락 질감을 새로 그려 머리가 반짝이므로, 정수리 실루엣으로 머리 이동량을 재서 0번 프레임 머리카락을 그만큼 옮겨 덮는다. 머리카락·리본 색(`HAIR_COLORS`)끼리만 바꾸고 손·소매가 들어온 곳 주변(`HAIR_GUARD`)과 외곽선·얼굴은 원본 그대로. 끝으로 앞뒤 프레임은 같은데 한 프레임만 튀는 픽셀을 앞뒤 색으로 맞춘다
    - 입 보강 (`GROOM_PAW_MOUTH`): 입이 빠지거나 튀는 프레임에 입을 찍는다. 위치는 정수리 실루엣이 아니라 눈 위치 기준 (머리카락만 출렁이는 구간이 있어 실루엣 기준이면 입이 튄다)
@@ -74,10 +74,10 @@ cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
 4-3. 딴짓(`yawn_small`) 원본 후처리: 머리카락 고정 → 원본 41프레임에서 `YAWN` 대로 프레임을 골라 길이를 줄임(손 올리기·내리기는 짧게, 하품 절정은 길게, 마지막은 idle 0번 프레임). 하품하며 어깨와 꼬리가 같이 움직여 몸·꼬리는 원본 그대로 둔다. 눈물(`tear`)은 PixelLab 에 맡기지 않고 따로 그린 오버레이를 졸린 눈 구간(`YAWN_TEAR_MS`)에 `eyes` 기준점으로 겹친다
 4-4. 딴짓(`eye_rub`) 원본 후처리: 머리카락 고정 → 원본 41프레임에서 `EYE_RUB` 대로 골라 줄임. 원본은 손을 눈에 댄 채 5초 가까이 멈춰 있어, 그 구간의 미세하게 다른 프레임을 한 장 걸러 130ms 로 넘겨 비비적거리게 했다. 몸·꼬리는 원본 그대로, 마지막은 idle 0번 프레임
 4-5. 딴짓(`nod_off`) 원본 후처리: 머리카락 고정 → 입이 빠진 6, 22 에 입 보강(`NOD_OFF_MOUTH`, 22 는 머리가 내려간 만큼 졸 때 입을 내림) → `NOD_OFF` 대로 골라 줄임. 몸·꼬리는 원본 그대로. 연출 오버레이(졸음 방울 7장, 큰 방울, 팡, 움찔 선)는 스크립트가 그리고 `NOD_OFF_BUBBLE_MS`, `NOD_OFF_FX` 구간에 `eyes` 기준점으로 겹친다
-5. Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=57, y=130), `eyes`, `grab` 기준점
+5. 묶음마다 Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=57, y=130), `eyes`, `grab` 기준점. 태그·기준점의 프레임 번호는 그 묶음 안의 번호
 6. 미리보기 GIF: 타임라인 `idle`, `walk`, `hang_start`→`hang` 결과를 흉내 낸다 (깜빡임 시각은 스크립트의 `IDLE_BLINKS`, `WALK_BLINKS`, `HANG_BLINKS`)
 
-Unity 에서 `Neko_parts.asset` 을 다시 가져오면 `Neko_timeline` 도 자동으로 다시 구워진다.
+Unity 에서 `Neko_parts.asset` 을 다시 가져오면 `Neko_timeline` 도 자동으로 다시 구워진다. 새 애니메이션 묶음을 더하면 `RESOURCES` 에 한 줄을 넣고, `Neko_parts.asset` 의 Bake Settings 추가 원본에 그 JSON 을 더한다.
 
 PixelLab 에서 새로 받은 GIF 를 시트로만 바꿀 때:
 
@@ -138,7 +138,26 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `wake_bubble`, `wake_pop`, `shock` | JSON 태그 | X | 깰 때 큰 방울, 터진 방울, 움찔 선 (재료) |
 | `nod_off` | `Neko_timeline` 굽기 | X | 서 있는 동안 딴짓으로 한 번(밤에 가중치 증가). 끝나면 Idle |
 
-## 부품 시트 (Parts/Neko_parts)
+## 부품 시트 (Parts/Neko_<묶음>)
+
+애니메이션 묶음마다 PNG·JSON 한 쌍. 같이 쓰는 애니메이션은 한 묶음으로 두고, 오버레이는 처음 쓰는 애니메이션 묶음에 넣는다. 시트 에셋에서는 프레임·태그 이름으로 찾으므로 어느 묶음에 있든 모든 타임라인에서 쓸 수 있다. 프레임·태그 이름은 묶음끼리 겹치면 안 된다(시트가 굽지 않고 알린다).
+
+| 리소스 | 프레임 | 쓰는 타임라인 |
+|---|---|---|
+| `Neko_idle` | `idle_breath_00~07`, `eye_half`, `eye_closed` | `idle` (눈 오버레이는 모든 타임라인) |
+| `Neko_walk` | `walk_base_00~07` | `walk` |
+| `Neko_hang` | `hang_lift_00~04`, `hang_swing_00~08` (태그 `hang_lift`, `hang_drop`, `hang_swing`) | `hang_start`, `hang`, `hang_end` |
+| `Neko_alarm` | `alarm_body_00~23`, `mark_in`, `mark_up`, `mark` | `alarm` |
+| `Neko_touch_head` | `touch_head_body_00~15`, `blush_1`, `blush_2` | `touch_head` |
+| `Neko_touch_body` | `touch_body_body_00~15` | `touch_body` |
+| `Neko_touch_tail` | `touch_tail_body_00~19`, `scribble_in`, `scribble_a~d` | `touch_tail` |
+| `Neko_doze` | `doze_start_body_00~11`, `doze_body_00~07`, `stretch_body_00~19`, `zzz_1~3` (태그 `doze_start_body`, `doze_rise`, `doze_body`, `stretch_body`) | `doze_start`, `doze`, `doze_end` |
+| `Neko_notify` | `notify_body_00~15`, `notify_poke_body_00~19`, `tick_a`, `tick_b` | `notify`, `notify_poke` |
+| `Neko_groom_paw` | `groom_paw_body_00~19` | `groom_paw` |
+| `Neko_ear_flick` | `ear_flick_body_00~11` | `ear_flick` |
+| `Neko_yawn_small` | `yawn_small_body_00~22`, `tear` | `yawn_small` |
+| `Neko_eye_rub` | `eye_rub_body_00~19` | `eye_rub` |
+| `Neko_nod_off` | `nod_off_body_00~34`, `bubble_00~06`, `wake_bubble`, `wake_pop`, `shock` | `nod_off` |
 
 재료 태그 이름은 타임라인 이름과 겹치면 안 된다 (굽기가 겹치는 이름의 애니메이션을 덮어쓰지 않고 실패한다). 그래서 재료에는 `_base`, `_body` 같은 꼬리말을 붙인다.
 
@@ -181,11 +200,11 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 - 타임라인에서 눈 블록의 alignSocket 을 `eyes` 로 두면 아래 레이어(숨쉬기) 프레임의 기준점에 맞춰 자동으로 옮겨진다 (3~5번째에서는 위로 2px).
 - 0번째 프레임은 PixelLab 이 눈 주변을 조금 다르게 그려서 오버레이 가장자리가 1px 정도 어긋날 수 있다. 깜빡임은 0번째 프레임 구간(바퀴마다 0~200ms)만 피하면 된다.
 - 피벗: 발 밑 (x=57, y=130).
-- 시트 크기: 320프레임, 3991x1508. 한 줄 30칸(`write_parts` 의 `COLS`)이라 4096x4096 안에 870프레임까지 들어간다. 8칸에서 30칸으로 바꾸면서 모든 프레임의 시트 위치가 바뀌었지만 이름·그림·길이·기준점은 그대로라, Unity 에서 다시 가져오기만 하면 된다.
+- 리소스 크기: 묶음마다 가로 1065(한 줄 8칸, `RESOURCE_COLS`), 세로는 프레임 수에 따라 138~823. 모두 합쳐 320프레임. 한 장으로 합쳐 4096 한계에 가까워지던 것을 묶음별로 나눠, 시트 에셋이 JSON 마다 텍스처 한 장을 페이지로 쓴다. 나누면서 프레임 이름·그림·길이·기준점·태그는 한 장일 때와 같다.
 
 ## Unity 가져오기
 
-1. `Assets/Art/Character/Neko/Neko_parts.json` 선택 → `Create > Cocoa > Lib > Sprite Sheet from JSON (Aseprite, TexturePacker)`
+1. `Assets/Art/Character/Neko/Parts/Neko_idle.json` 선택 → `Create > Cocoa > Lib > Sprite Sheet from JSON (Aseprite, TexturePacker)` 로 `Neko_parts.asset` 을 만들고, Bake Settings 의 추가 원본(Extra Sources)에 `Parts/` 의 나머지 JSON 13개를 위 표 순서대로 넣고 굽기 (한 장 `Neko_parts.json` 에서 옮겨 온 시트는 Import Source 만 `Parts/Neko_idle.json` 으로 바꾸고 추가 원본을 넣는다)
 2. `Neko_parts.asset` 의 Bake Settings 에서 도트(Pixel Art) 켜기 (Point 필터, 압축 안 함), Pivot Mode = **원본 Sprite 설정 따르기**
 3. `Create > Cocoa > Lib > Sprite Timeline` 으로 `Neko_timeline.asset` 을 만들고 Sheet = `Neko_parts`
 4. 타임라인 `idle`: 반복 켬, 4800ms
