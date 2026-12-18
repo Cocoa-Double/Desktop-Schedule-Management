@@ -140,6 +140,7 @@ GameObject:
   - component: {fileID: 121847133}
   - component: {fileID: 121847134}
   - component: {fileID: 121847135}
+  - component: {fileID: 121847136}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -326,6 +327,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Settings.SettingsView
   _fontSize: 14
   _size: {x: 640, y: 500}
+--- !u!114 &121847136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b32176d3925c4e20bf2dfd6cb2d81d0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Onboarding.OnboardingView
+  _fontSize: 14
+  _size: {x: 520, y: 440}
 --- !u!4 &121847129
 Transform:
   m_ObjectHideFlags: 0
@@ -563,6 +578,7 @@ MonoBehaviour:
   _imminent: {fileID: 525448421}
   _ringer: {fileID: 525448423}
   _hotkeys: {fileID: 525448422}
+  _onboarding: {fileID: 121847136}
   _backup: {fileID: 525448420}
 --- !u!114 &525448418
 MonoBehaviour:

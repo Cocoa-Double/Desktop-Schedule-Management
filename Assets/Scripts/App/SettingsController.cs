@@ -5,6 +5,7 @@ using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.UI.Onboarding;
 using DesktopSchedule.UI.Settings;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
@@ -16,7 +17,7 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
+    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 안내 다시 보기(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
     /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거, 기본 알람 소리·미리 듣기, 확인할 때까지 울리기(소리) · UI 크기(화면) ·
     /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
@@ -24,6 +25,10 @@ namespace DesktopSchedule.App
     /// <para>
     /// 저장 위치는 옵션마다 다릅니다. 언어는 Localizer, 볼륨은 SoundManager, 모니터·시작 시 실행·항상 위는 DesktopWindow 가 저장하고,
     /// 나머지(AppSettings)는 SaveManager 의 "app_settings" 에 둡니다. UI 크기는 다른 화면이 그리기 전에 맞도록 Awake 에서 적용합니다.
+    /// </para>
+    /// <para>
+    /// 첫 실행 안내(OnboardingView): AppSettings.HasSeenOnboarding 이 false 면 시작할 때 엽니다. 쪽마다 바로 바꿀 설정은 설정 창과 같은 함수로 만들고,
+    /// 끝까지 보거나 건너뛰면 기록해 다시 띄우지 않습니다. 이 기록 하나 말고는 안내를 봤는지 남기지 않습니다.
     /// </para>
     /// </remarks>
     [DefaultExecutionOrder(-150)]
@@ -76,6 +81,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private HotkeyController _hotkeys;
 
+        [Tooltip("첫 실행 안내 창. 비우면 안내 없이 시작합니다.")]
+        [SerializeField]
+        private OnboardingView _onboarding;
+
         [Tooltip("백업 탭의 동작을 맡을 곳.")]
         [SerializeField]
         private BackupController _backup;
@@ -126,6 +135,15 @@ namespace DesktopSchedule.App
                 _view.SetPages(BuildPages());
             }
 
+            if (_onboarding != null)
+            {
+                _onboarding.Finished += OnOnboardingFinished;
+                if (_settings.HasSeenOnboarding == false)
+                {
+                    ShowOnboarding();
+                }
+            }
+
             Texts.Changed += RefreshTray;
             RefreshTray();
         }
@@ -133,6 +151,11 @@ namespace DesktopSchedule.App
         private void OnDestroy()
         {
             Texts.Changed -= RefreshTray;
+            if (_onboarding != null)
+            {
+                _onboarding.Finished -= OnOnboardingFinished;
+            }
+
         }
 
         #endregion
@@ -188,7 +211,8 @@ namespace DesktopSchedule.App
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
                 .Header("settings.section.window")
                 .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
-                .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null);
+                .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
+                .Button("settings.onboarding", null, "settings.onboarding.button", ShowOnboarding, () => _onboarding != null);
 
             SettingsPage character = new SettingsPage("settings.tab.character")
                 .Header("settings.section.behavior")
@@ -599,6 +623,64 @@ namespace DesktopSchedule.App
                 _ringer.IsRepeatUntilConfirmed = value;
             }
 
+            Save();
+        }
+
+        /// <summary>첫 실행 안내를 처음 쪽부터 엽니다(설정의 '안내 다시 보기'). 설정 창은 닫습니다.</summary>
+        public void ShowOnboarding()
+        {
+            if (_onboarding == null)
+            {
+                return;
+            }
+
+            _view?.Close();
+            _onboarding.Open(BuildOnboardingSteps());
+        }
+
+        //== 쪽마다 바로 바꿀 설정은 설정 창과 같은 읽기·쓰기 함수를 쓴다
+        private IReadOnlyList<OnboardingStep> BuildOnboardingSteps()
+        {
+            SettingsPage language = new SettingsPage("onboarding.welcome.title")
+                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0);
+
+            SettingsPage character = new SettingsPage("onboarding.character.title")
+                .Toggle("settings.ambient", "settings.ambient.desc", () => _settings.IsAmbientEnabled, SetAmbient, () => _ambient != null)
+                .Toggle("settings.taskbar_attach", "settings.taskbar_attach.desc", () => _settings.IsTaskbarAttached, SetTaskbarAttached, () => _placement != null)
+                .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null);
+
+            SettingsPage hotkeys = new SettingsPage("onboarding.schedule.title")
+                .Hotkey("settings.hotkey.quick_entry", null, () => GetHotkey(HotkeyController.Command.QuickEntry), binding => SetHotkey(HotkeyController.Command.QuickEntry, binding), () => _hotkeys != null)
+                .Hotkey("settings.hotkey.dashboard", null, () => GetHotkey(HotkeyController.Command.Dashboard), binding => SetHotkey(HotkeyController.Command.Dashboard, binding), () => _hotkeys != null)
+                .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null);
+
+            SettingsPage notification = new SettingsPage("onboarding.notification.title")
+                .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
+                .Toggle("settings.notify_slack", null, () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
+                .Toggle("settings.notify_kakaotalk", null, () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn);
+
+            SettingsPage finish = new SettingsPage("onboarding.finish.title")
+                .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
+                .Toggle("settings.auto_backup", "settings.auto_backup.desc", () => _settings.IsAutoBackup, SetAutoBackup, () => _backup != null);
+
+            return new[]
+            {
+                new OnboardingStep("onboarding.welcome.title", "onboarding.welcome.body", language),
+                new OnboardingStep("onboarding.character.title", "onboarding.character.body", character),
+                new OnboardingStep("onboarding.schedule.title", "onboarding.schedule.body", hotkeys),
+                new OnboardingStep("onboarding.notification.title", "onboarding.notification.body", notification),
+                new OnboardingStep("onboarding.finish.title", "onboarding.finish.body", finish)
+            };
+        }
+
+        private void OnOnboardingFinished()
+        {
+            if (_settings.HasSeenOnboarding)
+            {
+                return;
+            }
+
+            _settings.HasSeenOnboarding = true;
             Save();
         }
 

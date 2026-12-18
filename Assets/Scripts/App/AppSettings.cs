@@ -59,6 +59,9 @@ namespace DesktopSchedule.App
         //== 켜면 알람을 확인할 때까지(최대 3분) 다시 울린다
         public bool IsAlarmRepeat;
 
+        //== 첫 실행 안내를 끝까지 봤거나 건너뛰었는지
+        public bool HasSeenOnboarding;
+
         //== 전역 단축키("Ctrl+Alt+Space" 형식, 빈 글이면 끔). HotkeyBinding.TryParse 로 읽는다
         public string QuickEntryHotkey = "Ctrl+Alt+Space";
 
