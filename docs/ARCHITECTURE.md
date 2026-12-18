@@ -156,6 +156,7 @@ Tests.EditMode ──► Core
   - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 단축키 입력 — 누르면 다음 조합을 받고 Esc 취소·Backspace 지우기, 거절되면 설명 자리에 이유 — 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
+- `Onboarding/OnboardingView`(+ `OnboardingStep`): 첫 실행 안내 창. 화면 가운데, 쪽마다 제목·설명과 바로 바꿀 설정 줄(설정 창과 같은 `SettingsPage` 줄을 스위치·◀값▶·단추·단축키 보기로 그림, 쓸 수 없는 줄은 숨김). 건너뛰기·이전·다음·시작하기, Esc 는 건너뛰기. 끝나면 `Finished`.
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. `BubbleMessage.WithAction` 으로 아래 줄에 작은 버튼(예: "5분 뒤")을 둘 수 있다. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
 - `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
@@ -165,7 +166,7 @@ Tests.EditMode ──► Core
 - `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonTodoRepository`·`JsonMemoRepository`·`BackupService`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Todos`·`Memos`·`Backup` 으로 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
-- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 일정 임박 연출, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 일정 임박 연출, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김). 첫 실행 안내: `HasSeenOnboarding` 이 false 면 시작할 때 5쪽(인사·언어 / 캐릭터 다루기 / 한 줄 입력·단축키 / 메시지 알림 / 시작 시 실행·자동 백업)을 열고, 끝내거나 건너뛰면 기록한다. 설정 > 일반의 '안내 다시 보기' 로 다시 연다.
 - `AlarmRinger`: 알람 소리. 일정의 `AlarmSound`(빈 글 = 설정의 기본 소리, "none" = 소리 없음)를 `AppAudio` 로 한 번, 또는 설정 '확인할 때까지 울리기' 면 15초마다 최대 3분 다시 울린다. 말풍선 클릭·"확인"·"N분 뒤" 로 멈춘다(`BubblePresenter`). 울리는 동안은 백그라운드 음소거를 푼다.
 - `ImminentController`: 15초마다 `UpcomingSchedule` 로 시작 N분 전(설정 `ImminentMinutes`, 기본 10, 0 이면 끔) 안의 시간 일정을 찾아, 들어올 때 한 번과 3분마다 캐릭터 `imminent`(시계 보며 안절부절)를 `CharacterDirector.PlayImminent` 로 재생한다. 말풍선은 없다(알람 몫). 쉬는 중 등으로 못 했으면 다음 확인 때 다시 시도.
 - `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기).
