@@ -1035,6 +1035,30 @@ MonoBehaviour:
     m_Localized: yyyy'/'MM'/'dd HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: Month
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: MMMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: Started at {0}. Don't be late.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: In {0} min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: Okay, I'll remind you at {0}.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

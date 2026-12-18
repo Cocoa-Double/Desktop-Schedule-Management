@@ -1037,6 +1037,30 @@ MonoBehaviour:
     m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: Dia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: "M\xEAs"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: MMMM 'de' yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: "Come\xE7ou \xE0s {0}. N\xE3o se atrase."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: Em {0} min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: "T\xE1, te lembro de novo \xE0s {0}."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

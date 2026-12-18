@@ -1091,6 +1091,32 @@ MonoBehaviour:
     m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: "\u0E27\u0E31\u0E19"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: "\u0E40\u0E14\u0E37\u0E2D\u0E19"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: MMMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: "\u0E40\u0E23\u0E34\u0E48\u0E21\u0E44\u0E1B\u0E15\u0E2D\u0E19 {0}
+      \u0E41\u0E25\u0E49\u0E27 \u0E2D\u0E22\u0E48\u0E32\u0E2A\u0E32\u0E22\u0E19\u0E30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: "\u0E2D\u0E35\u0E01 {0} \u0E19\u0E32\u0E17\u0E35"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: "\u0E42\u0E2D\u0E40\u0E04 \u0E08\u0E30\u0E40\u0E15\u0E37\u0E2D\u0E19\u0E2D\u0E35\u0E01\u0E17\u0E35\u0E15\u0E2D\u0E19
+      {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

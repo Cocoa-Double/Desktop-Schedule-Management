@@ -1035,6 +1035,30 @@ MonoBehaviour:
     m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: Hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: Bulan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: MMMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: Sudah mulai jam {0}. Jangan telat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: '{0} mnt lagi'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: Oke, nanti kuingatkan lagi jam {0}.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1044,6 +1044,30 @@ MonoBehaviour:
     m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: Jour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: Mois
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: MMMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: "\xC7a a commenc\xE9 \xE0 {0}. Ne sois pas en retard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: Dans {0} min
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: "D'accord, je te le rappelle \xE0 {0}."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

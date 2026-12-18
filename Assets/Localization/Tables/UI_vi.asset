@@ -1067,6 +1067,31 @@ MonoBehaviour:
     m_Localized: dd'/'MM'/'yyyy HH':'mm
     m_Metadata:
       m_Items: []
+  - m_Id: 27701442719744
+    m_Localized: "Ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914048
+    m_Localized: "Th\xE1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914049
+    m_Localized: "'Th\xE1ng' M, yyyy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914050
+    m_Localized: "\u0110\xE3 b\u1EAFt \u0111\u1EA7u l\xFAc {0}. \u0110\u1EEBng tr\u1EC5
+      nh\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914051
+    m_Localized: "Sau {0} ph\xFAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 27701446914052
+    m_Localized: "\u0110\u01B0\u1EE3c, {0} m\xECnh nh\u1EAFc l\u1EA1i nh\xE9."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
