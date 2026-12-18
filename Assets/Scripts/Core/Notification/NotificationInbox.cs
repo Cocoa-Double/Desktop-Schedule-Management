@@ -28,6 +28,9 @@ namespace DesktopSchedule.Core.Notification
 
         private readonly HashSet<long> _activeBuffer = new HashSet<long>();
 
+        //== 지난 실행에서 읽은 알림(Id → 도착 시각 Ticks). 같은 알림이 다시 들어오면 읽음으로 넣는다
+        private readonly Dictionary<long, long> _restoredRead = new Dictionary<long, long>();
+
         private readonly int _capacity;
 
         private long _lastId;
@@ -116,6 +119,12 @@ namespace DesktopSchedule.Core.Notification
                 return false;
             }
 
+            //== 지난 실행에서 읽은 알림이면 읽음으로 넣는다(Id 가 다시 쓰였을 수 있어 도착 시각까지 맞아야 함)
+            if (item.IsRead == false && _restoredRead.TryGetValue(item.Id, out long arrivedTicks) && arrivedTicks == item.ArrivedAt.Ticks)
+            {
+                item.MarkRead();
+            }
+
             _itemById.Add(item.Id, item);
             _items.Insert(FindInsertIndex(item), item);
 
@@ -195,6 +204,51 @@ namespace DesktopSchedule.Core.Notification
 
             _activeBuffer.Clear();
             return count;
+        }
+
+        #endregion
+
+        #region Public API - Persist
+
+        /// <summary>지난 실행의 읽음 표시를 넣는다. 그 뒤 들어오는 같은 알림은 읽음으로 추가된다. 이미 받은 알림에도 바로 적용한다.</summary>
+        public void RestoreRead(NotificationReadState state)
+        {
+            _restoredRead.Clear();
+            if (state?.Ids == null || state.ArrivedTicks == null)
+            {
+                return;
+            }
+
+            int count = Math.Min(state.Ids.Count, state.ArrivedTicks.Count);
+            for (int i = 0; i < count; i++)
+            {
+                _restoredRead[state.Ids[i]] = state.ArrivedTicks[i];
+            }
+
+            for (int i = 0; i < _items.Count; i++)
+            {
+                NotificationItem item = _items[i];
+                if (item.IsRead == false && _restoredRead.TryGetValue(item.Id, out long ticks) && ticks == item.ArrivedAt.Ticks)
+                {
+                    item.MarkRead();
+                }
+            }
+        }
+
+        /// <summary>지금 편지함의 읽은 알림을 저장용으로 담는다.</summary>
+        public NotificationReadState CaptureRead()
+        {
+            NotificationReadState state = new NotificationReadState();
+            for (int i = 0; i < _items.Count; i++)
+            {
+                if (_items[i].IsRead)
+                {
+                    state.Ids.Add(_items[i].Id);
+                    state.ArrivedTicks.Add(_items[i].ArrivedAt.Ticks);
+                }
+            }
+
+            return state;
         }
 
         #endregion

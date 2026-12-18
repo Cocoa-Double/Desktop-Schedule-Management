@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
@@ -28,6 +29,10 @@ namespace DesktopSchedule.App
     public sealed class NotificationController : MonoBehaviour
     {
         #region Constants
+
+        //== 읽음 표시 저장 키와, 읽음이 바뀐 뒤 몰아서 저장할 간격
+        private const string ReadSaveKey = "notification_read";
+        private const float ReadSaveDelaySeconds = 2f;
 
         private const float BubbleSeconds = 8f;
         private const int BodyMaxLength = 80;
@@ -72,6 +77,10 @@ namespace DesktopSchedule.App
         private bool _isCatchingUp = true;
         private float _nextPollTime;
         private float _nextPokeTime = float.MaxValue;
+
+        //== 읽음이 바뀌어 저장할 것이 있는지, 언제 저장할지
+        private bool _isReadDirty;
+        private float _readSaveTime;
         private int _quietCount;
 
         private readonly List<NotificationItem> _arrived = new List<NotificationItem>();
@@ -166,8 +175,21 @@ namespace DesktopSchedule.App
         {
             _source = new WpnDatabaseNotificationSource();
             _inbox = new NotificationInbox();
+
+            //== 지난 실행에서 읽은 알림은 다시 켜도 읽음으로 보이게 한다
+            LoadResult<NotificationReadState> loaded = SaveManager.Default.Load<NotificationReadState>(ReadSaveKey);
+            if (loaded.IsSuccess && loaded.Value != null)
+            {
+                _inbox.RestoreRead(loaded.Value);
+            }
+
             _inbox.NotificationAdded += OnAdded;
             _inbox.NotificationRead += OnRead;
+        }
+
+        private void OnApplicationQuit()
+        {
+            SaveReadState();
         }
 
         private void Start()
@@ -185,6 +207,7 @@ namespace DesktopSchedule.App
 
         private void OnDestroy()
         {
+            SaveReadState();
             if (_inbox != null)
             {
                 _inbox.NotificationAdded -= OnAdded;
@@ -205,6 +228,11 @@ namespace DesktopSchedule.App
 
         private void Update()
         {
+            if (_isReadDirty && Time.unscaledTime >= _readSaveTime)
+            {
+                SaveReadState();
+            }
+
             if (_isEnabled == false || _source.IsAvailable == false)
             {
                 return;
@@ -434,9 +462,16 @@ namespace DesktopSchedule.App
         //== 고르지 않은 앱은 목록에만 남기고 바로 읽음으로 둔다
         private void OnAdded(NotificationItem item)
         {
+            //== 지난 실행에서 이미 읽은 알림
+            if (item.IsRead)
+            {
+                return;
+            }
+
             if (IsWatched(item.App) == false)
             {
                 item.MarkRead();
+                MarkReadDirty();
                 return;
             }
 
@@ -446,12 +481,38 @@ namespace DesktopSchedule.App
 
         private void OnRead(NotificationItem item)
         {
+            MarkReadDirty();
             if (UnreadCount == 0)
             {
                 _nextPokeTime = float.MaxValue;
             }
 
             UnreadChanged?.Invoke();
+        }
+
+        //== 읽음이 몰려서 바뀌어도(모두 읽음, 동기화) 한 번만 저장하도록 잠깐 미룬다
+        private void MarkReadDirty()
+        {
+            if (_isReadDirty == false)
+            {
+                _isReadDirty = true;
+                _readSaveTime = Time.unscaledTime + ReadSaveDelaySeconds;
+            }
+        }
+
+        private void SaveReadState()
+        {
+            if (_isReadDirty == false || _inbox == null)
+            {
+                return;
+            }
+
+            _isReadDirty = false;
+            SaveResult result = SaveManager.Default.Save(ReadSaveKey, _inbox.CaptureRead());
+            if (result.IsSuccess == false)
+            {
+                Log.Warning($"[Notification] 읽음 표시 저장 실패({result.Status}).");
+            }
         }
 
         private void OnFocusPhaseFinished(FocusPhase phase, bool isCompleted)
