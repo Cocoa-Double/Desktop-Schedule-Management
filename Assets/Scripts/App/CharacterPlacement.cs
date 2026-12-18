@@ -14,9 +14,14 @@ namespace DesktopSchedule.App
     /// 위치 초기화는 지금 출력 중인 모니터의 오른쪽 아래 구석, 작업 표시줄 위로 옮깁니다.
     /// </para>
     /// <para>
-    /// 발 위치는 서 있는 그림(Idle)의 아래 끝으로 잽니다. 애니메이션마다 그림 크기가 달라도 바닥이 흔들리지 않게 Idle 일 때만 다시 잽니다.
-    /// 그림의 아래 끝은 앞쪽 신발 밑창 외곽선 몇 칸뿐이라 그대로 세우면 떠 보입니다. 그래서 발 박힘(그림 픽셀)만큼 바닥 아래로 내려 세웁니다. 그림 픽셀 단위라 크기 배율을 바꿔도 같은 비율로 박힙니다.
+    /// 발이 닿는 점은 오브젝트 위치(스프라이트 피벗)입니다. 부품 시트가 모든 프레임의 피벗을 발 밑에 두므로, 그림마다 크기나 아래 끝이 달라도(걷기·졸기는 발보다 아래로 내려가는 칸이 있음) 바닥이 흔들리지 않습니다.
+    /// 걸어 다닐 범위에 쓰는 반 너비만 서 있는 그림(Idle)일 때 잽니다.
     /// 모니터 정보가 없으면(에디터 등) 카메라 화면 아래쪽을 바닥으로 씁니다. 자리를 옮긴 뒤에는 DesktopWindow 에 저장해 다음 실행에 복원됩니다.
+    /// </para>
+    /// <para>
+    /// 작업 표시줄에 붙이기가 켜져 있고 끌거나 떨어지는 중이 아니면 "발 = 바닥" 을 늘 지킵니다. 매 프레임 바닥 높이와 비교해 어긋났으면 맞추고,
+    /// 맞춘 뒤 어긋남이 멈춘 프레임에 자리를 저장합니다. 시작할 때 창이 Overlay 크기로 바뀌거나 기억한 위치를 복원하는 시점은 정해져 있지 않아,
+    /// 정해진 프레임에 한 번 맞추는 대신 어긋난 순간에 바로잡습니다. 작업 표시줄 자동 숨김 등으로 작업 영역이 바뀌어도 같이 따라갑니다.
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(SpriteRenderer))]
@@ -26,8 +31,11 @@ namespace DesktopSchedule.App
     {
         #region Constants
 
-        //== DesktopWindow 가 기억한 위치를 복원한 뒤에 바닥에 맞추도록 몇 프레임 기다린다
+        //== 창이 모니터를 옮긴 뒤(카메라가 맞춰진 뒤) 위치 초기화를 하도록 몇 프레임 기다린다
         private const int SettleFrames = 3;
+
+        //== 바닥과 이만큼(화면 픽셀) 넘게 어긋나면 바로잡는다
+        private const float FloorTolerancePixels = 0.5f;
 
         #endregion
 
@@ -41,11 +49,6 @@ namespace DesktopSchedule.App
         [SerializeField]
         private float _cornerMarginPixels = 24f;
 
-        [Tooltip("발을 바닥 아래로 얼마나 박아 세울지(스프라이트 그림 픽셀). 그림 아래 끝이 신발 외곽선뿐이라 0 이면 떠 보입니다. 플레이 중에 바꾸면 바로 바닥에 다시 맞춥니다.")]
-        [Min(0f)]
-        [SerializeField]
-        private float _feetSinkPixels = 8f;
-
         private SpriteRenderer _renderer;
         private CharacterAnimator _character;
         private DesktopWindow _window;
@@ -54,17 +57,18 @@ namespace DesktopSchedule.App
         private float _scale = 1f;
         private bool _isTaskbarAttached = true;
 
-        //== 크기 1배당 발까지 거리와 반 너비(월드). 재기 전에는 NaN
-        private float _feetPerScale = float.NaN;
+        //== 크기 1배당 반 너비(월드). 재기 전에는 NaN
         private float _halfWidthPerScale = float.NaN;
 
         private bool _isFalling;
         private float _fallSpeed;
         private bool _isDragging;
 
-        //== 남은 프레임이 0 이 되면 할 일. -1 이면 없음
-        private int _snapFrames = -1;
+        //== 남은 프레임이 0 이 되면 위치 초기화. -1 이면 없음
         private int _resetFrames = -1;
+
+        //== 바닥에 다시 맞춘 뒤 아직 저장하지 않았는지
+        private bool _isFloorDirty;
 
         #endregion
 
@@ -122,11 +126,8 @@ namespace DesktopSchedule.App
             {
                 _window.DragStarted += OnDragStarted;
                 _window.DragEnded += OnDragEnded;
-                _window.DisplayChanged += OnLayoutChanged;
-                _window.SettingsChanged += OnSettingsChanged;
             }
 
-            _snapFrames = SettleFrames;
         }
 
         private void OnDestroy()
@@ -135,23 +136,12 @@ namespace DesktopSchedule.App
             {
                 _window.DragStarted -= OnDragStarted;
                 _window.DragEnded -= OnDragEnded;
-                _window.DisplayChanged -= OnLayoutChanged;
-                _window.SettingsChanged -= OnSettingsChanged;
             }
         }
 
         #endregion
 
         #region Unity Events
-
-        private void OnValidate()
-        {
-            //== 플레이 중에 발 박힘을 바꾸면 다음 프레임에 바닥에 다시 맞춘다
-            if (Application.isPlaying && _isTaskbarAttached)
-            {
-                _snapFrames = 0;
-            }
-        }
 
         private void Update()
         {
@@ -170,17 +160,14 @@ namespace DesktopSchedule.App
                 ResetPosition();
             }
 
-            if (_snapFrames >= 0 && _snapFrames-- == 0 && _isTaskbarAttached && _isDragging == false)
-            {
-                SnapToFloor();
-            }
+            KeepOnFloor();
         }
 
         #endregion
 
         #region Public API
 
-        /// <summary>크기 배율을 바꿉니다. 발 높이는 그대로 둡니다.</summary>
+        /// <summary>크기 배율을 바꿉니다. 피벗이 발이라 발 높이는 그대로입니다.</summary>
         /// <param name="save">자리를 DesktopWindow 에 저장할지. 시작할 때는 창이 기억한 자리를 복원하기 전이라 저장하지 않습니다.</param>
         public void SetScale(float scale, bool save = true)
         {
@@ -190,13 +177,8 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            float feet = transform.position.y - FeetOffset();
             _scale = scale;
             transform.localScale = _baseScale * scale;
-
-            Vector3 position = transform.position;
-            position.y = feet + FeetOffset();
-            transform.position = position;
             ClampInsideX();
 
             if (_isTaskbarAttached)
@@ -220,7 +202,7 @@ namespace DesktopSchedule.App
 
             Vector3 position = transform.position;
             position.x = Mathf.Max(area.xMin + halfWidth, area.xMax - halfWidth - margin);
-            position.y = area.yMin + FeetOffset();
+            position.y = area.yMin;
             transform.position = position;
             Save();
         }
@@ -292,19 +274,37 @@ namespace DesktopSchedule.App
             }
         }
 
-        private void OnLayoutChanged()
-        {
-            _snapFrames = SettleFrames;
-        }
-
-        private void OnSettingsChanged(DesktopWindowSettings settings)
-        {
-            _snapFrames = SettleFrames;
-        }
-
         private bool IsMine(Transform target)
         {
             return target != null && (target == transform || transform.IsChildOf(target));
+        }
+
+        #endregion
+
+        #region Private Helpers - Keep On Floor
+
+        //== 붙이기가 켜져 있으면 발이 바닥에서 어긋난 순간 바로잡는다(창 크기 변경, 기억한 위치 복원, 작업 영역 변경).
+        //== 바로잡은 뒤 어긋남이 멈춘 첫 프레임에 저장해, 복원이 여러 번 와도 저장은 한 번만 한다
+        private void KeepOnFloor()
+        {
+            if (_isTaskbarAttached == false || _isDragging || _isFalling)
+            {
+                return;
+            }
+
+            float tolerance = FloorTolerancePixels * WorldPerPixel();
+            if (Mathf.Abs(transform.position.y - GetFloorY()) > tolerance)
+            {
+                SnapToFloor();
+                _isFloorDirty = true;
+                return;
+            }
+
+            if (_isFloorDirty)
+            {
+                _isFloorDirty = false;
+                Save();
+            }
         }
 
         #endregion
@@ -318,7 +318,7 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            float target = GetFloorY() + FeetOffset();
+            float target = GetFloorY();
             if (transform.position.y <= target)
             {
                 //== 작업 표시줄 위에 놓았거나 이미 바닥이면 바로 세운다
@@ -338,7 +338,7 @@ namespace DesktopSchedule.App
             Vector3 position = transform.position;
             position.y -= _fallSpeed * Time.unscaledDeltaTime;
 
-            float target = GetFloorY() + FeetOffset();
+            float target = GetFloorY();
             if (position.y <= target)
             {
                 position.y = target;
@@ -356,7 +356,7 @@ namespace DesktopSchedule.App
         {
             _isFalling = false;
             Vector3 position = transform.position;
-            position.y = GetFloorY() + FeetOffset();
+            position.y = GetFloorY();
             transform.position = position;
             ClampInsideX();
         }
@@ -432,7 +432,7 @@ namespace DesktopSchedule.App
 
         #region Private Helpers - Body
 
-        //== 서 있는 그림일 때만 발 위치와 너비를 잰다. 매달림 등 다른 그림은 크기가 달라 바닥이 흔들린다
+        //== 서 있는 그림일 때만 너비를 잰다. 매달림 등 다른 그림은 크기가 달라 걸을 범위가 흔들린다
         private void MeasureBody()
         {
             if (_isDragging || _renderer.sprite == null || _character.CurrentClipName != _character.GetMotionClip(CharacterMotion.Idle))
@@ -440,43 +440,13 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            Bounds bounds = _renderer.bounds;
-            float scaleY = Mathf.Abs(transform.lossyScale.y);
             float scaleX = Mathf.Abs(transform.lossyScale.x);
-            if (scaleY < 0.0001f || scaleX < 0.0001f)
+            if (scaleX < 0.0001f)
             {
                 return;
             }
 
-            _feetPerScale = (transform.position.y - bounds.min.y) / scaleY;
-            _halfWidthPerScale = bounds.extents.x / scaleX;
-        }
-
-        //== 오브젝트 위치에서 바닥에 닿는 점까지 거리(월드). 그림 아래 끝에서 발 박힘만큼 올라간 곳이 바닥에 닿는다
-        private float FeetOffset()
-        {
-            float bottom;
-            if (float.IsNaN(_feetPerScale))
-            {
-                bottom = _renderer.sprite != null ? transform.position.y - _renderer.bounds.min.y : 0f;
-            }
-            else
-            {
-                bottom = _feetPerScale * Mathf.Abs(transform.lossyScale.y);
-            }
-
-            return bottom - FeetSink();
-        }
-
-        //== 발 박힘(그림 픽셀)을 월드 거리로. 크기 배율을 따라간다
-        private float FeetSink()
-        {
-            if (_feetSinkPixels <= 0f || _renderer.sprite == null)
-            {
-                return 0f;
-            }
-
-            return _feetSinkPixels / _renderer.sprite.pixelsPerUnit * Mathf.Abs(transform.lossyScale.y);
+            _halfWidthPerScale = _renderer.bounds.extents.x / scaleX;
         }
 
         private float HalfWidth()
