@@ -42,6 +42,10 @@ namespace DesktopSchedule.App
 
         private static readonly float[] CharacterScales = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
         private static readonly float[] UiScales = { 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f };
+
+        //== 글자 크기: 작게·보통·크게 (UiScale.FontFactor)
+        private static readonly float[] FontFactors = { 0.9f, 1f, 1.15f };
+        private static readonly string[] FontSizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
         private static readonly int[] PokeMinutes = { 0, 3, 5, 10, 15, 30 };
         private static readonly int[] ImminentMinutes = { 0, 5, 10, 15, 30 };
 
@@ -99,6 +103,7 @@ namespace DesktopSchedule.App
         private readonly List<string> _monitorOptions = new List<string>();
         private readonly List<string> _characterScaleOptions = new List<string>();
         private readonly List<string> _uiScaleOptions = new List<string>();
+        private readonly List<string> _fontSizeOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
         private readonly List<string> _imminentOptions = new List<string>();
         private readonly List<string> _alarmSoundOptions = new List<string>();
@@ -124,6 +129,7 @@ namespace DesktopSchedule.App
         {
             _settings = Load();
             UiScale.Factor = _settings.UiScale;
+            UiScale.FontFactor = FontFactors[Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1)];
         }
 
         private void Start()
@@ -251,7 +257,8 @@ namespace DesktopSchedule.App
 
             SettingsPage display = new SettingsPage("settings.tab.display")
                 .Header("settings.section.graphics")
-                .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale);
+                .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
+                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
 
             SettingsPage backup = new SettingsPage("settings.tab.backup")
                 .Header("settings.section.backup")
@@ -320,6 +327,12 @@ namespace DesktopSchedule.App
             FillScaleOptions(_characterScaleOptions, CharacterScales);
             FillScaleOptions(_uiScaleOptions, UiScales);
 
+            _fontSizeOptions.Clear();
+            for (int i = 0; i < FontSizeKeys.Length; i++)
+            {
+                _fontSizeOptions.Add(Texts.Get(FontSizeKeys[i]));
+            }
+
             _imminentOptions.Clear();
             for (int i = 0; i < ImminentMinutes.Length; i++)
             {
@@ -376,6 +389,12 @@ namespace DesktopSchedule.App
         {
             RefreshOptions();
             return _uiScaleOptions;
+        }
+
+        private IReadOnlyList<string> GetFontSizeOptions()
+        {
+            RefreshOptions();
+            return _fontSizeOptions;
         }
 
         private IReadOnlyList<string> GetPokeOptions()
@@ -703,7 +722,8 @@ namespace DesktopSchedule.App
         private IReadOnlyList<OnboardingStep> BuildOnboardingSteps()
         {
             SettingsPage language = new SettingsPage("onboarding.welcome.title")
-                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0);
+                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
+                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
 
             SettingsPage character = new SettingsPage("onboarding.character.title")
                 .Toggle("settings.ambient", "settings.ambient.desc", () => _settings.IsAmbientEnabled, SetAmbient, () => _ambient != null)
@@ -816,6 +836,13 @@ namespace DesktopSchedule.App
         private void SetAutoBackup(bool value)
         {
             _settings.IsAutoBackup = value;
+            Save();
+        }
+
+        private void SetFontSize(int index)
+        {
+            _settings.FontSize = Mathf.Clamp(index, 0, FontFactors.Length - 1);
+            UiScale.FontFactor = FontFactors[_settings.FontSize];
             Save();
         }
 
