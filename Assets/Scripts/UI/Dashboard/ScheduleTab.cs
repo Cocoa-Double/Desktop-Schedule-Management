@@ -74,6 +74,15 @@ namespace DesktopSchedule.UI.Dashboard
         private string _memo = string.Empty;
         private string _errorKey;
 
+        //== 편집 칸은 길어서 스크롤하고, 저장·취소는 아래에 고정한다
+        private Vector2 _editorScroll;
+        private readonly DatePickerPanel _datePicker = new DatePickerPanel();
+        private readonly DatePickerPanel _untilPicker = new DatePickerPanel();
+
+        //== 입력 칸처럼 보이는 단추(왼쪽 정렬). 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _pickerSource;
+        private GUIStyle _pickerButton;
+
         //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
         private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
         private int _alarmLabelsVersion = -1;
@@ -123,7 +132,8 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         /// <summary>제목과 날을 채운 새 일정 입력을 엽니다(할 일을 일정으로). 저장 전까지는 아무것도 만들지 않습니다.</summary>
-        public void BeginNewFrom(string title, DateTime day)
+        /// <param name="time">할 일 기한에 시각이 있으면 그 시각부터 한 시간. null 이면 하루 종일.</param>
+        public void BeginNewFrom(string title, DateTime day, TimeSpan? time = null)
         {
             _deferred.Add(() =>
             {
@@ -132,7 +142,13 @@ namespace DesktopSchedule.UI.Dashboard
                 _isMonthView = false;
                 BeginEdit(null);
                 _title = title ?? string.Empty;
-                _isAllDay = true;
+                _isAllDay = time.HasValue == false;
+                if (time.HasValue)
+                {
+                    DateTime start = day.Date.Add(time.Value);
+                    _start = DateTimeInput.FormatTime(start);
+                    _end = DateTimeInput.FormatTime(start.AddHours(1));
+                }
             });
         }
 
@@ -344,9 +360,27 @@ namespace DesktopSchedule.UI.Dashboard
         {
             GUILayout.Label(Texts.Get(_editing == null ? "schedule.edit.new" : "schedule.edit.existing"), styles.SectionHeader);
             float labelWidth = LabelWidth(styles);
+            DateTime today = _clock.Now.Date;
 
+            _editorScroll = GUILayout.BeginScrollView(_editorScroll, GUILayout.ExpandHeight(true));
             _title = LabeledField(styles, Texts.Get("schedule.field.title"), _title, labelWidth);
-            _date = LabeledField(styles, Texts.Get("schedule.field.date"), _date, labelWidth);
+
+            //== 날짜는 눌러서 달력으로 고른다
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Texts.Get("schedule.field.date"), styles.Label, GUILayout.Width(labelWidth));
+            bool hasDate = DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime shownDate);
+            string dateText = hasDate ? Texts.FormatDate(shownDate, "format.picker_date") : _date;
+            if (UiControls.LayoutButton(dateText + "   ▾", PickerButton(styles), GUILayout.ExpandWidth(true)))
+            {
+                _untilPicker.Close();
+                _datePicker.Toggle(hasDate ? shownDate : _day, null, false, false);
+            }
+
+            GUILayout.EndHorizontal();
+            if (_datePicker.Draw(styles, today) == DatePickerPanel.Result.Picked)
+            {
+                _date = DateTimeInput.FormatDate(_datePicker.SelectedDate);
+            }
 
             bool isAllDay = UiControls.LayoutSwitch(Texts.Get("schedule.field.all_day"), _isAllDay, styles);
             if (isAllDay != _isAllDay)
@@ -411,10 +445,25 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(Texts.Get("schedule.field.repeat_until"), styles.Label, GUILayout.Width(labelWidth));
-                _repeatUntil = GUILayout.TextField(_repeatUntil ?? string.Empty, styles.TextField, GUILayout.Width(styles.Px(120f)));
-                GUILayout.Label(Texts.Get("schedule.repeat_until_hint"), styles.SmallLabel);
-                GUILayout.FlexibleSpace();
+                bool hasUntil = DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime shownUntil);
+                string untilText = hasUntil ? Texts.FormatDate(shownUntil, "format.picker_date") : Texts.Get("schedule.repeat_until_hint");
+                if (UiControls.LayoutButton(untilText + "   ▾", PickerButton(styles), GUILayout.ExpandWidth(true)))
+                {
+                    _datePicker.Close();
+                    DateTime start = hasDate ? shownDate : _day;
+                    _untilPicker.Toggle(hasUntil ? shownUntil : start, null, false, true);
+                }
+
                 GUILayout.EndHorizontal();
+                switch (_untilPicker.Draw(styles, today))
+                {
+                    case DatePickerPanel.Result.Picked:
+                        _repeatUntil = DateTimeInput.FormatDate(_untilPicker.SelectedDate);
+                        break;
+                    case DatePickerPanel.Result.Cleared:
+                        _repeatUntil = string.Empty;
+                        break;
+                }
 
                 if (_editing != null && _editing.IsRepeating)
                 {
@@ -426,9 +475,15 @@ namespace DesktopSchedule.UI.Dashboard
             _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(styles.Px(54f)));
 
             GUILayout.Label(Texts.Get("schedule.input_help"), styles.SmallLabel);
-            GUILayout.Label(_errorKey != null ? Texts.Get(_errorKey) : string.Empty, styles.ErrorLabel);
+            GUILayout.EndScrollView();
 
-            GUILayout.FlexibleSpace();
+            //== 오류와 저장·취소는 스크롤 밖, 창 아래에 늘 보이게
+            if (_errorKey != null)
+            {
+                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
+            }
+
+            GUILayout.Space(styles.Px(6f));
             GUILayout.BeginHorizontal();
             if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(styles.Px(36f))))
             {
@@ -445,6 +500,19 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.EndHorizontal();
+        }
+
+        private GUIStyle PickerButton(UiStyles styles)
+        {
+            if (_pickerSource != styles.TextField)
+            {
+                _pickerSource = styles.TextField;
+                _pickerButton = new GUIStyle(styles.TextField) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
+                _pickerButton.hover = _pickerButton.normal;
+                _pickerButton.active = _pickerButton.focused;
+            }
+
+            return _pickerButton;
         }
 
         private static string LabeledField(UiStyles styles, string label, string value, float labelWidth)
@@ -544,6 +612,9 @@ namespace DesktopSchedule.UI.Dashboard
             _errorKey = null;
             _confirmDeleteId = 0;
             _editing = entry;
+            _editorScroll = Vector2.zero;
+            _datePicker.Close();
+            _untilPicker.Close();
 
             if (entry == null)
             {
