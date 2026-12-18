@@ -2,6 +2,7 @@ using System;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
@@ -9,7 +10,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정·메모·집중을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
+    /// 일정·메모·집중·알림을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -30,7 +31,8 @@ namespace DesktopSchedule.UI.Dashboard
         {
             Schedule = 0,
             Memo = 1,
-            Focus = 2
+            Focus = 2,
+            Notification = 3
         }
 
         #endregion
@@ -46,7 +48,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
-        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.memo", "dashboard.tab.focus" };
+        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification" };
 
         #endregion
 
@@ -70,9 +72,11 @@ namespace DesktopSchedule.UI.Dashboard
         private ScheduleTab _scheduleTab;
         private MemoTab _memoTab;
         private FocusTab _focusTab;
+        private NotificationTab _notificationTab;
 
         private readonly string[] _tabLabels = new string[TabKeys.Length];
         private int _tabLabelsVersion = -1;
+        private int _tabLabelsUnread = -1;
 
         private readonly DeferredActions _deferred = new DeferredActions();
 
@@ -135,6 +139,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _scheduleTab?.Dispose();
             _memoTab?.Dispose();
+            _notificationTab?.Dispose();
         }
 
         #endregion
@@ -144,14 +149,20 @@ namespace DesktopSchedule.UI.Dashboard
         /// <summary>저장소와 타이머를 묶습니다. 이미 묶었으면 새로 묶습니다. 넘기지 않은 것(null)의 탭은 비워 둡니다.</summary>
         /// <param name="stopFocus">집중 중지 함수(휴식 중이면 캐릭터를 깨움). null 이면 타이머의 Stop.</param>
         /// <param name="saveFocusSettings">집중 설정 저장 함수. null 이면 저장하지 않고 적용만.</param>
-        public void Bind(IScheduleRepository schedules, IMemoRepository memos, FocusTimer focusTimer, Action stopFocus, Action<FocusSettings> saveFocusSettings)
+        /// <param name="notifications">모은 알림. null 이면 알림 탭을 비워 둡니다.</param>
+        /// <param name="isNotificationAvailable">이 PC 에서 알림을 읽을 수 있는지.</param>
+        /// <param name="isNotificationEnabled">설정에서 알림 수집을 켰는지.</param>
+        public void Bind(IScheduleRepository schedules, IMemoRepository memos, FocusTimer focusTimer, Action stopFocus, Action<FocusSettings> saveFocusSettings,
+            NotificationInbox notifications = null, Func<bool> isNotificationAvailable = null, Func<bool> isNotificationEnabled = null)
         {
             _scheduleTab?.Dispose();
             _memoTab?.Dispose();
+            _notificationTab?.Dispose();
 
             _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
             _focusTab = focusTimer != null ? new FocusTab(focusTimer, stopFocus, saveFocusSettings) : null;
+            _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
         }
 
         public void Open(Tab tab)
@@ -253,8 +264,11 @@ namespace DesktopSchedule.UI.Dashboard
                 case Tab.Memo:
                     DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(s, contentWidth));
                     break;
-                default:
+                case Tab.Focus:
                     DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s));
+                    break;
+                default:
+                    DrawOrPlaceholder(_notificationTab != null, () => _notificationTab.Draw(s));
                     break;
             }
 
@@ -264,16 +278,24 @@ namespace DesktopSchedule.UI.Dashboard
             GUI.DragWindow(new Rect(0f, 0f, titleRect.xMax - titleRect.height, titleRect.yMax));
         }
 
+        //== 알림 탭에는 안 읽은 수를 붙인다. 언어나 안 읽은 수가 바뀔 때만 다시 만든다
         private string[] GetTabLabels()
         {
-            if (_tabLabelsVersion != Texts.Version)
+            int unread = _notificationTab != null ? _notificationTab.UnreadCount : 0;
+            if (_tabLabelsVersion != Texts.Version || _tabLabelsUnread != unread)
             {
                 for (int i = 0; i < TabKeys.Length; i++)
                 {
                     _tabLabels[i] = Texts.Get(TabKeys[i]);
                 }
 
+                if (unread > 0)
+                {
+                    _tabLabels[(int)Tab.Notification] += " " + unread;
+                }
+
                 _tabLabelsVersion = Texts.Version;
+                _tabLabelsUnread = unread;
             }
 
             return _tabLabels;
