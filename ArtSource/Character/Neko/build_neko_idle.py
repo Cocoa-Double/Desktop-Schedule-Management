@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -29,6 +29,8 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
   notify_body_00~15 메시지 1차 안내(원본 2~17번째 프레임, NOTIFY_MS): 귀 쫑긋 → 오른손으로 가슴 섶에서 작은 흰 종이를 꺼내 얼굴 앞에 들어 보임(질린 지토메) → 다시 넣음
   notify_poke_body_00~19 메시지 2차 재촉(원본 2~21번째 프레임, 150ms): 오른손을 가슴 섶에 넣어 종이를 꺼냄 → 보는 사람 쪽으로 콕콕 내밂 → 다시 넣음.
                    종이를 들고 있는 동안의 눈은 1차의 질린 지토메 눈으로 덮어 표정을 맞춘다(NOTIFY_POKE_EYES, --notify 가 함께 있어야 한다)
+  groom_paw_body_00~19 딴짓 손 그루밍(원본 2~21번째 프레임, 200ms): 손등을 고양이처럼 핥고 그 손으로 볼과 귀 앞을 한 번 닦고 내림.
+                   원본을 그대로 쓰지 않고 머리카락 자글거림 고정(stabilize_hair) → 입 보강(GROOM_PAW_MOUTH) → 거의 멈춘 꼬리를 idle 꼬리로 교체(swap_idle_tail)
   tick_a, tick_b   종이를 내밀 때 종이 왼쪽에 뜨는 짧은 선 세 줄(재촉 표시). 번갈아 쓴다
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
@@ -124,6 +126,23 @@ ALARM_MS = ([100, 100, 120, 150, 150]          # 놀람, 꼬리털 부풂 (원�
             + [120]                             # 앞으로 돌아옴 (12)
             + [120, 120, 150, 200, 200]         # 손을 가슴에, 눈 감고 한숨 (13~17)
             + [120] * 7)                        # 눈 뜨고 옷 정돈, 손 내림 (18~24)
+GROOM_PAW_SRC = pop_option("--groom-paw")
+#== 손 그루밍(딴짓): 원본 1~20, 200ms. 합계 4000ms. 0 은 기본 자세라 뺀다
+GROOM_PAW = range(1, 21)
+GROOM_PAW_MS = 200
+#== 손 그루밍 입 보강 {원본 프레임: [(x, y, 색)]}. 원본에서 입이 빠지거나 튀는 프레임에 입을 다시 찍는다. 색이 맨살이면 그 자리를 지운다.
+#== 입 위치는 정수리 실루엣이 아니라 눈 위치를 기준으로 잡았다(머리카락만 출렁이는 구간이 있어 실루엣 기준이면 입이 튄다)
+GROOM_PAW_MOUTH = {
+    3: [(34, 42, "af4562")],
+    5: [(35, 42, "7c224a")],                                    # 핥기 직전, 손등 바로 위 어두운 입
+    6: [(34, 42, "7c224a")],
+    11: [(36, 41, "fcd7bb")],                                   # 핥은 직후 11~13 은 눈 위치가 같아 입도 (35,42). 11 은 그 자리를 손이 가려 원본 입만 지움
+    12: [(33, 42, "fcd7bb"), (35, 42, "af4562")],               # 손 옆에 붙은 원본 입은 지우고 13 과 같은 자리에
+    14: [(35, 42, "af4562")],
+    17: [(35, 43, "7c224a"), (36, 43, "af4562")],               # 16 과 같은 2px 입
+    18: [(35, 43, "af4562")],                                   # 손이 내려오는 17~20 은 입이 (35~36,43) → (35,42) 로 한 칸씩만 움직이게
+    19: [(34, 42, "fcd7bb"), (35, 42, "af4562")],
+}
 #== 매달림 원본에서 쓸 프레임(0 부터). 0~2 는 서 있는 그림이라 뺀다
 HANG_LIFT = range(2, 7)
 HANG_SWING = range(7, 16)
@@ -307,6 +326,111 @@ def fill_mouth(f, dx, dy):
     return f
 
 
+#== 딴짓 원본 후처리 (원본 92 좌표) ------------------------------------------------------------
+#== PixelLab 은 프레임마다 머리카락 질감을 새로 그려 머리가 자글자글 반짝인다. 머리카락·리본 색 픽셀만 0번 프레임 것으로 바꿔 질감을 고정한다
+HAIR_COLORS = {"d3eaf6", "8298c5", "9ab0d7", "c2d9f2", "afc6e6", "6682b4", "768cbd", "42568a", "576297", "334b7f", "6675a5",
+               "aeb6d8", "c8cfe3", "52558a", "685683", "50477a", "f9fdfb", "f1f0ee", "4f74a6", "3e6596", "92829e",
+               "1c235d", "2a3870", "040525", "0c0f3c"}
+#== 손·소매가 들어온 곳을 찾는 색(피부, 소매에만 쓰이는 색). 그 주변 HAIR_GUARD 칸은 머리카락을 바꾸지 않는다
+SKIN_COLORS = {"fcd7bb", "f2867d", "fa9c90", "e87182", "fcb4a0", "d15669", "af4562", "88394b", "7c224a"}
+SLEEVE_COLORS = {"7cb4d2", "77a4ce", "6797c3", "8edcea"}
+OUTLINE_COLORS = {"00021b"}
+HAIR_GUARD = 2
+#== 머리 이동은 손이 가리지 않는 정수리 실루엣(y 10~31)으로 잰다. 머리카락을 바꾸는 범위는 y 46 위
+CROWN_Y0, CROWN_Y1, HEAD_Y1 = 10, 32, 46
+#== 꼬리 갈아 끼우기 범위: y 50 아래에서 몸 외곽선 오른쪽, 꼬리 뿌리가 몸에 붙는 59 줄부터는 한 칸 더 왼쪽(x 53)부터
+IDLE_TAIL_Y0, IDLE_TAIL_Y1, IDLE_TAIL_ROOT_Y = 50, 70, 59
+IDLE_TAIL_X0_UPPER, IDLE_TAIL_X0_LOWER = 54, 53
+
+
+def color_mask(a, names):
+    rgb = a[:, :, :3].astype(np.uint32)
+    key = (rgb[:, :, 0] << 16) | (rgb[:, :, 1] << 8) | rgb[:, :, 2]
+    return np.isin(key, [int(n, 16) for n in names]) & (a[:, :, 3] > 0)
+
+
+def shift(a, dx, dy):
+    """np.roll 과 달리 밀려 나간 쪽을 비운다."""
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    ys, yd = (slice(0, h - dy), slice(dy, h)) if dy >= 0 else (slice(-dy, h), slice(0, h + dy))
+    xs, xd = (slice(0, w - dx), slice(dx, w)) if dx >= 0 else (slice(-dx, w), slice(0, w + dx))
+    out[yd, xd] = a[ys, xs]
+    return out
+
+
+def crown_offset(frame, ref, search=3):
+    """정수리 실루엣(알파)이 ref 와 가장 잘 맞는 이동. 색은 프레임마다 다시 그려져 믿을 수 없어 모양만 본다."""
+    ra, fa = opaque(ref), opaque(frame)
+    best = None
+    for dy in range(-search, search + 1):
+        for dx in range(-search, search + 1):
+            err = int((shift(ra, dx, dy)[CROWN_Y0:CROWN_Y1] ^ fa[CROWN_Y0:CROWN_Y1]).sum())
+            if best is None or err < best[0] or (err == best[0] and abs(dx) + abs(dy) < abs(best[1]) + abs(best[2])):
+                best = (err, dx, dy)
+    return best[1], best[2]
+
+
+def stabilize_hair(frames):
+    """머리카락 자글거림 줄이기: 0번 프레임 머리카락을 프레임마다 머리 이동만큼 옮겨, 지금 픽셀과 옮긴 픽셀이 둘 다 머리카락 색인 곳만 바꾼다.
+    외곽선·피부·손·소매·얼굴은 원본 그대로라 실루엣과 동작은 유지된다. 끝으로 앞뒤 프레임은 같은데 가운데만 다른 한 프레임짜리 반짝임을 앞뒤 색으로 맞춘다."""
+    ref = frames[0]
+    out = [f.copy() for f in frames]
+    offs, guards = [(0, 0)], [np.zeros(ref.shape[:2], bool)]
+    for i in range(1, len(frames)):
+        dx, dy = crown_offset(frames[i], ref)
+        moved = shift(ref, dx, dy)
+        arm = (color_mask(frames[i], SKIN_COLORS) ^ color_mask(moved, SKIN_COLORS)) | color_mask(frames[i], SLEEVE_COLORS) | color_mask(moved, SLEEVE_COLORS)
+        guard = arm.copy()
+        for gy in range(-HAIR_GUARD, HAIR_GUARD + 1):
+            for gx in range(-HAIR_GUARD, HAIR_GUARD + 1):
+                guard |= shift(arm, gx, gy)
+        m = color_mask(frames[i], HAIR_COLORS) & color_mask(moved, HAIR_COLORS) & ~guard
+        m[HEAD_Y1:] = False
+        out[i][m] = moved[m]
+        offs.append((dx, dy))
+        guards.append(guard)
+    stable = HAIR_COLORS | OUTLINE_COLORS
+    for i in range(1, len(frames) - 1):
+        prev = shift(out[i - 1], offs[i][0] - offs[i - 1][0], offs[i][1] - offs[i - 1][1])
+        nxt = shift(out[i + 1], offs[i][0] - offs[i + 1][0], offs[i][1] - offs[i + 1][1])
+        blip = (prev == nxt).all(axis=2) & opaque(prev) & (out[i] != prev).any(axis=2)
+        blip &= color_mask(out[i], stable) & color_mask(prev, stable) & ~guards[i]
+        blip[HEAD_Y1:] = False
+        out[i][blip] = prev[blip]
+    return out
+
+
+def patch_pixels(frames, table):
+    """{프레임: [(x, y, 색)]} 대로 픽셀을 찍는다. 맨살 위에만 찍고, 색이 맨살이면 그 자리를 지운다."""
+    out = [f.copy() for f in frames]
+    for i, pts in table.items():
+        for x, y, hexcol in pts:
+            c = tuple(bytes.fromhex(hexcol)) + (255,)
+            if c != SKIN and tuple(out[i][y, x]) != SKIN:
+                raise SystemExit("입 보강 자리가 맨살이 아님: 프레임 %d (%d, %d)" % (i, x, y))
+            out[i][y, x] = c
+    return out
+
+
+def swap_idle_tail(frames, idle, cycles=2):
+    """PixelLab 이 꼬리를 거의 멈춰 둔 동작에 idle(꼬리 정리한 숨쉬기) 꼬리를 갈아 끼운다.
+    발과 하체가 idle 과 같은 자리인 동작이라 꼬리 뿌리도 같은 곳에 붙는다. idle 3~5 는 몸이 1px 올라가 있어 꼬리를 1px 내려 붙인다.
+    전체 프레임 동안 idle 꼬리 8장을 cycles 바퀴 돌리고, 0 에서 시작해 7 에서 끝나 idle 0 으로 이어진다."""
+    mask = np.zeros(frames[0].shape[:2], bool)
+    mask[IDLE_TAIL_Y0:IDLE_TAIL_ROOT_Y, IDLE_TAIL_X0_UPPER:] = True
+    mask[IDLE_TAIL_ROOT_Y:IDLE_TAIL_Y1, IDLE_TAIL_X0_LOWER:] = True
+    last = cycles * 8 - 1
+    out = []
+    for i, f in enumerate(frames):
+        t = round(i * last / (len(frames) - 1)) % 8
+        tail = np.roll(idle[t], -HEAD_DY[t], axis=0)
+        f = f.copy()
+        f[mask] = tail[mask]
+        out.append(f)
+    return out
+
+
 #== 볼 터치: 원본(92) 좌표와 색. 가까운 쪽 눈 아래(31~33, 41), 먼 쪽 볼(40, 41~42). 맨살 위에만 얹는다
 BLUSH_LIGHT = (250, 178, 162, 255)
 BLUSH_DEEP = (244, 142, 130, 255)
@@ -398,7 +522,7 @@ def mark(rows, lift=0):
     return ov
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     #== 한 줄에 8칸. 프레임이 늘어 세로가 텍스처 최대 크기(4096)에 가까워져 5칸에서 늘렸다
@@ -477,6 +601,8 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         add("notify_poke_body", poke, mouth=False, durations=[NOTIFY_POKE_MS] * len(poke))
         parts.append(("tick_a", fx_tick("a"), 100, 0, 0))
         parts.append(("tick_b", fx_tick("b"), 100, 0, 0))
+    if groom_paw:
+        add("groom_paw_body", [groom_paw[i] for i in GROOM_PAW], mouth=False, durations=[GROOM_PAW_MS] * len(GROOM_PAW))
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -493,7 +619,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -559,7 +685,11 @@ if __name__ == "__main__":
     walk, hang, alarm, touch_head, touch_body = load(WALK_SRC), load(HANG_SRC), load(ALARM_SRC), load(TOUCH_HEAD_SRC), load(TOUCH_BODY_SRC)
     touch_tail, doze, stretch = load(TOUCH_TAIL_SRC), load(DOZE_SRC), load(STRETCH_SRC)
     notify, notify_poke = load(NOTIFY_SRC), load(NOTIFY_POKE_SRC)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke)
+    groom_paw = load(GROOM_PAW_SRC)
+    if groom_paw:
+        #== 머리카락 자글거림 고정 → 입 보강 → 거의 멈춘 꼬리를 idle 꼬리로
+        groom_paw = swap_idle_tail(patch_pixels(stabilize_hair(groom_paw), GROOM_PAW_MOUTH), fixed)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw)
     if PREVIEW_DIR:
         overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
@@ -604,5 +734,8 @@ if __name__ == "__main__":
         if notify_poke:
             write_preview(pick("notify_poke_body_") + pick("idle_breath_")[:5], overlays, [], NOTIFY_POKE_MS * len(NOTIFY_POKE) + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_notify_poke_preview.gif"), NOTIFY_POKE_FX)
+        if groom_paw:
+            write_preview(pick("groom_paw_body_") + pick("idle_breath_")[:5], overlays, [], GROOM_PAW_MS * len(GROOM_PAW) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_groom_paw_preview.gif"))
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
