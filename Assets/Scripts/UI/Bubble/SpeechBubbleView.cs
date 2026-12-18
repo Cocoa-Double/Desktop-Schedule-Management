@@ -16,6 +16,7 @@ namespace DesktopSchedule.UI.Bubble
     /// </para>
     /// <para>
     /// 정한 시간이 지나면 닫힙니다. 커서를 올려 두면 닫히지 않습니다. 누르면 그 알림의 동작(예: 일정 창 열기)을 하고 닫습니다.
+    /// 작은 버튼(BubbleMessage.Actions, 예: "5분 뒤")이 있으면 아래 줄에 그리고, 버튼을 누르면 그 버튼의 동작만 합니다.
     /// 그리기는 GUILayout 없이 사각형을 직접 계산해, 내용이 바뀌는 순간에도 레이아웃 오류가 나지 않게 합니다.
     /// </para>
     /// </remarks>
@@ -60,6 +61,10 @@ namespace DesktopSchedule.UI.Bubble
         private GUIStyle _bodyStyle;
         private GUIStyle _hintStyle;
         private GUIStyle _tailStyle;
+        private GUIStyle _actionStyle;
+
+        //== 이번 말풍선의 버튼 사각형(그릴 때 계산). 누른 곳 판정에 쓴다
+        private readonly List<Rect> _actionRects = new List<Rect>();
 
         #endregion
 
@@ -109,13 +114,23 @@ namespace DesktopSchedule.UI.Bubble
             CalculateRect();
 
             Event current = Event.current;
+            LayoutActions();
             if (current.type == EventType.MouseDown && _rect.Contains(current.mousePosition))
             {
                 current.Use();
                 BubbleMessage clicked = _current;
+                int actionIndex = FindAction(current.mousePosition);
                 _current = null;
                 UiControls.RaiseClicked();
-                clicked.OnClick?.Invoke();
+                if (actionIndex >= 0)
+                {
+                    clicked.Actions[actionIndex].Run?.Invoke();
+                }
+                else
+                {
+                    clicked.OnClick?.Invoke();
+                }
+
                 ShowNext();
                 return;
             }
@@ -148,6 +163,11 @@ namespace DesktopSchedule.UI.Bubble
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
                 GUI.Label(new Rect(x, y, width, _hintStyle.lineHeight + _styles.Px(4f)), _current.ClickHint, _hintStyle);
+            }
+
+            for (int i = 0; i < _actionRects.Count; i++)
+            {
+                GUI.Box(_actionRects[i], _current.Actions[i].Label, _actionStyle);
             }
         }
 
@@ -210,6 +230,52 @@ namespace DesktopSchedule.UI.Bubble
             _hasRect = false;
         }
 
+        //== 버튼 줄: 말풍선 아래쪽 안쪽에 오른쪽 정렬
+        private void LayoutActions()
+        {
+            _actionRects.Clear();
+            int count = _current.Actions != null ? _current.Actions.Count : 0;
+            if (count == 0)
+            {
+                return;
+            }
+
+            float padding = _styles.Px(Padding);
+            float height = ActionRowHeight();
+            float gap = _styles.Px(6f);
+            float xMax = _rect.xMax - padding;
+            float y = _rect.yMax - padding - height;
+            for (int i = count - 1; i >= 0; i--)
+            {
+                float width = _actionStyle.CalcSize(new GUIContent(_current.Actions[i].Label)).x + _styles.Px(16f);
+                _actionRects.Insert(0, new Rect(xMax - width, y, width, height));
+                xMax -= width + gap;
+            }
+        }
+
+        private int FindAction(Vector2 point)
+        {
+            for (int i = 0; i < _actionRects.Count; i++)
+            {
+                if (_actionRects[i].Contains(point))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private float ActionRowHeight()
+        {
+            return _styles.Px(26f);
+        }
+
+        private bool HasActions()
+        {
+            return _current.Actions != null && _current.Actions.Count > 0;
+        }
+
         private bool IsMouseOver()
         {
             //== Update 에서는 IMGUI 이벤트가 없으므로 Input System 의 커서 위치(왼쪽 아래 원점)로 마지막에 그린 사각형과 비교한다
@@ -241,6 +307,11 @@ namespace DesktopSchedule.UI.Bubble
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
                 height += _hintStyle.lineHeight + _styles.Px(4f);
+            }
+
+            if (HasActions())
+            {
+                height += ActionRowHeight() + _styles.Px(6f);
             }
 
             if (_hasAnchor == false)
@@ -279,6 +350,17 @@ namespace DesktopSchedule.UI.Bubble
                 width = Mathf.Max(width, _hintStyle.CalcSize(new GUIContent(_current.ClickHint)).x);
             }
 
+            if (HasActions())
+            {
+                float actions = 0f;
+                for (int i = 0; i < _current.Actions.Count; i++)
+                {
+                    actions += _actionStyle.CalcSize(new GUIContent(_current.Actions[i].Label)).x + _styles.Px(22f);
+                }
+
+                width = Mathf.Max(width, actions);
+            }
+
             return width + _styles.Px(Padding) * 2f + _styles.Px(4f);
         }
 
@@ -297,6 +379,7 @@ namespace DesktopSchedule.UI.Bubble
             _hintStyle = styles.BubbleHint;
             _tailStyle = new GUIStyle(styles.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = styles.PxInt(16f), margin = new RectOffset(), padding = new RectOffset() };
             _tailStyle.normal.textColor = UiTheme.Frame;
+            _actionStyle = new GUIStyle(styles.SmallButton) { margin = new RectOffset(), alignment = TextAnchor.MiddleCenter };
         }
 
         #endregion
@@ -323,6 +406,9 @@ namespace DesktopSchedule.UI.Bubble
         /// <summary>누를 수 있을 때 아래에 보일 작은 안내. 예: "눌러서 일정 보기"</summary>
         public string ClickHint { get; set; }
 
+        /// <summary>아래 줄의 작은 버튼들(예: "5분 뒤"). 없으면 null.</summary>
+        public List<BubbleAction> Actions { get; private set; }
+
         #endregion
 
         #region Public API
@@ -339,6 +425,34 @@ namespace DesktopSchedule.UI.Bubble
             return this;
         }
 
+        /// <summary>아래 줄에 작은 버튼을 더합니다. 누르면 OnClick 대신 이 동작을 하고 닫습니다.</summary>
+        public BubbleMessage WithAction(string label, Action run)
+        {
+            if (Actions == null)
+            {
+                Actions = new List<BubbleAction>();
+            }
+
+            Actions.Add(new BubbleAction(label, run));
+            return this;
+        }
+
         #endregion
+    }
+
+    /// <summary>
+    /// 말풍선 아래 줄의 작은 버튼 하나.
+    /// </summary>
+    public readonly struct BubbleAction
+    {
+        public readonly string Label;
+
+        public readonly Action Run;
+
+        public BubbleAction(string label, Action run)
+        {
+            Label = label;
+            Run = run;
+        }
     }
 }
