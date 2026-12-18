@@ -147,6 +147,12 @@ Tests.EditMode ──► Core
 
 ## 4. 투명 창 설정 (CocoaLib Desktop)
 
+- 메인 씬(`SampleScene`) 구성
+  - `DesktopWindow`: Overlay 모드, 끌기 대상 = `Neko_parts`
+  - `Neko_parts`: `SpriteSheetAnimator`, `CharacterAnimator`(Idle·Walk·Hang·Doze 반복, Alarm·Interact(`touch_head`) 한 번), `DesktopDragHandle`, `CharacterPointer`, `CharacterBodyRegions`, `CharacterDirector`, `CharacterDesktopController`
+  - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결)
+  - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`
+- Input System: `Assets/Settings/InputSystem.inputsettings.asset`(프로젝트 설정으로 등록), Background Behavior = Ignore Focus. 창이 포커스를 잃어도 우클릭을 받기 위해서다.
 - 씬 구성: `GameObject > Cocoa > Lib > Desktop Pet Setup` 으로 `DesktopWindow` 를 만들고 카메라를 투명 배경(Solid Color, 알파 0)·직교·HDR 끔으로 맞춘다. `DesktopWindow` 기본 설정의 모드는 `Overlay`, `Overlay Drag Target` 은 캐릭터.
 - 프로젝트 설정: `Cocoa > Lib > Desktop > 프로젝트 설정 점검` 의 `필수 항목 고치기`. DXGI flip model 끔, Windowed, Run In Background, Graphics API D3D11 우선, 카메라 알파 0, URP HDR 끔을 점검한다(그래픽 API 변경은 확인 후 따로 고침).
 - 에디터: 게임 뷰를 창으로 보는 모의 모드. 초록 테두리 = 클릭 받음, 회색 = 통과. 인스펙터에서 트레이 메뉴를 눌러 볼 수 있다.
