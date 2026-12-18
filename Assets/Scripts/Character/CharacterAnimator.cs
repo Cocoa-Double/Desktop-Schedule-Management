@@ -73,6 +73,12 @@ namespace DesktopSchedule.Character
         [SerializeField]
         private bool _isPlayIdleOnStart = true;
 
+        [Tooltip("시트 그림이 화면 오른쪽을 보고 있는지. Neko 는 남서쪽(왼쪽)을 보므로 끕니다.")]
+        [SerializeField]
+        private bool _isArtFacingRight;
+
+        private SpriteRenderer _renderer;
+
         private SpriteSheetAnimator _animator;
 
         private CharacterMotion _currentMotion = CharacterMotion.Idle;
@@ -116,6 +122,33 @@ namespace DesktopSchedule.Character
         {
             get { return _restMotion; }
             set { _restMotion = value; }
+        }
+
+        /// <summary>
+        /// 캐릭터가 화면 오른쪽을 보고 있는지. 걸어서 방향을 틀면 바뀌고, 다른 애니메이션(딴짓, 알람, 매달림 등)도 이 방향으로 뒤집어 그립니다.
+        /// </summary>
+        public bool IsFacingRight
+        {
+            get { return Renderer != null && Renderer.flipX != _isArtFacingRight; }
+        }
+
+        /// <summary>지금 그림이 시트 원래 방향과 반대로(좌우 뒤집어) 그려지는지.</summary>
+        public bool IsFlipped
+        {
+            get { return Renderer != null && Renderer.flipX; }
+        }
+
+        private SpriteRenderer Renderer
+        {
+            get
+            {
+                if (_renderer == null)
+                {
+                    _renderer = GetComponent<SpriteRenderer>();
+                }
+
+                return _renderer;
+            }
         }
 
         /// <summary>그림을 그리는 CocoaLib 애니메이터.</summary>
@@ -162,6 +195,17 @@ namespace DesktopSchedule.Character
         #endregion
 
         #region Public API
+
+        /// <summary>
+        /// 바라볼 방향을 정합니다. 애니메이션이 바뀌어도 유지됩니다. 피벗이 발이라 뒤집어도 발 자리는 그대로입니다.
+        /// </summary>
+        public void Face(bool isRight)
+        {
+            if (Renderer != null)
+            {
+                Renderer.flipX = isRight != _isArtFacingRight;
+            }
+        }
 
         /// <summary>동작을 재생합니다. 연결된 애니메이션이 없거나 시트에 없으면 false.</summary>
         public bool Play(CharacterMotion motion)

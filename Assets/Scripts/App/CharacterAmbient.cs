@@ -13,13 +13,14 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 서 있는 그림(Idle)이 재생 중일 때만 움직입니다. 끌기·알람·클릭 반응·졸기 등 다른 반응이 시작되면 그쪽이 우선이고, 걷던 중이면 걷기를 멈춥니다.
-    /// 걷기는 작업 영역 안에서만 하며, 끝에 닿으면 멈춥니다. 걷는 방향에 맞춰 그림을 좌우로 뒤집고, 멈추면 원래대로 돌립니다.
-    /// Neko 의 걷기 그림은 왼쪽을 보므로 Walk Clip Facing Right 는 꺼 둡니다(오른쪽으로 걸을 때 뒤집음).
+    /// 걷기는 작업 영역 안에서만 하며, 끝에 닿으면 멈춥니다. 걷는 방향으로 몸을 돌리고(CharacterAnimator.Face), 멈춘 뒤에도 그 방향을 유지해
+    /// 다른 애니메이션도 같은 쪽을 보고 그립니다. 그림이 원래 보는 방향은 CharacterAnimator 의 Is Art Facing Right 가 정합니다.
     /// </para>
     /// <para>
     /// 딴짓은 Idle Actions 목록에서 가중치로 고릅니다. 같은 딴짓은 연속으로 고르지 않고, 시트에 없는 애니메이션은 건너뜁니다(만든 것부터 바로 나옴).
     /// 밤(Night Hours)에는 졸림 표시(Is Sleepy)가 붙은 딴짓의 가중치를 Night Sleepy Multiplier 배로 올립니다.
     /// 커서가 캐릭터 가까이(Look Distance Pixels) 있으면 Look Chance 확률로 그쪽을 쳐다봅니다(look_left / look_right).
+    /// look_left·look_right 는 그림 기준 방향이라, 뒤집혀 있으면 화면 방향과 반대 클립을 골라 화면에서 커서 쪽을 보게 합니다.
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(CharacterAnimator))]
@@ -75,10 +76,6 @@ namespace DesktopSchedule.App
         [Tooltip("걷는 속도(초당 화면 픽셀, 크기 1배 기준).")]
         [SerializeField]
         private float _walkSpeedPixels = 60f;
-
-        [Tooltip("걷기 그림이 오른쪽을 보고 있는지. 왼쪽을 보면(Neko) 끕니다.")]
-        [SerializeField]
-        private bool _isWalkClipFacingRight;
 
         [Tooltip("제자리 딴짓 목록. 시트에 없는 이름은 건너뜁니다.")]
         [SerializeField]
@@ -314,7 +311,10 @@ namespace DesktopSchedule.App
                 return false;
             }
 
-            string clip = cursorScreen.x < center.x ? _lookLeftClip : _lookRightClip;
+            //== 그림 기준 왼쪽 = 화면 왼쪽(뒤집히지 않았을 때) 또는 화면 오른쪽(뒤집혔을 때)
+            bool isScreenLeft = cursorScreen.x < center.x;
+            bool isArtLeft = isScreenLeft != _character.IsFlipped;
+            string clip = isArtLeft ? _lookLeftClip : _lookRightClip;
             if (string.IsNullOrEmpty(clip) || _character.SpriteAnimator.HasAnimation(clip) == false)
             {
                 return false;
@@ -344,7 +344,7 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            _renderer.flipX = (_direction < 0f) == _isWalkClipFacingRight;
+            _character.Face(_direction > 0f);
             _walkEndTime = Time.unscaledTime + Random.Range(_walkSeconds.x, _walkSeconds.y);
             _isWalking = true;
         }
@@ -378,8 +378,8 @@ namespace DesktopSchedule.App
 
         private void StopWalking(bool playIdle)
         {
+            //== 멈춰도 걷던 방향을 유지한다(다른 애니메이션도 이 방향으로 그림)
             _isWalking = false;
-            _renderer.flipX = false;
             if (playIdle && _character.CurrentClipName == _character.GetMotionClip(CharacterMotion.Walk))
             {
                 _character.Play(_character.RestMotion);
