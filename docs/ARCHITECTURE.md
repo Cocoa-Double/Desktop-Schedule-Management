@@ -13,9 +13,9 @@ Assets/
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
 │  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
-│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지 (GetLastInputInfo), 알림 수집 (예정)
+│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (예정)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
-│  ├─ UI/                DesktopSchedule.UI                우클릭 메뉴, 일정·메모·집중 창 (IMGUI 첫 버전)
+│  ├─ UI/                DesktopSchedule.UI                우클릭 메뉴, 일정·메모·집중 창, 말풍선, 빠른 입력창 (IMGUI 첫 버전)
 │  └─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
@@ -49,6 +49,7 @@ Tests.EditMode ──► Core
 | Common | `IUserActivity` | PC 전체 마지막 입력 뒤 지난 시간(자리 비움 감지 계약) |
 | Memo | `MemoEntry`, `MemoTags`, `MemoQuery` | 메모 모델(직접 단 태그 + 본문 #해시태그 = `AllTags`), 태그 정리·입력 해석·추출, 검색어 해석("회의 #업무" = 낱말과 태그 모두 만족) |
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
+| Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일 |
 | Focus | `FocusTimer`, `FocusSettings`, `FocusPhase`, `FocusText` | 뽀모도로 타이머(집중 → 짧은 휴식, n회마다 긴 휴식, 일시정지·건너뛰기·중지, 오늘 횟수), 설정, 표시 글 |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
@@ -78,6 +79,8 @@ Tests.EditMode ──► Core
 ### Platform.Windows
 - 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다.
 - `WindowsUserActivity : IUserActivity` — `GetLastInputInfo` 로 PC 전체 마지막 입력 뒤 시간. Windows 가 아니면 늘 0.
+- `GlobalHotkey` — `GetAsyncKeyState` 로 전역 단축키 감지(다른 앱 입력을 가로채지 않음). 조합을 눌렀다 다 뗀 순간 한 번.
+- `WindowActivator` — 이 프로세스의 Unity 창(UnityWndClass)을 찾아 앞으로 가져온다. 포커스 훔치기 방지를 넘으려고 Alt 를 한 번 눌렀다 떼는 입력을 보낸 뒤 SetForegroundWindow. 에디터에서는 하지 않는다.
 - 알림 수집 구현 (프로토타입으로 결정):
   - A안 `UserNotificationListener` (WinRT): 패키지 ID가 필요해 Unity에서 직접 호출이 어렵다 → 별도 .NET 헬퍼 프로세스 + IPC.
   - B안 `wpndatabase.db` (SQLite) 읽기 전용: ID 불필요, 비공식 포맷.
@@ -109,6 +112,9 @@ Tests.EditMode ──► Core
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
+- `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. GUILayout 없이 직접 계산해 그린다.
+- `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
+- `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창) 위에서 클릭을 받는다.
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
@@ -117,6 +123,8 @@ Tests.EditMode ──► Core
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머를 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
+- `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약을 짧은 반말로 띄운다.
+- `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에) 또는 메모로 저장하고 말풍선으로 알린다.
 - `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
 - `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
 - 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 아이콘 내장 메뉴로 항상 위, 클릭 통과, 불투명도, 위치 초기화, Windows 시작 시 실행, 종료를 제공한다.
@@ -151,7 +159,7 @@ Tests.EditMode ──► Core
   - `DesktopWindow`: Overlay 모드, 끌기 대상 = `Neko_parts`
   - `Neko_parts`: `SpriteSheetAnimator`, `CharacterAnimator`(Idle·Walk·Hang·Doze 반복, Alarm·Interact(`touch_head`) 한 번), `DesktopDragHandle`, `CharacterPointer`, `CharacterBodyRegions`, `CharacterDirector`, `CharacterDesktopController`
   - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결)
-  - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`
+  - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`, `SpeechBubbleView`, `QuickEntryView`, `ScreenPanelHitTester`, `BubblePresenter`, `QuickEntryController`
 - Input System: `Assets/Settings/InputSystem.inputsettings.asset`(프로젝트 설정으로 등록), Background Behavior = Ignore Focus. 창이 포커스를 잃어도 우클릭을 받기 위해서다.
 - 씬 구성: `GameObject > Cocoa > Lib > Desktop Pet Setup` 으로 `DesktopWindow` 를 만들고 카메라를 투명 배경(Solid Color, 알파 0)·직교·HDR 끔으로 맞춘다. `DesktopWindow` 기본 설정의 모드는 `Overlay`, `Overlay Drag Target` 은 캐릭터.
 - 프로젝트 설정: `Cocoa > Lib > Desktop > 프로젝트 설정 점검` 의 `필수 항목 고치기`. DXGI flip model 끔, Windowed, Run In Background, Graphics API D3D11 우선, 카메라 알파 0, URP HDR 끔을 점검한다(그래픽 API 변경은 확인 후 따로 고침).
@@ -175,7 +183,9 @@ Tests.EditMode ──► Core
 11. 집중 타이머 — 코드 완료(`FocusTimerTests`), 검증 대기
 12. UI: 일정·메모·집중 창(IMGUI 첫 버전) — 코드 완료(`DateTimeInputTests`), 한글 입력·사용성 검증 대기
 13. 캐릭터 반응 우선순위·자리 비움 — `CharacterDirector` 코드 완료, 검증 대기
-14. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
+14. 말풍선(알람·집중·구글·오늘 요약) — 코드 완료, 검증 대기
+15. 빠른 입력 + 전역 단축키 — 코드 완료(`QuickEntryParserTests`), 검증 대기
+16. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 
 ## 6. 컨벤션
 

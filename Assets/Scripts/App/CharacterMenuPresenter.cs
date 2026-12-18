@@ -18,7 +18,7 @@ namespace DesktopSchedule.App
     /// 메뉴가 열린 동안 창이 클릭을 받게 하려면 ContextMenuView 와 같은 오브젝트에 ContextMenuHitTester 를 붙입니다.
     /// </para>
     /// <para>
-    /// 연결한 것만 메뉴에 나옵니다. DashboardBinder → 일정·메모, FocusController → 집중 타이머, AppBootstrap → 구글 연동.
+    /// 연결한 것만 메뉴에 나옵니다. QuickEntryController → 빠른 입력, DashboardBinder → 일정·메모, FocusController → 집중 타이머, AppBootstrap → 구글 연동.
     /// 집중 타이머가 돌고 있으면 남은 시간과 일시정지·중지가 보입니다.
     /// 애니메이션 목록(개발 확인용)은 Show Animation Items 를 켰을 때만 맨 아래에 나옵니다.
     /// </para>
@@ -45,6 +45,10 @@ namespace DesktopSchedule.App
 
         [SerializeField]
         private ContextMenuView _menuView;
+
+        [Tooltip("빠른 입력 메뉴. 비우면 나오지 않습니다.")]
+        [SerializeField]
+        private QuickEntryController _quickEntry;
 
         [Tooltip("일정·메모 창 메뉴. 비우면 나오지 않습니다.")]
         [SerializeField]
@@ -115,6 +119,12 @@ namespace DesktopSchedule.App
         private void BuildItems()
         {
             _items.Clear();
+
+            if (_quickEntry != null)
+            {
+                _items.Add(new ContextMenuItem($"빠른 입력  ({_quickEntry.HotkeyLabel})", _quickEntry.Open));
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
 
             if (_dashboard != null && _dashboard.IsReady)
             {
