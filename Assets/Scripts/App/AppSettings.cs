@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace DesktopSchedule.App
 {
@@ -35,8 +36,11 @@ namespace DesktopSchedule.App
 
         public bool IsNotifyKakaoTalk = true;
 
-        //== 슬랙·카카오톡 말고 다른 앱
+        //== 메신저 목록에 없는 다른 앱
         public bool IsNotifyEtc;
+
+        //== 끈 메신저(텔레그램, 라인 등) 키. NotificationApps.Info.Key. 슬랙·카카오톡은 위 값을 쓴다
+        public List<string> NotifyMutedApps = new List<string>();
 
         //== 말풍선에 보낸 사람·내용 보이기
         public bool IsNotifyContentShown = true;

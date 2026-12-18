@@ -63,6 +63,9 @@ namespace DesktopSchedule.App
         private bool _isSlackWatched = true;
         private bool _isKakaoTalkWatched = true;
         private bool _isEtcWatched;
+
+        //== 슬랙·카카오톡 말고 끈 메신저. 처음에는 모두 켬
+        private readonly HashSet<NotificationApp> _mutedApps = new HashSet<NotificationApp>();
         private float _pokeMinutes = 10f;
 
         //== 켠 뒤(또는 다시 켠 뒤) 첫 수집인지. 이미 있던 알림을 하나씩 알리지 않는다
@@ -223,6 +226,70 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Public API
+
+        /// <summary>
+        /// '알림이 안 와요?' 진단 글. 켜 둔 메신저마다 Windows 알림 센터에 알림을 보내고 있는지 보고, 카카오톡이 안 보이면 까닭을 짐작해 알려 줍니다.
+        /// </summary>
+        /// <remarks>앱 목록과 개수만 읽고 알림 내용은 읽지 않습니다. 결과는 저장하지 않습니다.</remarks>
+        public string Diagnose()
+        {
+            List<NotificationSourceSummary> sources = new List<NotificationSourceSummary>();
+            bool isRead = _source != null && _source.CollectSummary(sources);
+            if (isRead == false)
+            {
+                return Texts.Get("notification.diag.unavailable");
+            }
+
+            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            NotificationDiagnosisKind kakao = NotificationDiagnosis.Diagnose(true, sources, NotificationApp.KakaoTalk, out int kakaoCount);
+            switch (kakao)
+            {
+                case NotificationDiagnosisKind.NeverRegistered:
+                    builder.Append(Texts.Get("notification.diag.kakao_never"));
+                    break;
+                case NotificationDiagnosisKind.NoToasts:
+                    builder.Append(Texts.Get("notification.diag.kakao_none"));
+                    break;
+                default:
+                    builder.Append(Texts.Format("notification.diag.kakao_ok", kakaoCount));
+                    break;
+            }
+
+            //== 그 밖에 알림을 보내고 있는 메신저 요약
+            builder.Append('\n');
+            builder.Append(Texts.Get("notification.diag.sources"));
+            bool hasAny = false;
+            for (int i = 0; i < NotificationApps.All.Count; i++)
+            {
+                NotificationApp app = NotificationApps.All[i].App;
+                if (NotificationDiagnosis.Diagnose(true, sources, app, out int count) == NotificationDiagnosisKind.Ok)
+                {
+                    builder.Append(hasAny ? ", " : " ");
+                    builder.Append(GetAppName(app)).Append(' ').Append(count);
+                    hasAny = true;
+                }
+            }
+
+            if (hasAny == false)
+            {
+                builder.Append(' ').Append(Texts.Get("notification.diag.sources_none"));
+            }
+
+            return builder.ToString();
+        }
+
+        /// <summary>메신저(텔레그램, 라인 등)를 모을지. 슬랙·카카오톡·기타는 각자의 속성을 쓴다.</summary>
+        public void SetAppWatched(NotificationApp app, bool isWatched)
+        {
+            if (isWatched)
+            {
+                _mutedApps.Remove(app);
+            }
+            else
+            {
+                _mutedApps.Add(app);
+            }
+        }
 
         public void MarkAllRead()
         {
@@ -410,8 +477,11 @@ namespace DesktopSchedule.App
                     return _isSlackWatched;
                 case NotificationApp.KakaoTalk:
                     return _isKakaoTalkWatched;
-                default:
+                case NotificationApp.Default:
+                case NotificationApp.Etc:
                     return _isEtcWatched;
+                default:
+                    return _mutedApps.Contains(app) == false;
             }
         }
 

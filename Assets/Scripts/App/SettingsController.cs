@@ -4,6 +4,7 @@ using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Onboarding;
 using DesktopSchedule.UI.Settings;
@@ -225,9 +226,15 @@ namespace DesktopSchedule.App
             SettingsPage notification = new SettingsPage("settings.tab.notification")
                 .Header("settings.section.collect")
                 .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
+                .Header("settings.section.messengers")
                 .Toggle("settings.notify_slack", "settings.notify_slack.desc", () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
+                .WithBadge(Badge(NotificationApp.Slack).Initial, Badge(NotificationApp.Slack).BadgeColor)
                 .Toggle("settings.notify_kakaotalk", "settings.notify_kakaotalk.desc", () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn)
-                .Toggle("settings.notify_etc", null, () => _settings.IsNotifyEtc, value => SetNotify(() => _settings.IsNotifyEtc = value), IsNotifyOn)
+                .WithBadge(Badge(NotificationApp.KakaoTalk).Initial, Badge(NotificationApp.KakaoTalk).BadgeColor);
+            AddMessengerToggles(notification);
+            notification
+                .Toggle("settings.notify_etc", "settings.notify_etc.desc", () => _settings.IsNotifyEtc, value => SetNotify(() => _settings.IsNotifyEtc = value), IsNotifyOn)
+                .WithBadge(Badge(NotificationApp.Etc).Initial, Badge(NotificationApp.Etc).BadgeColor)
                 .Header("settings.section.reaction")
                 .Toggle("settings.notify_show_content", "settings.notify_show_content.desc", () => _settings.IsNotifyContentShown, value => SetNotify(() => _settings.IsNotifyContentShown = value), IsNotifyOn)
                 .Toggle("settings.notify_quiet_focus", "settings.notify_quiet_focus.desc", () => _settings.IsNotifyQuietInFocus, value => SetNotify(() => _settings.IsNotifyQuietInFocus = value), IsNotifyOn)
@@ -479,6 +486,47 @@ namespace DesktopSchedule.App
             Save();
         }
 
+        //== 슬랙·카카오톡 말고 메신저마다 켜고 끄는 줄. 이름은 알림 탭과 같은 앱 이름을 쓴다
+        private void AddMessengerToggles(SettingsPage page)
+        {
+            for (int i = 0; i < NotificationApps.All.Count; i++)
+            {
+                NotificationApps.Info info = NotificationApps.All[i];
+                if (info.App == NotificationApp.Slack || info.App == NotificationApp.KakaoTalk)
+                {
+                    continue;
+                }
+
+                string key = info.Key;
+                page.Toggle(info.NameKey, null, () => IsMessengerWatched(key), value => SetNotify(() => SetMessengerWatched(key, value)), IsNotifyOn)
+                    .WithBadge(info.Initial, info.BadgeColor);
+            }
+        }
+
+        private static NotificationApps.Info Badge(NotificationApp app)
+        {
+            return NotificationApps.Get(app);
+        }
+
+        private bool IsMessengerWatched(string key)
+        {
+            return _settings.NotifyMutedApps == null || _settings.NotifyMutedApps.Contains(key) == false;
+        }
+
+        private void SetMessengerWatched(string key, bool isWatched)
+        {
+            if (_settings.NotifyMutedApps == null)
+            {
+                _settings.NotifyMutedApps = new List<string>();
+            }
+
+            _settings.NotifyMutedApps.Remove(key);
+            if (isWatched == false)
+            {
+                _settings.NotifyMutedApps.Add(key);
+            }
+        }
+
         private void ApplyNotify()
         {
             if (_notifications == null)
@@ -489,6 +537,14 @@ namespace DesktopSchedule.App
             _notifications.IsSlackWatched = _settings.IsNotifySlack;
             _notifications.IsKakaoTalkWatched = _settings.IsNotifyKakaoTalk;
             _notifications.IsEtcWatched = _settings.IsNotifyEtc;
+            for (int i = 0; i < NotificationApps.All.Count; i++)
+            {
+                NotificationApps.Info info = NotificationApps.All[i];
+                if (info.App != NotificationApp.Slack && info.App != NotificationApp.KakaoTalk)
+                {
+                    _notifications.SetAppWatched(info.App, IsMessengerWatched(info.Key));
+                }
+            }
             _notifications.IsContentShown = _settings.IsNotifyContentShown;
             _notifications.IsQuietInFocus = _settings.IsNotifyQuietInFocus;
             _notifications.PokeMinutes = _settings.NotifyPokeMinutes;
@@ -662,7 +718,9 @@ namespace DesktopSchedule.App
             SettingsPage notification = new SettingsPage("onboarding.notification.title")
                 .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
                 .Toggle("settings.notify_slack", null, () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
-                .Toggle("settings.notify_kakaotalk", null, () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn);
+                .WithBadge(Badge(NotificationApp.Slack).Initial, Badge(NotificationApp.Slack).BadgeColor)
+                .Toggle("settings.notify_kakaotalk", "onboarding.notification.more", () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn)
+                .WithBadge(Badge(NotificationApp.KakaoTalk).Initial, Badge(NotificationApp.KakaoTalk).BadgeColor);
 
             SettingsPage finish = new SettingsPage("onboarding.finish.title")
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)

@@ -42,6 +42,18 @@ namespace DesktopSchedule.UI.Settings
 
         #region Public API
 
+        /// <summary>바로 앞에 더한 줄의 이름 왼쪽에 배지를 붙입니다.</summary>
+        public SettingsPage WithBadge(string text, int rgb)
+        {
+            if (_rows.Count > 0)
+            {
+                _rows[_rows.Count - 1].BadgeText = text;
+                _rows[_rows.Count - 1].BadgeColor = rgb;
+            }
+
+            return this;
+        }
+
         /// <summary>"▶ 시스템" 같은 묶음 제목.</summary>
         public SettingsPage Header(string labelKey)
         {
@@ -101,6 +113,12 @@ namespace DesktopSchedule.UI.Settings
         #region Properties
 
         public string LabelKey { get; }
+
+        /// <summary>이름 왼쪽에 그릴 작은 배지 글자(메신저 표시 등). 비우면 없음.</summary>
+        public string BadgeText { get; set; }
+
+        /// <summary>배지 색 0xRRGGBB.</summary>
+        public int BadgeColor { get; set; }
 
         /// <summary>이름 아래 작은 설명. 비우면 없음.</summary>
         public string DescriptionKey { get; }

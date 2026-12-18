@@ -41,6 +41,12 @@ namespace DesktopSchedule.Platform.Windows
 
         private const string MaxIdSql = "SELECT IFNULL(MAX(Id), 0) FROM Notification";
 
+        //== 진단: 알림 앱으로 등록된 앱마다 지금 남아 있는 토스트 수
+        private const string SummarySql =
+            "SELECT h.PrimaryId, COUNT(n.Id) FROM NotificationHandler h " +
+            "LEFT JOIN Notification n ON n.HandlerId = h.RecordId AND n.Type = 'toast' " +
+            "GROUP BY h.RecordId ORDER BY COUNT(n.Id) DESC";
+
         #endregion
 
         #region Fields
@@ -189,6 +195,48 @@ namespace DesktopSchedule.Platform.Windows
             try
             {
                 return Sqlite.sqlite3_step(statement) == Sqlite.Row ? Sqlite.sqlite3_column_int64(statement, 0) : -1;
+            }
+            finally
+            {
+                Sqlite.sqlite3_finalize(statement);
+            }
+        }
+
+        /// <summary>
+        /// 진단용. Windows 에 알림 앱으로 등록된 앱과, 지금 알림 센터에 남은 그 앱의 토스트 수를 채웁니다. 알림 내용은 읽지 않습니다.
+        /// </summary>
+        /// <returns>읽었으면 true.</returns>
+        public bool CollectSummary(List<NotificationSourceSummary> results)
+        {
+            results.Clear();
+            if (IsAvailable == false || EnsureOpen() == false)
+            {
+                return false;
+            }
+
+            IntPtr statement = Prepare(SummarySql);
+            if (statement == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            try
+            {
+                int step;
+                while ((step = Sqlite.sqlite3_step(statement)) == Sqlite.Row)
+                {
+                    string appId = ReadText(statement, 0);
+                    int count = (int)Sqlite.sqlite3_column_int64(statement, 1);
+                    results.Add(new NotificationSourceSummary(appId, _resolver.Resolve(appId), count));
+                }
+
+                if (step != Sqlite.Done)
+                {
+                    ReportStepError(step);
+                    return false;
+                }
+
+                return true;
             }
             finally
             {

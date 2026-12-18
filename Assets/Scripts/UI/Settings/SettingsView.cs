@@ -41,6 +41,9 @@ namespace DesktopSchedule.UI.Settings
         private const float TabHeight = 40f;
         private const float Gap = 8f;
         private const float RowPadding = 12f;
+
+        //== 줄 이름 왼쪽 배지 한 변(UI 크기 1배 기준)
+        private const float BadgeSize = 22f;
         private const float RowMinHeight = 48f;
         private const float HeaderHeight = 30f;
         private const float SwitchWidth = 64f;
@@ -335,18 +338,26 @@ namespace DesktopSchedule.UI.Settings
             bool isEnabled = row.IsEnabled;
             float controlWidth = ControlWidth(row);
             float padding = s.Px(RowPadding);
-            float textWidth = rect.width - controlWidth - padding * 3f;
+            float badge = BadgeWidth(row);
+            float textWidth = rect.width - controlWidth - padding * 3f - badge;
             string description = GetDescription(row, isEnabled);
             float labelHeight = s.StrongLabel.CalcHeight(new GUIContent(Texts.Get(row.LabelKey)), textWidth);
             float descHeight = string.IsNullOrEmpty(description) ? 0f : s.SmallLabel.CalcHeight(new GUIContent(description), textWidth);
             float textTop = rect.y + (rect.height - labelHeight - descHeight) * 0.5f;
+            float textLeft = rect.x + padding + badge;
+
+            if (badge > 0f)
+            {
+                float size = s.Px(BadgeSize);
+                UiBadge.Draw(new Rect(rect.x + padding, rect.y + (rect.height - size) * 0.5f, size, size), row.BadgeText, row.BadgeColor, s);
+            }
 
             GUIStyle label = new GUIStyle(s.StrongLabel) { margin = new RectOffset() };
-            GUI.Label(new Rect(rect.x + padding, textTop, textWidth, labelHeight), Texts.Get(row.LabelKey), label);
+            GUI.Label(new Rect(textLeft, textTop, textWidth, labelHeight), Texts.Get(row.LabelKey), label);
             if (descHeight > 0f)
             {
                 GUIStyle small = new GUIStyle(s.SmallLabel) { margin = new RectOffset(), wordWrap = true };
-                GUI.Label(new Rect(rect.x + padding, textTop + labelHeight, textWidth, descHeight), description, small);
+                GUI.Label(new Rect(textLeft, textTop + labelHeight, textWidth, descHeight), description, small);
             }
 
             Rect control = new Rect(rect.xMax - padding - controlWidth, rect.y, controlWidth, rect.height);
@@ -654,7 +665,7 @@ namespace DesktopSchedule.UI.Settings
             }
 
             float padding = s.Px(RowPadding);
-            float textWidth = width - ControlWidth(row) - padding * 3f;
+            float textWidth = width - ControlWidth(row) - padding * 3f - BadgeWidth(row);
             float height = s.StrongLabel.CalcHeight(new GUIContent(Texts.Get(row.LabelKey)), textWidth);
             string description = GetDescription(row, row.IsEnabled);
             if (string.IsNullOrEmpty(description) == false)
@@ -663,6 +674,12 @@ namespace DesktopSchedule.UI.Settings
             }
 
             return Mathf.Max(s.Px(RowMinHeight), height + padding * 2f);
+        }
+
+        //== 배지가 있으면 배지와 그 뒤 간격만큼 글 칸을 줄인다
+        private float BadgeWidth(SettingsRow row)
+        {
+            return string.IsNullOrEmpty(row.BadgeText) ? 0f : _styles.Px(BadgeSize + 8f);
         }
 
         private float ControlWidth(SettingsRow row)

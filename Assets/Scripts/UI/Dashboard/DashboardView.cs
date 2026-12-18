@@ -196,6 +196,12 @@ namespace DesktopSchedule.UI.Dashboard
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
         }
 
+        /// <summary>알림 탭의 '알림이 안 와요?' 진단. 결과 글을 돌려주는 함수.</summary>
+        public void SetNotificationDiagnosis(Func<string> diagnose)
+        {
+            _notificationTab?.SetDiagnosis(diagnose);
+        }
+
         public void Open(Tab tab)
         {
             _deferred.Add(() => _tab = tab);
@@ -286,7 +292,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void OpenScheduleFromTodo(TodoEntry todo)
         {
-            _scheduleTab.BeginNewFrom(todo.Text, todo.Due ?? SystemClock.Default.Now.Date);
+            _scheduleTab.BeginNewFrom(todo.Text, todo.Due ?? SystemClock.Default.Now.Date, todo.DueTime);
             Open(Tab.Schedule);
         }
 

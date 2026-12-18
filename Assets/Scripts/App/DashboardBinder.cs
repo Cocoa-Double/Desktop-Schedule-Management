@@ -89,6 +89,10 @@ namespace DesktopSchedule.App
                 _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null,
                 _audio);
             _view.MemoExportRequested += ExportMemos;
+            if (_notifications != null)
+            {
+                _view.SetNotificationDiagnosis(_notifications.Diagnose);
+            }
         }
 
         private void OnDestroy()

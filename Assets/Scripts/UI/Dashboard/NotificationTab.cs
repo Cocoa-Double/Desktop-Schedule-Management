@@ -18,7 +18,6 @@ namespace DesktopSchedule.UI.Dashboard
     {
         #region Constants
 
-        private static readonly string[] FilterKeys = { "notification.filter.all", "notification.app.slack", "notification.app.kakaotalk", "notification.app.etc" };
 
         #endregion
 
@@ -30,11 +29,18 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
 
         private readonly List<NotificationItem> _items = new List<NotificationItem>();
-        private readonly string[] _filterLabels = new string[FilterKeys.Length];
+        //== 필터 칸: 전체 + 알림이 있는 메신저 + 기타. 알림이 오갈 때마다 Layout 에서 다시 만든다
+        private readonly List<NotificationApp?> _filterApps = new List<NotificationApp?>();
+        private readonly List<NotificationApp> _presentApps = new List<NotificationApp>();
+        private string[] _filterLabels = new string[0];
         private int _filterLabelsVersion = -1;
-        private int _filter;
+        private NotificationApp? _filterApp;
         private bool _isDirty = true;
         private Vector2 _scroll;
+
+        //== 진단: 누르면 결과 글을 목록 위에 보인다. 저장하지 않는다
+        private Func<string> _diagnose;
+        private string _diagnosis;
 
         #endregion
 
@@ -90,14 +96,34 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
+            if (_diagnosis != null)
+            {
+                GUILayout.BeginHorizontal(styles.SettingRow);
+                GUILayout.Label(_diagnosis, styles.Label, GUILayout.ExpandWidth(true));
+                if (UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                {
+                    _deferred.Add(() => _diagnosis = null);
+                }
+
+                GUILayout.EndHorizontal();
+                GUILayout.Space(styles.Px(6f));
+            }
+
+            if (Event.current.type == EventType.Layout && _filterLabelsVersion != Texts.Version)
+            {
+                RebuildFilters();
+            }
+
             GUILayout.BeginHorizontal();
-            int filter = GUILayout.Toolbar(_filter, GetFilterLabels(), styles.Tab, GUILayout.Height(styles.Px(30f)));
-            if (filter != _filter)
+            int current = Mathf.Max(0, _filterApps.IndexOf(_filterApp));
+            int filter = GUILayout.Toolbar(current, _filterLabels, styles.Tab, GUILayout.Height(styles.Px(30f)));
+            if (filter != current && filter >= 0 && filter < _filterApps.Count)
             {
                 UiControls.RaiseClicked();
+                NotificationApp? next = _filterApps[filter];
                 _deferred.Add(() =>
                 {
-                    _filter = filter;
+                    _filterApp = next;
                     _isDirty = true;
                     _scroll = Vector2.zero;
                 });
@@ -112,14 +138,26 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.Label(Texts.Get("notification.empty"), styles.MutedLabel);
             }
 
+            float rowHeight = styles.Px(34f);
+            float badgeSize = styles.Px(22f);
             for (int i = 0; i < _items.Count; i++)
             {
                 NotificationItem item = _items[i];
-                if (UiControls.LayoutButton(FormatRow(item), item.IsRead ? styles.Row : styles.SelectedRow, GUILayout.Height(styles.Px(34f))))
+                NotificationApps.Info info = NotificationApps.Get(item.App);
+                GUILayout.BeginHorizontal();
+                GUILayout.BeginVertical(GUILayout.Width(badgeSize), GUILayout.Height(rowHeight));
+                GUILayout.FlexibleSpace();
+                UiBadge.Layout(badgeSize, info.Initial, info.BadgeColor, styles);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndVertical();
+                GUILayout.Space(styles.Px(6f));
+                if (UiControls.LayoutButton(FormatRow(item), item.IsRead ? styles.Row : styles.SelectedRow, GUILayout.Height(rowHeight)))
                 {
                     long id = item.Id;
                     _deferred.Add(() => _inbox.MarkRead(id));
                 }
+
+                GUILayout.EndHorizontal();
             }
 
             GUILayout.EndScrollView();
@@ -127,6 +165,11 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(Texts.Get("notification.hint"), styles.SmallLabel, GUILayout.ExpandWidth(true));
+            if (_diagnose != null && UiControls.LayoutButton(Texts.Get("notification.diagnose"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(34f))))
+            {
+                _deferred.Add(() => _diagnosis = _diagnose());
+            }
+
             if (UiControls.LayoutButton(Texts.Get("notification.mark_all_read"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(34f))))
             {
                 _deferred.Add(MarkFilteredRead);
@@ -135,18 +178,16 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
+        /// <summary>'알림이 안 와요?' 진단 함수. null 이면 단추를 숨깁니다.</summary>
+        public void SetDiagnosis(Func<string> diagnose)
+        {
+            _diagnose = diagnose;
+        }
+
         /// <summary>알림 이름. 메뉴·말풍선에서도 같은 이름을 씁니다.</summary>
         public static string GetAppName(NotificationApp app)
         {
-            switch (app)
-            {
-                case NotificationApp.Slack:
-                    return Texts.Get("notification.app.slack");
-                case NotificationApp.KakaoTalk:
-                    return Texts.Get("notification.app.kakaotalk");
-                default:
-                    return Texts.Get("notification.app.etc");
-            }
+            return Texts.Get(NotificationApps.Get(app).NameKey);
         }
 
         #endregion
@@ -165,22 +206,69 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
+            RebuildFilters();
             _isDirty = false;
+        }
+
+        //== 전체, 알림이 있는(또는 지금 고른) 메신저, 기타 순
+        private void RebuildFilters()
+        {
+            _presentApps.Clear();
+            IReadOnlyList<NotificationItem> all = _inbox.Items;
+            bool hasEtc = false;
+            for (int i = 0; i < all.Count; i++)
+            {
+                NotificationApp app = all[i].App;
+                if (NotificationApps.IsMessenger(app))
+                {
+                    if (_presentApps.Contains(app) == false)
+                    {
+                        _presentApps.Add(app);
+                    }
+                }
+                else
+                {
+                    hasEtc = true;
+                }
+            }
+
+            _filterApps.Clear();
+            _filterApps.Add(null);
+            for (int i = 0; i < NotificationApps.All.Count; i++)
+            {
+                NotificationApp app = NotificationApps.All[i].App;
+                if (_presentApps.Contains(app) || _filterApp == app)
+                {
+                    _filterApps.Add(app);
+                }
+            }
+
+            if (hasEtc || _filterApp == NotificationApp.Etc)
+            {
+                _filterApps.Add(NotificationApp.Etc);
+            }
+
+            if (_filterLabels.Length != _filterApps.Count)
+            {
+                _filterLabels = new string[_filterApps.Count];
+            }
+
+            for (int i = 0; i < _filterApps.Count; i++)
+            {
+                _filterLabels[i] = _filterApps[i].HasValue ? GetAppName(_filterApps[i].Value) : Texts.Get("notification.filter.all");
+            }
+
+            _filterLabelsVersion = Texts.Version;
         }
 
         private bool Matches(NotificationApp app)
         {
-            switch (_filter)
+            if (_filterApp.HasValue == false)
             {
-                case 1:
-                    return app == NotificationApp.Slack;
-                case 2:
-                    return app == NotificationApp.KakaoTalk;
-                case 3:
-                    return app != NotificationApp.Slack && app != NotificationApp.KakaoTalk;
-                default:
-                    return true;
+                return true;
             }
+
+            return _filterApp.Value == NotificationApp.Etc ? NotificationApps.IsMessenger(app) == false : app == _filterApp.Value;
         }
 
         private void MarkFilteredRead()
@@ -194,26 +282,11 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        private string[] GetFilterLabels()
-        {
-            if (_filterLabelsVersion != Texts.Version)
-            {
-                for (int i = 0; i < FilterKeys.Length; i++)
-                {
-                    _filterLabels[i] = Texts.Get(FilterKeys[i]);
-                }
-
-                _filterLabelsVersion = Texts.Version;
-            }
-
-            return _filterLabels;
-        }
-
         private static string FormatRow(NotificationItem item)
         {
             string mark = item.IsRead ? string.Empty : "● ";
             string text = string.IsNullOrEmpty(item.Body) ? item.Title : $"{item.Title} — {item.Body.Replace('\n', ' ')}";
-            return $"{mark}[{GetAppName(item.App)}] {DateTimeInput.FormatTime(item.ArrivedAt)}  {text}";
+            return $"{mark}{GetAppName(item.App)} · {DateTimeInput.FormatTime(item.ArrivedAt)}  {text}";
         }
 
         private void OnChanged(NotificationItem item)
