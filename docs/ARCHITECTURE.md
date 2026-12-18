@@ -59,6 +59,7 @@ Tests.EditMode ──► Core
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
 | Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일. 반복 낱말(매일·평일·매주·매월/매달·매년/해마다, "매월 25일")이 있으면 반복 일정(날짜가 없으면 오늘부터 종일). "할일"·"할 일"·"todo" 로 시작하면 할 일 |
 | Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
+| Common | `HotkeyBinding` | 전역 단축키 조합(Ctrl·Alt·Shift·Win + 가상 키). "Ctrl+Alt+Space" 글로 저장·읽기, F 키가 아니면 Ctrl·Alt·Win 중 하나 필요(IsUsable) |
 | Search | `GlobalSearch`, `SearchHit` | 일정·할 일·메모 한 번에 찾기. 낱말 모두 포함(대소문자 무시), 일정은 제목·메모(다가오는 순 → 지난 것 최근 순, 반복은 다음 발생 날), 할 일은 글, 메모는 MemoQuery 규칙. 종류마다 30개, 찾은 곳 둘레 한 줄 미리보기 |
 | Backup | `BackupData` | 백업 파일 형식(버전, 만든 시각, 일정·할 일·메모 저장 형식). 더 새 버전은 되돌리지 않는다 |
 | Focus | `FocusTimer`, `FocusSettings`, `FocusPhase`, `FocusText` | 뽀모도로 타이머(집중 → 짧은 휴식, n회마다 긴 휴식, 일시정지·건너뛰기·중지, 오늘 횟수), 설정, 표시 글 |
@@ -98,7 +99,7 @@ Tests.EditMode ──► Core
 ### Platform.Windows
 - 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다.
 - `WindowsUserActivity : IUserActivity` — `GetLastInputInfo` 로 PC 전체 마지막 입력 뒤 시간. Windows 가 아니면 늘 0.
-- `GlobalHotkey` — `GetAsyncKeyState` 로 전역 단축키 감지(다른 앱 입력을 가로채지 않음). 조합을 눌렀다 다 뗀 순간 한 번.
+- `GlobalHotkey` — `GetAsyncKeyState` 로 전역 단축키 감지(다른 앱 입력을 가로채지 않음). 조합을 눌렀다 다 뗀 순간 한 번. Ctrl·Alt·Shift·Win + 키, `HotkeyBinding` 으로 만들 수 있다.
 - `WindowActivator` — 이 프로세스의 Unity 창(UnityWndClass)을 찾아 앞으로 가져온다. 포커스 훔치기 방지를 넘으려고 Alt 를 한 번 눌렀다 떼는 입력을 보낸 뒤 SetForegroundWindow. 에디터에서는 하지 않는다.
 - 알림 수집은 B안으로 구현했다: `WpnDatabaseNotificationSource : INotificationSource`.
   - `%LocalAppData%\Microsoft\Windows\Notifications\wpndatabase.db`(SQLite, WAL)를 읽기 전용으로 연다. SQLite 는 Windows 내장 `winsqlite3.dll`(P/Invoke, 넣을 DLL 없음).
@@ -142,7 +143,7 @@ Tests.EditMode ──► Core
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
-- `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
+- `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 단축키 입력 — 누르면 다음 조합을 받고 Esc 취소·Backspace 지우기, 거절되면 설명 자리에 이유 — 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. `BubbleMessage.WithAction` 으로 아래 줄에 작은 버튼(예: "5분 뒤")을 둘 수 있다. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
 - `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
@@ -163,7 +164,8 @@ Tests.EditMode ──► Core
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
 - `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·실제 남은 시간 또는 시작했음, 30초, 누르면 일정 창, "5분 뒤"·"10분 뒤" 다시 알림 → `AppBootstrap.Snooze`), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약(반복 일정 포함, 남은 할 일 수)을 짧은 반말로 띄운다.
-- `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에, 반복 낱말은 반복 규칙으로)·할 일·메모로 저장하고 말풍선으로 알린다.
+- `HotkeyController`: 전역 단축키를 한곳에서 받는다 — 빠른 입력(기본 Ctrl+Alt+Space), 일정 창 열기·닫기(기본 Ctrl+Alt+D), 찾기(기본 Ctrl+Alt+F). 조합은 `AppSettings` 에 "Ctrl+Alt+Space" 글로 저장하고 `SettingsController` 가 넣는다. 두 동작이 같은 조합이면 거절, 설정 창이 키를 받는 동안(`HotkeyCapture.IsActive`)은 멈춘다.
+- `QuickEntryController`: 전역 단축키(HotkeyController) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에, 반복 낱말은 반복 규칙으로)·할 일·메모로 저장하고 말풍선으로 알린다.
 - `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
 - `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
 - 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 메뉴: 설정, 위치 초기화(앱 항목), 항상 위, 작업 표시줄에 표시, 클릭 통과, 불투명도, Windows 시작 시 실행, 종료(내장 항목, 글은 현재 언어).
