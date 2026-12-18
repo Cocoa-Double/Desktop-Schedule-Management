@@ -1,10 +1,11 @@
 """Neko 아이들 부품 시트 생성.
 
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
-CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
+CocoaLib 타임라인에서 합성할 부품 시트를 애니메이션 묶음(RESOURCES)마다 Neko_<묶음>.png/json(Aseprite JSON Array)으로 만든다.
+Unity 의 Neko_parts.asset 이 Neko_idle.json 을 첫 원본, 나머지를 추가 원본으로 한 시트에 합친다.
 
 사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>] [--yawn <YawnStand GIF>] [--eye-rub <EyeRub GIF>] [--nod-off <NodOff GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -652,11 +653,91 @@ def bubble(k):
     return fx_draw(items)
 
 
+#== 애니메이션 묶음별 리소스(Neko_<묶음>.png/json). 시트 한 장에 모든 프레임을 넣지 않고, CocoaLib 시트의 첫 원본(idle)과 추가 원본(나머지)으로 한 시트 에셋에 합친다.
+#== 같이 쓰는 애니메이션은 한 묶음: 매달림(올라감·흔들림·내려옴), 졸기(시작·반복·일어나며 기지개), 알림(알림·재촉). 오버레이는 처음 쓰는 애니메이션 묶음에 넣는다
+#== (묶음 이름, 프레임 이름 앞부분 목록). "_" 로 끝나면 앞부분이 같은 프레임, 아니면 이름이 같은 프레임
+RESOURCES = [
+    ("idle", ["idle_breath_", "eye_half", "eye_closed"]),
+    ("walk", ["walk_base_"]),
+    ("hang", ["hang_lift_", "hang_swing_"]),
+    ("alarm", ["alarm_body_", "mark_in", "mark_up", "mark"]),
+    ("touch_head", ["touch_head_body_", "blush_"]),
+    ("touch_body", ["touch_body_body_"]),
+    ("touch_tail", ["touch_tail_body_", "scribble_"]),
+    ("doze", ["doze_start_body_", "doze_body_", "stretch_body_", "zzz_"]),
+    ("notify", ["notify_body_", "notify_poke_body_", "tick_"]),
+    ("groom_paw", ["groom_paw_body_"]),
+    ("ear_flick", ["ear_flick_body_"]),
+    ("yawn_small", ["yawn_small_body_", "tear"]),
+    ("eye_rub", ["eye_rub_body_"]),
+    ("nod_off", ["nod_off_body_", "bubble_", "wake_bubble", "wake_pop", "shock"]),
+]
+#== 리소스 한 장의 한 줄 칸 수
+RESOURCE_COLS = 8
+#== 애니메이션 태그 (앞부분, 반복). 반대로 재생하는 태그는 REVERSE_TAGS
+ANIM_TAGS = [("idle_breath", True), ("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False),
+             ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False),
+             ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False), ("ear_flick_body", False), ("yawn_small_body", False),
+             ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True)]
+REVERSE_TAGS = {"hang_lift": "hang_drop", "doze_start_body": "doze_rise"}
+
+
+def resource_of(name):
+    for group, prefixes in RESOURCES:
+        for p in prefixes:
+            if name == p or (p.endswith("_") and name.startswith(p)):
+                return group
+    return None
+
+
+def is_single_overlay(n):
+    return n.startswith("mark") or n.startswith("eye_half") or n.startswith("eye_closed") or n.startswith("blush_") or n.startswith("scribble_") \
+        or n.startswith("zzz_") or n.startswith("tick_") or n in ("tear", "wake_bubble", "wake_pop", "shock")
+
+
+def write_resource(group, items, feet_cx):
+    """묶음 하나를 Neko_<묶음>.png/json(Aseprite JSON Array)으로. 태그·기준점(eyes, grab)·피벗 슬라이스는 이 리소스의 프레임 번호 기준."""
+    CW, CH, PAD = FRAME_W, FRAME_H, 1
+    cols = min(RESOURCE_COLS, len(items))
+    rows = (len(items) + cols - 1) // cols
+    SW, SH = cols * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
+    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+    jf, keys, grab_keys = [], [], []
+    for i, (n, a, ms, dx, dy) in enumerate(items):
+        x, y = PAD + (i % cols) * (CW + PAD), PAD + (i // cols) * (CH + PAD)
+        sheet.paste(Image.fromarray(a), (x, y))
+        jf.append({"filename": n, "frame": {"x": x, "y": y, "w": CW, "h": CH}, "rotated": False, "trimmed": False,
+                   "spriteSourceSize": {"x": 0, "y": 0, "w": CW, "h": CH}, "sourceSize": {"w": CW, "h": CH}, "duration": ms})
+        keys.append({"frame": i, "bounds": {"x": EYES_ANCHOR[0] + dx, "y": EYES_ANCHOR[1] + dy, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 0}})
+        grab_keys.append({"frame": i, "bounds": {"x": GRAB_ANCHOR[0] + dx, "y": GRAB_ANCHOR[1] + dy, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 0}})
+    image = "Neko_%s.png" % group
+    sheet.save(os.path.join(PARTS_OUT, image))
+    names = [n for n, a, ms, dx, dy in items]
+    tags = []
+    for tag, loop in ANIM_TAGS:
+        idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
+        if idx:
+            t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
+            if not loop:
+                t["repeat"] = "1"
+            tags.append(t)
+            if tag in REVERSE_TAGS:
+                tags.append({"name": REVERSE_TAGS[tag], "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
+    for k, n in enumerate(names):
+        if is_single_overlay(n):
+            tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
+    slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": PIVOT_Y - 1, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
+              {"name": "eyes", "color": "#ff00ffff", "keys": keys},
+              {"name": "grab", "color": "#ff0000ff", "keys": grab_keys}]
+    with open(os.path.join(PARTS_OUT, "Neko_%s.json" % group), "w", encoding="utf-8") as fp:
+        json.dump({"frames": jf, "meta": {"app": "neko parts (Aseprite JSON Array 호환)", "version": "1.3", "image": image,
+                                          "format": "RGBA8888", "size": {"w": SW, "h": SH}, "scale": "1", "frameTags": tags,
+                                          "layers": [], "slices": slices}}, fp, ensure_ascii=False, indent=1)
+
+
 def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None, yawn=None, eye_rub=None, nod_off=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
-    #== 한 줄에 30칸(가로 3991). 딴짓이 늘어 8칸으로는 세로가 4096 을 넘어 가로를 4096 안으로 넓혔다. 4096x4096 이면 870프레임까지
-    CW, CH, PAD, COLS = FRAME_W, FRAME_H, 1, 30
     base = to128(fixed[1])
     #== (이름, 그림, ms, 머리 dx, 머리 dy) — 128 기준 픽셀
     parts = [("idle_breath_%02d" % i, to128(f), 200, 0, HEAD_DY[i] * 2) for i, f in enumerate(fixed)]
@@ -747,43 +828,13 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("wake_bubble", fx_draw([BUBBLE_BIG]), 100, 0, 0))
         parts.append(("wake_pop", fx_draw([BUBBLE_POP]), 100, 0, 0))
         parts.append(("shock", fx_draw(SHOCK), 100, 0, 0))
-    rows = (len(parts) + COLS - 1) // COLS
-    SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
-    sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
-    jf, keys, grab_keys = [], [], []
-    for i, (n, a, ms, dx, dy) in enumerate(parts):
-        x, y = PAD + (i % COLS) * (CW + PAD), PAD + (i // COLS) * (CH + PAD)
-        sheet.paste(Image.fromarray(a), (x, y))
-        jf.append({"filename": n, "frame": {"x": x, "y": y, "w": CW, "h": CH}, "rotated": False, "trimmed": False,
-                   "spriteSourceSize": {"x": 0, "y": 0, "w": CW, "h": CH}, "sourceSize": {"w": CW, "h": CH}, "duration": ms})
-        keys.append({"frame": i, "bounds": {"x": EYES_ANCHOR[0] + dx, "y": EYES_ANCHOR[1] + dy, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 0}})
-        grab_keys.append({"frame": i, "bounds": {"x": GRAB_ANCHOR[0] + dx, "y": GRAB_ANCHOR[1] + dy, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 0}})
-    sheet.save(os.path.join(PARTS_OUT, "Neko_parts.png"))
-    tags = [{"name": "idle_breath", "from": 0, "to": 7, "direction": "forward", "color": "#000000ff"},
-            {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
-            {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
-    names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False), ("ear_flick_body", False), ("yawn_small_body", False), ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True)):
-        idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
-        if idx:
-            t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
-            if not loop:
-                t["repeat"] = "1"
-            tags.append(t)
-            if tag == "hang_lift":
-                tags.append({"name": "hang_drop", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
-            if tag == "doze_start_body":
-                tags.append({"name": "doze_rise", "from": idx[0], "to": idx[-1], "direction": "reverse", "color": "#000000ff", "repeat": "1"})
-    for k, n in enumerate(names):
-        if n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_") or n in ("tear", "wake_bubble", "wake_pop", "shock"):
-            tags.append({"name": n, "from": k, "to": k, "direction": "forward", "color": "#000000ff", "repeat": "1"})
-    slices = [{"name": "pivot", "color": "#0000ffff", "keys": [{"frame": 0, "bounds": {"x": feet_cx, "y": PIVOT_Y - 1, "w": 1, "h": 1}, "pivot": {"x": 0, "y": 1}}]},
-              {"name": "eyes", "color": "#ff00ffff", "keys": keys},
-              {"name": "grab", "color": "#ff0000ff", "keys": grab_keys}]
-    with open(os.path.join(PARTS_OUT, "Neko_parts.json"), "w", encoding="utf-8") as fp:
-        json.dump({"frames": jf, "meta": {"app": "neko parts (Aseprite JSON Array 호환)", "version": "1.3", "image": "Neko_parts.png",
-                                          "format": "RGBA8888", "size": {"w": SW, "h": SH}, "scale": "1", "frameTags": tags,
-                                          "layers": [], "slices": slices}}, fp, ensure_ascii=False, indent=1)
+    for group, prefixes in RESOURCES:
+        items = [part for part in parts if resource_of(part[0]) == group]
+        if items:
+            write_resource(group, items, feet_cx)
+    missing = [part[0] for part in parts if resource_of(part[0]) is None]
+    if missing:
+        raise SystemExit("리소스 묶음이 정해지지 않은 프레임: %s (RESOURCES 에 추가)" % ", ".join(missing))
     return parts
 
 
@@ -922,4 +973,4 @@ if __name__ == "__main__":
             write_preview(idle + pick("nod_off_body_") + idle, overlays, [], 1600 + sum(ms for i, ms in NOD_OFF) + 1600,
                           os.path.join(PREVIEW_DIR, "Neko_nod_off_preview.gif"), fx)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
-    print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
+    print("parts:", PARTS_OUT, ", ".join("Neko_%s" % g for g, p in RESOURCES), "pivot:", feet_cx, PIVOT_Y)
