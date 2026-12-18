@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
 
 namespace DesktopSchedule.UI.Settings
 {
@@ -70,6 +71,13 @@ namespace DesktopSchedule.UI.Settings
         public SettingsPage Button(string labelKey, string descriptionKey, string buttonKey, Action onClick, Func<bool> isEnabled = null)
         {
             _rows.Add(new SettingsButtonRow(labelKey, descriptionKey, buttonKey, onClick, isEnabled));
+            return this;
+        }
+
+        /// <summary>단축키 입력. set 은 받아들이지 못하면 이유 글 키를, 받아들였으면 null 을 돌려줍니다.</summary>
+        public SettingsPage Hotkey(string labelKey, string descriptionKey, Func<HotkeyBinding> get, Func<HotkeyBinding, string> set, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsHotkeyRow(labelKey, descriptionKey, get, set, isEnabled));
             return this;
         }
 
@@ -177,5 +185,19 @@ namespace DesktopSchedule.UI.Settings
         public string ButtonKey { get; }
 
         public Action OnClick { get; }
+    }
+
+    public sealed class SettingsHotkeyRow : SettingsRow
+    {
+        public SettingsHotkeyRow(string labelKey, string descriptionKey, Func<HotkeyBinding> get, Func<HotkeyBinding, string> set, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Set = set ?? throw new ArgumentNullException(nameof(set));
+        }
+
+        public Func<HotkeyBinding> Get { get; }
+
+        //== 받아들이지 못하면 이유 글 키, 받아들였으면 null
+        public Func<HotkeyBinding, string> Set { get; }
     }
 }

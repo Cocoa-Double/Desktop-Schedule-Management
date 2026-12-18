@@ -53,6 +53,13 @@ namespace DesktopSchedule.App
         //== 일정 임박 연출을 시작 몇 분 전부터 할지. 0 이면 끔
         public int ImminentMinutes = 10;
 
+        //== 전역 단축키("Ctrl+Alt+Space" 형식, 빈 글이면 끔). HotkeyBinding.TryParse 로 읽는다
+        public string QuickEntryHotkey = "Ctrl+Alt+Space";
+
+        public string DashboardHotkey = "Ctrl+Alt+D";
+
+        public string SearchHotkey = "Ctrl+Alt+F";
+
         #endregion
     }
 }

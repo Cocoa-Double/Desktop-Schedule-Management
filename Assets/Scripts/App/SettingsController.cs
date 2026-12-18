@@ -16,7 +16,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
-    /// 일정 임박 연출(캐릭터) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
+    /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
     /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
@@ -66,6 +66,10 @@ namespace DesktopSchedule.App
         [Tooltip("일정 임박 연출을 적용할 곳.")]
         [SerializeField]
         private ImminentController _imminent;
+
+        [Tooltip("단축키 탭의 조합을 적용할 곳.")]
+        [SerializeField]
+        private HotkeyController _hotkeys;
 
         [Tooltip("백업 탭의 동작을 맡을 곳.")]
         [SerializeField]
@@ -214,7 +218,14 @@ namespace DesktopSchedule.App
                 .Button("settings.restore", "settings.restore.desc", "settings.restore.button", () => _backup.RestoreSelected(), () => _backup != null && _backup.HasBackups)
                 .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null);
 
-            return new[] { general, character, notification, sound, display, backup };
+            SettingsPage hotkey = new SettingsPage("settings.tab.hotkey")
+                .Header("settings.section.hotkey")
+                .Hotkey("settings.hotkey.quick_entry", "settings.hotkey.desc", () => GetHotkey(HotkeyController.Command.QuickEntry), binding => SetHotkey(HotkeyController.Command.QuickEntry, binding), () => _hotkeys != null)
+                .Hotkey("settings.hotkey.dashboard", null, () => GetHotkey(HotkeyController.Command.Dashboard), binding => SetHotkey(HotkeyController.Command.Dashboard, binding), () => _hotkeys != null)
+                .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null)
+                .Button("settings.hotkey.reset", null, "settings.hotkey.reset.button", ResetHotkeys, () => _hotkeys != null);
+
+            return new[] { general, character, notification, sound, display, hotkey, backup };
         }
 
         #endregion
@@ -399,6 +410,7 @@ namespace DesktopSchedule.App
                 _imminent.LeadMinutes = _settings.ImminentMinutes;
             }
 
+            ApplyHotkeys();
             UiScale.Factor = _settings.UiScale;
             ApplyNotify();
         }
@@ -502,6 +514,72 @@ namespace DesktopSchedule.App
             }
 
             Save();
+        }
+
+        private HotkeyBinding GetHotkey(HotkeyController.Command command)
+        {
+            return _hotkeys != null ? _hotkeys.Get(command) : HotkeyBinding.None;
+        }
+
+        //== 받아들이지 못하면 이유 글 키
+        private string SetHotkey(HotkeyController.Command command, HotkeyBinding binding)
+        {
+            string errorKey = _hotkeys.Set(command, binding);
+            if (errorKey != null)
+            {
+                return errorKey;
+            }
+
+            string text = binding.ToString();
+            switch (command)
+            {
+                case HotkeyController.Command.QuickEntry:
+                    _settings.QuickEntryHotkey = text;
+                    break;
+                case HotkeyController.Command.Dashboard:
+                    _settings.DashboardHotkey = text;
+                    break;
+                case HotkeyController.Command.Search:
+                    _settings.SearchHotkey = text;
+                    break;
+            }
+
+            Save();
+            return null;
+        }
+
+        private void ResetHotkeys()
+        {
+            AppSettings defaults = new AppSettings();
+            _settings.QuickEntryHotkey = defaults.QuickEntryHotkey;
+            _settings.DashboardHotkey = defaults.DashboardHotkey;
+            _settings.SearchHotkey = defaults.SearchHotkey;
+            ApplyHotkeys();
+            Save();
+        }
+
+        //== 저장된 글을 단축키로. 겹치지 않게 먼저 모두 비운 뒤 넣고, 읽지 못하거나 겹치면 그 동작은 끈다
+        private void ApplyHotkeys()
+        {
+            if (_hotkeys == null)
+            {
+                return;
+            }
+
+            _hotkeys.Set(HotkeyController.Command.QuickEntry, HotkeyBinding.None);
+            _hotkeys.Set(HotkeyController.Command.Dashboard, HotkeyBinding.None);
+            _hotkeys.Set(HotkeyController.Command.Search, HotkeyBinding.None);
+            ApplyHotkey(HotkeyController.Command.QuickEntry, _settings.QuickEntryHotkey);
+            ApplyHotkey(HotkeyController.Command.Dashboard, _settings.DashboardHotkey);
+            ApplyHotkey(HotkeyController.Command.Search, _settings.SearchHotkey);
+        }
+
+        private void ApplyHotkey(HotkeyController.Command command, string text)
+        {
+            if (HotkeyBinding.TryParse(text, out HotkeyBinding binding) == false || _hotkeys.Set(command, binding) != null)
+            {
+                Log.Warning($"[Settings] 단축키 '{text}' 를 쓸 수 없어 {command} 단축키를 끈다.");
+            }
         }
 
         private void SetAutoBackup(bool value)

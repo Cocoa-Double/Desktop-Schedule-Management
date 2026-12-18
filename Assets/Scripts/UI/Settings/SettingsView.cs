@@ -7,7 +7,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Settings
 {
     /// <summary>
-    /// 설정 창. 왼쪽 탭(일반·캐릭터·소리·화면)과 오른쪽 옵션 줄(스위치, 드롭다운, 슬라이더, 버튼)을 그립니다.
+    /// 설정 창. 왼쪽 탭과 오른쪽 옵션 줄(스위치, 드롭다운, 슬라이더, 버튼, 단축키)을 그립니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -18,6 +18,10 @@ namespace DesktopSchedule.UI.Settings
     /// GUILayout 을 쓰지 않고 사각형을 직접 계산합니다. 드롭다운 목록은 다른 줄 위에 떠야 하므로, 열려 있으면 OnGUI 처음에 클릭을 먼저 처리하고 맨 나중에 그립니다.
     /// 제목 띠를 끌어 옮기고, 위치는 다음 실행까지 기억합니다. ESC 는 드롭다운, 그다음 창을 닫습니다.
     /// 열린 동안 창(과 펼친 드롭다운) 위에서만 클릭을 받도록 IScreenPanel 로 알립니다.
+    /// </para>
+    /// <para>
+    /// 단축키 줄: 단추를 누르면 입력을 기다리고(HotkeyCapture.IsActive), 다음 조합을 받습니다. Esc 는 취소, 수식 키 없는 Backspace 는 지우기.
+    /// 받아들이지 못하면(수식 키 없음, 다른 동작과 겹침) 그 줄 설명 자리에 이유를 보여 줍니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -79,6 +83,11 @@ namespace DesktopSchedule.UI.Settings
         private int _popupFirst;
         private IReadOnlyList<string> _popupOptions;
 
+        //== 입력을 기다리는 단축키 줄. 없으면 null. 마지막으로 거절된 줄과 이유
+        private SettingsHotkeyRow _captureRow;
+        private SettingsHotkeyRow _hotkeyErrorRow;
+        private string _hotkeyErrorKey;
+
         #endregion
 
         #region Events
@@ -112,6 +121,11 @@ namespace DesktopSchedule.UI.Settings
             EnsureRect();
 
             Event current = Event.current;
+            if (_captureRow != null && HandleCaptureInput(current))
+            {
+                return;
+            }
+
             if (current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape && GUIUtility.keyboardControl == 0)
             {
                 current.Use();
@@ -191,6 +205,8 @@ namespace DesktopSchedule.UI.Settings
             _isOpen = false;
             _isDragging = false;
             ClosePopup();
+            StopCapture();
+            _hotkeyErrorRow = null;
             GUIUtility.keyboardControl = 0;
             SavePosition();
             OpenChanged?.Invoke(false);
@@ -267,6 +283,8 @@ namespace DesktopSchedule.UI.Settings
                     _page = i;
                     _scroll = Vector2.zero;
                     ClosePopup();
+                    StopCapture();
+                    _hotkeyErrorRow = null;
                 }
 
                 y += s.Px(TabHeight + 4f);
@@ -348,6 +366,9 @@ namespace DesktopSchedule.UI.Settings
                 case SettingsButtonRow button:
                     DrawButton(button, control);
                     break;
+                case SettingsHotkeyRow hotkey:
+                    DrawHotkey(hotkey, control);
+                    break;
             }
 
             GUI.enabled = wasEnabled;
@@ -411,6 +432,78 @@ namespace DesktopSchedule.UI.Settings
             {
                 row.OnClick();
             }
+        }
+
+        private void DrawHotkey(SettingsHotkeyRow row, Rect control)
+        {
+            UiStyles s = _styles;
+            Rect rect = Center(control, control.width, s.Px(ControlHeight));
+            bool isCapturing = _captureRow == row;
+            HotkeyBinding binding = row.Get();
+            string text = isCapturing ? Texts.Get("settings.hotkey.press") : binding.IsEmpty ? Texts.Get("settings.hotkey.none") : binding.ToString();
+            if (UiControls.Button(rect, text, isCapturing ? s.Button : s.Dropdown))
+            {
+                if (isCapturing)
+                {
+                    StopCapture();
+                }
+                else
+                {
+                    ClosePopup();
+                    _captureRow = row;
+                    _hotkeyErrorRow = null;
+                    GUIUtility.keyboardControl = 0;
+                    HotkeyCapture.IsActive = true;
+                }
+            }
+        }
+
+        //== 단축키를 기다리는 중의 키 입력. 처리했으면 true
+        private bool HandleCaptureInput(Event current)
+        {
+            if (current.type != EventType.KeyDown || current.keyCode == KeyCode.None)
+            {
+                return false;
+            }
+
+            current.Use();
+            SettingsHotkeyRow row = _captureRow;
+            if (current.keyCode == KeyCode.Escape)
+            {
+                StopCapture();
+                return true;
+            }
+
+            HotkeyBinding binding;
+            if (current.keyCode == KeyCode.Backspace && current.control == false && current.alt == false && current.shift == false && current.command == false)
+            {
+                binding = HotkeyBinding.None;
+            }
+            else if (HotkeyCapture.TryRead(current, out binding) == false)
+            {
+                //== 수식 키만 누른 중. 계속 기다린다
+                return true;
+            }
+            else if (binding.IsUsable == false)
+            {
+                _hotkeyErrorRow = row;
+                _hotkeyErrorKey = "settings.hotkey.need_modifier";
+                StopCapture();
+                return true;
+            }
+
+            string errorKey = row.Set(binding);
+            _hotkeyErrorRow = errorKey != null ? row : null;
+            _hotkeyErrorKey = errorKey;
+            UiControls.RaiseClicked();
+            StopCapture();
+            return true;
+        }
+
+        private void StopCapture()
+        {
+            _captureRow = null;
+            HotkeyCapture.IsActive = false;
         }
 
         #endregion
@@ -585,16 +678,24 @@ namespace DesktopSchedule.UI.Settings
                     return s.Px(SliderWidth) + (slider.Format != null ? s.Px(SliderValueWidth) : 0f);
                 case SettingsButtonRow button:
                     return Mathf.Max(s.Px(96f), s.Button.CalcSize(new GUIContent(Texts.Get(button.ButtonKey))).x + s.Px(8f));
+                case SettingsHotkeyRow _:
+                    return s.Px(DropdownWidth);
                 default:
                     return 0f;
             }
         }
 
-        private static string GetDescription(SettingsRow row, bool isEnabled)
+        private string GetDescription(SettingsRow row, bool isEnabled)
         {
             if (isEnabled == false)
             {
                 return Texts.Get("settings.unsupported");
+            }
+
+            //== 방금 거절된 단축키는 이유를 보여 준다
+            if (row == _hotkeyErrorRow && string.IsNullOrEmpty(_hotkeyErrorKey) == false)
+            {
+                return "⚠ " + Texts.Get(_hotkeyErrorKey);
             }
 
             return string.IsNullOrEmpty(row.DescriptionKey) ? null : Texts.Get(row.DescriptionKey);
