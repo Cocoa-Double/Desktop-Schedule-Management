@@ -27,6 +27,9 @@ namespace DesktopSchedule.UI.Onboarding
         //== 설정 창(-55)보다 위, 말풍선(-60)보다 아래
         private const int GuiDepth = -58;
 
+        //== 오른쪽 조작 칸 너비(UI 크기 1배 기준)
+        private const float ControlWidth = 190f;
+
         #endregion
 
         #region Fields
@@ -37,7 +40,7 @@ namespace DesktopSchedule.UI.Onboarding
 
         [Tooltip("창 크기(UI 크기 1배 기준, 픽셀).")]
         [SerializeField]
-        private Vector2 _size = new Vector2(520f, 440f);
+        private Vector2 _size = new Vector2(560f, 500f);
 
         private readonly List<OnboardingStep> _steps = new List<OnboardingStep>();
         private readonly DeferredActions _deferred = new DeferredActions();
@@ -46,6 +49,10 @@ namespace DesktopSchedule.UI.Onboarding
         private Rect _rect;
         private Vector2 _scroll;
         private UiStyles _styles;
+
+        //== 설정 줄 모양에 안쪽 여백·줄 간격을 더한 복사본. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _rowSource;
+        private GUIStyle _rowStyle;
 
         #endregion
 
@@ -138,18 +145,21 @@ namespace DesktopSchedule.UI.Onboarding
 
             OnboardingStep step = _steps[Mathf.Clamp(_index, 0, _steps.Count - 1)];
             float padding = s.Px(20f);
-            GUILayout.BeginArea(new Rect(_rect.x + padding, _rect.y + padding, _rect.width - padding * 2f, _rect.height - padding * 2f));
+            Rect area = new Rect(_rect.x + padding, _rect.y + padding, _rect.width - padding * 2f, _rect.height - padding * 2f);
+            GUILayout.BeginArea(area);
 
             GUILayout.Label(Texts.Format("onboarding.progress", _index + 1, _steps.Count), s.SmallLabel);
             GUILayout.Label(Texts.Get(step.TitleKey), s.Title);
             GUILayout.Space(s.Px(6f));
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
-            GUILayout.Label(Texts.Get(step.BodyKey), s.Label);
+            //== 줄바꿈 글은 가로 묶음 안에서 높이를 잘못 재므로 너비를 직접 준다(세로 스크롤바 자리는 뺀다)
+            float contentWidth = area.width - s.Px(18f);
+            _scroll = GUILayout.BeginScrollView(_scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.ExpandHeight(true));
+            GUILayout.Label(Texts.Get(step.BodyKey), s.Label, GUILayout.Width(contentWidth));
             if (step.Page != null)
             {
-                GUILayout.Space(s.Px(10f));
-                DrawRows(step.Page);
+                GUILayout.Space(s.Px(12f));
+                DrawRows(step.Page, contentWidth);
             }
 
             GUILayout.EndScrollView();
@@ -158,9 +168,13 @@ namespace DesktopSchedule.UI.Onboarding
             GUILayout.EndArea();
         }
 
-        private void DrawRows(SettingsPage page)
+        //== 한 줄 = [이름·설명(줄바꿈) | 조작]. 줄 안쪽 여백과 줄 사이 간격을 두고, 글 칸 너비는 직접 정한다
+        private void DrawRows(SettingsPage page, float width)
         {
             UiStyles s = _styles;
+            EnsureRowStyle(s);
+            float controlWidth = s.Px(ControlWidth);
+            float badgeSize = s.Px(22f);
             for (int i = 0; i < page.Rows.Count; i++)
             {
                 SettingsRow row = page.Rows[i];
@@ -169,19 +183,55 @@ namespace DesktopSchedule.UI.Onboarding
                     continue;
                 }
 
-                GUILayout.BeginHorizontal(s.SettingRow);
-                GUILayout.BeginVertical();
-                GUILayout.Label(Texts.Get(row.LabelKey), s.StrongLabel);
+                bool hasBadge = string.IsNullOrEmpty(row.BadgeText) == false;
+                float badgeWidth = hasBadge ? badgeSize + s.Px(8f) : 0f;
+                float textWidth = Mathf.Max(s.Px(80f), width - _rowStyle.padding.horizontal - controlWidth - s.Px(12f) - badgeWidth);
+                GUILayout.BeginHorizontal(_rowStyle, GUILayout.Width(width));
+                if (hasBadge)
+                {
+                    GUILayout.BeginVertical(GUILayout.Width(badgeSize));
+                    GUILayout.FlexibleSpace();
+                    UiBadge.Layout(badgeSize, row.BadgeText, row.BadgeColor, s);
+                    GUILayout.FlexibleSpace();
+                    GUILayout.EndVertical();
+                    GUILayout.Space(s.Px(8f));
+                }
+
+                GUILayout.BeginVertical(GUILayout.Width(textWidth));
+                GUILayout.Label(Texts.Get(row.LabelKey), s.StrongLabel, GUILayout.Width(textWidth));
                 if (string.IsNullOrEmpty(row.DescriptionKey) == false)
                 {
-                    GUILayout.Label(Texts.Get(row.DescriptionKey), s.SmallLabel);
+                    GUILayout.Space(s.Px(2f));
+                    GUILayout.Label(Texts.Get(row.DescriptionKey), s.SmallLabel, GUILayout.Width(textWidth));
                 }
 
                 GUILayout.EndVertical();
                 GUILayout.FlexibleSpace();
+                GUILayout.BeginVertical(GUILayout.Width(controlWidth));
+                GUILayout.FlexibleSpace();
+                GUILayout.BeginHorizontal();
+                GUILayout.FlexibleSpace();
                 DrawControl(row);
                 GUILayout.EndHorizontal();
+                GUILayout.FlexibleSpace();
+                GUILayout.EndVertical();
+                GUILayout.EndHorizontal();
             }
+        }
+
+        private void EnsureRowStyle(UiStyles s)
+        {
+            if (_rowSource == s.SettingRow)
+            {
+                return;
+            }
+
+            _rowSource = s.SettingRow;
+            _rowStyle = new GUIStyle(s.SettingRow)
+            {
+                padding = new RectOffset(s.PxInt(14f), s.PxInt(14f), s.PxInt(10f), s.PxInt(10f)),
+                margin = new RectOffset(0, 0, 0, s.PxInt(8f))
+            };
         }
 
         private void DrawControl(SettingsRow row)
