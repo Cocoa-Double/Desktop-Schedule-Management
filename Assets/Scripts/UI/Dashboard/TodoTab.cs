@@ -41,7 +41,13 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 입력 칸. 고치는 중이면 _editingId 가 0 이 아니다
         private string _text = string.Empty;
-        private string _due = string.Empty;
+        private DateTime? _dueDate;
+        private TimeSpan? _dueTime;
+        private readonly DatePickerPanel _duePicker = new DatePickerPanel();
+
+        //== 입력 칸처럼 보이는 기한 단추. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _dueButtonSource;
+        private GUIStyle _dueButton;
         private long _editingId;
         private string _errorKey;
         private bool _isFocusRequested;
@@ -126,8 +132,12 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.BeginHorizontal();
             GUI.SetNextControlName(InputControlName);
             _text = GUILayout.TextField(_text ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(30f)));
-            GUILayout.Label(Texts.Get("todo.field.due"), styles.SmallLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f)));
-            _due = GUILayout.TextField(_due ?? string.Empty, styles.TextField, GUILayout.Width(styles.Px(84f)), GUILayout.Height(styles.Px(30f)));
+            //== 기한: 눌러서 달력과 시각을 고른다
+            if (UiControls.LayoutButton(FormatDueButton(), DueButton(styles), GUILayout.Width(styles.Px(150f)), GUILayout.Height(styles.Px(30f))))
+            {
+                DateTime today = _clock.Now.Date;
+                _duePicker.Toggle(_dueDate ?? today, _dueTime, true, true);
+            }
 
             string addLabel = Texts.Get(_editingId != 0 ? "common.save" : "todo.add");
             if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
@@ -141,6 +151,29 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.EndHorizontal();
+
+            switch (_duePicker.Draw(styles, _clock.Now.Date))
+            {
+                case DatePickerPanel.Result.Picked:
+                {
+                    DateTime date = _duePicker.SelectedDate;
+                    TimeSpan? time = _duePicker.SelectedTime;
+                    _deferred.Add(() =>
+                    {
+                        _dueDate = date;
+                        _dueTime = time;
+                    });
+                    break;
+                }
+
+                case DatePickerPanel.Result.Cleared:
+                    _deferred.Add(() =>
+                    {
+                        _dueDate = null;
+                        _dueTime = null;
+                    });
+                    break;
+            }
 
             if (_errorKey != null)
             {
@@ -247,13 +280,38 @@ namespace DesktopSchedule.UI.Dashboard
                 return EscapeRich(text);
             }
 
-            string due = Texts.Format("todo.due", Texts.FormatDate(entry.Due.Value, "format.month_day"));
+            string due = Texts.Format("todo.due", FormatDue(entry.Due.Value, entry.DueTime));
             if (entry.IsOverdue(today))
             {
                 return EscapeRich(text) + "  <color=#E0607A>" + Texts.Get("todo.overdue") + " · " + due + "</color>";
             }
 
             return EscapeRich(text) + "  <color=#6F8FB0>" + due + "</color>";
+        }
+
+        private static string FormatDue(DateTime date, TimeSpan? time)
+        {
+            string text = Texts.FormatDate(date, "format.month_day");
+            return time.HasValue ? text + " " + date.Date.Add(time.Value).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) : text;
+        }
+
+        private string FormatDueButton()
+        {
+            string text = _dueDate.HasValue ? Texts.Get("todo.field.due") + " " + FormatDue(_dueDate.Value, _dueTime) : Texts.Get("todo.field.due_none");
+            return text + "  ▾";
+        }
+
+        private GUIStyle DueButton(UiStyles styles)
+        {
+            if (_dueButtonSource != styles.TextField)
+            {
+                _dueButtonSource = styles.TextField;
+                _dueButton = new GUIStyle(styles.TextField) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
+                _dueButton.hover = _dueButton.normal;
+                _dueButton.active = _dueButton.focused;
+            }
+
+            return _dueButton;
         }
 
         //== 사용자가 쓴 '<' 가 서식으로 읽히지 않게
@@ -299,18 +357,6 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            DateTime? due = null;
-            if (string.IsNullOrWhiteSpace(_due) == false)
-            {
-                if (DateTimeInput.TryParseDate(_due, _clock.Now, out DateTime parsed) == false)
-                {
-                    _errorKey = "todo.error.due";
-                    return;
-                }
-
-                due = parsed.Date;
-            }
-
             TodoEntry entry;
             if (_editingId == 0 || _repository.TryGet(_editingId, out TodoEntry stored) == false)
             {
@@ -322,7 +368,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             entry.Text = _text.Trim();
-            entry.Due = due;
+            entry.SetDue(_dueDate, _dueTime);
             if (_repository.Upsert(entry) <= 0)
             {
                 _errorKey = "todo.error.save";
@@ -348,7 +394,9 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _editingId = entry.Id;
             _text = entry.Text ?? string.Empty;
-            _due = entry.Due.HasValue ? DateTimeInput.FormatDate(entry.Due.Value) : string.Empty;
+            _dueDate = entry.Due;
+            _dueTime = entry.DueTime;
+            _duePicker.Close();
             _errorKey = null;
             _isFocusRequested = true;
         }
@@ -357,7 +405,9 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _editingId = 0;
             _text = string.Empty;
-            _due = string.Empty;
+            _dueDate = null;
+            _dueTime = null;
+            _duePicker.Close();
             _errorKey = null;
         }
 
