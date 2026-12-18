@@ -134,6 +134,11 @@ GameObject:
   - component: {fileID: 121847125}
   - component: {fileID: 121847124}
   - component: {fileID: 121847123}
+  - component: {fileID: 121847130}
+  - component: {fileID: 121847131}
+  - component: {fileID: 121847132}
+  - component: {fileID: 121847133}
+  - component: {fileID: 121847134}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -156,6 +161,7 @@ MonoBehaviour:
   _character: {fileID: 1886963844}
   _pointer: {fileID: 1886963846}
   _menuView: {fileID: 121847128}
+  _quickEntry: {fileID: 121847134}
   _dashboard: {fileID: 121847124}
   _focus: {fileID: 525448414}
   _app: {fileID: 525448413}
@@ -226,6 +232,80 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.ContextMenuView
   _fontSize: 14
+--- !u!114 &121847130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9f2d70c79aa46c68b6e3c03f8917aa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Bubble.SpeechBubbleView
+  _fontSize: 14
+--- !u!114 &121847131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0f27924cb07417f92f6681de3c7e391, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quick.QuickEntryView
+  _fontSize: 16
+--- !u!114 &121847132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519e6da6aaa2491b8583847c90a2e168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.ScreenPanelHitTester
+--- !u!114 &121847133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b8e02e7af3f44b1a5fa731d1f864415, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.BubblePresenter
+  _bubble: {fileID: 121847130}
+  _app: {fileID: 525448413}
+  _focus: {fileID: 525448414}
+  _dashboard: {fileID: 121847124}
+  _characterRenderer: {fileID: 1886963842}
+  _camera: {fileID: 0}
+  _isBriefOnStart: 1
+--- !u!114 &121847134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fce5afe1d924d85a8e00e2e7d8132b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.QuickEntryController
+  _view: {fileID: 121847131}
+  _app: {fileID: 525448413}
+  _bubbles: {fileID: 121847133}
+  _dashboard: {fileID: 121847124}
+  _isHotkeyEnabled: 1
 --- !u!4 &121847129
 Transform:
   m_ObjectHideFlags: 0
@@ -513,136 +593,6 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 619394800}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &945560427
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 945560431}
-  - component: {fileID: 945560430}
-  - component: {fileID: 945560429}
-  - component: {fileID: 945560428}
-  m_Layer: 0
-  m_Name: Character
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &945560428
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 945560427}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f8de59f5f52b4229b7d93fdb48ff9c64, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CocoaLib.Desktop::Cocoa.Lib.Desktop.DesktopDragHandle
-  _target: {fileID: 0}
-  _requireBoundsHit: 1
-  _dragThreshold: 4
---- !u!114 &945560429
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 945560427}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 85a35990fe074851931c55aded3d50dd, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CocoaLib::Cocoa.Lib.SpriteAnimation.SpriteSheetAnimator
-  _sheet: {fileID: 0}
-  _initialAnimation: 
-  _initialLoop: 1
-  _randomStartTime: 0
-  _timeScale: 1
-  _timeMode: 0
-  _trackRenderers: []
-  _trackOrderStep: 1
-  _syncTrackAppearance: 1
-  _cullWhenInvisible: 0
---- !u!212 &945560430
-SpriteRenderer:
-  serializedVersion: 2
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 945560427}
-  m_Enabled: 1
-  m_CastShadows: 0
-  m_ReceiveShadows: 0
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 0
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_ForceMeshLod: -1
-  m_MeshLodSelectionBias: 0
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 0
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
-  m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
-  m_AdaptiveModeThreshold: 0.5
-  m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
-  m_SpriteSortPoint: 0
---- !u!4 &945560431
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 945560427}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -952,7 +902,7 @@ MonoBehaviour:
   _idleRecheckInterval: 0.15
   _minEvaluateInterval: 0
   _overlayMinEvaluateInterval: 0.05
-  _overlayDragTarget: {fileID: 945560431}
+  _overlayDragTarget: {fileID: 1886963843}
   _contentBounds: {fileID: 0}
   _snapDistance: 10
   _showTrayIcon: 1
@@ -996,6 +946,5 @@ SceneRoots:
   - {fileID: 619394802}
   - {fileID: 1886963843}
   - {fileID: 1919623168}
-  - {fileID: 945560431}
   - {fileID: 525448415}
   - {fileID: 121847129}
