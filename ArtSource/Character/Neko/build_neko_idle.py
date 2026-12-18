@@ -4,8 +4,8 @@ PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리
 CocoaLib 타임라인에서 합성할 부품 시트를 애니메이션 묶음(RESOURCES)마다 Neko_<묶음>.png/json(Aseprite JSON Array)으로 만든다.
 Unity 의 Neko_parts.asset 이 Neko_idle.json 을 첫 원본, 나머지를 추가 원본으로 한 시트에 합친다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>] [--yawn <YawnStand GIF>] [--eye-rub <EyeRub GIF>] [--nod-off <NodOff GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>] [--yawn <YawnStand GIF>] [--eye-rub <EyeRub GIF>] [--nod-off <NodOff GIF>] [--hair-fix <HairFix GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif --hair-fix PixelLab/HairFix_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -44,6 +44,8 @@ Unity 의 Neko_parts.asset 이 Neko_idle.json 을 첫 원본, 나머지를 추�
   bubble_00~06     졸음 방울(170ms씩, 태그 bubble 반복). 입 앞에서 방울 두 개가 엇갈려 떠오르며 커지다 톡 터진다. alignSocket=eyes
   wake_bubble, wake_pop  머리가 툭 떨어질 때 부푸는 큰 방울, 깰 때 그 방울이 터진 자리. alignSocket=eyes
   shock            화들짝 깰 때 머리 앞쪽 위 움찔 선 세 개(남회색). alignSocket=eyes
+  hair_fix_body_00~39 딴짓 머리 넘기기(원본 2~41번째 프레임, 200ms, 합계 8000ms): 오른손을 볼로 올려 얼굴 옆 머리를 귀 뒤로 넘기고 내린 뒤 은근히 만족한 표정.
+                   머리카락 자글거림만 고정(stabilize_hair), 박자·몸·꼬리는 원본 그대로
   tick_a, tick_b   종이를 내밀 때 종이 왼쪽에 뜨는 짧은 선 세 줄(재촉 표시). 번갈아 쓴다
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
@@ -196,6 +198,10 @@ NOD_OFF_MOUTH = {6: [(35, 42, "af4562")], 22: [(34, 46, "af4562"), (35, 46, "af4
 #== 연출 구간(ms, 타임라인 nod_off 와 같게): 졸음 방울(bubble 반복), 큰 방울, 팡 터짐, 움찔 선
 NOD_OFF_BUBBLE_MS = (910, 2710)
 NOD_OFF_FX = [(2710, 2860, "wake_bubble"), (2860, 3010, "wake_pop"), (2860, 3190, "shock")]
+HAIR_FIX_SRC = pop_option("--hair-fix")
+#== 머리 넘기기(딴짓): 원본 1~40, 200ms. 합계 8000ms. 0 은 기본 자세라 뺀다. 머리카락 자글거림만 고치고 박자는 원본 그대로
+HAIR_FIX = range(1, 41)
+HAIR_FIX_MS = 200
 #== 매달림 원본에서 쓸 프레임(0 부터). 0~2 는 서 있는 그림이라 뺀다
 HANG_LIFT = range(2, 7)
 HANG_SWING = range(7, 16)
@@ -671,6 +677,7 @@ RESOURCES = [
     ("yawn_small", ["yawn_small_body_", "tear"]),
     ("eye_rub", ["eye_rub_body_"]),
     ("nod_off", ["nod_off_body_", "bubble_", "wake_bubble", "wake_pop", "shock"]),
+    ("hair_fix", ["hair_fix_body_"]),
 ]
 #== 리소스 한 장의 한 줄 칸 수
 RESOURCE_COLS = 8
@@ -678,7 +685,7 @@ RESOURCE_COLS = 8
 ANIM_TAGS = [("idle_breath", True), ("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False),
              ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False),
              ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False), ("ear_flick_body", False), ("yawn_small_body", False),
-             ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True)]
+             ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True), ("hair_fix_body", False)]
 REVERSE_TAGS = {"hang_lift": "hang_drop", "doze_start_body": "doze_rise"}
 
 
@@ -735,7 +742,7 @@ def write_resource(group, items, feet_cx):
                                           "layers": [], "slices": slices}}, fp, ensure_ascii=False, indent=1)
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None, yawn=None, eye_rub=None, nod_off=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None, yawn=None, eye_rub=None, nod_off=None, hair_fix=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     base = to128(fixed[1])
@@ -828,6 +835,8 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("wake_bubble", fx_draw([BUBBLE_BIG]), 100, 0, 0))
         parts.append(("wake_pop", fx_draw([BUBBLE_POP]), 100, 0, 0))
         parts.append(("shock", fx_draw(SHOCK), 100, 0, 0))
+    if hair_fix:
+        add("hair_fix_body", [hair_fix[i] for i in HAIR_FIX], mouth=False, durations=[HAIR_FIX_MS] * len(HAIR_FIX))
     for group, prefixes in RESOURCES:
         items = [part for part in parts if resource_of(part[0]) == group]
         if items:
@@ -905,7 +914,11 @@ if __name__ == "__main__":
         #== 머리카락 자글거림 고정 → 입 보강 → 프레임 고르기·길이 줄이기. 몸·꼬리는 원본 그대로(꼬리가 처졌다 부푸는 것도 원본 그림)
         src = patch_pixels(stabilize_hair(nod_off), NOD_OFF_MOUTH)
         nod_off = [fixed[0] if i is None else src[i] for i, ms in NOD_OFF]
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw, ear_flick, yawn, eye_rub, nod_off)
+    hair_fix = load(HAIR_FIX_SRC)
+    if hair_fix:
+        #== 머리카락 자글거림만 고정. 손이 머리를 넘기는 곳 주변은 HAIR_GUARD 로 원본 그대로 남는다
+        hair_fix = stabilize_hair(hair_fix)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw, ear_flick, yawn, eye_rub, nod_off, hair_fix)
     if PREVIEW_DIR:
         overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_") or n.startswith("bubble_") or n in ("tear", "shock", "wake_bubble", "wake_pop")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
@@ -972,5 +985,8 @@ if __name__ == "__main__":
             fx += [(1600 + a, 1600 + b, n) for a, b, n in NOD_OFF_FX]
             write_preview(idle + pick("nod_off_body_") + idle, overlays, [], 1600 + sum(ms for i, ms in NOD_OFF) + 1600,
                           os.path.join(PREVIEW_DIR, "Neko_nod_off_preview.gif"), fx)
+        if hair_fix:
+            write_preview(pick("hair_fix_body_") + pick("idle_breath_")[:5], overlays, [], HAIR_FIX_MS * len(HAIR_FIX) + 1000,
+                          os.path.join(PREVIEW_DIR, "Neko_hair_fix_preview.gif"))
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", PARTS_OUT, ", ".join("Neko_%s" % g for g, p in RESOURCES), "pivot:", feet_cx, PIVOT_Y)
