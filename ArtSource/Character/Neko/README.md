@@ -10,6 +10,7 @@
   - `hang_start`: 들려 올라가기 1000ms, 한 번 (마지막 프레임 유지)
   - `hang`: 대롱대롱 2바퀴 3600ms 반복, 2500ms 에 눈 깜빡임
   - `hang_end`: 내려놓기 1000ms, 한 번 (`hang_start` 역재생, 서 있는 자세로 끝남)
+  - `hang_end_left`: 왼쪽으로 흔들린 채 내려놓기 950ms, 한 번. 흔들림 `hang_swing_04 → 06 → 07`(가운데로 돌아옴) → 들림 `hang_lift_02 → 01 → 00`(서 있는 자세). 새 그림 없이 기존 프레임을 이어 붙였고, 흔들림 칸 3장·들림 칸 2장은 150ms, 마지막은 200ms. `swing_05` 는 몸이 가장 왼쪽이라 넣으면 한 번 더 왼쪽으로 갔다 와서 뺐다. 흔들림 칸 3~5 에서 놓으면 코드(`HangDropPlanner`)가 이 클립을 쓴다
   - `alarm`: 알림 반응 3270ms, 한 번. 깜짝 놀라 꼬리털이 부풂 → 좌우로 둘러봄 → 안심하고 몸을 정돈. 100~900ms 에 느낌표가 톡 튀어나왔다 사라짐
   - `touch_head`: 머리 쓰다듬기 반응 3200ms, 한 번. 수줍지만 티 안 내는 표정, 600~2800ms 에 볼 터치 (연함 → 조금 진함 → 연함)
   - `touch_body`: 가슴(몸 앞) 클릭 반응 3200ms, 한 번. 움찔하며 0~800ms 에 느낌표 → 팔로 가리고 경계하며 600~2400ms 에 볼 터치 → 눈 감고 한숨 → 원래대로
@@ -103,6 +104,7 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `hang_start` | `Neko_timeline` 굽기 | X | 드래그 시작 때 한 번 |
 | `hang` | `Neko_timeline` 굽기 | O | 드래그 중 반복. CharacterAnimator 의 Hang 에 연결 |
 | `hang_end` | `Neko_timeline` 굽기 | X | 내려놓을 때 한 번 |
+| `hang_end_left` | `Neko_timeline` 굽기 | X | 왼쪽으로 흔들린 채 놓았을 때 한 번 (기존 hang 프레임을 이어 붙임) |
 | `alarm_body` | JSON 태그 | X | 알림 반응 몸 동작 (재료) |
 | `mark_in`, `mark_up`, `mark` | JSON 태그 | X | 느낌표 오버레이 (재료) |
 | `alarm` | `Neko_timeline` 굽기 | X | 알림이 오면 한 번. CharacterAnimator 의 Alarm 에 연결, 끝나면 Idle |
@@ -151,7 +153,7 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 |---|---|---|
 | `Neko_idle` | `idle_breath_00~07`, `eye_half`, `eye_closed` | `idle` (눈 오버레이는 모든 타임라인) |
 | `Neko_walk` | `walk_base_00~07` | `walk` |
-| `Neko_hang` | `hang_lift_00~04`, `hang_swing_00~08` (태그 `hang_lift`, `hang_drop`, `hang_swing`) | `hang_start`, `hang`, `hang_end` |
+| `Neko_hang` | `hang_lift_00~04`, `hang_swing_00~08` (태그 `hang_lift`, `hang_drop`, `hang_swing`) | `hang_start`, `hang`, `hang_end`, `hang_end_left` |
 | `Neko_alarm` | `alarm_body_00~23`, `mark_in`, `mark_up`, `mark` | `alarm` |
 | `Neko_touch_head` | `touch_head_body_00~15`, `blush_1`, `blush_2` | `touch_head` |
 | `Neko_touch_body` | `touch_body_body_00~15` | `touch_body` |
@@ -238,7 +240,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 21. 타임라인 `eye_rub`: 반복 끔, 2460ms, 레이어 body 에 `eye_rub_body` (마지막 프레임 유지)
 22. 타임라인 `nod_off`: 반복 끔, 4600ms. 레이어 body 에 `nod_off_body` (마지막 프레임 유지), 레이어 bubble 에 애니메이션 `bubble` 910~2710ms (반복, alignSocket `eyes`), 레이어 wake 에 프레임 `wake_bubble` 2710~2860ms·`wake_pop` 2860~3010ms, 레이어 shock 에 프레임 `shock` 2860~3190ms (모두 alignSocket `eyes`)
 23. 타임라인 `hair_fix`: 반복 끔, 8000ms, 레이어 body 에 `hair_fix_body` (마지막 프레임 유지)
-24. 굽기
+24. 타임라인 `hang_end_left`: 반복 끔, 950ms, 레이어 body 에 프레임 `hang_swing_04` 0~150ms, `hang_swing_06` 150~300ms, `hang_swing_07` 300~450ms, `hang_lift_02` 450~600ms, `hang_lift_01` 600~750ms, `hang_lift_00` 750~950ms (마지막 칸 유지)
+25. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 
