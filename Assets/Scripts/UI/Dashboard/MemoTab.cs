@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 메모 탭. 검색, 태그로 거르기, 메모 쓰기·고치기·지우기를 합니다.
+    /// 메모 탭. 검색, 태그로 거르기, 메모 쓰기·고치기·지우기, 지금 목록 내보내기(MD·TXT)를 합니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -48,6 +48,13 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isEdited;
         private bool _isConfirmingDelete;
         private string _errorKey;
+
+        #endregion
+
+        #region Events
+
+        /// <summary>지금 목록을 내보내 달라(MD·TXT 단추). 파일 쓰기는 앱이 합니다.</summary>
+        public event Action<IReadOnlyList<MemoEntry>, MemoExportFormat> ExportRequested;
 
         #endregion
 
@@ -101,6 +108,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             DrawSearch(styles);
             DrawTagButtons(styles, contentWidth);
+            DrawExport(styles);
             GUILayout.Space(styles.Px(4f));
             DrawList(styles);
             GUILayout.Space(styles.Px(6f));
@@ -120,6 +128,32 @@ namespace DesktopSchedule.UI.Dashboard
             if (string.IsNullOrEmpty(_appliedQuery) == false && UiControls.LayoutButton(Texts.Get("memo.clear"), styles.SmallButton, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(() => _query = string.Empty);
+            }
+
+            GUILayout.EndHorizontal();
+        }
+
+        //== 지금 목록(검색·태그로 거른 것)을 파일로. 목록이 비면 숨긴다
+        private void DrawExport(UiStyles styles)
+        {
+            if (_results.Count == 0)
+            {
+                return;
+            }
+
+            GUILayout.BeginHorizontal();
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(Texts.Format("memo.export", _results.Count), styles.SmallLabel, GUILayout.ExpandWidth(false));
+            if (UiControls.LayoutButton("MD", styles.SmallButton, GUILayout.ExpandWidth(false)))
+            {
+                IReadOnlyList<MemoEntry> memos = _results;
+                _deferred.Add(() => ExportRequested?.Invoke(memos, MemoExportFormat.Markdown));
+            }
+
+            if (UiControls.LayoutButton("TXT", styles.SmallButton, GUILayout.ExpandWidth(false)))
+            {
+                IReadOnlyList<MemoEntry> memos = _results;
+                _deferred.Add(() => ExportRequested?.Invoke(memos, MemoExportFormat.PlainText));
             }
 
             GUILayout.EndHorizontal();

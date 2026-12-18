@@ -186,6 +186,7 @@ MonoBehaviour:
   _view: {fileID: 121847126}
   _notifications: {fileID: 525448419}
   _audio: {fileID: 525448418}
+  _bubbles: {fileID: 121847133}
 --- !u!114 &121847125
 MonoBehaviour:
   m_ObjectHideFlags: 0

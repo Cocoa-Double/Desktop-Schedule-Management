@@ -1,7 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
+using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Data;
 using DesktopSchedule.UI.Dashboard;
 using UnityEngine;
 
@@ -13,6 +18,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// UI 는 App 을 모르므로 여기서 이어 줍니다. 메뉴는 이 컴포넌트의 Open 함수들을 부릅니다.
     /// 창을 열 때 바탕화면 창에 포커스를 가져와 바로 글을 칠 수 있게 합니다.
+    /// 메모 내보내기 요청은 MemoExportService 로 파일을 쓰고 결과를 말풍선으로 알립니다(누르면 폴더 열기).
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class DashboardBinder : MonoBehaviour
@@ -35,6 +41,10 @@ namespace DesktopSchedule.App
         [Tooltip("일정 편집의 알람 소리 고르기·미리 듣기. 비우면 소리 줄을 숨깁니다.")]
         [SerializeField]
         private AppAudio _audio;
+
+        [Tooltip("메모 내보내기 결과를 알릴 말풍선. 비우면 로그로만 남습니다.")]
+        [SerializeField]
+        private BubblePresenter _bubbles;
 
         #endregion
 
@@ -78,6 +88,15 @@ namespace DesktopSchedule.App
                 _notifications != null ? new Func<bool>(() => _notifications.IsAvailable) : null,
                 _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null,
                 _audio);
+            _view.MemoExportRequested += ExportMemos;
+        }
+
+        private void OnDestroy()
+        {
+            if (_view != null)
+            {
+                _view.MemoExportRequested -= ExportMemos;
+            }
         }
 
         #endregion
@@ -180,6 +199,38 @@ namespace DesktopSchedule.App
 
             _view.Open(tab);
             FocusDesktopWindow();
+        }
+
+        private void ExportMemos(IReadOnlyList<MemoEntry> memos, MemoExportFormat format)
+        {
+            bool isExported = MemoExportService.TryExport(memos, format, Texts.Get("memo.export.title"), Texts.Get("memo.untitled"), out string path);
+            if (_bubbles == null)
+            {
+                return;
+            }
+
+            if (isExported)
+            {
+                _bubbles.Say(Texts.Get("bubble.memo_export.title"), Texts.Format("bubble.memo_export.done", memos.Count, Path.GetFileName(path)), OpenExportFolder, Texts.Get("bubble.hint.folder"));
+            }
+            else
+            {
+                _bubbles.Say(Texts.Get("bubble.memo_export.title"), Texts.Get("bubble.memo_export.failed"));
+            }
+        }
+
+        private static void OpenExportFolder()
+        {
+            try
+            {
+                string folder = MemoExportService.GetFolder();
+                Directory.CreateDirectory(folder);
+                Application.OpenURL(new Uri(folder).AbsoluteUri);
+            }
+            catch (Exception exception)
+            {
+                Log.Warning($"[Memo] 내보내기 폴더를 열지 못했다: {exception.Message}");
+            }
         }
 
         private static void FocusDesktopWindow()

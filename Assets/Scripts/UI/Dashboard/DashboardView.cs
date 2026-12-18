@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
@@ -90,6 +91,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Events
 
+        /// <summary>메모 탭에서 내보내기를 눌렀습니다. 파일 쓰기는 앱(DashboardBinder)이 합니다.</summary>
+        public event Action<IReadOnlyList<MemoEntry>, MemoExportFormat> MemoExportRequested;
+
         /// <summary>창이 열리거나 닫혔습니다.</summary>
         public event Action<bool> OpenChanged;
 
@@ -174,6 +178,11 @@ namespace DesktopSchedule.UI.Dashboard
             _todoTab = todos != null ? new TodoTab(todos, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
             _searchTab = new SearchTab(schedules, todos, memos, SystemClock.Default);
+            if (_memoTab != null)
+            {
+                _memoTab.ExportRequested += (list, format) => MemoExportRequested?.Invoke(list, format);
+            }
+
 
             //== 할 일 ↔ 일정: 하루 목록의 할 일을 누르면 할 일 탭에서, 할 일의 '일정으로' 는 새 일정 입력으로
             if (_scheduleTab != null && _todoTab != null)
