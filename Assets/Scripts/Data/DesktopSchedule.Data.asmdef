@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.Data",
     "rootNamespace": "DesktopSchedule.Data",
-    "references": ["DesktopSchedule.Core", "CocoaLib"],
+    "references": ["DesktopSchedule.Core", "CocoaLib", "CocoaLib.Network", "UniTask"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
