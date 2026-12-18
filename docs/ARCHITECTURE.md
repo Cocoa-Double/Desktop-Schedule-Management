@@ -69,7 +69,8 @@ Tests.EditMode ──► Core
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄), `SyncRead`(플랫폼에서 사라진 알림 = 읽음) |
 | Notification | `ToastPayload` | 토스트 XML 에서 제목(첫 text)·본문(나머지 text, attribution·actions 제외), FILETIME → 이 PC 시각 |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
-| Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본) |
+| Schedule | `CalendarGrid` | 월간 달력 6주(42칸) 시작일(주 시작 요일 기준), 칸마다 걸친 일정 수(여러 날 일정은 걸친 날마다, 0시 정각 끝은 그날 제외) |
+| Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본). `Snooze` 로 N분 뒤 한 번 더(메모리에만, 일정이 지워지거나 알람이 꺼지면 버림, 일정당 하나) |
 
 ### Data
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
@@ -131,14 +132,14 @@ Tests.EditMode ──► Core
 - 조합 입력(한글·일본어·중국어): IMGUI 입력 칸은 조합 중인 글자를 기존 입력 관리자에서 받으므로 Active Input Handling 을 **Both** 로 둔다(Input System 만이면 조합이 안 됨). `UiIme.Sync` 가 입력 칸에 커서가 있는 동안만 IME 를 켠다(`Input.imeCompositionMode`, `Keyboard.SetIMEEnabled`). IME 없이 치는 언어(영어·유럽어·러시아어·태국어 등)는 설정과 관계없이 입력된다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
 - `DashboardView`(+ `DashboardHitTester`): 일정·할 일·메모·집중·알림 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
-  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다.
+  - `ScheduleTab`: '하루/달력' 전환. 달력(`ScheduleMonthView`)은 6주 칸에 날짜·일정 수, 주 시작 요일·요일 이름은 현재 언어 문화권, ◀ ▶ 는 한 달씩, 칸을 누르면 그날 목록으로. 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다.
   - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 칸(선택), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
-- `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. GUILayout 없이 직접 계산해 그린다.
+- `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. `BubbleMessage.WithAction` 으로 아래 줄에 작은 버튼(예: "5분 뒤")을 둘 수 있다. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
 - `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
@@ -156,7 +157,7 @@ Tests.EditMode ──► Core
 - `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
-- `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약(반복 일정 포함, 남은 할 일 수)을 짧은 반말로 띄운다.
+- `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·실제 남은 시간 또는 시작했음, 30초, 누르면 일정 창, "5분 뒤"·"10분 뒤" 다시 알림 → `AppBootstrap.Snooze`), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약(반복 일정 포함, 남은 할 일 수)을 짧은 반말로 띄운다.
 - `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에, 반복 낱말은 반복 규칙으로)·할 일·메모로 저장하고 말풍선으로 알린다.
 - `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
 - `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
