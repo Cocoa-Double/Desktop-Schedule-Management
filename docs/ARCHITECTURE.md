@@ -58,6 +58,7 @@ Tests.EditMode ──► Core
 | Memo | `MemoEntry`, `MemoTags`, `MemoQuery` | 메모 모델(직접 단 태그 + 본문 #해시태그 = `AllTags`), 태그 정리·입력 해석·추출, 검색어 해석("회의 #업무" = 낱말과 태그 모두 만족) |
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
 | Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일. 반복 낱말(매일·평일·매주·매월/매달·매년/해마다, "매월 25일")이 있으면 반복 일정(날짜가 없으면 오늘부터 종일). "할일"·"할 일"·"todo" 로 시작하면 할 일 |
+| Memo | `MemoExporter` | 메모 목록을 마크다운(## 제목, 시각·태그·고정 한 줄, 본문, 구분선) 또는 텍스트로 한 파일 내용으로 만들기 |
 | Todo | `TodoCalendar` | 기한 있는 안 끝낸 할 일을 달력 칸마다 세기·그날 목록 모으기 |
 | Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
 | Common | `HotkeyBinding` | 전역 단축키 조합(Ctrl·Alt·Shift·Win + 가상 키). "Ctrl+Alt+Space" 글로 저장·읽기, F 키가 아니면 Ctrl·Alt·Win 중 하나 필요(IsUsable) |
@@ -81,6 +82,7 @@ Tests.EditMode ──► Core
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - `JsonTodoRepository : ITodoRepository` — `TodoBook` 을 감싸 키 `todos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - 세 저장소 모두 `Export()`(깊은 복사)와 `Replace(data)`(통째로 바꾸고 바로 기록, 읽기 전용 해제)를 둔다. 일정 `Replace` 는 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정을 `PendingGoogleDeleteIds` 에 넣어, 다음 연동 때 구글에서도 지운다.
+- `MemoExportService` — 메모를 문서\Desktop Schedule\Exports 에 `memos_yyyyMMdd_HHmmss.md/.txt` 로 쓴다(UTF-8 BOM, Windows 줄바꿈).
 - `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남긴다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
@@ -142,7 +144,7 @@ Tests.EditMode ──► Core
   - `SearchTab`: 검색 칸 하나, 결과를 종류별(일정·할 일·메모) 머리글과 함께. 누르면 `DashboardView` 가 그 탭으로 옮겨 연다(일정은 그 날 목록 + 고치기, 할 일은 위 칸으로 가져와 고치기, 메모는 골라 열기). 우클릭 메뉴 '찾기'.
   - 할 일 ↔ 일정: 하루 목록 아래 '이날까지 할 일' 에서 ☐ 로 끝내거나 글을 눌러 할 일 탭에서 연다. 할 일 줄의 '일정으로' 는 그 글·기한(없으면 오늘)으로 종일 새 일정 입력을 연다(저장 전까지 만들지 않고 할 일은 그대로). 연결은 `DashboardView` 가 두 탭의 이벤트로 잇는다.
   - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 칸(선택), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
-  - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
+  - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인. 지금 목록(검색·태그로 거른 것)을 MD·TXT 로 내보내기 — `DashboardBinder` 가 `MemoExportService` 로 쓰고 말풍선으로 알림(누르면 폴더 열기).
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
