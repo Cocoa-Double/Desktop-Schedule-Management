@@ -686,6 +686,152 @@ MonoBehaviour:
     m_Localized: "Lancer au d\xE9marrage de Windows"
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Tout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Autres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Tout marquer lu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: Aucune notification.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: "Impossible de lire les notifications sur ce PC. Seules les applis
+      utilisant le centre de notifications Windows sont collect\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: "La collecte des notifications est d\xE9sactiv\xE9e. Activez-la
+      dans les r\xE9glages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: L'effacer du centre de notifications le marque comme lu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Nouveau message.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: '{0} nouveaux messages.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: "{0} sont arriv\xE9s pendant ton absence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: Toujours pas lu ? {0} non lus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: "{0} sont arriv\xE9s pendant ta concentration."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: Clique pour voir les notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Notifications ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: Tout marquer comme lu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Collecte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Alertes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Collecter les notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: Rassemble ce qui arrive dans le centre de notifications Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: Slack doit passer par le centre de notifications Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: Seulement si KakaoTalk PC utilise les notifications Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Autres applis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Afficher le contenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: "Affiche l'exp\xE9diteur et le message dans la bulle."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: Silence pendant la concentration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: "Les garde pendant la concentration et pr\xE9vient \xE0 la fin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Rappeler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: "Relance \xE0 cet intervalle tant qu'il reste des non-lus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: Jamais
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

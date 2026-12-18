@@ -681,6 +681,151 @@ MonoBehaviour:
     m_Localized: Executar ao iniciar o Windows
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: "Notifica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Todas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Outros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Marcar tudo como lido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: "Nenhuma notifica\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: "N\xE3o \xE9 poss\xEDvel ler notifica\xE7\xF5es neste PC. S\xF3
+      apps que usam a central de notifica\xE7\xF5es do Windows s\xE3o coletados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: "A coleta de notifica\xE7\xF5es est\xE1 desligada. Ative nas configura\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: "Limpar da central de notifica\xE7\xF5es marca como lida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Mensagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Mensagem nova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: '{0} mensagens novas.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: "Chegaram {0} enquanto voc\xEA estava fora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: "Ainda n\xE3o viu? {0} n\xE3o lidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: "Chegaram {0} enquanto voc\xEA focava."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: "Clique para ver notifica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: "Notifica\xE7\xF5es ({0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: "Marcar notifica\xE7\xF5es como lidas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: "Notifica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Coleta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Alertas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: "Coletar notifica\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: "Re\xFAne o que chega \xE0 central de notifica\xE7\xF5es do Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: "O Slack precisa usar a central de notifica\xE7\xF5es do Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: "S\xF3 quando o KakaoTalk para PC usa notifica\xE7\xF5es do Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Outros apps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: "Mostrar conte\xFAdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: "Mostra remetente e mensagem no bal\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: "Sil\xEAncio durante o foco"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: Guarda durante o foco e avisa quando terminar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Lembrar de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: "Insiste nesse intervalo enquanto houver n\xE3o lidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: "N\xE3o"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

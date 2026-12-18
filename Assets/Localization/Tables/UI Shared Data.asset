@@ -675,6 +675,150 @@ MonoBehaviour:
     m_Key: tray.launch_on_startup
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Key: dashboard.tab.notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Key: notification.filter.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Key: notification.app.slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Key: notification.app.kakaotalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Key: notification.app.etc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Key: notification.mark_all_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Key: notification.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Key: notification.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Key: notification.disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Key: notification.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Key: bubble.notify.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Key: bubble.notify.hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Key: bubble.notify.many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Key: bubble.notify.away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Key: bubble.notify.poke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Key: bubble.notify.focus_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Key: bubble.hint.notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Key: menu.notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Key: menu.notifications_read_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Key: settings.tab.notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Key: settings.section.collect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Key: settings.section.reaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Key: settings.notify_enabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Key: settings.notify_enabled.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Key: settings.notify_slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Key: settings.notify_slack.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Key: settings.notify_kakaotalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Key: settings.notify_kakaotalk.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Key: settings.notify_etc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Key: settings.notify_show_content
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Key: settings.notify_show_content.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Key: settings.notify_quiet_focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Key: settings.notify_quiet_focus.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Key: settings.notify_poke
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Key: settings.notify_poke.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Key: settings.poke.off
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

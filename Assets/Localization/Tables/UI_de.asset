@@ -681,6 +681,152 @@ MonoBehaviour:
     m_Localized: Mit Windows starten
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Mitteilungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Alle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Andere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Alle gelesen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: Keine Mitteilungen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: "Mitteilungen k\xF6nnen auf diesem PC nicht gelesen werden. Nur
+      Apps, die das Windows-Infocenter nutzen, werden gesammelt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: Das Sammeln von Mitteilungen ist aus. Du kannst es in den Einstellungen
+      einschalten.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: "Im Infocenter l\xF6schen markiert es als gelesen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Nachricht
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Neue Nachricht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: '{0} neue Nachrichten.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: "W\xE4hrend du weg warst, kamen {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: Noch nicht angeschaut? {0} ungelesen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: "W\xE4hrend du fokussiert warst, kamen {0}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: "Klicken f\xFCr Mitteilungen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Mitteilungen ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: Alle Mitteilungen gelesen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Mitteilungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Sammeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Hinweise
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Mitteilungen sammeln
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: Sammelt, was im Windows-Infocenter ankommt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: "Slack muss \xFCber das Windows-Infocenter benachrichtigen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: "Nur wenn KakaoTalk f\xFCr PC Windows-Mitteilungen nutzt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Andere Apps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Inhalt anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: Zeigt Absender und Text in der Sprechblase.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: "Ruhig w\xE4hrend Fokus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: "Sammelt sie w\xE4hrend des Fokus und meldet sie danach."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Erneut erinnern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: Erinnert in diesem Abstand, solange Ungelesenes da ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

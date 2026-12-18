@@ -696,6 +696,158 @@ MonoBehaviour:
     m_Localized: "Ch\u1EA1y khi Windows kh\u1EDFi \u0111\u1ED9ng"
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: "Th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: "T\u1EA5t c\u1EA3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: "Kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: "\u0110\xE1nh d\u1EA5u \u0111\xE3 \u0111\u1ECDc h\u1EBFt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: "Kh\xF4ng c\xF3 th\xF4ng b\xE1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c th\xF4ng b\xE1o tr\xEAn
+      PC n\xE0y. Ch\u1EC9 thu th\u1EADp \u0111\u01B0\u1EE3c \u1EE9ng d\u1EE5ng d\xF9ng
+      trung t\xE2m th\xF4ng b\xE1o Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: "\u0110ang t\u1EAFt thu th\u1EADp th\xF4ng b\xE1o. C\xF3 th\u1EC3
+      b\u1EADt trong C\xE0i \u0111\u1EB7t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: "X\xF3a kh\u1ECFi trung t\xE2m th\xF4ng b\xE1o s\u1EBD \u0111\u01B0\u1EE3c
+      \u0111\xE1nh d\u1EA5u \u0111\xE3 \u0111\u1ECDc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: "Tin nh\u1EAFn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: "C\xF3 tin nh\u1EAFn m\u1EDBi \u0111\xF3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: "C\xF3 {0} tin nh\u1EAFn m\u1EDBi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: "L\xFAc b\u1EA1n v\u1EAFng c\xF3 {0} tin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: "V\u1EABn ch\u01B0a xem \xE0? {0} ch\u01B0a \u0111\u1ECDc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: "L\xFAc b\u1EA1n t\u1EADp trung c\xF3 {0} tin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: "Nh\u1EA5n \u0111\u1EC3 xem th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: "Xem th\xF4ng b\xE1o ({0})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: "\u0110\xE1nh d\u1EA5u \u0111\xE3 \u0111\u1ECDc t\u1EA5t c\u1EA3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: "Th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: "Thu th\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: "C\xE1ch b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: "Thu th\u1EADp th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: "Gom th\xF4ng b\xE1o trong trung t\xE2m th\xF4ng b\xE1o Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: "Slack ph\u1EA3i g\u1EEDi th\xF4ng b\xE1o qua trung t\xE2m th\xF4ng
+      b\xE1o Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: "Ch\u1EC9 khi KakaoTalk PC d\xF9ng th\xF4ng b\xE1o Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: "\u1EE8ng d\u1EE5ng kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: "Hi\u1EC7n n\u1ED9i dung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: "Hi\u1EC7n ng\u01B0\u1EDDi g\u1EEDi v\xE0 n\u1ED9i dung trong bong
+      b\xF3ng."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: "Im l\u1EB7ng khi t\u1EADp trung"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: "Gom l\u1EA1i khi t\u1EADp trung v\xE0 b\xE1o m\u1ED9t l\u1EA7n
+      khi xong."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: "Nh\u1EAFc l\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: "Nh\u1EAFc theo kho\u1EA3ng n\xE0y khi c\xF2n th\xF4ng b\xE1o ch\u01B0a
+      \u0111\u1ECDc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: "T\u1EAFt"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

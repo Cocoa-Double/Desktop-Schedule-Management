@@ -680,6 +680,152 @@ MonoBehaviour:
     m_Localized: Ejecutar al iniciar Windows
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Otros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: "Marcar todo le\xEDdo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: No hay avisos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: No se pueden leer avisos en este PC. Solo se recogen apps que usan
+      el centro de notificaciones de Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: "La recopilaci\xF3n de avisos est\xE1 desactivada. Act\xEDvala en
+      Ajustes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: "Al borrarlo del centro de notificaciones queda como le\xEDdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Mensaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Tienes un mensaje nuevo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: Tienes {0} mensajes nuevos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: Llegaron {0} mientras no estabas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: "\xBFA\xFAn no lo viste? {0} sin leer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: Llegaron {0} mientras te concentrabas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: Haz clic para ver avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Ver avisos ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: "Marcar avisos como le\xEDdos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: "Recopilaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Recopilar avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: "Re\xFAne lo que llega al centro de notificaciones de Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: Slack debe enviar avisos por el centro de notificaciones de Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: Solo si KakaoTalk para PC usa avisos de Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Otras apps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Mostrar contenido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: Muestra remitente y mensaje en el globo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: Silencio al concentrarse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: Los guarda durante el enfoque y avisa al terminar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Volver a avisar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: Insiste cada este tiempo si quedan sin leer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

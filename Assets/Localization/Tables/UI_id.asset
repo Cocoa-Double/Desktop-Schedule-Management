@@ -680,6 +680,151 @@ MonoBehaviour:
     m_Localized: Jalankan saat Windows mulai
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Semua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Lainnya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Tandai semua dibaca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: Tidak ada notifikasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: Tidak bisa membaca notifikasi di PC ini. Hanya aplikasi yang memakai
+      pusat notifikasi Windows yang bisa dikumpulkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: Pengumpulan notifikasi mati. Bisa dinyalakan di Pengaturan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: Menghapusnya dari pusat notifikasi akan menandainya dibaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Pesan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Ada pesan baru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: Ada {0} pesan baru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: Selama kamu pergi ada {0} pesan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: Belum dilihat, kan? {0} belum dibaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: Selama fokus ada {0} pesan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: Klik untuk melihat notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Lihat notifikasi ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: Tandai semua notifikasi dibaca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Pengumpulan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Pemberitahuan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Kumpulkan notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: Mengumpulkan yang masuk ke pusat notifikasi Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: Slack harus mengirim notifikasi lewat pusat notifikasi Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: Hanya bila KakaoTalk PC memakai notifikasi Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Aplikasi lain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Tampilkan isi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: Menampilkan pengirim dan isi di balon.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: Diam saat fokus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: Disimpan saat fokus dan diberitahukan setelah selesai.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Ingatkan lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: Mengingatkan tiap selang ini selama ada yang belum dibaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: Mati
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

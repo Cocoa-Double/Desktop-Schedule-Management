@@ -682,6 +682,152 @@ MonoBehaviour:
     m_Localized: Avvia con Windows
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: Tutte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Altro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Segna tutto letto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: Nessuna notifica.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: Impossibile leggere le notifiche su questo PC. Si raccolgono solo
+      le app che usano il centro notifiche di Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: "La raccolta delle notifiche \xE8 disattivata. Puoi attivarla nelle
+      impostazioni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: Cancellarla dal centro notifiche la segna come letta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Messaggio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: Nuovo messaggio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: '{0} nuovi messaggi.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: Ne sono arrivati {0} mentre eri via.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: Non l'hai ancora visto? {0} non letti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: Ne sono arrivati {0} mentre eri concentrato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: Clicca per vedere le notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Notifiche ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: Segna notifiche come lette
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Raccolta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Avvisi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Raccogli notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: "Raccoglie ci\xF2 che arriva nel centro notifiche di Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: Slack deve usare il centro notifiche di Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: Solo se KakaoTalk per PC usa le notifiche di Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Altre app
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Mostra contenuto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: Mostra mittente e messaggio nel fumetto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: Silenzio durante la concentrazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: Li tiene da parte durante la concentrazione e avvisa alla fine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Ricorda di nuovo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: "Insiste a questo intervallo finch\xE9 restano non letti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

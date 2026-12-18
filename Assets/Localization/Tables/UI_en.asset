@@ -680,6 +680,151 @@ MonoBehaviour:
     m_Localized: Run when Windows starts
     m_Metadata:
       m_Items: []
+  - m_Id: 9691755655168
+    m_Localized: Notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403904
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403905
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403906
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403907
+    m_Localized: Other
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403908
+    m_Localized: Mark all read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403909
+    m_Localized: No notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403910
+    m_Localized: Can't read notifications on this PC. Only apps that use the Windows
+      notification center can be collected.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403911
+    m_Localized: Notification collection is off. You can turn it on in Settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403912
+    m_Localized: Clearing it from the notification center marks it as read.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403913
+    m_Localized: Message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403914
+    m_Localized: New message.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403915
+    m_Localized: '{0} new messages.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403916
+    m_Localized: '{0} came in while you were away.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403917
+    m_Localized: Still haven't checked? {0} unread.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403918
+    m_Localized: '{0} came in while you were focusing.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403919
+    m_Localized: Click to see notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403920
+    m_Localized: Notifications ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403921
+    m_Localized: Mark all notifications read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403922
+    m_Localized: Notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403923
+    m_Localized: Collection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403924
+    m_Localized: Alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403925
+    m_Localized: Collect notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691793403926
+    m_Localized: Gathers what arrives in the Windows notification center.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598208
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598209
+    m_Localized: Slack must deliver notifications via the Windows notification center.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598210
+    m_Localized: KakaoTalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598211
+    m_Localized: Only caught when PC KakaoTalk uses Windows notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598212
+    m_Localized: Other apps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598213
+    m_Localized: Show content
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598214
+    m_Localized: Shows the sender and message in the speech bubble.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598215
+    m_Localized: Quiet while focusing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598216
+    m_Localized: Holds them during focus time and tells you once it ends.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598217
+    m_Localized: Remind again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598218
+    m_Localized: Nudges you at this interval while unread notifications remain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9691797598219
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
