@@ -10,6 +10,7 @@ namespace DesktopSchedule.Core.Schedule
     /// <remarks>
     /// 일정이 추가·수정·삭제되면 Rebuild를 다시 호출해야 한다. 이미 울린 알람은 (일정 Id, 알람 시각) 기준으로 기억하므로,
     /// 일정 시각을 바꾸면 새 시각에 다시 울린다. 앱이 꺼져 있는 동안 지나간 알람은 MissedGrace 이내면 울리고 그보다 오래되면 건너뛴다.
+    /// 반복 일정은 다음 발생 하나만 기다리고, 울리면 그다음 발생을 바로 이어 기다린다. AlarmTriggered 에는 그 발생의 시각을 가진 일정 복사본이 온다.
     /// </remarks>
     public sealed class AlarmPlanner
     {
@@ -17,15 +18,20 @@ namespace DesktopSchedule.Core.Schedule
 
         private readonly struct PendingAlarm
         {
+            //== 알릴 일정. 반복 일정이면 그 발생의 시각을 가진 복사본
             public readonly ScheduleEntry Entry;
 
             //== Rebuild 시점의 알람 시각 스냅샷 (Entry가 이후 수정돼도 기준이 흔들리지 않게)
             public readonly long AlarmTicks;
 
-            public PendingAlarm(ScheduleEntry entry, long alarmTicks)
+            //== 저장된 원래 일정. 반복이면 울린 뒤 다음 발생을 찾는 데 쓴다
+            public readonly ScheduleEntry Source;
+
+            public PendingAlarm(ScheduleEntry entry, long alarmTicks, ScheduleEntry source)
             {
                 Entry = entry;
                 AlarmTicks = alarmTicks;
+                Source = source;
             }
         }
 
@@ -114,6 +120,12 @@ namespace DesktopSchedule.Core.Schedule
                     }
 
                     _aliveIds.Add(entry.Id);
+                    if (entry.IsRepeating)
+                    {
+                        AddNextRepeating(entry, skipBeforeTicks);
+                        continue;
+                    }
+
                     long alarmTicks = entry.AlarmAt.Ticks;
 
                     if (IsHandled(entry.Id, alarmTicks))
@@ -128,7 +140,7 @@ namespace DesktopSchedule.Core.Schedule
                         continue;
                     }
 
-                    _pending.Add(new PendingAlarm(entry, alarmTicks));
+                    _pending.Add(new PendingAlarm(entry, alarmTicks, entry));
                 }
             }
 
@@ -154,6 +166,16 @@ namespace DesktopSchedule.Core.Schedule
                 results?.Add(alarm.Entry);
                 count++;
                 AlarmTriggered?.Invoke(alarm.Entry);
+
+                //== 반복이면 다음 발생을 이어 기다린다. 오래 지난 발생(절전 등)은 건너뛴다
+                if (alarm.Source.IsRepeating)
+                {
+                    long minTicks = Math.Max(alarm.AlarmTicks + 1, (_clock.Now - _missedGrace).Ticks);
+                    if (TryGetNextAlarm(alarm.Source, minTicks, out long nextTicks, out ScheduleEntry next))
+                    {
+                        InsertSorted(new PendingAlarm(next, nextTicks, alarm.Source));
+                    }
+                }
             }
 
             return count;
@@ -194,6 +216,49 @@ namespace DesktopSchedule.Core.Schedule
         #endregion
 
         #region Private Helpers
+
+        //== 반복 일정의 다음 알람 하나. 마지막으로 울린 발생은 다시 넣지 않는다
+        private void AddNextRepeating(ScheduleEntry entry, long minTicks)
+        {
+            if (TryGetNextAlarm(entry, minTicks, out long alarmTicks, out ScheduleEntry occurrence) == false)
+            {
+                return;
+            }
+
+            if (IsHandled(entry.Id, alarmTicks) && TryGetNextAlarm(entry, alarmTicks + 1, out alarmTicks, out occurrence) == false)
+            {
+                return;
+            }
+
+            _pending.Add(new PendingAlarm(occurrence, alarmTicks, entry));
+        }
+
+        //== 알람 시각이 minTicks 이후인 첫 발생
+        private static bool TryGetNextAlarm(ScheduleEntry entry, long minAlarmTicks, out long alarmTicks, out ScheduleEntry occurrence)
+        {
+            alarmTicks = 0;
+            occurrence = null;
+            DateTime minStart = new DateTime(minAlarmTicks).AddMinutes(entry.AlarmMinutesBefore);
+            if (ScheduleRecurrence.TryGetNextStart(entry, minStart, out DateTime start) == false)
+            {
+                return false;
+            }
+
+            occurrence = new ScheduleOccurrence(entry, start, start + (entry.EndAt - entry.StartAt)).ToEntry();
+            alarmTicks = occurrence.AlarmAt.Ticks;
+            return true;
+        }
+
+        private void InsertSorted(PendingAlarm alarm)
+        {
+            int index = 0;
+            while (index < _pending.Count && Compare(_pending[index], alarm) <= 0)
+            {
+                index++;
+            }
+
+            _pending.Insert(index, alarm);
+        }
 
         private bool IsHandled(long id, long alarmTicks)
         {

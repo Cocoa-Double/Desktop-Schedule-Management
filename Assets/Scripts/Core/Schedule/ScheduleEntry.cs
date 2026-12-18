@@ -8,6 +8,7 @@ namespace DesktopSchedule.Core.Schedule
     /// <remarks>
     /// 저장소에서 받은 일정을 고쳤으면 반드시 IScheduleRepository.Upsert 로 다시 넣는다. 그래야 저장되고 수정 시각이 갱신된다.
     /// 구글 캘린더에는 사용자가 연동 메뉴를 눌렀을 때만 올린다. 올린 적 없거나 올린 뒤 고친 일정이 대상이다(NeedsGooglePush).
+    /// 반복 일정은 StartTicks·EndTicks 가 첫 번째 반복이고, 날짜마다의 시각은 ScheduleRecurrence 가 펼친다. 고치면 모든 반복이 함께 바뀐다.
     /// </remarks>
     [Serializable]
     public sealed class ScheduleEntry
@@ -29,6 +30,12 @@ namespace DesktopSchedule.Core.Schedule
 
         //== 시작 몇 분 전에 알람을 울릴지. 음수면 알람 없음
         public int AlarmMinutesBefore = -1;
+
+        //== 반복 규칙. None 이면 한 번
+        public ScheduleRepeat Repeat;
+
+        //== 반복 마지막 날(그날 포함, 0시). 0 이면 끝없이
+        public long RepeatUntilTicks;
 
         //== 마지막으로 Upsert 된 시각. 저장소가 채운다
         public long UpdatedTicks;
@@ -58,6 +65,18 @@ namespace DesktopSchedule.Core.Schedule
         public bool HasAlarm
         {
             get { return AlarmMinutesBefore >= 0; }
+        }
+
+        public bool IsRepeating
+        {
+            get { return Repeat != ScheduleRepeat.None; }
+        }
+
+        /// <summary>반복 마지막 날. 없으면 null.</summary>
+        public DateTime? RepeatUntil
+        {
+            get { return RepeatUntilTicks > 0 ? new DateTime(RepeatUntilTicks) : (DateTime?)null; }
+            set { RepeatUntilTicks = value.HasValue ? value.Value.Date.Ticks : 0; }
         }
 
         public DateTime AlarmAt

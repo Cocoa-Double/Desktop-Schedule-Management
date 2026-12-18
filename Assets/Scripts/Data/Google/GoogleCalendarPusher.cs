@@ -37,6 +37,12 @@ namespace DesktopSchedule.Data.Google
             public string id;
         }
 
+        [Serializable]
+        private sealed class CalendarResponse
+        {
+            public string timeZone;
+        }
+
         #endregion
 
         #region Constants
@@ -52,6 +58,10 @@ namespace DesktopSchedule.Data.Google
         private readonly NetworkClient _tokenClient;
         private readonly NetworkClient _calendarClient;
         private readonly string _eventsPath;
+        private readonly string _calendarPath;
+
+        //== 반복하는 시간 일정에 넣을 캘린더 시간대(IANA). 한 번 받아 둔다
+        private string _timeZone;
 
         private bool _isPushing;
 
@@ -95,7 +105,8 @@ namespace DesktopSchedule.Data.Google
             calendarConfig.BaseUrl = CalendarBaseUrl;
             _calendarClient = new NetworkClient(calendarConfig, transport, serializer, _auth);
 
-            _eventsPath = "/calendars/" + Uri.EscapeDataString(calendarId) + "/events";
+            _calendarPath = "/calendars/" + Uri.EscapeDataString(calendarId);
+            _eventsPath = _calendarPath + "/events";
         }
 
         #endregion
@@ -189,7 +200,8 @@ namespace DesktopSchedule.Data.Google
                 }
 
                 long sentTicks = entry.UpdatedTicks;
-                byte[] body = Encoding.UTF8.GetBytes(GoogleEventBody.Build(entry));
+                string timeZone = entry.IsRepeating && entry.IsAllDay == false ? await GetTimeZoneAsync(cancellationToken) : null;
+                byte[] body = Encoding.UTF8.GetBytes(GoogleEventBody.Build(entry, timeZone));
 
                 if (entry.HasGoogleEvent)
                 {
@@ -248,6 +260,28 @@ namespace DesktopSchedule.Data.Google
                     Log.Error($"[Google] 일정 삭제 실패({eventId}): {deleted}");
                 }
             }
+        }
+
+        //== 구글은 반복하는 시간 일정에 시간대 이름을 요구한다. 캘린더 설정을 쓰고, 못 받으면 UTC(시각은 오프셋으로 정확하다)
+        private async UniTask<string> GetTimeZoneAsync(CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrEmpty(_timeZone) == false)
+            {
+                return _timeZone;
+            }
+
+            NetworkResult<CalendarResponse> response = await _calendarClient.SendAsync<CalendarResponse>(new NetworkRequest(HttpVerb.Get, _calendarPath, null), cancellationToken);
+            if (response.IsSuccess && response.Value != null && string.IsNullOrEmpty(response.Value.timeZone) == false)
+            {
+                _timeZone = response.Value.timeZone;
+            }
+            else
+            {
+                Log.Warning($"[Google] 캘린더 시간대를 받지 못해 UTC 로 보낸다: {response}");
+                _timeZone = "UTC";
+            }
+
+            return _timeZone;
         }
 
         private UniTask<NetworkResult<EventResponse>> SendAsync(NetworkRequest request, CancellationToken cancellationToken)

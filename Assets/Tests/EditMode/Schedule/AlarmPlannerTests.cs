@@ -204,5 +204,63 @@ namespace DesktopSchedule.Tests.Schedule
         }
 
         #endregion
+
+        #region Repeat
+
+        [Test]
+        public void Repeating_FiresEachOccurrence_WithOccurrenceTime()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry daily = Create(1, 30, 10);
+            daily.Repeat = ScheduleRepeat.Daily;
+            daily.StartAt = BaseTime.AddDays(-3).AddMinutes(30);
+            daily.EndAt = daily.StartAt.AddHours(1);
+
+            Assert.AreEqual(1, planner.Rebuild(new[] { daily }));
+            Assert.IsTrue(planner.TryGetNextAlarmAt(out DateTime first));
+            Assert.AreEqual(BaseTime.AddMinutes(20), first);
+
+            List<ScheduleEntry> fired = new List<ScheduleEntry>();
+            clock.Advance(TimeSpan.FromMinutes(20));
+            Assert.AreEqual(1, planner.CollectDue(fired));
+            Assert.AreEqual(BaseTime.AddMinutes(30), fired[0].StartAt);
+
+            //== 울린 뒤 다음 날 발생을 바로 기다린다
+            Assert.IsTrue(planner.TryGetNextAlarmAt(out DateTime next));
+            Assert.AreEqual(BaseTime.AddDays(1).AddMinutes(20), next);
+        }
+
+        [Test]
+        public void Repeating_RebuildAfterFire_DoesNotRefire()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry daily = Create(1, 0);
+            daily.Repeat = ScheduleRepeat.Daily;
+
+            planner.Rebuild(new[] { daily });
+            Assert.AreEqual(1, planner.CollectDue(null));
+
+            planner.Rebuild(new[] { daily });
+            Assert.AreEqual(0, planner.CollectDue(null));
+            Assert.IsTrue(planner.TryGetNextAlarmAt(out DateTime next));
+            Assert.AreEqual(BaseTime.AddDays(1), next);
+        }
+
+        [Test]
+        public void Repeating_PastUntil_NoAlarm()
+        {
+            FakeClock clock = new FakeClock(BaseTime);
+            AlarmPlanner planner = new AlarmPlanner(clock);
+            ScheduleEntry daily = Create(1, 30);
+            daily.Repeat = ScheduleRepeat.Daily;
+            daily.StartAt = BaseTime.AddDays(-5);
+            daily.RepeatUntil = BaseTime.AddDays(-1);
+
+            Assert.AreEqual(0, planner.Rebuild(new[] { daily }));
+        }
+
+        #endregion
     }
 }

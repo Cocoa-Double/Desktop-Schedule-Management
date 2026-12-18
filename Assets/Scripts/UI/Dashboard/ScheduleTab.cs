@@ -12,7 +12,8 @@ namespace DesktopSchedule.UI.Dashboard
     /// </summary>
     /// <remarks>
     /// 날짜·시각 칸은 너그럽게 받습니다(예: 내일, 12/24, 9, 930, 오후 3시). 규칙은 DateTimeInput 참고.
-    /// 목록은 저장소가 바뀌거나 날짜를 옮길 때만 다시 읽습니다.
+    /// 목록은 저장소가 바뀌거나 날짜를 옮길 때만 다시 읽습니다. 반복 일정은 그날의 발생으로 펼쳐 보여 주고 ↻ 를 붙입니다.
+    /// 반복 일정을 고치거나 지우면 반복 전체에 적용됩니다(날짜 칸은 반복이 시작하는 날).
     /// 화면 구성을 바꾸는 동작(편집 열기·닫기, 종일 전환, 삭제 확인)은 DeferredActions 로 미뤄 다음 Layout 에 적용합니다.
     /// 한 이벤트 안에서 컨트롤 수가 바뀌면 IMGUI 가 레이아웃 오류를 내기 때문입니다.
     /// </remarks>
@@ -21,6 +22,16 @@ namespace DesktopSchedule.UI.Dashboard
         #region Static
 
         private static readonly int[] AlarmMinutes = { -1, 0, 5, 10, 30, 60 };
+
+        private static readonly ScheduleRepeat[] Repeats =
+        {
+            ScheduleRepeat.None, ScheduleRepeat.Daily, ScheduleRepeat.Weekdays, ScheduleRepeat.Weekly, ScheduleRepeat.Monthly, ScheduleRepeat.Yearly
+        };
+
+        private static readonly string[] RepeatKeys =
+        {
+            "schedule.repeat.none", "schedule.repeat.daily", "schedule.repeat.weekdays", "schedule.repeat.weekly", "schedule.repeat.monthly", "schedule.repeat.yearly"
+        };
 
         #endregion
 
@@ -31,7 +42,7 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
 
         private DateTime _day;
-        private IReadOnlyList<ScheduleEntry> _entries = Array.Empty<ScheduleEntry>();
+        private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
         private bool _isDirty = true;
         private Vector2 _listScroll;
         private long _confirmDeleteId;
@@ -45,12 +56,16 @@ namespace DesktopSchedule.UI.Dashboard
         private string _end = string.Empty;
         private bool _isAllDay;
         private int _alarmIndex;
+        private int _repeatIndex;
+        private string _repeatUntil = string.Empty;
         private string _memo = string.Empty;
         private string _errorKey;
 
         //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
         private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
         private int _alarmLabelsVersion = -1;
+        private readonly string[] _repeatLabels = new string[Repeats.Length];
+        private int _repeatLabelsVersion = -1;
 
         #endregion
 
@@ -80,7 +95,7 @@ namespace DesktopSchedule.UI.Dashboard
             //== 목록 개수가 Layout 과 그리기 사이에 바뀌면 IMGUI 가 오류를 내므로 Layout 때만 다시 읽는다
             if (_isDirty && Event.current.type == EventType.Layout)
             {
-                _entries = _repository.GetRange(_day, _day.AddDays(1));
+                ScheduleRecurrence.Collect(_repository.GetAll(), _day, _day.AddDays(1), _occurrences);
                 _isDirty = false;
             }
 
@@ -148,24 +163,26 @@ namespace DesktopSchedule.UI.Dashboard
         private void DrawList(UiStyles styles)
         {
             _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.ExpandHeight(true));
-            if (_entries.Count == 0)
+            if (_occurrences.Count == 0)
             {
                 GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
             }
 
             float rowHeight = styles.Px(34f);
-            for (int i = 0; i < _entries.Count; i++)
+            for (int i = 0; i < _occurrences.Count; i++)
             {
-                ScheduleEntry entry = _entries[i];
+                ScheduleOccurrence occurrence = _occurrences[i];
+                ScheduleEntry entry = occurrence.Entry;
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutButton(FormatRow(entry), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(FormatRow(occurrence), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
 
                 if (_confirmDeleteId == entry.Id)
                 {
-                    if (UiControls.LayoutButton(Texts.Get("common.delete"), styles.Button, GUILayout.Height(rowHeight)))
+                    string deleteLabel = Texts.Get(entry.IsRepeating ? "schedule.delete_series" : "common.delete");
+                    if (UiControls.LayoutButton(deleteLabel, styles.Button, GUILayout.Height(rowHeight)))
                     {
                         _deferred.Add(() =>
                         {
@@ -224,6 +241,29 @@ namespace DesktopSchedule.UI.Dashboard
                 _alarmIndex = alarmIndex;
             }
 
+            GUILayout.Label(Texts.Get("schedule.field.repeat"), styles.Label);
+            int repeatIndex = GUILayout.SelectionGrid(_repeatIndex, GetRepeatLabels(), 3, styles.Tab);
+            if (repeatIndex != _repeatIndex)
+            {
+                UiControls.RaiseClicked();
+                _deferred.Add(() => _repeatIndex = repeatIndex);
+            }
+
+            if (_repeatIndex > 0)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(Texts.Get("schedule.field.repeat_until"), styles.Label, GUILayout.Width(labelWidth));
+                _repeatUntil = GUILayout.TextField(_repeatUntil ?? string.Empty, styles.TextField, GUILayout.Width(styles.Px(120f)));
+                GUILayout.Label(Texts.Get("schedule.repeat_until_hint"), styles.SmallLabel);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+
+                if (_editing != null && _editing.IsRepeating)
+                {
+                    GUILayout.Label(Texts.Get("schedule.repeat_edit_hint"), styles.SmallLabel);
+                }
+            }
+
             GUILayout.Label(Texts.Get("schedule.field.memo"), styles.Label);
             _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(styles.Px(54f)));
 
@@ -265,6 +305,7 @@ namespace DesktopSchedule.UI.Dashboard
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.title"))).x);
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.date"))).x);
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.start"))).x);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.repeat_until"))).x);
             return width + styles.Px(4f);
         }
 
@@ -300,9 +341,30 @@ namespace DesktopSchedule.UI.Dashboard
             return _alarmLabels;
         }
 
-        private static string FormatRow(ScheduleEntry entry)
+        private string[] GetRepeatLabels()
         {
-            string time = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : $"{DateTimeInput.FormatTime(entry.StartAt)}–{DateTimeInput.FormatTime(entry.EndAt)}";
+            if (_repeatLabelsVersion != Texts.Version)
+            {
+                for (int i = 0; i < RepeatKeys.Length; i++)
+                {
+                    _repeatLabels[i] = Texts.Get(RepeatKeys[i]);
+                }
+
+                _repeatLabelsVersion = Texts.Version;
+            }
+
+            return _repeatLabels;
+        }
+
+        private static string FormatRow(ScheduleOccurrence occurrence)
+        {
+            ScheduleEntry entry = occurrence.Entry;
+            string time = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : $"{DateTimeInput.FormatTime(occurrence.StartAt)}–{DateTimeInput.FormatTime(occurrence.EndAt)}";
+            if (entry.IsRepeating)
+            {
+                time = "↻ " + time;
+            }
+
             string alarm = string.Empty;
             if (entry.HasAlarm)
             {
@@ -341,6 +403,8 @@ namespace DesktopSchedule.UI.Dashboard
                 _end = DateTimeInput.FormatTime(start.AddHours(1) > _day.AddDays(1) ? _day.AddDays(1).AddMinutes(-1) : start.AddHours(1));
                 _isAllDay = false;
                 _alarmIndex = 3;
+                _repeatIndex = 0;
+                _repeatUntil = string.Empty;
                 _memo = string.Empty;
                 return;
             }
@@ -351,6 +415,8 @@ namespace DesktopSchedule.UI.Dashboard
             _end = DateTimeInput.FormatTime(entry.EndAt);
             _isAllDay = entry.IsAllDay;
             _alarmIndex = Math.Max(0, Array.IndexOf(AlarmMinutes, entry.AlarmMinutesBefore));
+            _repeatIndex = Math.Max(0, Array.IndexOf(Repeats, entry.Repeat));
+            _repeatUntil = entry.RepeatUntil.HasValue ? DateTimeInput.FormatDate(entry.RepeatUntil.Value) : string.Empty;
             _memo = entry.Memo ?? string.Empty;
         }
 
@@ -394,6 +460,19 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
+            ScheduleRepeat repeat = Repeats[Mathf.Clamp(_repeatIndex, 0, Repeats.Length - 1)];
+            DateTime? repeatUntil = null;
+            if (repeat != ScheduleRepeat.None && string.IsNullOrWhiteSpace(_repeatUntil) == false)
+            {
+                if (DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime until) == false || until.Date < date.Date)
+                {
+                    _errorKey = "schedule.error.repeat_until";
+                    return;
+                }
+
+                repeatUntil = until.Date;
+            }
+
             ScheduleEntry entry = _editing != null ? _editing.Clone() : new ScheduleEntry();
             entry.Title = _title.Trim();
             entry.StartAt = startAt;
@@ -401,6 +480,8 @@ namespace DesktopSchedule.UI.Dashboard
             entry.IsAllDay = _isAllDay;
             entry.AlarmMinutesBefore = AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)];
             entry.Memo = string.IsNullOrWhiteSpace(_memo) ? null : _memo;
+            entry.Repeat = repeat;
+            entry.RepeatUntil = repeatUntil;
 
             if (_repository.Upsert(entry) <= 0)
             {
@@ -410,7 +491,13 @@ namespace DesktopSchedule.UI.Dashboard
 
             _isEditing = false;
             _errorKey = null;
-            _day = date;
+
+            //== 반복이면 보던 날에 머문다(시작 날로 옮기면 지금 발생이 안 보인다)
+            if (repeat == ScheduleRepeat.None)
+            {
+                _day = date;
+            }
+
             _isDirty = true;
         }
 

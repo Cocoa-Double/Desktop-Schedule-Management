@@ -143,5 +143,65 @@ namespace DesktopSchedule.Tests.Google
         }
 
         #endregion
+
+        #region Repeat
+
+        [Test]
+        public void Build_RepeatingTimed_AddsRuleAndTimeZone()
+        {
+            DateTime start = new DateTime(2026, 12, 18, 9, 0, 0);
+            ScheduleEntry entry = Create(start, start.AddHours(1));
+            entry.Repeat = ScheduleRepeat.Weekdays;
+
+            string json = GoogleEventBody.Build(entry, "Asia/Seoul");
+
+            StringAssert.Contains("\"timeZone\":\"Asia/Seoul\"", json);
+            StringAssert.Contains("\"recurrence\":[\"RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR\"]", json);
+        }
+
+        [Test]
+        public void Build_NotRepeating_NoTimeZoneOrRule()
+        {
+            DateTime start = new DateTime(2026, 12, 18, 9, 0, 0);
+            string json = GoogleEventBody.Build(Create(start, start.AddHours(1)), "Asia/Seoul");
+
+            StringAssert.DoesNotContain("timeZone", json);
+            StringAssert.DoesNotContain("recurrence", json);
+        }
+
+        [TestCase(ScheduleRepeat.Daily, "RRULE:FREQ=DAILY")]
+        [TestCase(ScheduleRepeat.Weekly, "RRULE:FREQ=WEEKLY")]
+        [TestCase(ScheduleRepeat.Monthly, "RRULE:FREQ=MONTHLY")]
+        [TestCase(ScheduleRepeat.Yearly, "RRULE:FREQ=YEARLY")]
+        public void BuildRecurrenceRule_Frequencies(ScheduleRepeat repeat, string expected)
+        {
+            DateTime start = new DateTime(2026, 12, 18);
+            ScheduleEntry entry = Create(start, start, isAllDay: true);
+            entry.Repeat = repeat;
+            Assert.AreEqual(expected, GoogleEventBody.BuildRecurrenceRule(entry));
+        }
+
+        [Test]
+        public void BuildRecurrenceRule_AllDayUntil_DateOnly()
+        {
+            DateTime start = new DateTime(2026, 12, 18);
+            ScheduleEntry entry = Create(start, start, isAllDay: true);
+            entry.Repeat = ScheduleRepeat.Daily;
+            entry.RepeatUntil = new DateTime(2027, 1, 31);
+            Assert.AreEqual("RRULE:FREQ=DAILY;UNTIL=20270131", GoogleEventBody.BuildRecurrenceRule(entry));
+        }
+
+        [Test]
+        public void BuildRecurrenceRule_TimedUntil_EndOfDayInUtc()
+        {
+            DateTime start = new DateTime(2026, 12, 18, 9, 0, 0);
+            ScheduleEntry entry = Create(start, start.AddHours(1));
+            entry.Repeat = ScheduleRepeat.Daily;
+            entry.RepeatUntil = new DateTime(2027, 1, 31);
+            string expected = "RRULE:FREQ=DAILY;UNTIL=" + DateTime.SpecifyKind(new DateTime(2027, 1, 31, 23, 59, 59), DateTimeKind.Local).ToUniversalTime().ToString("yyyyMMdd'T'HHmmss'Z'");
+            Assert.AreEqual(expected, GoogleEventBody.BuildRecurrenceRule(entry));
+        }
+
+        #endregion
     }
 }
