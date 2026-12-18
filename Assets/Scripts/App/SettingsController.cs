@@ -19,7 +19,7 @@ namespace DesktopSchedule.App
     /// <para>
     /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 안내 다시 보기(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
     /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거, 기본 알람 소리·미리 듣기, 확인할 때까지 울리기(소리) · UI 크기(화면) ·
-    /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
+    /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기, 캘린더 파일 내보내기·가져오기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
     /// <para>
@@ -252,7 +252,12 @@ namespace DesktopSchedule.App
                 .Button("settings.backup_now", "settings.backup_now.desc", "settings.backup_now.button", () => _backup.CreateNow(), () => _backup != null)
                 .Choice("settings.backup_pick", null, () => _backup != null ? _backup.Options : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIndex : 0, index => { if (_backup != null) { _backup.SelectedIndex = index; } }, () => _backup != null && _backup.HasBackups)
                 .Button("settings.restore", "settings.restore.desc", "settings.restore.button", () => _backup.RestoreSelected(), () => _backup != null && _backup.HasBackups)
-                .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null);
+                .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null)
+                .Header("settings.section.ics")
+                .Button("settings.ics_export", "settings.ics_export.desc", "settings.ics_export.button", () => _backup.ExportIcs(), () => _backup != null)
+                .Choice("settings.ics_pick", "settings.ics_pick.desc", () => _backup != null ? _backup.IcsOptions : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIcsIndex : 0, index => { if (_backup != null) { _backup.SelectedIcsIndex = index; } }, () => _backup != null)
+                .Button("settings.ics_import", null, "settings.ics_import.button", () => _backup.ImportSelectedIcs(), () => _backup != null)
+                .Button("settings.ics_folder", null, "settings.ics_folder.button", () => _backup.OpenImportFolder(), () => _backup != null);
 
             SettingsPage hotkey = new SettingsPage("settings.tab.hotkey")
                 .Header("settings.section.hotkey")

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Data;
 using DesktopSchedule.Data.Backup;
 using UnityEngine;
 
@@ -19,6 +20,9 @@ namespace DesktopSchedule.App
     /// <para>
     /// 되돌리기는 실수로 누르지 않도록 ConfirmSeconds 안에 한 번 더 눌러야 합니다. 되돌리기 전 상태도 자동 백업으로 남으므로 다시 돌아올 수 있습니다.
     /// 백업 목록은 폴더를 읽어야 해서 설정 창이 매 프레임 묻더라도 몇 초에 한 번만 다시 읽습니다.
+    /// </para>
+    /// <para>
+    /// 캘린더 파일(.ics): 모든 일정을 내보내고, 가져오기 폴더·다운로드의 .ics 를 골라 가져옵니다(ScheduleIcsService). 결과는 말풍선으로 알립니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -48,6 +52,10 @@ namespace DesktopSchedule.App
 
         private readonly List<BackupInfo> _backups = new List<BackupInfo>();
         private readonly List<string> _options = new List<string>();
+        private readonly List<string> _icsPaths = new List<string>();
+        private readonly List<string> _icsOptions = new List<string>();
+        private float _icsRefreshedAt = float.NegativeInfinity;
+        private int _icsIndex;
         private float _listRefreshedAt = float.NegativeInfinity;
         private int _optionsVersion = -1;
         private int _selectedIndex;
@@ -65,6 +73,31 @@ namespace DesktopSchedule.App
                 RefreshListIfStale();
                 return _options;
             }
+        }
+
+        /// <summary>가져올 .ics 파일 목록(이름). 몇 초에 한 번만 다시 읽습니다.</summary>
+        public IReadOnlyList<string> IcsOptions
+        {
+            get
+            {
+                RefreshIcsIfStale();
+                return _icsOptions;
+            }
+        }
+
+        public bool HasIcsFiles
+        {
+            get
+            {
+                RefreshIcsIfStale();
+                return _icsPaths.Count > 0;
+            }
+        }
+
+        public int SelectedIcsIndex
+        {
+            get { return _icsIndex; }
+            set { _icsIndex = Mathf.Clamp(value, 0, Mathf.Max(0, _icsPaths.Count - 1)); }
         }
 
         public bool HasBackups
@@ -171,9 +204,110 @@ namespace DesktopSchedule.App
             }
         }
 
+        /// <summary>모든 일정을 .ics 로 내보냅니다.</summary>
+        public void ExportIcs()
+        {
+            if (_app == null || _app.Schedules == null)
+            {
+                return;
+            }
+
+            bool isExported = ScheduleIcsService.TryExport(_app.Schedules.GetAll(), out string path);
+            SayIcs(isExported ? Texts.Format("bubble.ics.exported", _app.Schedules.GetAll().Count, Path.GetFileName(path)) : Texts.Get("bubble.ics.failed"), OpenExportFolder);
+        }
+
+        /// <summary>고른 .ics 를 가져옵니다. 이미 있는 일정(제목·시작·종일이 같음)은 건너뜁니다.</summary>
+        public void ImportSelectedIcs()
+        {
+            RefreshIcsIfStale();
+            if (_app == null || _app.Schedules == null)
+            {
+                return;
+            }
+
+            if (_icsPaths.Count == 0)
+            {
+                SayIcs(Texts.Get("bubble.ics.no_file"), OpenImportFolder);
+                return;
+            }
+
+            string path = _icsPaths[Mathf.Clamp(_icsIndex, 0, _icsPaths.Count - 1)];
+            if (ScheduleIcsService.TryImport(path, _app.Schedules, out ScheduleIcsService.ImportSummary summary) == false)
+            {
+                SayIcs(Texts.Get("bubble.ics.failed"), null);
+                return;
+            }
+
+            string body = Texts.Format("bubble.ics.imported", summary.Added, summary.Duplicates);
+            if (summary.Unsupported > 0)
+            {
+                body += " " + Texts.Format("bubble.ics.unsupported", summary.Unsupported);
+            }
+
+            SayIcs(body, null);
+        }
+
+        /// <summary>가져오기 폴더를 탐색기로 엽니다. 없으면 만듭니다.</summary>
+        public void OpenImportFolder()
+        {
+            OpenPath(ScheduleIcsService.GetImportFolder());
+            _icsRefreshedAt = float.NegativeInfinity;
+        }
+
         #endregion
 
         #region Private Helpers
+
+        private void RefreshIcsIfStale()
+        {
+            if (Time.unscaledTime - _icsRefreshedAt < ListRefreshSeconds)
+            {
+                return;
+            }
+
+            _icsRefreshedAt = Time.unscaledTime;
+            _icsPaths.Clear();
+            _icsOptions.Clear();
+            _icsPaths.AddRange(ScheduleIcsService.ListCandidates());
+            for (int i = 0; i < _icsPaths.Count; i++)
+            {
+                _icsOptions.Add(Path.GetFileName(_icsPaths[i]));
+            }
+
+            if (_icsOptions.Count == 0)
+            {
+                _icsOptions.Add(Texts.Get("settings.ics_none"));
+            }
+
+            _icsIndex = Mathf.Clamp(_icsIndex, 0, Mathf.Max(0, _icsPaths.Count - 1));
+        }
+
+        private void OpenExportFolder()
+        {
+            OpenPath(MemoExportService.GetFolder());
+        }
+
+        private static void OpenPath(string folder)
+        {
+            try
+            {
+                Directory.CreateDirectory(folder);
+                Application.OpenURL(new Uri(folder).AbsoluteUri);
+            }
+            catch (Exception exception)
+            {
+                Log.Warning($"[Backup] 폴더를 열지 못했다: {exception.Message}");
+            }
+        }
+
+        private void SayIcs(string body, Action onClick)
+        {
+            Log.Info($"[Ics] {body}");
+            if (_bubbles != null)
+            {
+                _bubbles.Say(Texts.Get("bubble.ics.title"), body, onClick, onClick != null ? Texts.Get("bubble.hint.folder") : null);
+            }
+        }
 
         private void AutoBackupIfDue()
         {
