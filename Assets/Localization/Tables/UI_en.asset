@@ -1075,6 +1075,34 @@ MonoBehaviour:
     m_Localized: From {0} min before
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: Search events, to-dos and notes at once. All words must match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: Nothing found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: Events {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: To-dos {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Notes {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

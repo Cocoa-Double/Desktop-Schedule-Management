@@ -1076,6 +1076,35 @@ MonoBehaviour:
     m_Localized: Desde {0} min antes
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: Busca eventos, tareas y notas a la vez. Deben aparecer todas las
+      palabras.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: "No se encontr\xF3 nada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: Eventos {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: Tareas {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Notas {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

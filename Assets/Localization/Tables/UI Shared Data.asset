@@ -1067,6 +1067,34 @@ MonoBehaviour:
     m_Key: settings.imminent.item
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Key: dashboard.tab.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Key: menu.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Key: search.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Key: search.not_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Key: search.kind.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Key: search.kind.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Key: search.kind.memo
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

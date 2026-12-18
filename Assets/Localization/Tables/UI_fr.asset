@@ -1084,6 +1084,35 @@ MonoBehaviour:
     m_Localized: "D\xE8s {0} min avant"
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Chercher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Chercher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: "Cherche dans les \xE9v\xE9nements, t\xE2ches et notes. Tous les
+      mots doivent correspondre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: "Aucun r\xE9sultat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: "\xC9v\xE9nements {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: "T\xE2ches {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Notes {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

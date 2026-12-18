@@ -1075,6 +1075,34 @@ MonoBehaviour:
     m_Localized: Mulai {0} mnt sebelum
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Cari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Cari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: Cari jadwal, tugas, dan catatan sekaligus. Semua kata harus cocok.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: Tidak ditemukan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: Jadwal {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: Tugas {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Catatan {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

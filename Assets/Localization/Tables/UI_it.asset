@@ -1080,6 +1080,34 @@ MonoBehaviour:
     m_Localized: Da {0} min prima
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Cerca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Cerca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: "Cerca in eventi, attivit\xE0 e note. Devono esserci tutte le parole."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: Nessun risultato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: Eventi {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: "Attivit\xE0 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Note {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

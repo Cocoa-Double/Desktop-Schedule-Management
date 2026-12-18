@@ -1077,6 +1077,35 @@ MonoBehaviour:
     m_Localized: Ab {0} Min. vorher
     m_Metadata:
       m_Items: []
+  - m_Id: 69819443916800
+    m_Localized: Suche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111104
+    m_Localized: Suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111105
+    m_Localized: "Durchsucht Termine, Aufgaben und Notizen. Alle W\xF6rter m\xFCssen
+      vorkommen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111106
+    m_Localized: Nichts gefunden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111107
+    m_Localized: Termine {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111108
+    m_Localized: Aufgaben {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 69819448111109
+    m_Localized: Notizen {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
