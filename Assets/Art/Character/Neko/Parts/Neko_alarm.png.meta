@@ -1,0 +1,923 @@
+fileFormatVersion: 2
+guid: d79b96051d8088249abd19427b39fdde
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3444659868303941033
+    second: Neko_alarm_0
+  - first:
+      213: 7061627683128310157
+    second: Neko_alarm_1
+  - first:
+      213: 706401150175075424
+    second: Neko_alarm_2
+  - first:
+      213: -1505165752252152190
+    second: Neko_alarm_3
+  - first:
+      213: 1700537715765172427
+    second: Neko_alarm_4
+  - first:
+      213: 2836092216868292577
+    second: Neko_alarm_5
+  - first:
+      213: 6625653898606843640
+    second: Neko_alarm_6
+  - first:
+      213: 1463533139200307132
+    second: Neko_alarm_7
+  - first:
+      213: -7979569718579713453
+    second: Neko_alarm_8
+  - first:
+      213: 3743554402612610500
+    second: Neko_alarm_9
+  - first:
+      213: -2296950988607293187
+    second: Neko_alarm_10
+  - first:
+      213: 1227820817935898748
+    second: Neko_alarm_11
+  - first:
+      213: -2120893308397170387
+    second: Neko_alarm_12
+  - first:
+      213: -4817362133581991601
+    second: Neko_alarm_13
+  - first:
+      213: 8607259233414542328
+    second: Neko_alarm_14
+  - first:
+      213: 5103760279014016218
+    second: Neko_alarm_15
+  - first:
+      213: 6186390853227389976
+    second: Neko_alarm_16
+  - first:
+      213: 7946117857098039440
+    second: Neko_alarm_17
+  - first:
+      213: -7506199345595359707
+    second: Neko_alarm_18
+  - first:
+      213: 9150643526378818071
+    second: Neko_alarm_19
+  - first:
+      213: 7657794022568601380
+    second: Neko_alarm_20
+  - first:
+      213: -3782089782783263363
+    second: Neko_alarm_21
+  - first:
+      213: -260674729672722068
+    second: Neko_alarm_22
+  - first:
+      213: -2496227870946788692
+    second: Neko_alarm_23
+  - first:
+      213: 6724518025217331319
+    second: Neko_alarm_24
+  - first:
+      213: -4527528240143928061
+    second: Neko_alarm_25
+  - first:
+      213: -6411131927379996394
+    second: Neko_alarm_26
+  - first:
+      213: -476093857610783107
+    second: Neko_alarm_27
+  - first:
+      213: -1801934806643184290
+    second: Neko_alarm_28
+  - first:
+      213: 6882045454145362230
+    second: Neko_alarm_29
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_alarm_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75223b1b91c1230d0800000000000000
+      internalID: -3444659868303941033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 417
+        width: 90
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d897de4b6f0fff160800000000000000
+      internalID: 7061627683128310157
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_2
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 417
+        width: 96
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06cdc197a14adc900800000000000000
+      internalID: 706401150175075424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 417
+        width: 100
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2864de819b39c1be0800000000000000
+      internalID: -1505165752252152190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_4
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 417
+        width: 92
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc8565bea06899710800000000000000
+      internalID: 1700537715765172427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_5
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 417
+        width: 86
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e74fa058d2db5720800000000000000
+      internalID: 2836092216868292577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_6
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 417
+        width: 92
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f69427dd1d03fb50800000000000000
+      internalID: 6625653898606843640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_7
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 417
+        width: 98
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cbfeb0fc2a38f4410800000000000000
+      internalID: 1463533139200307132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_8
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 280
+        width: 94
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35aa7975e9fd24190800000000000000
+      internalID: -7979569718579713453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_9
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 280
+        width: 94
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c5031d15e6c3f330800000000000000
+      internalID: 3743554402612610500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_10
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 280
+        width: 96
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df87491ee379f10e0800000000000000
+      internalID: -2296950988607293187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_11
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 280
+        width: 100
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7816e457881a0110800000000000000
+      internalID: 1227820817935898748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_12
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 280
+        width: 96
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d21db72e5c21192e0800000000000000
+      internalID: -2120893308397170387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_13
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 280
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f417d69b9aa452db0800000000000000
+      internalID: -4817362133581991601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_14
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f3ff596ba0237770800000000000000
+      internalID: 8607259233414542328
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_15
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad40161dee234d640800000000000000
+      internalID: 5103760279014016218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_16
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 814285044b97ad550800000000000000
+      internalID: 6186390853227389976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_17
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09087b73718464e60800000000000000
+      internalID: 7946117857098039440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_18
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52ed488f67f94d790800000000000000
+      internalID: -7506199345595359707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_19
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71a89081ecd9dfe70800000000000000
+      internalID: 9150643526378818071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_20
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 143
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 427af4e3713f54a60800000000000000
+      internalID: 7657794022568601380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_21
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7db1948161538bc0800000000000000
+      internalID: -3782089782783263363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_22
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 143
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c69bfe7e6b5e16cf0800000000000000
+      internalID: -260674729672722068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_23
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: caa79c91afd9b5dd0800000000000000
+      internalID: -2496227870946788692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_24
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 98
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7705ac21489425d50800000000000000
+      internalID: 6724518025217331319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_25
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 102
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 305fbafad0dfa21c0800000000000000
+      internalID: -4527528240143928061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_26
+      rect:
+        serializedVersion: 2
+        x: 141
+        y: 94
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 611995cca751707a0800000000000000
+      internalID: -6411131927379996394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_27
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 100
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d762d51b8239469f0800000000000000
+      internalID: -476093857610783107
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_28
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 92
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5dee9527dd3ef6e0800000000000000
+      internalID: -1801934806643184290
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_alarm_29
+      rect:
+        serializedVersion: 2
+        x: 274
+        y: 92
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6391d6eb0efe18f50800000000000000
+      internalID: 6882045454145362230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_alarm_0: -3444659868303941033
+      Neko_alarm_1: 7061627683128310157
+      Neko_alarm_10: -2296950988607293187
+      Neko_alarm_11: 1227820817935898748
+      Neko_alarm_12: -2120893308397170387
+      Neko_alarm_13: -4817362133581991601
+      Neko_alarm_14: 8607259233414542328
+      Neko_alarm_15: 5103760279014016218
+      Neko_alarm_16: 6186390853227389976
+      Neko_alarm_17: 7946117857098039440
+      Neko_alarm_18: -7506199345595359707
+      Neko_alarm_19: 9150643526378818071
+      Neko_alarm_2: 706401150175075424
+      Neko_alarm_20: 7657794022568601380
+      Neko_alarm_21: -3782089782783263363
+      Neko_alarm_22: -260674729672722068
+      Neko_alarm_23: -2496227870946788692
+      Neko_alarm_24: 6724518025217331319
+      Neko_alarm_25: -4527528240143928061
+      Neko_alarm_26: -6411131927379996394
+      Neko_alarm_27: -476093857610783107
+      Neko_alarm_28: -1801934806643184290
+      Neko_alarm_29: 6882045454145362230
+      Neko_alarm_3: -1505165752252152190
+      Neko_alarm_4: 1700537715765172427
+      Neko_alarm_5: 2836092216868292577
+      Neko_alarm_6: 6625653898606843640
+      Neko_alarm_7: 1463533139200307132
+      Neko_alarm_8: -7979569718579713453
+      Neko_alarm_9: 3743554402612610500
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

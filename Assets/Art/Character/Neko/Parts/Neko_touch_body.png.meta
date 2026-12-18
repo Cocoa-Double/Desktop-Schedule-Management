@@ -1,0 +1,559 @@
+fileFormatVersion: 2
+guid: cbe52ed2c0f2c3544a61c51fb9660de3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7567654405645244688
+    second: Neko_touch_body_0
+  - first:
+      213: -3811918741425132273
+    second: Neko_touch_body_1
+  - first:
+      213: -8831250321608709039
+    second: Neko_touch_body_2
+  - first:
+      213: 1315893310358247983
+    second: Neko_touch_body_3
+  - first:
+      213: -6495942305347127196
+    second: Neko_touch_body_4
+  - first:
+      213: 1628917302669736015
+    second: Neko_touch_body_5
+  - first:
+      213: -2219299080923185778
+    second: Neko_touch_body_6
+  - first:
+      213: -8877219829080467439
+    second: Neko_touch_body_7
+  - first:
+      213: -2177265108678684488
+    second: Neko_touch_body_8
+  - first:
+      213: 578083273308385522
+    second: Neko_touch_body_9
+  - first:
+      213: 6079290892990474142
+    second: Neko_touch_body_10
+  - first:
+      213: 7045248769339620362
+    second: Neko_touch_body_11
+  - first:
+      213: 1277745451333096734
+    second: Neko_touch_body_12
+  - first:
+      213: -6320485739268994787
+    second: Neko_touch_body_13
+  - first:
+      213: 5276555082829658528
+    second: Neko_touch_body_14
+  - first:
+      213: 1426851982812483317
+    second: Neko_touch_body_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_touch_body_0
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 143
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01997673695b50960800000000000000
+      internalID: 7567654405645244688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_1
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 143
+        width: 86
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0d63b0e918591bc0800000000000000
+      internalID: -3811918741425132273
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_2
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15c65f95f98117580800000000000000
+      internalID: -8831250321608709039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_3
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 143
+        width: 90
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2a573e6efdf24210800000000000000
+      internalID: 1315893310358247983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_4
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 143
+        width: 90
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4683a58e3e6c9d5a0800000000000000
+      internalID: -6495942305347127196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_5
+      rect:
+        serializedVersion: 2
+        x: 699
+        y: 143
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f48fd1a08a31b9610800000000000000
+      internalID: 1628917302669736015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_6
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 143
+        width: 84
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8df8378e377331e0800000000000000
+      internalID: -2219299080923185778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_7
+      rect:
+        serializedVersion: 2
+        x: 967
+        y: 143
+        width: 84
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 118da965997cdc480800000000000000
+      internalID: -8877219829080467439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_8
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 6
+        width: 84
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b0da575becc8c1e0800000000000000
+      internalID: -2177265108678684488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_9
+      rect:
+        serializedVersion: 2
+        x: 169
+        y: 6
+        width: 82
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f0342c9ca3c50800800000000000000
+      internalID: 578083273308385522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_10
+      rect:
+        serializedVersion: 2
+        x: 302
+        y: 6
+        width: 82
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e97e6f29bdafd5450800000000000000
+      internalID: 6079290892990474142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_11
+      rect:
+        serializedVersion: 2
+        x: 435
+        y: 6
+        width: 82
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0cfebaad60c5c160800000000000000
+      internalID: 7045248769339620362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_12
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 6
+        width: 82
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e15941cd7b67bb110800000000000000
+      internalID: 1277745451333096734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_13
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 6
+        width: 82
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d1903fe15bf1948a0800000000000000
+      internalID: -6320485739268994787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_14
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a9f7d534e61a3940800000000000000
+      internalID: 5276555082829658528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_body_15
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fe899e81523dc310800000000000000
+      internalID: 1426851982812483317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_touch_body_0: 7567654405645244688
+      Neko_touch_body_1: -3811918741425132273
+      Neko_touch_body_10: 6079290892990474142
+      Neko_touch_body_11: 7045248769339620362
+      Neko_touch_body_12: 1277745451333096734
+      Neko_touch_body_13: -6320485739268994787
+      Neko_touch_body_14: 5276555082829658528
+      Neko_touch_body_15: 1426851982812483317
+      Neko_touch_body_2: -8831250321608709039
+      Neko_touch_body_3: 1315893310358247983
+      Neko_touch_body_4: -6495942305347127196
+      Neko_touch_body_5: 1628917302669736015
+      Neko_touch_body_6: -2219299080923185778
+      Neko_touch_body_7: -8877219829080467439
+      Neko_touch_body_8: -2177265108678684488
+      Neko_touch_body_9: 578083273308385522
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

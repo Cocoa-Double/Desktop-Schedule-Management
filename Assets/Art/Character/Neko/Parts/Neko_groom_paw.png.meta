@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: d0098985289b7eb4abc0f823b5d5de79
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5520784843338981379
+    second: Neko_groom_paw_0
+  - first:
+      213: 2862958659625915497
+    second: Neko_groom_paw_1
+  - first:
+      213: 8712031109952305156
+    second: Neko_groom_paw_2
+  - first:
+      213: -3444257737272730498
+    second: Neko_groom_paw_3
+  - first:
+      213: 2703464377068669009
+    second: Neko_groom_paw_4
+  - first:
+      213: -5599916299687391605
+    second: Neko_groom_paw_5
+  - first:
+      213: 752737771904721490
+    second: Neko_groom_paw_6
+  - first:
+      213: -1539652258256857927
+    second: Neko_groom_paw_7
+  - first:
+      213: 4182911054964145541
+    second: Neko_groom_paw_8
+  - first:
+      213: -3192895597350701814
+    second: Neko_groom_paw_9
+  - first:
+      213: 6412481220362779942
+    second: Neko_groom_paw_10
+  - first:
+      213: 5925468879241017972
+    second: Neko_groom_paw_11
+  - first:
+      213: -9211975014928079927
+    second: Neko_groom_paw_12
+  - first:
+      213: -703011636135337840
+    second: Neko_groom_paw_13
+  - first:
+      213: -589350310339133027
+    second: Neko_groom_paw_14
+  - first:
+      213: 6291305212224741954
+    second: Neko_groom_paw_15
+  - first:
+      213: -7128601957509883025
+    second: Neko_groom_paw_16
+  - first:
+      213: 2170429940757214996
+    second: Neko_groom_paw_17
+  - first:
+      213: -5176347800907374446
+    second: Neko_groom_paw_18
+  - first:
+      213: 5028730431298625220
+    second: Neko_groom_paw_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_groom_paw_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 280
+        width: 88
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dff5b637f6b3263b0800000000000000
+      internalID: -5520784843338981379
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 280
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96491a97bb54bb720800000000000000
+      internalID: 2862958659625915497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 280
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 408fbdcd22a57e870800000000000000
+      internalID: 8712031109952305156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 280
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7cd7fe16d98330d0800000000000000
+      internalID: -3444257737272730498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_4
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 280
+        width: 94
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 158c9120782a48520800000000000000
+      internalID: 2703464377068669009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_5
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 280
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8e86398bc91942b0800000000000000
+      internalID: -5599916299687391605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 252666fe303427a00800000000000000
+      internalID: 752737771904721490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_7
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 280
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b4d8f4bd6e02aae0800000000000000
+      internalID: -1539652258256857927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_8
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 143
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58d3136417fac0a30800000000000000
+      internalID: 4182911054964145541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_9
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 143
+        width: 86
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a05b003fe5e80b3d0800000000000000
+      internalID: -3192895597350701814
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_10
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 143
+        width: 84
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62d3694f1b5bdf850800000000000000
+      internalID: 6412481220362779942
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_11
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 143
+        width: 88
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47afaca1d8e7b3250800000000000000
+      internalID: 5925468879241017972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_12
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 143
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9c32073f78d782080800000000000000
+      internalID: -9211975014928079927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_13
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 143
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 090ef2344a66e36f0800000000000000
+      internalID: -703011636135337840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_14
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9148f7e30532d7f0800000000000000
+      internalID: -589350310339133027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_15
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 143
+        width: 98
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 242283cf1c43f4750800000000000000
+      internalID: 6291305212224741954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_16
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 6
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6b1871e94e121d90800000000000000
+      internalID: -7128601957509883025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_17
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 6
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 417b4bc188aee1e10800000000000000
+      internalID: 2170429940757214996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_18
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 6
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 290aa0db91be928b0800000000000000
+      internalID: -5176347800907374446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_groom_paw_19
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 6
+        width: 88
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ce50c41fa3a9c540800000000000000
+      internalID: 5028730431298625220
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_groom_paw_0: -5520784843338981379
+      Neko_groom_paw_1: 2862958659625915497
+      Neko_groom_paw_10: 6412481220362779942
+      Neko_groom_paw_11: 5925468879241017972
+      Neko_groom_paw_12: -9211975014928079927
+      Neko_groom_paw_13: -703011636135337840
+      Neko_groom_paw_14: -589350310339133027
+      Neko_groom_paw_15: 6291305212224741954
+      Neko_groom_paw_16: -7128601957509883025
+      Neko_groom_paw_17: 2170429940757214996
+      Neko_groom_paw_18: -5176347800907374446
+      Neko_groom_paw_19: 5028730431298625220
+      Neko_groom_paw_2: 8712031109952305156
+      Neko_groom_paw_3: -3444257737272730498
+      Neko_groom_paw_4: 2703464377068669009
+      Neko_groom_paw_5: -5599916299687391605
+      Neko_groom_paw_6: 752737771904721490
+      Neko_groom_paw_7: -1539652258256857927
+      Neko_groom_paw_8: 4182911054964145541
+      Neko_groom_paw_9: -3192895597350701814
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

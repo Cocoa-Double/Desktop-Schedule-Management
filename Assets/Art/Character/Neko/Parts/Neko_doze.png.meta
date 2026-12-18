@@ -1,0 +1,1339 @@
+fileFormatVersion: 2
+guid: 1210124297dfab94a803b6372e8c40d5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7477152519673881830
+    second: Neko_doze_0
+  - first:
+      213: -4894235069364032876
+    second: Neko_doze_1
+  - first:
+      213: 1062558630934812141
+    second: Neko_doze_2
+  - first:
+      213: 2254157336505902249
+    second: Neko_doze_3
+  - first:
+      213: -9136100889890984653
+    second: Neko_doze_4
+  - first:
+      213: -1866116986651353812
+    second: Neko_doze_5
+  - first:
+      213: -1349768763873496150
+    second: Neko_doze_6
+  - first:
+      213: 6696761824618435414
+    second: Neko_doze_7
+  - first:
+      213: 6764176250021030905
+    second: Neko_doze_8
+  - first:
+      213: 7517057077890310178
+    second: Neko_doze_9
+  - first:
+      213: -6739769329143017063
+    second: Neko_doze_10
+  - first:
+      213: 8008298155222093956
+    second: Neko_doze_11
+  - first:
+      213: 4808898796669382263
+    second: Neko_doze_12
+  - first:
+      213: -698011237451691202
+    second: Neko_doze_13
+  - first:
+      213: -4066724877350177830
+    second: Neko_doze_14
+  - first:
+      213: -947986134984868992
+    second: Neko_doze_15
+  - first:
+      213: 4565627720446249710
+    second: Neko_doze_16
+  - first:
+      213: -889216699404176468
+    second: Neko_doze_17
+  - first:
+      213: -4611761274910182338
+    second: Neko_doze_18
+  - first:
+      213: -8022771367055067619
+    second: Neko_doze_19
+  - first:
+      213: 7134681533516360896
+    second: Neko_doze_20
+  - first:
+      213: -4928208415838782229
+    second: Neko_doze_21
+  - first:
+      213: 4494350279996606477
+    second: Neko_doze_22
+  - first:
+      213: -7352020089985066957
+    second: Neko_doze_23
+  - first:
+      213: 1604367213905274921
+    second: Neko_doze_24
+  - first:
+      213: -3977879215102005060
+    second: Neko_doze_25
+  - first:
+      213: 516375546541340126
+    second: Neko_doze_26
+  - first:
+      213: 356134630741399638
+    second: Neko_doze_27
+  - first:
+      213: 6568595389024638035
+    second: Neko_doze_28
+  - first:
+      213: 3809746335797579131
+    second: Neko_doze_29
+  - first:
+      213: 8607202352938577667
+    second: Neko_doze_30
+  - first:
+      213: -6761907892960920228
+    second: Neko_doze_31
+  - first:
+      213: -2491085605928488371
+    second: Neko_doze_32
+  - first:
+      213: 6043400278785432353
+    second: Neko_doze_33
+  - first:
+      213: 7832248027756156998
+    second: Neko_doze_34
+  - first:
+      213: -962247675852009066
+    second: Neko_doze_35
+  - first:
+      213: 6199997127412789786
+    second: Neko_doze_36
+  - first:
+      213: -8632086146781665812
+    second: Neko_doze_37
+  - first:
+      213: -6960126794300007095
+    second: Neko_doze_38
+  - first:
+      213: -6392906648883894786
+    second: Neko_doze_39
+  - first:
+      213: -8743437871070901499
+    second: Neko_doze_40
+  - first:
+      213: 1672625253864199331
+    second: Neko_doze_41
+  - first:
+      213: 7456256509660564789
+    second: Neko_doze_42
+  - first:
+      213: 2193437467251978935
+    second: Neko_doze_43
+  - first:
+      213: -9129495010058806147
+    second: Neko_doze_44
+  - first:
+      213: 3346078015480993939
+    second: Neko_doze_45
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_doze_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 691
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1bdb652661db3890800000000000000
+      internalID: -7477152519673881830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_1
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 691
+        width: 92
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49a2c4b922f241cb0800000000000000
+      internalID: -4894235069364032876
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_2
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 689
+        width: 98
+        height: 112
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de515e5f177febe00800000000000000
+      internalID: 1062558630934812141
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_3
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 689
+        width: 96
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a4664e8720684f10800000000000000
+      internalID: 2254157336505902249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_4
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 689
+        width: 92
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33deae155ac063180800000000000000
+      internalID: -9136100889890984653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_5
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 689
+        width: 104
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2dd25ddc783a16e0800000000000000
+      internalID: -1866116986651353812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_6
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 687
+        width: 118
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa3f66ce578a44de0800000000000000
+      internalID: -1349768763873496150
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_7
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 687
+        width: 118
+        height: 82
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65357c5066dafec50800000000000000
+      internalID: 6696761824618435414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_8
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 550
+        width: 108
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fb23a4167e2fdd50800000000000000
+      internalID: 6764176250021030905
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_9
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 548
+        width: 110
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 220ecf3d593f15860800000000000000
+      internalID: 7517057077890310178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_10
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9919b5401878772a0800000000000000
+      internalID: -6739769329143017063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_11
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 480dd6d0eb0332f60800000000000000
+      internalID: 8008298155222093956
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_12
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77e28481af3acb240800000000000000
+      internalID: 4808898796669382263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_13
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3b067e4a7a2056f0800000000000000
+      internalID: -698011237451691202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_14
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad37c4e35471097c0800000000000000
+      internalID: -4066724877350177830
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_15
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 550
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08b3b3402a318d2f0800000000000000
+      internalID: -947986134984868992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_16
+      rect:
+        serializedVersion: 2
+        x: 862
+        y: 521
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eea00e5d83e5c5f30800000000000000
+      internalID: 4565627720446249710
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_17
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca33ba78f1ed8a3f0800000000000000
+      internalID: -889216699404176468
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_18
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 507
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e34731cfd8bbfffb0800000000000000
+      internalID: -4611761274910182338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_19
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 507
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d16f188b2f369a090800000000000000
+      internalID: -8022771367055067619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_20
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 495
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cc28c6bd0b730360800000000000000
+      internalID: 7134681533516360896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_21
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 495
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: becb6da7e8c7b9bb0800000000000000
+      internalID: -4928208415838782229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_22
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 495
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d08006f74c32f5e30800000000000000
+      internalID: 4494350279996606477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_23
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 413
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33897ea4ea068f990800000000000000
+      internalID: -7352020089985066957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_24
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 413
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9286b121b7bd34610800000000000000
+      internalID: 1604367213905274921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_25
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 413
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb07f68fdebbbc8c0800000000000000
+      internalID: -3977879215102005060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_26
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 413
+        width: 110
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed57b4ed2d88a2700800000000000000
+      internalID: 516375546541340126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_27
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6585e8d4f8e31f400800000000000000
+      internalID: 356134630741399638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_28
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 280
+        width: 94
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 354151454b6582b50800000000000000
+      internalID: 6568595389024638035
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_29
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 280
+        width: 94
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7d8f858b10fed430800000000000000
+      internalID: 3809746335797579131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_30
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 280
+        width: 88
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30f6fc4efece27770800000000000000
+      internalID: 8607202352938577667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_31
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 280
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5d7724f890e822a0800000000000000
+      internalID: -6761907892960920228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_32
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 280
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d423b89f6d2ed6dd0800000000000000
+      internalID: -2491085605928488371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_33
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 280
+        width: 80
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12b9084c8887ed350800000000000000
+      internalID: 6043400278785432353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_34
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 280
+        width: 80
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 648d82f851cb1bc60800000000000000
+      internalID: 7832248027756156998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_35
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 143
+        width: 82
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69155e646d865a2f0800000000000000
+      internalID: -962247675852009066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_36
+      rect:
+        serializedVersion: 2
+        x: 165
+        y: 143
+        width: 84
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a12b1e3d980da0650800000000000000
+      internalID: 6199997127412789786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_37
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 143
+        width: 86
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce5228e526ba43880800000000000000
+      internalID: -8632086146781665812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_38
+      rect:
+        serializedVersion: 2
+        x: 419
+        y: 143
+        width: 98
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94dd1129e89a86f90800000000000000
+      internalID: -6960126794300007095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_39
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 143
+        width: 98
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef5ea0f1645d747a0800000000000000
+      internalID: -6392906648883894786
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_40
+      rect:
+        serializedVersion: 2
+        x: 689
+        y: 143
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50b0f1bb49119a680800000000000000
+      internalID: -8743437871070901499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_41
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 143
+        width: 88
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a45ce27ecb563710800000000000000
+      internalID: 1672625253864199331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_42
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53d03846ac1f97760800000000000000
+      internalID: 7456256509660564789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_43
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b2369051c7a07e10800000000000000
+      internalID: 2193437467251978935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_44
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7c5eb298a48d4180800000000000000
+      internalID: -9129495010058806147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_doze_45
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3981d7f0a38af6e20800000000000000
+      internalID: 3346078015480993939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_doze_0: -7477152519673881830
+      Neko_doze_1: -4894235069364032876
+      Neko_doze_10: -6739769329143017063
+      Neko_doze_11: 8008298155222093956
+      Neko_doze_12: 4808898796669382263
+      Neko_doze_13: -698011237451691202
+      Neko_doze_14: -4066724877350177830
+      Neko_doze_15: -947986134984868992
+      Neko_doze_16: 4565627720446249710
+      Neko_doze_17: -889216699404176468
+      Neko_doze_18: -4611761274910182338
+      Neko_doze_19: -8022771367055067619
+      Neko_doze_2: 1062558630934812141
+      Neko_doze_20: 7134681533516360896
+      Neko_doze_21: -4928208415838782229
+      Neko_doze_22: 4494350279996606477
+      Neko_doze_23: -7352020089985066957
+      Neko_doze_24: 1604367213905274921
+      Neko_doze_25: -3977879215102005060
+      Neko_doze_26: 516375546541340126
+      Neko_doze_27: 356134630741399638
+      Neko_doze_28: 6568595389024638035
+      Neko_doze_29: 3809746335797579131
+      Neko_doze_3: 2254157336505902249
+      Neko_doze_30: 8607202352938577667
+      Neko_doze_31: -6761907892960920228
+      Neko_doze_32: -2491085605928488371
+      Neko_doze_33: 6043400278785432353
+      Neko_doze_34: 7832248027756156998
+      Neko_doze_35: -962247675852009066
+      Neko_doze_36: 6199997127412789786
+      Neko_doze_37: -8632086146781665812
+      Neko_doze_38: -6960126794300007095
+      Neko_doze_39: -6392906648883894786
+      Neko_doze_4: -9136100889890984653
+      Neko_doze_40: -8743437871070901499
+      Neko_doze_41: 1672625253864199331
+      Neko_doze_42: 7456256509660564789
+      Neko_doze_43: 2193437467251978935
+      Neko_doze_44: -9129495010058806147
+      Neko_doze_45: 3346078015480993939
+      Neko_doze_5: -1866116986651353812
+      Neko_doze_6: -1349768763873496150
+      Neko_doze_7: 6696761824618435414
+      Neko_doze_8: 6764176250021030905
+      Neko_doze_9: 7517057077890310178
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

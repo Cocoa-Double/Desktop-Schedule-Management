@@ -1,0 +1,793 @@
+fileFormatVersion: 2
+guid: f222b98697b159541babfe93ef910ca5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5765269491085596837
+    second: Neko_touch_tail_0
+  - first:
+      213: -4335840381731542514
+    second: Neko_touch_tail_1
+  - first:
+      213: -328610437431483419
+    second: Neko_touch_tail_2
+  - first:
+      213: -4340285742960722343
+    second: Neko_touch_tail_3
+  - first:
+      213: -7827677955151535701
+    second: Neko_touch_tail_4
+  - first:
+      213: -7918771000384883836
+    second: Neko_touch_tail_5
+  - first:
+      213: 795708865034172101
+    second: Neko_touch_tail_6
+  - first:
+      213: -8912060381747151939
+    second: Neko_touch_tail_7
+  - first:
+      213: -2606382078835768230
+    second: Neko_touch_tail_8
+  - first:
+      213: 6736480189351984260
+    second: Neko_touch_tail_9
+  - first:
+      213: 9068888212079045572
+    second: Neko_touch_tail_10
+  - first:
+      213: 8793151179388426935
+    second: Neko_touch_tail_11
+  - first:
+      213: 7817923093386989098
+    second: Neko_touch_tail_12
+  - first:
+      213: -34027951110033121
+    second: Neko_touch_tail_13
+  - first:
+      213: 8526954635580118392
+    second: Neko_touch_tail_14
+  - first:
+      213: 9083460514639180353
+    second: Neko_touch_tail_15
+  - first:
+      213: -2316274466375788450
+    second: Neko_touch_tail_16
+  - first:
+      213: -8633013384083602580
+    second: Neko_touch_tail_17
+  - first:
+      213: 4530641755307933022
+    second: Neko_touch_tail_18
+  - first:
+      213: 1979428915583150623
+    second: Neko_touch_tail_19
+  - first:
+      213: 38629389821522805
+    second: Neko_touch_tail_20
+  - first:
+      213: 5445615425538972116
+    second: Neko_touch_tail_21
+  - first:
+      213: 8353585025472057364
+    second: Neko_touch_tail_22
+  - first:
+      213: 3902214862671182325
+    second: Neko_touch_tail_23
+  - first:
+      213: 3822241905114344507
+    second: Neko_touch_tail_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_touch_tail_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 417
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a8dd827e0a520050800000000000000
+      internalID: 5765269491085596837
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0ae814252004d3c0800000000000000
+      internalID: -4335840381731542514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 417
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e329675c8a807bf0800000000000000
+      internalID: -328610437431483419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_3
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 417
+        width: 92
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95e3223dc1534c3c0800000000000000
+      internalID: -4340285742960722343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_4
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 417
+        width: 90
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba169036f508e5390800000000000000
+      internalID: -7827677955151535701
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_5
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 417
+        width: 78
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 483f4680bbfda1290800000000000000
+      internalID: -7918771000384883836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_6
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 417
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c6bdf43ffcea0b00800000000000000
+      internalID: 795708865034172101
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_7
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 417
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbbf0290d40025480800000000000000
+      internalID: -8912060381747151939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_8
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a54cc0afe4544dbd0800000000000000
+      internalID: -2606382078835768230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_9
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48cf7c27a09cc7d50800000000000000
+      internalID: 6736480189351984260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_10
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cbe2b4a7c92bdd70800000000000000
+      internalID: 9068888212079045572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_11
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ba11c7d86c870a70800000000000000
+      internalID: 8793151179388426935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_12
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2e87aed1a7de7c60800000000000000
+      internalID: 7817923093386989098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_13
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 280
+        width: 76
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f11f6ad32cb178ff0800000000000000
+      internalID: -34027951110033121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_14
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 280
+        width: 76
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8759f953014d55670800000000000000
+      internalID: 8526954635580118392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_15
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 280
+        width: 76
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 142fa5a363fee0e70800000000000000
+      internalID: 9083460514639180353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_16
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 143
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e581d5d15a0fadfd0800000000000000
+      internalID: -2316274466375788450
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_17
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 143
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c63018c1110613880800000000000000
+      internalID: -8633013384083602580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_18
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 143
+        width: 84
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5d7ead0ca210ee30800000000000000
+      internalID: 4530641755307933022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_19
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1a687b7c18587b10800000000000000
+      internalID: 1979428915583150623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_20
+      rect:
+        serializedVersion: 2
+        x: 546
+        y: 255
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 573b332b93d398000800000000000000
+      internalID: 38629389821522805
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_21
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 255
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d953ae9066b29b40800000000000000
+      internalID: 5445615425538972116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_22
+      rect:
+        serializedVersion: 2
+        x: 808
+        y: 251
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 410d84c4255ede370800000000000000
+      internalID: 8353585025472057364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_23
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 255
+        width: 18
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f9f3c62eb3772630800000000000000
+      internalID: 3902214862671182325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_touch_tail_24
+      rect:
+        serializedVersion: 2
+        x: 10
+        y: 114
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b3ce3f7f2c45b0530800000000000000
+      internalID: 3822241905114344507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_touch_tail_0: 5765269491085596837
+      Neko_touch_tail_1: -4335840381731542514
+      Neko_touch_tail_10: 9068888212079045572
+      Neko_touch_tail_11: 8793151179388426935
+      Neko_touch_tail_12: 7817923093386989098
+      Neko_touch_tail_13: -34027951110033121
+      Neko_touch_tail_14: 8526954635580118392
+      Neko_touch_tail_15: 9083460514639180353
+      Neko_touch_tail_16: -2316274466375788450
+      Neko_touch_tail_17: -8633013384083602580
+      Neko_touch_tail_18: 4530641755307933022
+      Neko_touch_tail_19: 1979428915583150623
+      Neko_touch_tail_2: -328610437431483419
+      Neko_touch_tail_20: 38629389821522805
+      Neko_touch_tail_21: 5445615425538972116
+      Neko_touch_tail_22: 8353585025472057364
+      Neko_touch_tail_23: 3902214862671182325
+      Neko_touch_tail_24: 3822241905114344507
+      Neko_touch_tail_3: -4340285742960722343
+      Neko_touch_tail_4: -7827677955151535701
+      Neko_touch_tail_5: -7918771000384883836
+      Neko_touch_tail_6: 795708865034172101
+      Neko_touch_tail_7: -8912060381747151939
+      Neko_touch_tail_8: -2606382078835768230
+      Neko_touch_tail_9: 6736480189351984260
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

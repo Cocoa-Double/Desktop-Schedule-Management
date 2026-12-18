@@ -1,0 +1,1469 @@
+fileFormatVersion: 2
+guid: ae3e29b198baa1441880e93d1715a3d5
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5000851272217499465
+    second: Neko_nod_off_0
+  - first:
+      213: 2707026525641678285
+    second: Neko_nod_off_1
+  - first:
+      213: 5591552515765470620
+    second: Neko_nod_off_2
+  - first:
+      213: 6348242470861213351
+    second: Neko_nod_off_3
+  - first:
+      213: -823761491586872985
+    second: Neko_nod_off_4
+  - first:
+      213: 8540764187812437111
+    second: Neko_nod_off_5
+  - first:
+      213: 2402486052627104998
+    second: Neko_nod_off_6
+  - first:
+      213: 5145786300515833990
+    second: Neko_nod_off_7
+  - first:
+      213: -6880313143142445411
+    second: Neko_nod_off_8
+  - first:
+      213: 4204102466532981845
+    second: Neko_nod_off_9
+  - first:
+      213: 7095126623349384604
+    second: Neko_nod_off_10
+  - first:
+      213: -4302317757071588003
+    second: Neko_nod_off_11
+  - first:
+      213: 4350873823093676010
+    second: Neko_nod_off_12
+  - first:
+      213: 5954049950587202932
+    second: Neko_nod_off_13
+  - first:
+      213: -2294428147591041020
+    second: Neko_nod_off_14
+  - first:
+      213: -4628052385001467394
+    second: Neko_nod_off_15
+  - first:
+      213: 9055202106937593024
+    second: Neko_nod_off_16
+  - first:
+      213: 4449574658060521416
+    second: Neko_nod_off_17
+  - first:
+      213: 252125704011825217
+    second: Neko_nod_off_18
+  - first:
+      213: 1554314172942703668
+    second: Neko_nod_off_19
+  - first:
+      213: -605694841331584149
+    second: Neko_nod_off_20
+  - first:
+      213: -8161692638945264490
+    second: Neko_nod_off_21
+  - first:
+      213: -7251292359204928778
+    second: Neko_nod_off_22
+  - first:
+      213: 6805296285036912353
+    second: Neko_nod_off_23
+  - first:
+      213: 8327224841604113827
+    second: Neko_nod_off_24
+  - first:
+      213: -7955640007038362976
+    second: Neko_nod_off_25
+  - first:
+      213: -7242694252431853685
+    second: Neko_nod_off_26
+  - first:
+      213: 5692091322060127499
+    second: Neko_nod_off_27
+  - first:
+      213: -3093884802239916596
+    second: Neko_nod_off_28
+  - first:
+      213: -2599872021869585630
+    second: Neko_nod_off_29
+  - first:
+      213: -2183372623083148668
+    second: Neko_nod_off_30
+  - first:
+      213: -3585792199301260425
+    second: Neko_nod_off_31
+  - first:
+      213: 3839110561930570115
+    second: Neko_nod_off_32
+  - first:
+      213: -9157196894945243773
+    second: Neko_nod_off_33
+  - first:
+      213: 4797359815075698511
+    second: Neko_nod_off_34
+  - first:
+      213: 7461556081961348614
+    second: Neko_nod_off_35
+  - first:
+      213: 680253889205306033
+    second: Neko_nod_off_36
+  - first:
+      213: 1343635494805504235
+    second: Neko_nod_off_37
+  - first:
+      213: -3516590345495268431
+    second: Neko_nod_off_38
+  - first:
+      213: -565047887504031895
+    second: Neko_nod_off_39
+  - first:
+      213: 3846863859766525082
+    second: Neko_nod_off_40
+  - first:
+      213: -2222426068989889984
+    second: Neko_nod_off_41
+  - first:
+      213: 3951340100182849523
+    second: Neko_nod_off_42
+  - first:
+      213: 8848035273910833466
+    second: Neko_nod_off_43
+  - first:
+      213: 8623160522546712547
+    second: Neko_nod_off_44
+  - first:
+      213: -3573171429916689656
+    second: Neko_nod_off_45
+  - first:
+      213: -976839102063404525
+    second: Neko_nod_off_46
+  - first:
+      213: -4062258064736873813
+    second: Neko_nod_off_47
+  - first:
+      213: -2156239649031338616
+    second: Neko_nod_off_48
+  - first:
+      213: -7091874141371951412
+    second: Neko_nod_off_49
+  - first:
+      213: -8001619971469256436
+    second: Neko_nod_off_50
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_nod_off_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 691
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b86ae87348699ab0800000000000000
+      internalID: -5000851272217499465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 691
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcd9e6a584a419520800000000000000
+      internalID: 2707026525641678285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_2
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 691
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c958425436f299d40800000000000000
+      internalID: 5591552515765470620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 691
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ae0bbf84ec791850800000000000000
+      internalID: 6348242470861213351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_4
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 691
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7698152b9496194f0800000000000000
+      internalID: -823761491586872985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_5
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 691
+        width: 92
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77c10f427c3e68670800000000000000
+      internalID: 8540764187812437111
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_6
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 691
+        width: 92
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e44ba00658575120800000000000000
+      internalID: 2402486052627104998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_7
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 691
+        width: 92
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68851547061896740800000000000000
+      internalID: 5145786300515833990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_8
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 554
+        width: 90
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9e0b8756a73480a0800000000000000
+      internalID: -6880313143142445411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_9
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 554
+        width: 88
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55cba054be8f75a30800000000000000
+      internalID: 4204102466532981845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_10
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9528258214f67260800000000000000
+      internalID: 7095126623349384604
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_11
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5584ea6bc81b44c0800000000000000
+      internalID: -4302317757071588003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_12
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae75b00b0b8616c30800000000000000
+      internalID: 4350873823093676010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_13
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47daea752e801a250800000000000000
+      internalID: 5954049950587202932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_14
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 400bd2491cd8820e0800000000000000
+      internalID: -2294428147591041020
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_15
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 554
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef1961650ead5cfb0800000000000000
+      internalID: -4628052385001467394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_16
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 417
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cc4269f65a8aad70800000000000000
+      internalID: 9055202106937593024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_17
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 417
+        width: 86
+        height: 116
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cf074f939010cd30800000000000000
+      internalID: 4449574658060521416
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_18
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 417
+        width: 84
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 140ce52fdfabf7300800000000000000
+      internalID: 252125704011825217
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_19
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 417
+        width: 82
+        height: 108
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43cda935188029510800000000000000
+      internalID: 1554314172942703668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_20
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 417
+        width: 90
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b63f42c30c32897f0800000000000000
+      internalID: -605694841331584149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_21
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 417
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 69c3fb199c7dbbe80800000000000000
+      internalID: -8161692638945264490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_22
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 417
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f2061fa40c3e5b90800000000000000
+      internalID: -7251292359204928778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_23
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 417
+        width: 90
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ee19ec4ae4417e50800000000000000
+      internalID: 6805296285036912353
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_24
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 280
+        width: 88
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a52f98bfde309370800000000000000
+      internalID: 8327224841604113827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_25
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 280
+        width: 88
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0aa979b7093e79190800000000000000
+      internalID: -7955640007038362976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_26
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 280
+        width: 88
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b87390b63f7cc7b90800000000000000
+      internalID: -7242694252431853685
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_27
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 280
+        width: 84
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0d3a7046ee5efe40800000000000000
+      internalID: 5692091322060127499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_28
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 280
+        width: 82
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc5928a1a205015d0800000000000000
+      internalID: -3093884802239916596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_29
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 280
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22b9cfabb266bebd0800000000000000
+      internalID: -2599872021869585630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_30
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48ae0d4da2a13b1e0800000000000000
+      internalID: -2183372623083148668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_31
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77b184a3ef4bc3ec0800000000000000
+      internalID: -3585792199301260425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_32
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 389625137b2474530800000000000000
+      internalID: 3839110561930570115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_33
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 116
+        width: 104
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d8a72e0f91be080800000000000000
+      internalID: -9157196894945243773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_34
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 143
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4712559555a39240800000000000000
+      internalID: 4797359815075698511
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_35
+      rect:
+        serializedVersion: 2
+        x: 542
+        y: 237
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60e26f839b5cc8760800000000000000
+      internalID: 7461556081961348614
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_36
+      rect:
+        serializedVersion: 2
+        x: 675
+        y: 243
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b2092fde4fb07900800000000000000
+      internalID: 680253889205306033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_37
+      rect:
+        serializedVersion: 2
+        x: 806
+        y: 235
+        width: 20
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be00d771d5d85a210800000000000000
+      internalID: 1343635494805504235
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_38
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 215
+        width: 12
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b3bf2466bf823fc0800000000000000
+      internalID: -3516590345495268431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_39
+      rect:
+        serializedVersion: 2
+        x: 411
+        y: 219
+        width: 16
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96fbc38a0fb8828f0800000000000000
+      internalID: -565047887504031895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_40
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 223
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9cfba48c4ec26530800000000000000
+      internalID: 3846863859766525082
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_41
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 229
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0423a42e34b5821e0800000000000000
+      internalID: -2222426068989889984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_42
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 110
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f7b722d2eaf5d630800000000000000
+      internalID: 3951340100182849523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_43
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 106
+        width: 22
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a31d495e3398aca70800000000000000
+      internalID: 8848035273910833466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_44
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 88
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ef819bcece9ba770800000000000000
+      internalID: 8623160522546712547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_45
+      rect:
+        serializedVersion: 2
+        x: 276
+        y: 86
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 80bbd36148b896ec0800000000000000
+      internalID: -3573171429916689656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_46
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 98
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31a9cce13029172f0800000000000000
+      internalID: -976839102063404525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_47
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 98
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba2946910d5ff97c0800000000000000
+      internalID: -4062258064736873813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_48
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 82
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 885cfd4a67f7312e0800000000000000
+      internalID: -2156239649031338616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_49
+      rect:
+        serializedVersion: 2
+        x: 407
+        y: 84
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc61fb3fa0a949d90800000000000000
+      internalID: -7091874141371951412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_nod_off_50
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 84
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0957e4c70984f090800000000000000
+      internalID: -8001619971469256436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_nod_off_0: -5000851272217499465
+      Neko_nod_off_1: 2707026525641678285
+      Neko_nod_off_10: 7095126623349384604
+      Neko_nod_off_11: -4302317757071588003
+      Neko_nod_off_12: 4350873823093676010
+      Neko_nod_off_13: 5954049950587202932
+      Neko_nod_off_14: -2294428147591041020
+      Neko_nod_off_15: -4628052385001467394
+      Neko_nod_off_16: 9055202106937593024
+      Neko_nod_off_17: 4449574658060521416
+      Neko_nod_off_18: 252125704011825217
+      Neko_nod_off_19: 1554314172942703668
+      Neko_nod_off_2: 5591552515765470620
+      Neko_nod_off_20: -605694841331584149
+      Neko_nod_off_21: -8161692638945264490
+      Neko_nod_off_22: -7251292359204928778
+      Neko_nod_off_23: 6805296285036912353
+      Neko_nod_off_24: 8327224841604113827
+      Neko_nod_off_25: -7955640007038362976
+      Neko_nod_off_26: -7242694252431853685
+      Neko_nod_off_27: 5692091322060127499
+      Neko_nod_off_28: -3093884802239916596
+      Neko_nod_off_29: -2599872021869585630
+      Neko_nod_off_3: 6348242470861213351
+      Neko_nod_off_30: -2183372623083148668
+      Neko_nod_off_31: -3585792199301260425
+      Neko_nod_off_32: 3839110561930570115
+      Neko_nod_off_33: -9157196894945243773
+      Neko_nod_off_34: 4797359815075698511
+      Neko_nod_off_35: 7461556081961348614
+      Neko_nod_off_36: 680253889205306033
+      Neko_nod_off_37: 1343635494805504235
+      Neko_nod_off_38: -3516590345495268431
+      Neko_nod_off_39: -565047887504031895
+      Neko_nod_off_4: -823761491586872985
+      Neko_nod_off_40: 3846863859766525082
+      Neko_nod_off_41: -2222426068989889984
+      Neko_nod_off_42: 3951340100182849523
+      Neko_nod_off_43: 8848035273910833466
+      Neko_nod_off_44: 8623160522546712547
+      Neko_nod_off_45: -3573171429916689656
+      Neko_nod_off_46: -976839102063404525
+      Neko_nod_off_47: -4062258064736873813
+      Neko_nod_off_48: -2156239649031338616
+      Neko_nod_off_49: -7091874141371951412
+      Neko_nod_off_5: 8540764187812437111
+      Neko_nod_off_50: -8001619971469256436
+      Neko_nod_off_6: 2402486052627104998
+      Neko_nod_off_7: 5145786300515833990
+      Neko_nod_off_8: -6880313143142445411
+      Neko_nod_off_9: 4204102466532981845
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

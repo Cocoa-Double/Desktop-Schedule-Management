@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 9d0aa44850b9e4046a098317bb54bc05
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3761161806325945831
+    second: Neko_eye_rub_0
+  - first:
+      213: 4371867348701223731
+    second: Neko_eye_rub_1
+  - first:
+      213: 2487324127177093227
+    second: Neko_eye_rub_2
+  - first:
+      213: -592192837834597748
+    second: Neko_eye_rub_3
+  - first:
+      213: 5756130013013399206
+    second: Neko_eye_rub_4
+  - first:
+      213: -6886621609511415052
+    second: Neko_eye_rub_5
+  - first:
+      213: -1866224186251522455
+    second: Neko_eye_rub_6
+  - first:
+      213: 5827784336595526538
+    second: Neko_eye_rub_7
+  - first:
+      213: 172440260963013114
+    second: Neko_eye_rub_8
+  - first:
+      213: 4160270031109468547
+    second: Neko_eye_rub_9
+  - first:
+      213: -3598242518799083495
+    second: Neko_eye_rub_10
+  - first:
+      213: -6475074903494760620
+    second: Neko_eye_rub_11
+  - first:
+      213: 6632672646699168478
+    second: Neko_eye_rub_12
+  - first:
+      213: 4042126027918942940
+    second: Neko_eye_rub_13
+  - first:
+      213: 2565357131991398579
+    second: Neko_eye_rub_14
+  - first:
+      213: -7610363509726014895
+    second: Neko_eye_rub_15
+  - first:
+      213: 2261040629722515197
+    second: Neko_eye_rub_16
+  - first:
+      213: 6511394254484927362
+    second: Neko_eye_rub_17
+  - first:
+      213: 8501932061868798727
+    second: Neko_eye_rub_18
+  - first:
+      213: -5658588181017093160
+    second: Neko_eye_rub_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_eye_rub_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91aec2fb34badcbc0800000000000000
+      internalID: -3761161806325945831
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_1
+      rect:
+        serializedVersion: 2
+        x: 157
+        y: 280
+        width: 94
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33b1774c03efbac30800000000000000
+      internalID: 4371867348701223731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_2
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 280
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6036a18d10c48220800000000000000
+      internalID: 2487324127177093227
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_3
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 280
+        width: 94
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c8a965660cb18c7f0800000000000000
+      internalID: -592192837834597748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_4
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 280
+        width: 94
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a6d0a2efb1e1ef40800000000000000
+      internalID: 5756130013013399206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_5
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 280
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f21b8e022ecd60a0800000000000000
+      internalID: -6886621609511415052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_6
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 280
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96e4c338df6d916e0800000000000000
+      internalID: -1866224186251522455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_7
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 280
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a83ac5a2af270e050800000000000000
+      internalID: 5827784336595526538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_8
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af11da3f081a46200800000000000000
+      internalID: 172440260963013114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_9
+      rect:
+        serializedVersion: 2
+        x: 155
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 381bbfd1d8f3cb930800000000000000
+      internalID: 4160270031109468547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_10
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91816435e79701ec0800000000000000
+      internalID: -3598242518799083495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_11
+      rect:
+        serializedVersion: 2
+        x: 421
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 457e5238ea9e326a0800000000000000
+      internalID: -6475074903494760620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_12
+      rect:
+        serializedVersion: 2
+        x: 554
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed234f971acfb0c50800000000000000
+      internalID: 6632672646699168478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_13
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd2287fc434881830800000000000000
+      internalID: 4042126027918942940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_14
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b8bc5e38baf99320800000000000000
+      internalID: 2565357131991398579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_15
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 143
+        width: 96
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1529f2795be826690800000000000000
+      internalID: -7610363509726014895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_16
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 6
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df606552974d06f10800000000000000
+      internalID: 2261040629722515197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_17
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 283f71b539e1d5a50800000000000000
+      internalID: 6511394254484927362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_18
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 703b1344a2eecf570800000000000000
+      internalID: 8501932061868798727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_eye_rub_19
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 6
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8db9044a708a871b0800000000000000
+      internalID: -5658588181017093160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_eye_rub_0: -3761161806325945831
+      Neko_eye_rub_1: 4371867348701223731
+      Neko_eye_rub_10: -3598242518799083495
+      Neko_eye_rub_11: -6475074903494760620
+      Neko_eye_rub_12: 6632672646699168478
+      Neko_eye_rub_13: 4042126027918942940
+      Neko_eye_rub_14: 2565357131991398579
+      Neko_eye_rub_15: -7610363509726014895
+      Neko_eye_rub_16: 2261040629722515197
+      Neko_eye_rub_17: 6511394254484927362
+      Neko_eye_rub_18: 8501932061868798727
+      Neko_eye_rub_19: -5658588181017093160
+      Neko_eye_rub_2: 2487324127177093227
+      Neko_eye_rub_3: -592192837834597748
+      Neko_eye_rub_4: 5756130013013399206
+      Neko_eye_rub_5: -6886621609511415052
+      Neko_eye_rub_6: -1866224186251522455
+      Neko_eye_rub_7: 5827784336595526538
+      Neko_eye_rub_8: 172440260963013114
+      Neko_eye_rub_9: 4160270031109468547
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

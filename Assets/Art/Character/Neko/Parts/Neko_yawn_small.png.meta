@@ -1,0 +1,741 @@
+fileFormatVersion: 2
+guid: 808f2e9e1c293d7479712fc8a98ca2b7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6839758237666154163
+    second: Neko_yawn_small_0
+  - first:
+      213: 621807193811380387
+    second: Neko_yawn_small_1
+  - first:
+      213: -8452399015545089470
+    second: Neko_yawn_small_2
+  - first:
+      213: -4225163888853675941
+    second: Neko_yawn_small_3
+  - first:
+      213: -4327350734400009539
+    second: Neko_yawn_small_4
+  - first:
+      213: 3549922836875556643
+    second: Neko_yawn_small_5
+  - first:
+      213: 7640544744760766252
+    second: Neko_yawn_small_6
+  - first:
+      213: 646572114260719276
+    second: Neko_yawn_small_7
+  - first:
+      213: 742155636546633817
+    second: Neko_yawn_small_8
+  - first:
+      213: -7365520283396830859
+    second: Neko_yawn_small_9
+  - first:
+      213: 1170349402544069532
+    second: Neko_yawn_small_10
+  - first:
+      213: 717080986740922722
+    second: Neko_yawn_small_11
+  - first:
+      213: -5423519823621041840
+    second: Neko_yawn_small_12
+  - first:
+      213: -2082965867635921698
+    second: Neko_yawn_small_13
+  - first:
+      213: -2207878643831213840
+    second: Neko_yawn_small_14
+  - first:
+      213: -4362934453674414829
+    second: Neko_yawn_small_15
+  - first:
+      213: 1248030243496063166
+    second: Neko_yawn_small_16
+  - first:
+      213: 1314904811410897309
+    second: Neko_yawn_small_17
+  - first:
+      213: 107644984004401096
+    second: Neko_yawn_small_18
+  - first:
+      213: 7508566862341925322
+    second: Neko_yawn_small_19
+  - first:
+      213: -693022261618912722
+    second: Neko_yawn_small_20
+  - first:
+      213: 7779795982387210373
+    second: Neko_yawn_small_21
+  - first:
+      213: -6720812918769685199
+    second: Neko_yawn_small_22
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_yawn_small_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b694a9e0e3bbee50800000000000000
+      internalID: 6839758237666154163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a8e8e9295a11a800800000000000000
+      internalID: 621807193811380387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_2
+      rect:
+        serializedVersion: 2
+        x: 292
+        y: 280
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 242d29ac0eb03ba80800000000000000
+      internalID: -8452399015545089470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_3
+      rect:
+        serializedVersion: 2
+        x: 425
+        y: 280
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b50911734d33d55c0800000000000000
+      internalID: -4225163888853675941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_4
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 280
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbacf813f6922f3c0800000000000000
+      internalID: -4327350734400009539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_5
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 280
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 327b308030cd34130800000000000000
+      internalID: 3549922836875556643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_6
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 280
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2f61f9c6faa80a60800000000000000
+      internalID: 7640544744760766252
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_7
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 280
+        width: 92
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca6fe2889e519f800800000000000000
+      internalID: 646572114260719276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_8
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 143
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9508a6c8e9aac4a00800000000000000
+      internalID: 742155636546633817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_9
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 6
+        width: 88
+        height: 122
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5798232935a68c990800000000000000
+      internalID: -7365520283396830859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_10
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 143
+        width: 84
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c9bdab1b49aed3010800000000000000
+      internalID: 1170349402544069532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_11
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 6
+        width: 86
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26911e1bb5593f900800000000000000
+      internalID: 717080986740922722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_12
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 6
+        width: 90
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05157c89479cbb4b0800000000000000
+      internalID: -5423519823621041840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_13
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 143
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edc2c445491d713e0800000000000000
+      internalID: -2082965867635921698
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_14
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 6
+        width: 92
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f0f44f321a0c51e0800000000000000
+      internalID: -2207878643831213840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_15
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 143
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31d6c6eea3eb373c0800000000000000
+      internalID: -4362934453674414829
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_16
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb0f684e4e4e15110800000000000000
+      internalID: 1248030243496063166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_17
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 143
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99399595fa7f3210800000000000000
+      internalID: 1314904811410897309
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_18
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c75f69ea8e6e7100800000000000000
+      internalID: 107644984004401096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_19
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 143
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac9e82a77c9c33860800000000000000
+      internalID: 7508566862341925322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_20
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 6
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2254c2cce3e166f0800000000000000
+      internalID: -693022261618912722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_21
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 143
+        width: 82
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58863331a3367fb60800000000000000
+      internalID: 7779795982387210373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_yawn_small_22
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 74
+        width: 82
+        height: 189
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13d60ee3240eab2a0800000000000000
+      internalID: -6720812918769685199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_yawn_small_0: 6839758237666154163
+      Neko_yawn_small_1: 621807193811380387
+      Neko_yawn_small_10: 1170349402544069532
+      Neko_yawn_small_11: 717080986740922722
+      Neko_yawn_small_12: -5423519823621041840
+      Neko_yawn_small_13: -2082965867635921698
+      Neko_yawn_small_14: -2207878643831213840
+      Neko_yawn_small_15: -4362934453674414829
+      Neko_yawn_small_16: 1248030243496063166
+      Neko_yawn_small_17: 1314904811410897309
+      Neko_yawn_small_18: 107644984004401096
+      Neko_yawn_small_19: 7508566862341925322
+      Neko_yawn_small_2: -8452399015545089470
+      Neko_yawn_small_20: -693022261618912722
+      Neko_yawn_small_21: 7779795982387210373
+      Neko_yawn_small_22: -6720812918769685199
+      Neko_yawn_small_3: -4225163888853675941
+      Neko_yawn_small_4: -4327350734400009539
+      Neko_yawn_small_5: 3549922836875556643
+      Neko_yawn_small_6: 7640544744760766252
+      Neko_yawn_small_7: 646572114260719276
+      Neko_yawn_small_8: 742155636546633817
+      Neko_yawn_small_9: -7365520283396830859
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

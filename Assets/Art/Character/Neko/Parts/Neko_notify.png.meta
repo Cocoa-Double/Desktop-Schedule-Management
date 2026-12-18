@@ -1,0 +1,1183 @@
+fileFormatVersion: 2
+guid: 701ccb1e48a79574ea90d48b0f737426
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2603927798872387556
+    second: Neko_notify_0
+  - first:
+      213: 8123134187455987921
+    second: Neko_notify_1
+  - first:
+      213: -7146742651597190193
+    second: Neko_notify_2
+  - first:
+      213: -3140370007818148365
+    second: Neko_notify_3
+  - first:
+      213: 5374312787240306736
+    second: Neko_notify_4
+  - first:
+      213: 2704633263697611123
+    second: Neko_notify_5
+  - first:
+      213: -4959259365593356496
+    second: Neko_notify_6
+  - first:
+      213: 3087463764556216971
+    second: Neko_notify_7
+  - first:
+      213: 1267209046961676514
+    second: Neko_notify_8
+  - first:
+      213: -4728172103859393783
+    second: Neko_notify_9
+  - first:
+      213: -4316634444375371253
+    second: Neko_notify_10
+  - first:
+      213: 3072046490311419594
+    second: Neko_notify_11
+  - first:
+      213: -3895827294241442714
+    second: Neko_notify_12
+  - first:
+      213: -6748508113978670456
+    second: Neko_notify_13
+  - first:
+      213: -3294562018226392803
+    second: Neko_notify_14
+  - first:
+      213: -7591126918637301357
+    second: Neko_notify_15
+  - first:
+      213: -4400793750213814225
+    second: Neko_notify_16
+  - first:
+      213: -6255609499651882289
+    second: Neko_notify_17
+  - first:
+      213: 27214862284758810
+    second: Neko_notify_18
+  - first:
+      213: -4287423132180622239
+    second: Neko_notify_19
+  - first:
+      213: 216855482296749827
+    second: Neko_notify_20
+  - first:
+      213: -2331466053455758794
+    second: Neko_notify_21
+  - first:
+      213: 415926649776450236
+    second: Neko_notify_22
+  - first:
+      213: -4656987679186064540
+    second: Neko_notify_23
+  - first:
+      213: 2128349081730603391
+    second: Neko_notify_24
+  - first:
+      213: 1935402068905642393
+    second: Neko_notify_25
+  - first:
+      213: -1383586130693019002
+    second: Neko_notify_26
+  - first:
+      213: -3660498798477462933
+    second: Neko_notify_27
+  - first:
+      213: 3720115222231552336
+    second: Neko_notify_28
+  - first:
+      213: -833722063410691512
+    second: Neko_notify_29
+  - first:
+      213: -2668500084211679656
+    second: Neko_notify_30
+  - first:
+      213: -4873446988402324162
+    second: Neko_notify_31
+  - first:
+      213: 2719388468951790531
+    second: Neko_notify_32
+  - first:
+      213: -2169380072552808869
+    second: Neko_notify_33
+  - first:
+      213: 4573776931085028795
+    second: Neko_notify_34
+  - first:
+      213: 2163412497875443311
+    second: Neko_notify_35
+  - first:
+      213: 364556376160454447
+    second: Neko_notify_36
+  - first:
+      213: -2980715703280086611
+    second: Neko_notify_37
+  - first:
+      213: 8499782862090196322
+    second: Neko_notify_38
+  - first:
+      213: -6607722019476877957
+    second: Neko_notify_39
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_notify_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 554
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4efad807982032420800000000000000
+      internalID: 2603927798872387556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_1
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 554
+        width: 90
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d0452a518b2bb070800000000000000
+      internalID: 8123134187455987921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_2
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 554
+        width: 88
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fcb8a666c6ba1dc90800000000000000
+      internalID: -7146742651597190193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_3
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 554
+        width: 88
+        height: 124
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f565b4cd1a2b64d0800000000000000
+      internalID: -3140370007818148365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_4
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 554
+        width: 86
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0384c437105659a40800000000000000
+      internalID: 5374312787240306736
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_5
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 554
+        width: 88
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 379c662af99c88520800000000000000
+      internalID: 2704633263697611123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_6
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 554
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03767ccd1eb2d2bb0800000000000000
+      internalID: -4959259365593356496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_7
+      rect:
+        serializedVersion: 2
+        x: 949
+        y: 554
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8a734f8fefd8da20800000000000000
+      internalID: 3087463764556216971
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_8
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 417
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e0ef4c0ae7069110800000000000000
+      internalID: 1267209046961676514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_9
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 417
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90bac80c588226eb0800000000000000
+      internalID: -4728172103859393783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_10
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 417
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b025ac5e7db3814c0800000000000000
+      internalID: -4316634444375371253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_11
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 417
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac66f7ca10a12aa20800000000000000
+      internalID: 3072046490311419594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_12
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 417
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 664b77487bd3fe9c0800000000000000
+      internalID: -3895827294241442714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_13
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 882c57e10ab7852a0800000000000000
+      internalID: -6748508113978670456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_14
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d113f1dbc4d5742d0800000000000000
+      internalID: -3294562018226392803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_15
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 417
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 391d7b97946e6a690800000000000000
+      internalID: -7591126918637301357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_16
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f281fbc866d3de2c0800000000000000
+      internalID: -4400793750213814225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_17
+      rect:
+        serializedVersion: 2
+        x: 163
+        y: 280
+        width: 88
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc2c0bfbd4c9f29a0800000000000000
+      internalID: -6255609499651882289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_18
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 280
+        width: 88
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1f1817e5cfa06000800000000000000
+      internalID: 27214862284758810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_19
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 280
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 164d49480630084c0800000000000000
+      internalID: -4287423132180622239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_20
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 280
+        width: 86
+        height: 126
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30fc4e589ec620300800000000000000
+      internalID: 216855482296749827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_21
+      rect:
+        serializedVersion: 2
+        x: 693
+        y: 280
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63a33ed1af7f4afd0800000000000000
+      internalID: -2331466053455758794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_22
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 280
+        width: 108
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cba2b84951ba5c500800000000000000
+      internalID: 415926649776450236
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_23
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 280
+        width: 108
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46b6eba216e0f5fb0800000000000000
+      internalID: -4656987679186064540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_24
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 143
+        width: 106
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f79d49e963a698d10800000000000000
+      internalID: 2128349081730603391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_25
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 143
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9994dae6dedebda10800000000000000
+      internalID: 1935402068905642393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_26
+      rect:
+        serializedVersion: 2
+        x: 278
+        y: 143
+        width: 106
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68aa2e3aeb38ccce0800000000000000
+      internalID: -1383586130693019002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_27
+      rect:
+        serializedVersion: 2
+        x: 413
+        y: 143
+        width: 106
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b62b108acbb433dc0800000000000000
+      internalID: -3660498798477462933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_28
+      rect:
+        serializedVersion: 2
+        x: 552
+        y: 143
+        width: 96
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05192a8a51180a330800000000000000
+      internalID: 3720115222231552336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_29
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 143
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 842000953360e64f0800000000000000
+      internalID: -833722063410691512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_30
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 143
+        width: 102
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85e767dcf4597fad0800000000000000
+      internalID: -2668500084211679656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_31
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 143
+        width: 104
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3d0590e8c90e5cb0800000000000000
+      internalID: -4873446988402324162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_32
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c33a2297653db520800000000000000
+      internalID: 2719388468951790531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_33
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b5ebda06150d4e1e0800000000000000
+      internalID: -2169380072552808869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_34
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 6
+        width: 88
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbd033bc2e1597f30800000000000000
+      internalID: 4573776931085028795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_35
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 6
+        width: 90
+        height: 128
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6e918e543cf50e10800000000000000
+      internalID: 2163412497875443311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_36
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 82
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f27c5a5b71a2f0500800000000000000
+      internalID: 364556376160454447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_37
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 72
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da1df814cde52a6d0800000000000000
+      internalID: -2980715703280086611
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_38
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 80
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 265d6d2ba7b45f570800000000000000
+      internalID: 8499782862090196322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_notify_39
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 70
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7dcd8e15d7ac44a0800000000000000
+      internalID: -6607722019476877957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_notify_0: 2603927798872387556
+      Neko_notify_1: 8123134187455987921
+      Neko_notify_10: -4316634444375371253
+      Neko_notify_11: 3072046490311419594
+      Neko_notify_12: -3895827294241442714
+      Neko_notify_13: -6748508113978670456
+      Neko_notify_14: -3294562018226392803
+      Neko_notify_15: -7591126918637301357
+      Neko_notify_16: -4400793750213814225
+      Neko_notify_17: -6255609499651882289
+      Neko_notify_18: 27214862284758810
+      Neko_notify_19: -4287423132180622239
+      Neko_notify_2: -7146742651597190193
+      Neko_notify_20: 216855482296749827
+      Neko_notify_21: -2331466053455758794
+      Neko_notify_22: 415926649776450236
+      Neko_notify_23: -4656987679186064540
+      Neko_notify_24: 2128349081730603391
+      Neko_notify_25: 1935402068905642393
+      Neko_notify_26: -1383586130693019002
+      Neko_notify_27: -3660498798477462933
+      Neko_notify_28: 3720115222231552336
+      Neko_notify_29: -833722063410691512
+      Neko_notify_3: -3140370007818148365
+      Neko_notify_30: -2668500084211679656
+      Neko_notify_31: -4873446988402324162
+      Neko_notify_32: 2719388468951790531
+      Neko_notify_33: -2169380072552808869
+      Neko_notify_34: 4573776931085028795
+      Neko_notify_35: 2163412497875443311
+      Neko_notify_36: 364556376160454447
+      Neko_notify_37: -2980715703280086611
+      Neko_notify_38: 8499782862090196322
+      Neko_notify_39: -6607722019476877957
+      Neko_notify_4: 5374312787240306736
+      Neko_notify_5: 2704633263697611123
+      Neko_notify_6: -4959259365593356496
+      Neko_notify_7: 3087463764556216971
+      Neko_notify_8: 1267209046961676514
+      Neko_notify_9: -4728172103859393783
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
