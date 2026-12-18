@@ -25732,20 +25732,6 @@ MonoBehaviour:
       position: {x: -13, y: 72}
     - name: grab
       position: {x: 9, y: 48}
-  - name: doze_c06
-    sprite: {fileID: -4258314965187843205, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
-    sockets:
-    - name: eyes
-      position: {x: -13, y: 72}
-    - name: grab
-      position: {x: 9, y: 48}
-  - name: doze_c07
-    sprite: {fileID: -1969741337444492874, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
-    sockets:
-    - name: eyes
-      position: {x: -13, y: 72}
-    - name: grab
-      position: {x: 9, y: 48}
   - name: notify_poke_c00
     sprite: {fileID: -7965765217547785197, guid: 29eeb076eecd1c0459093e9ca2ffe88e, type: 2}
     sockets:
@@ -26962,27 +26948,21 @@ MonoBehaviour:
     pingPong: 0
     frames:
     - frame: doze_c00
-      duration: 1
+      duration: 1.6666666
       events: []
     - frame: doze_c01
-      duration: 0.6666667
+      duration: 1.3333334
       events: []
     - frame: doze_c02
       duration: 0.33333334
       events: []
     - frame: doze_c03
-      duration: 1
-      events: []
-    - frame: doze_c04
-      duration: 0.33333334
-      events: []
-    - frame: doze_c05
       duration: 0.6666667
       events: []
-    - frame: doze_c06
+    - frame: doze_c04
       duration: 1
       events: []
-    - frame: doze_c07
+    - frame: doze_c05
       duration: 1
       events: []
     - frame: doze_body_06
