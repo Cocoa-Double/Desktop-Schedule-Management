@@ -10,7 +10,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정 탭의 월간 달력. 6주 칸에 날짜와 그날 일정 수(●), 기한인 안 끝낸 할 일 수(☐)를 보여 주고, 칸을 누르면 그 날을 알린다.
+    /// 일정 탭의 월간 달력. 그 달이 걸친 주(4~6주) 칸에 날짜와 그날 일정 수(●), 기한인 안 끝낸 할 일 수(☐)를 보여 주고, 칸을 누르면 그 날을 알린다.
     /// </summary>
     /// <remarks>
     /// 주 시작 요일과 요일 이름은 현재 언어의 문화권(Texts.Culture)을 따른다.
@@ -79,31 +79,39 @@ namespace DesktopSchedule.UI.Dashboard
                 _isDirty = false;
             }
 
-            GUILayout.BeginHorizontal();
+            //== 칸 너비는 줄 너비를 7 로 똑같이 나눈다(글자 길이에 따라 열이 어긋나지 않게)
+            float nameHeight = styles.Px(22f);
+            Rect names = GUILayoutUtility.GetRect(0f, nameHeight, GUILayout.ExpandWidth(true));
+            float width = names.width / 7f;
             for (int i = 0; i < 7; i++)
             {
-                GUILayout.Label(_dayNames[i], _dayName, GUILayout.ExpandWidth(true));
+                GUI.Label(new Rect(names.x + width * i, names.y, width, nameHeight), _dayNames[i], _dayName);
             }
 
-            GUILayout.EndHorizontal();
-
+            //== 그 달이 걸친 주만 보인다. 앞뒤 달 날짜는 회색으로 자리만 채우고 누를 수 없다
+            int weeks = CalendarGrid.GetWeekCount(month, _firstDayOfWeek);
             float cellHeight = styles.Px(50f);
-            for (int week = 0; week < CalendarGrid.Weeks; week++)
+            for (int week = 0; week < weeks; week++)
             {
-                GUILayout.BeginHorizontal();
+                Rect line = GUILayoutUtility.GetRect(0f, cellHeight, GUILayout.ExpandWidth(true));
                 for (int column = 0; column < 7; column++)
                 {
                     int index = week * 7 + column;
                     DateTime day = _loadedGridStart.AddDays(index);
-                    GUIStyle style = day == selected.Date ? _cellSelected : day == today.Date ? _cellToday : day.Month == month.Month ? _cell : _cellOther;
+                    Rect cell = new Rect(line.x + width * column + 1f, line.y + 1f, width - 2f, cellHeight - 2f);
+                    if (day.Month != month.Month)
+                    {
+                        GUI.Label(cell, day.Day.ToString(CultureInfo.InvariantCulture), _cellOther);
+                        continue;
+                    }
+
+                    GUIStyle style = day == selected.Date ? _cellSelected : day == today.Date ? _cellToday : _cell;
                     string label = FormatCell(day, _counts[index], _todoCounts[index]);
-                    if (UiControls.LayoutButton(label, style, GUILayout.ExpandWidth(true), GUILayout.Height(cellHeight)))
+                    if (UiControls.Button(cell, label, style))
                     {
                         onPick?.Invoke(day);
                     }
                 }
-
-                GUILayout.EndHorizontal();
             }
         }
 
@@ -160,8 +168,11 @@ namespace DesktopSchedule.UI.Dashboard
             _cellToday.fontStyle = FontStyle.Bold;
             SetTextColor(_cellToday, UiTheme.Accent);
             _cellOther = Cell(styles.Row);
-            SetTextColor(_cellOther, UiTheme.InkMuted);
-            _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter };
+            _cellOther.normal.background = null;
+            _cellOther.hover.background = null;
+            _cellOther.active.background = null;
+            SetTextColor(_cellOther, UiTheme.WithAlpha(UiTheme.InkMuted, 0.45f));
+            _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
         }
 
         private static GUIStyle Cell(GUIStyle source)
@@ -170,7 +181,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 alignment = TextAnchor.UpperCenter,
                 wordWrap = false,
-                margin = new RectOffset(1, 1, 1, 1),
+                margin = new RectOffset(),
                 padding = new RectOffset(2, 2, 4, 2)
             };
         }

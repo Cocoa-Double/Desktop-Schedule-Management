@@ -8,12 +8,14 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 날짜 칸 아래에 펼치는 작은 달력. 시간 고르기를 켜면 시·분 조절과 확인 단추가 붙는다.
+    /// 날짜 칸 아래에 펼치는 작은 달력. 시간 고르기를 켜면 시·분 칸(TimeGrid)과 확인 단추가 붙는다.
     /// </summary>
     /// <remarks>
     /// 창 위에 따로 띄우는 대신 칸 바로 아래에 끼워 넣는다. IMGUI 는 겹친 창의 입력 순서가 까다로워서,
     /// 같은 레이아웃 흐름 안에 그리는 편이 스크롤·클릭 통과 판정과도 잘 맞는다.
-    /// 열기·닫기와 줄 수가 바뀌는 조작은 DeferredActions 로 다음 Layout 에 반영한다.
+    /// 칸은 줄 너비를 7 로 똑같이 나눠 숫자 열이 맞게 그린다. 보이는 주는 그 달이 걸친 주만(4~6주),
+    /// 앞뒤 달 날짜는 회색으로 보이기만 하고 누를 수 없다.
+    /// 열기·닫기와 줄 수가 바뀌는 조작(달 넘기기, 시간 스위치)은 DeferredActions 로 다음 Layout 에 반영한다.
     /// </remarks>
     public sealed class DatePickerPanel
     {
@@ -29,12 +31,6 @@ namespace DesktopSchedule.UI.Dashboard
             //== 날짜를 비웠다(기한 없음)
             Cleared
         }
-
-        #endregion
-
-        #region Constants
-
-        private const int MinuteStep = 5;
 
         #endregion
 
@@ -62,8 +58,7 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _cellOther;
         private GUIStyle _dayName;
         private GUIStyle _box;
-        private GUIStyle _centeredSource;
-        private GUIStyle _centeredStrong;
+        private GUIStyle _monthTitle;
 
         #endregion
 
@@ -129,6 +124,14 @@ namespace DesktopSchedule.UI.Dashboard
             _deferred.Add(() => _isOpen = false);
         }
 
+        /// <summary>
+        /// 미뤄 둔 열기·닫기를 반영합니다(Layout 에서만). IsOpen 으로 화면 구성을 정하기 전에 부릅니다. Draw 도 처음에 부릅니다.
+        /// </summary>
+        public void Sync()
+        {
+            _deferred.RunOnLayout();
+        }
+
         /// <summary>펼쳐져 있으면 달력을 그린다. 고르면 닫히고 결과를 돌려준다.</summary>
         public Result Draw(UiStyles styles, DateTime today)
         {
@@ -143,73 +146,9 @@ namespace DesktopSchedule.UI.Dashboard
 
             Result result = Result.None;
             GUILayout.BeginVertical(_box);
-
-            //== ◀ 2026년 12월 ▶  [오늘]
-            GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-            {
-                _deferred.Add(() => _month = _month.AddMonths(-1));
-            }
-
-            GUILayout.Label(FormatMonth(_month), CenteredStrong(styles), GUILayout.ExpandWidth(true));
-            if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-            {
-                _deferred.Add(() => _month = _month.AddMonths(1));
-            }
-
-            if (UiControls.LayoutButton(Texts.Get("common.today"), styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-            {
-                DateTime target = today.Date;
-                _deferred.Add(() =>
-                {
-                    _month = new DateTime(target.Year, target.Month, 1);
-                    _selected = target;
-                });
-            }
-
-            GUILayout.EndHorizontal();
+            DrawMonthHeader(styles, today);
             GUILayout.Space(styles.Px(4f));
-
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < 7; i++)
-            {
-                GUILayout.Label(_dayNames[i], _dayName, GUILayout.ExpandWidth(true));
-            }
-
-            GUILayout.EndHorizontal();
-
-            DateTime gridStart = CalendarGrid.GetGridStart(_month, _firstDayOfWeek);
-            float cellHeight = styles.Px(28f);
-            for (int week = 0; week < CalendarGrid.Weeks; week++)
-            {
-                GUILayout.BeginHorizontal();
-                for (int column = 0; column < 7; column++)
-                {
-                    DateTime day = gridStart.AddDays(week * 7 + column);
-                    GUIStyle style = day == _selected ? _cellSelected : day == today.Date ? _cellToday : day.Month == _month.Month ? _cell : _cellOther;
-                    if (UiControls.LayoutButton(day.Day.ToString(CultureInfo.InvariantCulture), style, GUILayout.ExpandWidth(true), GUILayout.Height(cellHeight)))
-                    {
-                        if (_allowTime)
-                        {
-                            DateTime picked = day;
-                            _deferred.Add(() =>
-                            {
-                                _selected = picked;
-                                _month = new DateTime(picked.Year, picked.Month, 1);
-                            });
-                        }
-                        else
-                        {
-                            //== 날짜만 고르는 칸은 누르는 즉시 끝
-                            _selected = day;
-                            result = Result.Picked;
-                            Close();
-                        }
-                    }
-                }
-
-                GUILayout.EndHorizontal();
-            }
+            result = DrawDays(styles, today, result);
 
             if (_allowTime)
             {
@@ -232,11 +171,95 @@ namespace DesktopSchedule.UI.Dashboard
 
         #endregion
 
-        #region Private Helpers
+        #region Private Helpers - Draw
+
+        //== [◀] 2026년 12월 [▶] [오늘] — 단추 자리는 고정, 가운데 제목만 남은 너비를 쓴다
+        private void DrawMonthHeader(UiStyles styles, DateTime today)
+        {
+            float height = styles.Px(28f);
+            float arrow = styles.Px(32f);
+            float todayWidth = Mathf.Max(styles.Px(56f), styles.SecondaryButton.CalcSize(new GUIContent(Texts.Get("common.today"))).x + styles.Px(8f));
+            Rect line = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
+
+            if (UiControls.Button(new Rect(line.x, line.y, arrow, height), "◀", styles.SecondaryButton))
+            {
+                _deferred.Add(() => _month = _month.AddMonths(-1));
+            }
+
+            float titleRight = line.xMax - todayWidth - arrow - styles.Px(4f);
+            GUI.Label(new Rect(line.x + arrow, line.y, titleRight - line.x - arrow, height), FormatMonth(_month), _monthTitle);
+            if (UiControls.Button(new Rect(titleRight, line.y, arrow, height), "▶", styles.SecondaryButton))
+            {
+                _deferred.Add(() => _month = _month.AddMonths(1));
+            }
+
+            if (UiControls.Button(new Rect(line.xMax - todayWidth, line.y, todayWidth, height), Texts.Get("common.today"), styles.SecondaryButton))
+            {
+                DateTime target = today.Date;
+                _deferred.Add(() =>
+                {
+                    _month = new DateTime(target.Year, target.Month, 1);
+                    _selected = target;
+                });
+            }
+        }
+
+        private Result DrawDays(UiStyles styles, DateTime today, Result result)
+        {
+            float nameHeight = styles.Px(20f);
+            Rect names = GUILayoutUtility.GetRect(0f, nameHeight, GUILayout.ExpandWidth(true));
+            float width = names.width / 7f;
+            for (int i = 0; i < 7; i++)
+            {
+                GUI.Label(new Rect(names.x + width * i, names.y, width, nameHeight), _dayNames[i], _dayName);
+            }
+
+            DateTime gridStart = CalendarGrid.GetGridStart(_month, _firstDayOfWeek);
+            int weeks = CalendarGrid.GetWeekCount(_month, _firstDayOfWeek);
+            float cellHeight = styles.Px(28f);
+            for (int week = 0; week < weeks; week++)
+            {
+                Rect line = GUILayoutUtility.GetRect(0f, cellHeight, GUILayout.ExpandWidth(true));
+                for (int column = 0; column < 7; column++)
+                {
+                    DateTime day = gridStart.AddDays(week * 7 + column);
+                    Rect cell = new Rect(line.x + width * column + 1f, line.y + 1f, width - 2f, cellHeight - 2f);
+                    string label = day.Day.ToString(CultureInfo.InvariantCulture);
+
+                    //== 앞뒤 달 날짜는 자리만 채운다(회색, 누를 수 없음)
+                    if (day.Month != _month.Month)
+                    {
+                        GUI.Label(cell, label, _cellOther);
+                        continue;
+                    }
+
+                    GUIStyle style = day == _selected ? _cellSelected : day == today.Date ? _cellToday : _cell;
+                    if (UiControls.Button(cell, label, style) == false)
+                    {
+                        continue;
+                    }
+
+                    if (_allowTime)
+                    {
+                        DateTime picked = day;
+                        _deferred.Add(() => _selected = picked);
+                    }
+                    else
+                    {
+                        //== 날짜만 고르는 칸은 누르는 즉시 끝
+                        _selected = day;
+                        result = Result.Picked;
+                        Close();
+                    }
+                }
+            }
+
+            return result;
+        }
 
         private Result DrawTimeAndButtons(UiStyles styles, Result result)
         {
-            //== [시간 지정 스위치]  ◀ 09 ▶ : ◀ 30 ▶
+            //== [시간 지정 스위치]   14:30
             GUILayout.BeginHorizontal();
             bool hasTime = UiControls.LayoutSwitch(Texts.Get("picker.time"), _hasTime, styles);
             if (hasTime != _hasTime)
@@ -247,34 +270,18 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.FlexibleSpace();
             if (_hasTime)
             {
-                if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-                {
-                    _hour = (_hour + 23) % 24;
-                }
-
-                GUILayout.Label(_hour.ToString("00", CultureInfo.InvariantCulture), CenteredStrong(styles), GUILayout.Width(styles.Px(30f)));
-                if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-                {
-                    _hour = (_hour + 1) % 24;
-                }
-
-                GUILayout.Label(":", CenteredStrong(styles), GUILayout.ExpandWidth(false));
-                if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-                {
-                    _minute = (_minute - MinuteStep + 60) % 60 / MinuteStep * MinuteStep;
-                }
-
-                GUILayout.Label(_minute.ToString("00", CultureInfo.InvariantCulture), CenteredStrong(styles), GUILayout.Width(styles.Px(30f)));
-                if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
-                {
-                    _minute = (_minute / MinuteStep * MinuteStep + MinuteStep) % 60;
-                }
+                GUILayout.Label(TimeGrid.Format(_hour, _minute), _monthTitle, GUILayout.ExpandWidth(false));
             }
 
             GUILayout.EndHorizontal();
+            if (_hasTime)
+            {
+                TimeGrid.Draw(styles, ref _hour, ref _minute, out _);
+            }
+
             GUILayout.Space(styles.Px(6f));
 
-            //== [확인] [비우기] [닫기]
+            //== [확인] [날짜 비우기] [취소]
             GUILayout.BeginHorizontal();
             if (UiControls.LayoutButton(Texts.Get("picker.ok"), styles.Button, GUILayout.Height(styles.Px(30f))))
             {
@@ -297,21 +304,13 @@ namespace DesktopSchedule.UI.Dashboard
             return result;
         }
 
+        #endregion
+
+        #region Private Helpers - Styles
+
         private static string FormatMonth(DateTime month)
         {
-            CultureInfo culture = Texts.Culture ?? CultureInfo.InvariantCulture;
-            return month.ToString(culture.DateTimeFormat.YearMonthPattern, culture);
-        }
-
-        private GUIStyle CenteredStrong(UiStyles styles)
-        {
-            if (_centeredSource != styles.StrongLabel)
-            {
-                _centeredSource = styles.StrongLabel;
-                _centeredStrong = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            }
-
-            return _centeredStrong;
+            return Texts.FormatDate(month, "format.month_title");
         }
 
         private void RefreshDayNames()
@@ -345,8 +344,12 @@ namespace DesktopSchedule.UI.Dashboard
             _cellToday.fontStyle = FontStyle.Bold;
             SetTextColor(_cellToday, UiTheme.Accent);
             _cellOther = Cell(styles.Row);
-            SetTextColor(_cellOther, UiTheme.InkMuted);
-            _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            _cellOther.normal.background = null;
+            _cellOther.hover.background = null;
+            _cellOther.active.background = null;
+            SetTextColor(_cellOther, UiTheme.WithAlpha(UiTheme.InkMuted, 0.45f));
+            _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
+            _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
             _box = new GUIStyle(styles.SettingRow)
             {
                 padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f)),
@@ -360,8 +363,8 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 alignment = TextAnchor.MiddleCenter,
                 wordWrap = false,
-                margin = new RectOffset(1, 1, 1, 1),
-                padding = new RectOffset(2, 2, 2, 2)
+                margin = new RectOffset(),
+                padding = new RectOffset()
             };
         }
 

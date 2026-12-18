@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace DesktopSchedule.Core.Schedule
 {
     /// <summary>
-    /// 달력 한 달 칸 계산. 6주(42칸)로 고정해 달마다 칸 수가 바뀌지 않게 한다.
+    /// 달력 한 달 칸 계산. 칸 배열은 6주(42칸)로 잡고, 실제로 보일 주 수는 GetWeekCount 로 구한다.
     /// </summary>
     public static class CalendarGrid
     {
@@ -23,6 +23,15 @@ namespace DesktopSchedule.Core.Schedule
             DateTime first = new DateTime(month.Year, month.Month, 1);
             int offset = ((int)first.DayOfWeek - (int)firstDayOfWeek + 7) % 7;
             return first.AddDays(-offset);
+        }
+
+        /// <summary>그 달을 담는 데 필요한 주 수(4~6). 다음 달 날짜만 있는 주는 넣지 않는다.</summary>
+        public static int GetWeekCount(DateTime month, DayOfWeek firstDayOfWeek)
+        {
+            DateTime start = GetGridStart(month, firstDayOfWeek);
+            DateTime first = new DateTime(month.Year, month.Month, 1);
+            int lastIndex = (int)(first.AddDays(DateTime.DaysInMonth(month.Year, month.Month) - 1) - start).TotalDays;
+            return lastIndex / 7 + 1;
         }
 
         /// <summary>

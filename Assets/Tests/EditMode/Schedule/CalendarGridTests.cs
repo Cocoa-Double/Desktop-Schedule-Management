@@ -63,5 +63,18 @@ namespace DesktopSchedule.Tests.Schedule
         }
 
         #endregion
+
+        [Test]
+        public void WeekCount_OnlyWeeksWithThisMonth()
+        {
+            //== 2026-12: 11/29(일) 시작, 12/31(목) 이 다섯째 주 → 5주. 1/3 부터의 주는 넣지 않는다
+            Assert.AreEqual(5, CalendarGrid.GetWeekCount(new DateTime(2026, 12, 1), DayOfWeek.Sunday));
+
+            //== 2026-08: 8/1 이 토요일, 8/31 이 월요일 → 6주
+            Assert.AreEqual(6, CalendarGrid.GetWeekCount(new DateTime(2026, 8, 10), DayOfWeek.Sunday));
+
+            //== 2026-02: 2/1 이 일요일, 28일 → 딱 4주
+            Assert.AreEqual(4, CalendarGrid.GetWeekCount(new DateTime(2026, 2, 1), DayOfWeek.Sunday));
+        }
     }
 }
