@@ -121,6 +121,7 @@ Tests.EditMode ──► Core
   - 비공개 형식이라 쿼리가 실패하면 오류를 한 번 남기고 수집을 끈다. Windows 에디터에서도 동작한다(그 밖의 플랫폼은 `IsAvailable` false).
   - Windows 알림을 쓰는 앱만 잡힌다. Slack 은 알림 방식을 Windows 알림 센터로, PC 카카오톡은 자체 팝업만 쓰면 잡히지 않는다(그때 A안 또는 앱별 방식을 검토).
   - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
+  - 읽음 표시 저장: 받은 편지함은 실행마다 알림 저장소에서 다시 채우므로, 읽은 알림의 Id·도착 시각만 `NotificationReadState`(SaveManager `notification_read`)에 남겨 다시 켜도 읽음으로 보이게 한다. 지금 편지함에 있는 읽은 알림만 저장하고(최대 편지함 용량), 제목·내용·읽은 시각은 남기지 않는다. 읽음이 바뀌면 2초 뒤 몰아서, 끌 때 한 번 더 저장한다.
   - 진단(`CollectSummary`): 알림 앱으로 등록된 앱과 지금 남은 토스트 수만 읽는다(내용은 읽지 않고 저장하지 않음). 알림 탭의 '알림이 안 와요?' 가 카카오톡이 등록된 적 없음(자체 팝업) / 등록됐지만 알림 없음(Windows 설정에서 꺼짐 등) / 정상을 알려 준다.
   - A안 `UserNotificationListener`(WinRT)는 패키지 ID 가 필요해 별도 .NET 헬퍼 + IPC 가 필요하므로 보류.
 - P/Invoke 호출부는 Windows 에서만 부르고, 다른 플랫폼에서는 아무것도 하지 않거나 false 를 돌려준다.
