@@ -8844,6 +8844,21 @@ MonoBehaviour:
         loopMode: 0
         offset: {x: 0, y: 0}
         alignSocket: 
+  - name: groom_paw
+    loop: 0
+    lengthMs: 4000
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: groom_paw_body
+        startMs: 0
+        durationMs: 4000
+        clipOffsetMs: 0
+        loopMode: 2
+        offset: {x: 0, y: 0}
+        alignSocket: 
   _output:
     padding: 1
     extrude: 1
@@ -8851,7 +8866,7 @@ MonoBehaviour:
     trimTransparent: 1
   _pages:
   - {fileID: 2800000, guid: a56cc69806011f84ab1c55649cd16ea0, type: 3}
-  _bakedSignature: 06579d577b51d29d39bf26217f2561fb
+  _bakedSignature: 3b9e2788d83410b165227f1111716a6e
   _bakedSheet: {fileID: 11400000, guid: eed9e1951f0bf0141bbf0ed8885f6e9d, type: 2}
   _ownerGuid: 29eeb076eecd1c0459093e9ca2ffe88e
   _ownedFrames:
@@ -8940,6 +8955,7 @@ MonoBehaviour:
   - doze_end
   - notify
   - notify_poke
+  - groom_paw
 --- !u!213 &232238563537386676
 Sprite:
   m_ObjectHideFlags: 0
