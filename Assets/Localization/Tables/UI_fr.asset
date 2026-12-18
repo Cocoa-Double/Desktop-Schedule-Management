@@ -1,0 +1,691 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_fr
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: fr
+  m_SharedData: {fileID: 11400000, guid: 709ca66125abc9f4f8bbe4b521e5a307, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2158440448
+    m_Localized: Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189184
+    m_Localized: Enregistrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189185
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189186
+    m_Localized: Supprimer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383488
+    m_Localized: Aujourd'hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383489
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383490
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383491
+    m_Localized: "Pas pr\xEAt. V\xE9rifiez la configuration (DashboardBinder)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383492
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383493
+    m_Localized: '{0} h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383494
+    m_Localized: ddd d MMM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383495
+    m_Localized: ddd d'/'M
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383496
+    m_Localized: d'/'M HH':'mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383497
+    m_Localized: Agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383498
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383499
+    m_Localized: Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383500
+    m_Localized: (Sans titre)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383501
+    m_Localized: "+ Nouvel \xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383502
+    m_Localized: "Aucun \xE9v\xE9nement ce jour-l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383503
+    m_Localized: "Nouvel \xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383504
+    m_Localized: "Modifier l'\xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383505
+    m_Localized: Titre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383506
+    m_Localized: Date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383507
+    m_Localized: "Toute la journ\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383508
+    m_Localized: "D\xE9but"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383509
+    m_Localized: Fin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383510
+    m_Localized: Alarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383511
+    m_Localized: Note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383512
+    m_Localized: Aucune
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383513
+    m_Localized: "\xC0 l'heure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383514
+    m_Localized: '{0} min avant'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383515
+    m_Localized: '{0} h avant'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383516
+    m_Localized: "Date : 2026-12-24, 12/24 \xB7 Heure : 9, 930, 14:30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383517
+    m_Localized: "rappel \xE0 l'heure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383518
+    m_Localized: rappel {0} min avant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383519
+    m_Localized: Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383520
+    m_Localized: Saisissez un titre.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383521
+    m_Localized: Date illisible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383522
+    m_Localized: "Heure de d\xE9but illisible."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383523
+    m_Localized: Heure de fin illisible.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383524
+    m_Localized: "\xC9chec de l'enregistrement. Le fichier d'agenda n'a peut-\xEAtre
+      pas \xE9t\xE9 charg\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383525
+    m_Localized: (Note vide)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383526
+    m_Localized: Rechercher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383527
+    m_Localized: Effacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383528
+    m_Localized: Pas encore de notes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383529
+    m_Localized: Aucune note correspondante.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383530
+    m_Localized: "[\xC9pingl\xE9e]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383531
+    m_Localized: Nouvelle note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383532
+    m_Localized: Modifier la note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383533
+    m_Localized: "Non enregistr\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383534
+    m_Localized: + Nouvelle note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383535
+    m_Localized: Tags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383536
+    m_Localized: "\xC9pingler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383537
+    m_Localized: "\xC9crivez des #tags dans le texte pour \xE9tiqueter la note."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383538
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383539
+    m_Localized: Saisissez du texte.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383540
+    m_Localized: "\xC9chec de l'enregistrement. Le fichier de notes n'a peut-\xEAtre
+      pas \xE9t\xE9 charg\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383541
+    m_Localized: Concentration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383542
+    m_Localized: Pause courte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383543
+    m_Localized: Pause longue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383544
+    m_Localized: En attente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383545
+    m_Localized: "En attente \xB7 ensuite : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383546
+    m_Localized: En pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383547
+    m_Localized: "D\xE9marrer : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383548
+    m_Localized: Sauter la pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383549
+    m_Localized: Reprendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383550
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383551
+    m_Localized: Passer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383552
+    m_Localized: "Arr\xEAter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383553
+    m_Localized: 'Sessions aujourd''hui : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383554
+    m_Localized: "R\xE9glages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383555
+    m_Localized: "Fermer les r\xE9glages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383556
+    m_Localized: Concentration (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383557
+    m_Localized: Pause courte (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383558
+    m_Localized: Pause longue (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383559
+    m_Localized: Pause longue toutes les (sessions)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383560
+    m_Localized: Lancer la pause automatiquement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383561
+    m_Localized: Relancer la concentration automatiquement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383562
+    m_Localized: Enregistrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383563
+    m_Localized: "Enregistr\xE9. Effectif \xE0 la prochaine phase."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577792
+    m_Localized: Saisie rapide  ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577793
+    m_Localized: Voir l'agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577794
+    m_Localized: "Ajouter un \xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577795
+    m_Localized: Voir les notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577796
+    m_Localized: "\xC9crire une note"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577797
+    m_Localized: "D\xE9marrer : {0} ({1} min)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577798
+    m_Localized: Reste {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577799
+    m_Localized: Ouvrir le minuteur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577800
+    m_Localized: Envoyer vers Google Agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577801
+    m_Localized: "Synchronisation Google\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577802
+    m_Localized: "R\xE9glages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577803
+    m_Localized: (Aucune animation)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577804
+    m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577805
+    m_Localized: "Avec date/heure : \xE9v\xE9nement, sinon note \xB7 Entr\xE9e enregistre
+      \xB7 \xC9chap ferme"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577806
+    m_Localized: "\xC9v\xE9nement \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577807
+    m_Localized: "Note \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577808
+    m_Localized: "(interpr\xE9t\xE9 comme l'apr\xE8s-midi)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577809
+    m_Localized: "\xC9v\xE9nement ajout\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577810
+    m_Localized: "Note enregistr\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577811
+    m_Localized: Pas pu enregistrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577812
+    m_Localized: "Le fichier d'agenda n'a peut-\xEAtre pas charg\xE9. Regarde le
+      journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577813
+    m_Localized: "Le fichier de notes n'a peut-\xEAtre pas charg\xE9. Regarde le
+      journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577814
+    m_Localized: Clique pour voir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577815
+    m_Localized: Clique pour voir l'agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577816
+    m_Localized: Clique pour voir le minuteur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577817
+    m_Localized: "C'est pour toute la journ\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577818
+    m_Localized: "\xC7a commence \xE0 {0}. Encore {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577819
+    m_Localized: '{0}, c''est maintenant.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577820
+    m_Localized: Fini la concentration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577821
+    m_Localized: Repose-toi {0} min. {1}e aujourd'hui.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577822
+    m_Localized: Beau travail. Repose-toi bien {0} min. {1}e aujourd'hui.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577823
+    m_Localized: Fin de la pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577824
+    m_Localized: On s'y remet. {0} min.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577825
+    m_Localized: "Recommence quand tu es pr\xEAt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577826
+    m_Localized: Google Agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577827
+    m_Localized: "Certains n'ont pas \xE9t\xE9 envoy\xE9s. {0} \xE9checs. Regarde
+      le journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577828
+    m_Localized: "Rien \xE0 envoyer. Tout est \xE0 jour."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577829
+    m_Localized: "Envoy\xE9. Ajout\xE9s {0} \xB7 Modifi\xE9s {1} \xB7 Supprim\xE9s
+      {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577830
+    m_Localized: "Connexion \xE9chou\xE9e. V\xE9rifie google_client.json et le navigateur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577831
+    m_Localized: Un souci pendant la synchro. Regarde le journal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577832
+    m_Localized: Rien aujourd'hui. On prend son temps.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577833
+    m_Localized: "{0} \xE9v\xE9nements aujourd'hui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577834
+    m_Localized: "Tout est pass\xE9 pour aujourd'hui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577835
+    m_Localized: 'Ensuite : {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577836
+    m_Localized: "R\xE9glages"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772096
+    m_Localized: "G\xE9n\xE9ral"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772097
+    m_Localized: Personnage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772098
+    m_Localized: Son
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772099
+    m_Localized: Affichage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772100
+    m_Localized: "Syst\xE8me"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772101
+    m_Localized: "Fen\xEAtre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772102
+    m_Localized: Comportement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772103
+    m_Localized: Graphismes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772104
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772105
+    m_Localized: Langue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772106
+    m_Localized: "\xC9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772107
+    m_Localized: "Choisissez l'\xE9cran du personnage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772108
+    m_Localized: "\xC9cran {0}  ({1}\xD7{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772109
+    m_Localized: principal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772110
+    m_Localized: "Aucune info d'\xE9cran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772111
+    m_Localized: "Lancer au d\xE9marrage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772112
+    m_Localized: "Se lance \xE0 l'allumage du PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772113
+    m_Localized: Toujours au premier plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772114
+    m_Localized: "R\xE9initialiser la position"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772115
+    m_Localized: "Le place en bas \xE0 droite de l'\xE9cran."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772116
+    m_Localized: "R\xE9initialiser"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772117
+    m_Localized: "D\xE9placement libre"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772118
+    m_Localized: "Activ\xE9 : se prom\xE8ne. D\xE9sactiv\xE9 : bouge sur place."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772119
+    m_Localized: Taille du personnage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772120
+    m_Localized: "Coller \xE0 la barre des t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772121
+    m_Localized: "Activ\xE9 : tombe sur la barre des t\xE2ches. D\xE9sactiv\xE9 :
+      reste o\xF9 vous le l\xE2chez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772122
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772123
+    m_Localized: "Volume g\xE9n\xE9ral du personnage et des clics."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772124
+    m_Localized: "Muet en arri\xE8re-plan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772125
+    m_Localized: "Silencieux quand vous utilisez d'autres fen\xEAtres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772126
+    m_Localized: Taille de l'interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772127
+    m_Localized: "Agrandit fen\xEAtres, menus et bulles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772128
+    m_Localized: Indisponible ici.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772129
+    m_Localized: '{0}x'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772130
+    m_Localized: '{0} %'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772131
+    m_Localized: Toujours au premier plan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772132
+    m_Localized: "Afficher dans la barre des t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772133
+    m_Localized: Clic traversant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772134
+    m_Localized: "Opacit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772135
+    m_Localized: "Lancer au d\xE9marrage de Windows"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

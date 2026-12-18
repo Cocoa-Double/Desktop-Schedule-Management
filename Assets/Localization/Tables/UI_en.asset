@@ -1,0 +1,685 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 709ca66125abc9f4f8bbe4b521e5a307, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 2158440448
+    m_Localized: Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189184
+    m_Localized: Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189185
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189186
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383488
+    m_Localized: Today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383489
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383490
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383491
+    m_Localized: Not ready. Check the app setup (DashboardBinder).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383492
+    m_Localized: '{0} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383493
+    m_Localized: '{0} h'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383494
+    m_Localized: ddd, MMM d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383495
+    m_Localized: ddd M'/'d
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383496
+    m_Localized: MMM d HH':'mm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383497
+    m_Localized: Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383498
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383499
+    m_Localized: Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383500
+    m_Localized: (Untitled)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383501
+    m_Localized: + New event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383502
+    m_Localized: No events on this day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383503
+    m_Localized: New event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383504
+    m_Localized: Edit event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383505
+    m_Localized: Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383506
+    m_Localized: Date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383507
+    m_Localized: All day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383508
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383509
+    m_Localized: End
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383510
+    m_Localized: Alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383511
+    m_Localized: Note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383512
+    m_Localized: None
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383513
+    m_Localized: On time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383514
+    m_Localized: '{0} min before'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383515
+    m_Localized: '{0} h before'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383516
+    m_Localized: "Date: 2026-12-24, 12/24 \xB7 Time: 9, 930, 14:30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383517
+    m_Localized: alarm on time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383518
+    m_Localized: alarm {0} min before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383519
+    m_Localized: Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383520
+    m_Localized: Enter a title.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383521
+    m_Localized: Can't read the date.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383522
+    m_Localized: Can't read the start time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383523
+    m_Localized: Can't read the end time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383524
+    m_Localized: Couldn't save. The schedule file may not have loaded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383525
+    m_Localized: (Empty note)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383526
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383527
+    m_Localized: Clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383528
+    m_Localized: No notes yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383529
+    m_Localized: No matching notes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383530
+    m_Localized: '[Pinned]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383531
+    m_Localized: New note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383532
+    m_Localized: Edit note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383533
+    m_Localized: Unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383534
+    m_Localized: + New note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383535
+    m_Localized: Tags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383536
+    m_Localized: Pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383537
+    m_Localized: Write #tags in the text to tag the note automatically.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383538
+    m_Localized: Really delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383539
+    m_Localized: Enter some text.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383540
+    m_Localized: Couldn't save. The notes file may not have loaded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383541
+    m_Localized: Focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383542
+    m_Localized: Short break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383543
+    m_Localized: Long break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383544
+    m_Localized: Idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383545
+    m_Localized: "Idle \xB7 next: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383546
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383547
+    m_Localized: Start {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383548
+    m_Localized: Skip break, focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383549
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383550
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383551
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383552
+    m_Localized: Stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383553
+    m_Localized: 'Focus sessions today: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383554
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383555
+    m_Localized: Close settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383556
+    m_Localized: Focus (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383557
+    m_Localized: Short break (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383558
+    m_Localized: Long break (min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383559
+    m_Localized: Long break every (sessions)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383560
+    m_Localized: Start break right after focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383561
+    m_Localized: Start focus right after break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383562
+    m_Localized: Save settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383563
+    m_Localized: Saved. Applies from the next phase.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577792
+    m_Localized: Quick entry  ({0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577793
+    m_Localized: View schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577794
+    m_Localized: Add event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577795
+    m_Localized: View notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577796
+    m_Localized: Write a note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577797
+    m_Localized: Start {0} ({1} min)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577798
+    m_Localized: '{0} left'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577799
+    m_Localized: Open focus timer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577800
+    m_Localized: Upload to Google Calendar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577801
+    m_Localized: "Syncing with Google\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577802
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577803
+    m_Localized: (No animations)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577804
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577805
+    m_Localized: "With a date/time it's an event, otherwise a note \xB7 Enter to
+      save \xB7 Esc to close"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577806
+    m_Localized: "Event \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577807
+    m_Localized: "Note \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577808
+    m_Localized: (assumed PM)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577809
+    m_Localized: Event added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577810
+    m_Localized: Note saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577811
+    m_Localized: Couldn't save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577812
+    m_Localized: The schedule file may not have loaded. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577813
+    m_Localized: The notes file may not have loaded. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577814
+    m_Localized: Click to view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577815
+    m_Localized: Click to see your schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577816
+    m_Localized: Click to see the timer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577817
+    m_Localized: It's an all-day thing today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577818
+    m_Localized: Starts at {0}. {1} to go.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577819
+    m_Localized: '{0}. It''s now.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577820
+    m_Localized: Focus done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577821
+    m_Localized: Rest {0} min. That's #{1} today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577822
+    m_Localized: You did a lot. Rest well for {0} min. #{1} today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577823
+    m_Localized: Break's over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577824
+    m_Localized: Back to focus. {0} min.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577825
+    m_Localized: Start again when you're ready.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577826
+    m_Localized: Google Calendar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577827
+    m_Localized: Some didn't upload. {0} failed. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577828
+    m_Localized: Nothing to upload. All up to date.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577829
+    m_Localized: "Uploaded. Added {0} \xB7 Updated {1} \xB7 Deleted {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577830
+    m_Localized: Login failed. Check google_client.json and the browser sign-in.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577831
+    m_Localized: Something went wrong while syncing. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577832
+    m_Localized: Nothing scheduled today. Let's take it easy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577833
+    m_Localized: '{0} events today'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577834
+    m_Localized: Today's events are all done.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577835
+    m_Localized: 'Next: {0}.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577836
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772096
+    m_Localized: General
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772097
+    m_Localized: Character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772098
+    m_Localized: Sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772099
+    m_Localized: Display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772100
+    m_Localized: System
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772101
+    m_Localized: Window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772102
+    m_Localized: Behavior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772103
+    m_Localized: Graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772104
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772105
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772106
+    m_Localized: Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772107
+    m_Localized: Choose the screen the character lives on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772108
+    m_Localized: "Display {0}  ({1}\xD7{2})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772109
+    m_Localized: main
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772110
+    m_Localized: No monitor info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772111
+    m_Localized: Launch at startup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772112
+    m_Localized: Starts automatically when the PC turns on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772113
+    m_Localized: Always on top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772114
+    m_Localized: Reset position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772115
+    m_Localized: Moves the character to the bottom-right corner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772116
+    m_Localized: Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772117
+    m_Localized: Free roaming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772118
+    m_Localized: 'On: walks around. Off: moves only in place.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772119
+    m_Localized: Character size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772120
+    m_Localized: Stick to taskbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772121
+    m_Localized: 'On: drops onto the taskbar when released. Off: stays where you
+      drop it.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772122
+    m_Localized: Volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772123
+    m_Localized: Overall volume for character and click sounds.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772124
+    m_Localized: Mute in background
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772125
+    m_Localized: Silent while you use other windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772126
+    m_Localized: UI size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772127
+    m_Localized: Scales windows, menus and speech bubbles.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772128
+    m_Localized: Not available here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772129
+    m_Localized: '{0}x'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772130
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772131
+    m_Localized: Always on top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772132
+    m_Localized: Show in taskbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772133
+    m_Localized: Click-through
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772134
+    m_Localized: Opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772135
+    m_Localized: Run when Windows starts
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

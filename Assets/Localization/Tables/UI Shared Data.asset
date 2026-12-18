@@ -1,0 +1,688 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 709ca66125abc9f4f8bbe4b521e5a307
+  m_Entries:
+  - m_Id: 2158440448
+    m_Key: app.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189184
+    m_Key: common.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189185
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2196189186
+    m_Key: common.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383488
+    m_Key: common.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383489
+    m_Key: common.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383490
+    m_Key: common.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383491
+    m_Key: common.not_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383492
+    m_Key: duration.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383493
+    m_Key: duration.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383494
+    m_Key: format.day_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383495
+    m_Key: format.short_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383496
+    m_Key: format.memo_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383497
+    m_Key: dashboard.tab.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383498
+    m_Key: dashboard.tab.memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383499
+    m_Key: dashboard.tab.focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383500
+    m_Key: schedule.untitled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383501
+    m_Key: schedule.new_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383502
+    m_Key: schedule.empty_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383503
+    m_Key: schedule.edit.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383504
+    m_Key: schedule.edit.existing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383505
+    m_Key: schedule.field.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383506
+    m_Key: schedule.field.date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383507
+    m_Key: schedule.field.all_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383508
+    m_Key: schedule.field.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383509
+    m_Key: schedule.field.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383510
+    m_Key: schedule.field.alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383511
+    m_Key: schedule.field.memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383512
+    m_Key: schedule.alarm.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383513
+    m_Key: schedule.alarm.on_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383514
+    m_Key: schedule.alarm.minutes_before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383515
+    m_Key: schedule.alarm.hours_before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383516
+    m_Key: schedule.input_help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383517
+    m_Key: schedule.row.alarm_on_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383518
+    m_Key: schedule.row.alarm_before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383519
+    m_Key: schedule.row.google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383520
+    m_Key: schedule.error.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383521
+    m_Key: schedule.error.date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383522
+    m_Key: schedule.error.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383523
+    m_Key: schedule.error.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383524
+    m_Key: schedule.error.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383525
+    m_Key: memo.untitled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383526
+    m_Key: memo.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383527
+    m_Key: memo.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383528
+    m_Key: memo.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383529
+    m_Key: memo.not_found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383530
+    m_Key: memo.pinned_mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383531
+    m_Key: memo.edit.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383532
+    m_Key: memo.edit.existing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383533
+    m_Key: memo.unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383534
+    m_Key: memo.new_button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383535
+    m_Key: memo.field.tags
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383536
+    m_Key: memo.field.pin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383537
+    m_Key: memo.hashtag_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383538
+    m_Key: memo.delete_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383539
+    m_Key: memo.error.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383540
+    m_Key: memo.error.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383541
+    m_Key: focus.phase.focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383542
+    m_Key: focus.phase.short_break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383543
+    m_Key: focus.phase.long_break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383544
+    m_Key: focus.phase.idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383545
+    m_Key: focus.idle_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383546
+    m_Key: focus.paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383547
+    m_Key: focus.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383548
+    m_Key: focus.skip_break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383549
+    m_Key: focus.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383550
+    m_Key: focus.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383551
+    m_Key: focus.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383552
+    m_Key: focus.stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383553
+    m_Key: focus.completed_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383554
+    m_Key: focus.settings_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383555
+    m_Key: focus.settings_close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383556
+    m_Key: focus.setting.focus_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383557
+    m_Key: focus.setting.short_break_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383558
+    m_Key: focus.setting.long_break_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383559
+    m_Key: focus.setting.long_break_every
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383560
+    m_Key: focus.setting.auto_start_break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383561
+    m_Key: focus.setting.auto_start_focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383562
+    m_Key: focus.settings_save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2200383563
+    m_Key: focus.settings_saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577792
+    m_Key: menu.quick_entry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577793
+    m_Key: menu.schedule_view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577794
+    m_Key: menu.schedule_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577795
+    m_Key: menu.memo_view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577796
+    m_Key: menu.memo_write
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577797
+    m_Key: menu.focus_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577798
+    m_Key: menu.focus_remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577799
+    m_Key: menu.focus_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577800
+    m_Key: menu.google_push
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577801
+    m_Key: menu.google_pushing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577802
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577803
+    m_Key: menu.no_animation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577804
+    m_Key: menu.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577805
+    m_Key: quick.help
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577806
+    m_Key: quick.describe.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577807
+    m_Key: quick.describe.memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577808
+    m_Key: quick.pm_guess
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577809
+    m_Key: quick.saved_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577810
+    m_Key: quick.saved_memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577811
+    m_Key: quick.save_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577812
+    m_Key: quick.save_failed_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577813
+    m_Key: quick.save_failed_memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577814
+    m_Key: bubble.hint.view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577815
+    m_Key: bubble.hint.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577816
+    m_Key: bubble.hint.focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577817
+    m_Key: bubble.alarm.all_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577818
+    m_Key: bubble.alarm.before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577819
+    m_Key: bubble.alarm.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577820
+    m_Key: bubble.focus_done.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577821
+    m_Key: bubble.focus_done.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577822
+    m_Key: bubble.focus_done.long
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577823
+    m_Key: bubble.break_done.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577824
+    m_Key: bubble.break_done.auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577825
+    m_Key: bubble.break_done.manual
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577826
+    m_Key: bubble.google.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577827
+    m_Key: bubble.google.partial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577828
+    m_Key: bubble.google.nothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577829
+    m_Key: bubble.google.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577830
+    m_Key: bubble.google.login_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577831
+    m_Key: bubble.google.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577832
+    m_Key: bubble.brief.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577833
+    m_Key: bubble.brief.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577834
+    m_Key: bubble.brief.all_passed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577835
+    m_Key: bubble.brief.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2204577836
+    m_Key: settings.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772096
+    m_Key: settings.tab.general
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772097
+    m_Key: settings.tab.character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772098
+    m_Key: settings.tab.sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772099
+    m_Key: settings.tab.display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772100
+    m_Key: settings.section.system
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772101
+    m_Key: settings.section.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772102
+    m_Key: settings.section.behavior
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772103
+    m_Key: settings.section.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772104
+    m_Key: settings.section.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772105
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772106
+    m_Key: settings.monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772107
+    m_Key: settings.monitor.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772108
+    m_Key: settings.monitor.item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772109
+    m_Key: settings.monitor.primary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772110
+    m_Key: settings.monitor.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772111
+    m_Key: settings.launch_on_startup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772112
+    m_Key: settings.launch_on_startup.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772113
+    m_Key: settings.always_on_top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772114
+    m_Key: settings.reset_position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772115
+    m_Key: settings.reset_position.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772116
+    m_Key: settings.reset_position.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772117
+    m_Key: settings.ambient
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772118
+    m_Key: settings.ambient.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772119
+    m_Key: settings.character_scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772120
+    m_Key: settings.taskbar_attach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772121
+    m_Key: settings.taskbar_attach.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772122
+    m_Key: settings.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772123
+    m_Key: settings.volume.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772124
+    m_Key: settings.background_mute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772125
+    m_Key: settings.background_mute.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772126
+    m_Key: settings.ui_scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772127
+    m_Key: settings.ui_scale.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772128
+    m_Key: settings.unsupported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772129
+    m_Key: settings.scale_item
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772130
+    m_Key: settings.percent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772131
+    m_Key: tray.always_on_top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772132
+    m_Key: tray.show_in_taskbar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772133
+    m_Key: tray.click_through
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772134
+    m_Key: tray.opacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2208772135
+    m_Key: tray.launch_on_startup
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 5765417173249425432
+  references:
+    version: 2
+    RefIds:
+    - rid: 5765417173249425432
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797559519899
