@@ -95,7 +95,7 @@ Tests.EditMode ──► Core
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
-- `AppBootstrap` (씬 배치): 서비스 생성 → 의존성 주입 → 폴링·알람 타이머 시작.
+- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴 항목 구성(시트의 모든 애니메이션 + 종료) → `ContextMenuView.Open`. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `CharacterDesktopController`: `DesktopWindow.DragStarted` → `hang_start` 뒤 Hang, `DragEnded` → `hang_end` 뒤 Idle, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail` 한 번 뒤 Idle, 그 밖에는 Interact. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
@@ -138,7 +138,7 @@ Tests.EditMode ──► Core
    - 6-1. 동작 연결(`CharacterAnimator`) + 우클릭 메뉴(애니메이션 목록, 종료) — 코드 완료, 씬 구성·검증 대기
    - 6-2. 클릭 반응(`Interact`), 드래그 매달림(`Hang`) — `CharacterDesktopController` + 부위별 반응(`CharacterBodyRegions`) 코드 완료, 씬 구성·검증 대기
 7. Data: `JsonScheduleRepository` — 코드 완료(`ScheduleBook` EditMode 테스트 포함), 검증 대기
-8. App: `AppBootstrap` 조립
+8. App: `AppBootstrap` 조립 — 일정 저장소 + 알람 → 캐릭터 `Alarm` 코드 완료, 씬 구성·검증 대기
 9. 구글 캘린더 올리기(연동 메뉴, OAuth 로그인, 추가·수정·삭제)
 10. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 11. UI: 캘린더 골격

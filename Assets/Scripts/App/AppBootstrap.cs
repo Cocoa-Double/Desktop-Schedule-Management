@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using Cocoa.Lib.Util;
+using DesktopSchedule.Character;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Data;
+using UnityEngine;
+
+namespace DesktopSchedule.App
+{
+    /// <summary>
+    /// 앱을 조립합니다. 일정 저장소와 알람 계산을 만들고, 알람 시각이 되면 캐릭터에게 Alarm 동작을 재생시킵니다. 씬에 하나만 둡니다.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// AlarmPlanner 는 타이머가 없으므로 여기서 다음 알람 시각을 기억해 두고 매 프레임 현재 시각과 비교합니다.
+    /// 시각이 되면 먼저 Rebuild 로 다시 계산해, 절전 등으로 유예 시간(10분)보다 오래 지난 알람은 울리지 않고 넘깁니다.
+    /// </para>
+    /// <para>
+    /// 일정이 추가·수정·삭제되면(저장소 Changed) 알람을 다시 계산합니다. 다른 컴포넌트는 Schedules 로 저장소를 받아 씁니다.
+    /// 일정 편집 화면이 생기기 전까지는 인스펙터 우측 메뉴 '테스트 알람 일정 추가'로 알람을 확인합니다.
+    /// </para>
+    /// </remarks>
+    [DefaultExecutionOrder(-100)]
+    [DisallowMultipleComponent]
+    public sealed class AppBootstrap : MonoBehaviour
+    {
+        #region Constants
+
+        private const int TestAlarmDelaySeconds = 60;
+
+        #endregion
+
+        #region Fields
+
+        [Tooltip("알람을 알릴 캐릭터.")]
+        [SerializeField]
+        private CharacterAnimator _character;
+
+        private IClock _clock;
+        private JsonScheduleRepository _repository;
+        private AlarmPlanner _planner;
+
+        //== 다음 알람 시각. 없으면 long.MaxValue
+        private long _nextAlarmTicks = long.MaxValue;
+
+        private readonly List<ScheduleEntry> _dueEntries = new List<ScheduleEntry>();
+
+        #endregion
+
+        #region Events
+
+        /// <summary>알람이 울렸습니다. 말풍선 등 다른 표시를 붙일 때 씁니다.</summary>
+        public event Action<ScheduleEntry> AlarmTriggered;
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>일정 저장소. Awake 이후부터 쓸 수 있습니다.</summary>
+        public IScheduleRepository Schedules
+        {
+            get { return _repository; }
+        }
+
+        #endregion
+
+        #region Initialization
+
+        private void Awake()
+        {
+            if (_character == null)
+            {
+                Log.Warning("[App] 캐릭터가 연결되지 않아 알람을 표시하지 않는다.");
+            }
+
+            _clock = SystemClock.Default;
+            _repository = new JsonScheduleRepository(_clock);
+            _planner = new AlarmPlanner(_clock);
+
+            _planner.AlarmTriggered += OnAlarmTriggered;
+            _repository.Changed += RebuildAlarms;
+            RebuildAlarms();
+        }
+
+        private void OnDestroy()
+        {
+            if (_repository != null)
+            {
+                _repository.Changed -= RebuildAlarms;
+            }
+
+            if (_planner != null)
+            {
+                _planner.AlarmTriggered -= OnAlarmTriggered;
+            }
+        }
+
+        #endregion
+
+        #region Unity Events
+
+        private void Update()
+        {
+            if (_clock.Now.Ticks < _nextAlarmTicks)
+            {
+                return;
+            }
+
+            //== 오래 지난 알람(절전에서 깨어난 경우 등)을 걸러 내려고 울리기 직전에 다시 계산한다
+            _planner.Rebuild(_repository.GetAll());
+            _dueEntries.Clear();
+            _planner.CollectDue(_dueEntries);
+            UpdateNextAlarm();
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>테스트용: 1분 뒤 시작하는 알람 일정을 추가합니다.</summary>
+        [ContextMenu("테스트 알람 일정 추가 (1분 뒤)")]
+        public void AddTestAlarmSchedule()
+        {
+            if (_repository == null)
+            {
+                Log.Warning("[App] 플레이 중에만 추가할 수 있다.");
+                return;
+            }
+
+            DateTime startAt = _clock.Now.AddSeconds(TestAlarmDelaySeconds);
+            ScheduleEntry entry = new ScheduleEntry();
+            entry.Title = $"테스트 알람 {startAt:HH:mm:ss}";
+            entry.StartAt = startAt;
+            entry.EndAt = startAt.AddMinutes(30);
+            entry.AlarmMinutesBefore = 0;
+
+            long id = _repository.Upsert(entry);
+            if (id > 0)
+            {
+                Log.Info($"[App] 테스트 일정 #{id} 추가, {startAt:HH:mm:ss} 에 알람.");
+            }
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void RebuildAlarms()
+        {
+            int count = _planner.Rebuild(_repository.GetAll());
+            UpdateNextAlarm();
+            Log.Info($"[App] 대기 알람 {count}개.");
+        }
+
+        private void UpdateNextAlarm()
+        {
+            _nextAlarmTicks = _planner.TryGetNextAlarmAt(out DateTime alarmAt) ? alarmAt.Ticks : long.MaxValue;
+        }
+
+        private void OnAlarmTriggered(ScheduleEntry entry)
+        {
+            Log.Info($"[App] 알람: {entry.Title} ({entry.StartAt:HH:mm})");
+
+            if (_character != null)
+            {
+                _character.Play(CharacterMotion.Alarm);
+            }
+
+            AlarmTriggered?.Invoke(entry);
+        }
+
+        #endregion
+    }
+}
