@@ -1256,6 +1256,38 @@ MonoBehaviour:
     m_Localized: "\u0110\xE3 bi\u1EBFt"
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: "Vi\u1EC7c \u0111\u1EBFn h\u1EA1n h\xF4m nay {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: "Th\xE0nh l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: "Xu\u1EA5t {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: "Ghi ch\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: "Xu\u1EA5t ghi ch\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: "\u0110\xE3 l\u01B0u {0}. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: "Kh\xF4ng ghi \u0111\u01B0\u1EE3c t\u1EC7p. Xem log nh\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: "B\u1EA5m \u0111\u1EC3 m\u1EDF th\u01B0 m\u1EE5c"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

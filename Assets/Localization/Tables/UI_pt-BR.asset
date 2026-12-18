@@ -1220,6 +1220,38 @@ MonoBehaviour:
     m_Localized: Entendi
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: Tarefas do dia {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: Para evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Exportar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Notas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Exportar notas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: Salvei {0}. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: "N\xE3o consegui gravar o arquivo. Veja o log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Clique para abrir a pasta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

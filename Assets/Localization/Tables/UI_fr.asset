@@ -1227,6 +1227,38 @@ MonoBehaviour:
     m_Localized: Compris
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: "T\xE2ches pour ce jour {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: "En \xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Exporter {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Exporter les notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: "{0} enregistr\xE9es. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: "Impossible d'\xE9crire le fichier. Regarde le journal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Clique pour ouvrir le dossier
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

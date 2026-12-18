@@ -1222,6 +1222,38 @@ MonoBehaviour:
     m_Localized: Ok
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: "Attivit\xE0 in scadenza {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: In evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Esporta {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Esporta note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: Salvate {0}. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: Non sono riuscita a scrivere il file. Guarda il log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Clicca per aprire la cartella
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1219,6 +1219,38 @@ MonoBehaviour:
     m_Localized: Entendido
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: "Tareas para este d\xEDa {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: A evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Exportar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Notas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Exportar notas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: "Guard\xE9 {0}. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: No pude escribir el archivo. Mira el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Toca para abrir la carpeta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

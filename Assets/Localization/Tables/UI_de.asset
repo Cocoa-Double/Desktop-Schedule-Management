@@ -1220,6 +1220,38 @@ MonoBehaviour:
     m_Localized: Okay
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: "F\xE4llige Aufgaben {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: Als Termin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: '{0} exportieren'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Notizen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Notizen exportieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: '{0} gespeichert. {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: Datei konnte nicht geschrieben werden. Schau ins Log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: "Klicken, um den Ordner zu \xF6ffnen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

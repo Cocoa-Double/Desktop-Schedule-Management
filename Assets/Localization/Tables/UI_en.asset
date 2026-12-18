@@ -1217,6 +1217,38 @@ MonoBehaviour:
     m_Localized: Got it
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: Due this day {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: To event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Export {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Export notes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: Saved {0}. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: Couldn't write the file. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Click to open the folder
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

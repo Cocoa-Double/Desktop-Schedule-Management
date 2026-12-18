@@ -1207,6 +1207,38 @@ MonoBehaviour:
     m_Key: bubble.alarm.confirm
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Key: schedule.due_todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Key: todo.to_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Key: memo.export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Key: memo.export.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Key: bubble.memo_export.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Key: bubble.memo_export.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Key: bubble.memo_export.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Key: bubble.hint.folder
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

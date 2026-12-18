@@ -1217,6 +1217,38 @@ MonoBehaviour:
     m_Localized: Oke
     m_Metadata:
       m_Items: []
+  - m_Id: 81487074897920
+    m_Localized: Tugas jatuh tempo {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646656
+    m_Localized: Jadikan jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646657
+    m_Localized: Ekspor {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646658
+    m_Localized: Catatan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646659
+    m_Localized: Ekspor catatan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646660
+    m_Localized: Tersimpan {0}. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646661
+    m_Localized: Gagal menulis file. Cek log-nya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 81487112646662
+    m_Localized: Klik untuk membuka folder
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
