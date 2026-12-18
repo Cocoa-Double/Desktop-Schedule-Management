@@ -11988,7 +11988,7 @@ MonoBehaviour:
     trimTransparent: 1
   _pages:
   - {fileID: 2800000, guid: a56cc69806011f84ab1c55649cd16ea0, type: 3}
-  _bakedSignature: 4ceaca89bea918d72563846984300403
+  _bakedSignature: e74615532ef94f37b9995c967b3b914a
   _bakedSheet: {fileID: 11400000, guid: eed9e1951f0bf0141bbf0ed8885f6e9d, type: 2}
   _ownerGuid: 29eeb076eecd1c0459093e9ca2ffe88e
   _ownedFrames:
@@ -12097,6 +12097,7 @@ MonoBehaviour:
   - hang_start
   - hang
   - hang_end
+  - hang_end_left
   - alarm
   - touch_head
   - touch_body
@@ -12111,6 +12112,7 @@ MonoBehaviour:
   - yawn_small
   - eye_rub
   - nod_off
+  - hair_fix
 --- !u!213 &194763120418053994
 Sprite:
   m_ObjectHideFlags: 0
