@@ -22,7 +22,7 @@ namespace DesktopSchedule.App
     /// 연결한 것만 메뉴에 나옵니다. QuickEntryController → 빠른 입력, DashboardBinder → 일정·메모, NotificationController → 알림 보기·모두 읽음, FocusController → 집중 타이머, AppBootstrap → 구글 연동, SettingsController → 설정.
     /// 글은 열 때마다 현재 언어(Texts)로 만듭니다.
     /// 집중 타이머가 돌고 있으면 남은 시간과 일시정지·중지가 보입니다.
-    /// 애니메이션 목록(개발 확인용)은 Show Animation Items 를 켰을 때만 맨 아래에 나옵니다.
+    /// 애니메이션 목록(개발 확인용)은 에디터에서 Show Animation Items 를 켰을 때만 맨 아래에 나옵니다. 빌드에는 나오지 않습니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -63,7 +63,7 @@ namespace DesktopSchedule.App
         [SerializeField]
         private SettingsController _settings;
 
-        [Tooltip("시트의 모든 애니메이션을 메뉴 아래에 보입니다(개발 확인용).")]
+        [Tooltip("시트의 모든 애니메이션을 메뉴 아래에 보입니다(개발 확인용, 에디터에서만).")]
         [SerializeField]
         private bool _showAnimationItems = true;
 
@@ -170,7 +170,8 @@ namespace DesktopSchedule.App
                 _items.Add(ContextMenuItem.CreateSeparator());
             }
 
-            if (_showAnimationItems)
+            //== 개발 확인용이라 빌드에서는 켜 두어도 나오지 않는다
+            if (_showAnimationItems && Application.isEditor)
             {
                 AddAnimationItems();
                 _items.Add(ContextMenuItem.CreateSeparator());
