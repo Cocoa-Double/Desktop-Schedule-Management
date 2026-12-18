@@ -19,7 +19,7 @@ namespace DesktopSchedule.App
     /// 메뉴가 열린 동안 창이 클릭을 받게 하려면 ContextMenuView 와 같은 오브젝트에 ContextMenuHitTester 를 붙입니다.
     /// </para>
     /// <para>
-    /// 연결한 것만 메뉴에 나옵니다. QuickEntryController → 빠른 입력, DashboardBinder → 일정·메모, FocusController → 집중 타이머, AppBootstrap → 구글 연동, SettingsController → 설정.
+    /// 연결한 것만 메뉴에 나옵니다. QuickEntryController → 빠른 입력, DashboardBinder → 일정·메모, NotificationController → 알림 보기·모두 읽음, FocusController → 집중 타이머, AppBootstrap → 구글 연동, SettingsController → 설정.
     /// 글은 열 때마다 현재 언어(Texts)로 만듭니다.
     /// 집중 타이머가 돌고 있으면 남은 시간과 일시정지·중지가 보입니다.
     /// 애니메이션 목록(개발 확인용)은 Show Animation Items 를 켰을 때만 맨 아래에 나옵니다.
@@ -54,6 +54,10 @@ namespace DesktopSchedule.App
         [Tooltip("구글 연동 메뉴를 보일 때 연결합니다. 비우면 메뉴에 나오지 않습니다.")]
         [SerializeField]
         private AppBootstrap _app;
+
+        [Tooltip("알림 보기 메뉴. 비우면 나오지 않습니다.")]
+        [SerializeField]
+        private NotificationController _notifications;
 
         [Tooltip("설정 메뉴. 비우면 나오지 않습니다.")]
         [SerializeField]
@@ -129,6 +133,18 @@ namespace DesktopSchedule.App
                 _items.Add(new ContextMenuItem(Texts.Get("menu.schedule_add"), _dashboard.OpenNewSchedule));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.memo_view"), _dashboard.OpenMemo));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.memo_write"), _dashboard.OpenNewMemo));
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            if (_notifications != null && _notifications.IsEnabled && _dashboard != null && _dashboard.IsReady)
+            {
+                int unread = _notifications.UnreadCount;
+                _items.Add(new ContextMenuItem(Texts.Format("menu.notifications", unread), _dashboard.OpenNotifications));
+                if (unread > 0)
+                {
+                    _items.Add(new ContextMenuItem(Texts.Get("menu.notifications_read_all"), _notifications.MarkAllRead));
+                }
+
                 _items.Add(ContextMenuItem.CreateSeparator());
             }
 

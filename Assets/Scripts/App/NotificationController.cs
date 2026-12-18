@@ -1,0 +1,420 @@
+using System;
+using System.Collections.Generic;
+using Cocoa.Lib.Util;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Focus;
+using DesktopSchedule.Core.Notification;
+using DesktopSchedule.Platform.Windows;
+using DesktopSchedule.UI.Dashboard;
+using UnityEngine;
+
+namespace DesktopSchedule.App
+{
+    /// <summary>
+    /// Windows 알림 센터에서 메시지 알림(슬랙·카카오톡·기타)을 모아 캐릭터와 말풍선으로 알립니다. 씬에 하나만 둡니다.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// 몇 초마다 WpnDatabaseNotificationSource 로 새 알림을 가져와 NotificationInbox 에 넣고, 알림 센터에서 사라진 것은 읽음으로 바꿉니다(SyncRead).
+    /// 새 알림이 오면 캐릭터가 notify 를 재생하고 말풍선(보낸 사람·내용 또는 개수)을 띄웁니다. 안 읽은 알림이 남아 있으면 정한 간격마다 notify_poke 로 재촉합니다.
+    /// </para>
+    /// <para>
+    /// 켠 직후 처음 가져온 알림(이미 알림 센터에 있던 것)은 하나씩 알리지 않고 "자리 비운 사이 n개"로 한 번만 알립니다.
+    /// 설정에서 고르지 않은 앱의 알림은 목록에는 남기되 바로 읽음으로 두어, 알리거나 재촉하지 않습니다.
+    /// 집중 중 조용히를 켜면 집중 단계 동안은 모아 두었다가, 집중이 끝날 때 한 번에 알립니다.
+    /// </para>
+    /// </remarks>
+    [DisallowMultipleComponent]
+    public sealed class NotificationController : MonoBehaviour
+    {
+        #region Constants
+
+        private const float BubbleSeconds = 8f;
+        private const int BodyMaxLength = 80;
+
+        #endregion
+
+        #region Fields
+
+        [Tooltip("알림 저장소를 읽는 간격(초).")]
+        [Min(1f)]
+        [SerializeField]
+        private float _pollSeconds = 3f;
+
+        [SerializeField]
+        private BubblePresenter _bubbles;
+
+        [Tooltip("알림 반응을 재생할 캐릭터.")]
+        [SerializeField]
+        private CharacterDirector _director;
+
+        [Tooltip("집중 중 조용히에 쓰는 타이머.")]
+        [SerializeField]
+        private FocusController _focus;
+
+        [Tooltip("말풍선을 누르면 알림 탭을 엽니다.")]
+        [SerializeField]
+        private DashboardBinder _dashboard;
+
+        private WpnDatabaseNotificationSource _source;
+        private NotificationInbox _inbox;
+
+        private bool _isEnabled = true;
+        private bool _isSlackWatched = true;
+        private bool _isKakaoTalkWatched = true;
+        private bool _isEtcWatched;
+        private float _pokeMinutes = 10f;
+
+        //== 켠 뒤(또는 다시 켠 뒤) 첫 수집인지. 이미 있던 알림을 하나씩 알리지 않는다
+        private bool _isCatchingUp = true;
+        private float _nextPollTime;
+        private float _nextPokeTime = float.MaxValue;
+        private int _quietCount;
+
+        private readonly List<NotificationItem> _arrived = new List<NotificationItem>();
+
+        #endregion
+
+        #region Events
+
+        /// <summary>안 읽은 알림 수가 바뀌었을 수 있습니다(새 알림, 읽음).</summary>
+        public event Action UnreadChanged;
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>모은 알림. Awake 이후부터 쓸 수 있습니다.</summary>
+        public NotificationInbox Inbox
+        {
+            get { return _inbox; }
+        }
+
+        /// <summary>이 PC 에서 알림 저장소를 읽을 수 있는지.</summary>
+        public bool IsAvailable
+        {
+            get { return _source != null && _source.IsAvailable; }
+        }
+
+        /// <summary>알림 수집을 켤지. 끄면 수집과 재촉을 멈추고, 다시 켜면 그 사이 온 것은 한 번에 알립니다.</summary>
+        public bool IsEnabled
+        {
+            get { return _isEnabled; }
+            set
+            {
+                if (_isEnabled == value)
+                {
+                    return;
+                }
+
+                _isEnabled = value;
+                _isCatchingUp = true;
+                _nextPollTime = 0f;
+                ResetPoke();
+            }
+        }
+
+        public bool IsSlackWatched
+        {
+            get { return _isSlackWatched; }
+            set { _isSlackWatched = value; }
+        }
+
+        public bool IsKakaoTalkWatched
+        {
+            get { return _isKakaoTalkWatched; }
+            set { _isKakaoTalkWatched = value; }
+        }
+
+        public bool IsEtcWatched
+        {
+            get { return _isEtcWatched; }
+            set { _isEtcWatched = value; }
+        }
+
+        /// <summary>말풍선에 보낸 사람과 내용을 보일지. 끄면 "새 메시지 왔어" 만 보입니다.</summary>
+        public bool IsContentShown { get; set; } = true;
+
+        /// <summary>집중 단계 동안 알리지 않고 모아 둘지.</summary>
+        public bool IsQuietInFocus { get; set; } = true;
+
+        /// <summary>안 읽은 알림 재촉 간격(분). 0 이면 재촉하지 않습니다.</summary>
+        public float PokeMinutes
+        {
+            get { return _pokeMinutes; }
+            set
+            {
+                _pokeMinutes = Mathf.Max(0f, value);
+                ResetPoke();
+            }
+        }
+
+        /// <summary>안 읽은 알림 수.</summary>
+        public int UnreadCount
+        {
+            get { return _inbox != null ? _inbox.GetUnreadCount() : 0; }
+        }
+
+        #endregion
+
+        #region Initialization
+
+        private void Awake()
+        {
+            _source = new WpnDatabaseNotificationSource();
+            _inbox = new NotificationInbox();
+            _inbox.NotificationAdded += OnAdded;
+            _inbox.NotificationRead += OnRead;
+        }
+
+        private void Start()
+        {
+            if (_focus != null && _focus.Timer != null)
+            {
+                _focus.Timer.PhaseFinished += OnFocusPhaseFinished;
+            }
+
+            if (_source.IsAvailable == false)
+            {
+                Log.Warning($"[Notification] 알림 저장소를 읽을 수 없어 알림 수집을 하지 않는다: {_source.DatabasePath}");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_inbox != null)
+            {
+                _inbox.NotificationAdded -= OnAdded;
+                _inbox.NotificationRead -= OnRead;
+            }
+
+            if (_focus != null && _focus.Timer != null)
+            {
+                _focus.Timer.PhaseFinished -= OnFocusPhaseFinished;
+            }
+
+            _source?.Dispose();
+        }
+
+        #endregion
+
+        #region Unity Events
+
+        private void Update()
+        {
+            if (_isEnabled == false || _source.IsAvailable == false)
+            {
+                return;
+            }
+
+            float now = Time.unscaledTime;
+            if (now >= _nextPollTime)
+            {
+                _nextPollTime = now + _pollSeconds;
+                Poll();
+            }
+
+            if (now >= _nextPokeTime)
+            {
+                Poke();
+            }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void MarkAllRead()
+        {
+            _inbox.MarkAllRead();
+        }
+
+        /// <summary>알림 이름(슬랙, 카카오톡, 기타).</summary>
+        public static string GetAppName(NotificationApp app)
+        {
+            return NotificationTab.GetAppName(app);
+        }
+
+        #endregion
+
+        #region Private Helpers - Poll
+
+        private void Poll()
+        {
+            _arrived.Clear();
+            _inbox.Pull(_source);
+            _inbox.SyncRead(_source);
+
+            if (_isCatchingUp)
+            {
+                _isCatchingUp = false;
+                int waiting = _arrived.Count;
+                _arrived.Clear();
+                if (waiting > 0)
+                {
+                    Announce(Texts.Format("bubble.notify.away", waiting), Texts.Get("bubble.notify.title"), false);
+                }
+
+                return;
+            }
+
+            if (_arrived.Count == 0)
+            {
+                return;
+            }
+
+            if (IsQuietNow())
+            {
+                _quietCount += _arrived.Count;
+                _arrived.Clear();
+                return;
+            }
+
+            AnnounceArrived();
+            _arrived.Clear();
+        }
+
+        private void AnnounceArrived()
+        {
+            if (_arrived.Count == 1)
+            {
+                NotificationItem item = _arrived[0];
+                string appName = GetAppName(item.App);
+                if (IsContentShown)
+                {
+                    string title = string.IsNullOrEmpty(item.Title) ? appName : $"{appName} · {item.Title}";
+                    Announce(Shorten(item.Body), title, false);
+                }
+                else
+                {
+                    Announce(Texts.Get("bubble.notify.hidden"), appName, false);
+                }
+
+                return;
+            }
+
+            NotificationApp app = _arrived[0].App;
+            bool isSameApp = true;
+            for (int i = 1; i < _arrived.Count; i++)
+            {
+                isSameApp &= _arrived[i].App == app;
+            }
+
+            Announce(Texts.Format("bubble.notify.many", _arrived.Count), isSameApp ? GetAppName(app) : Texts.Get("bubble.notify.title"), false);
+        }
+
+        private void Poke()
+        {
+            int unread = UnreadCount;
+            if (unread == 0 || _pokeMinutes <= 0f)
+            {
+                _nextPokeTime = float.MaxValue;
+                return;
+            }
+
+            if (IsQuietNow())
+            {
+                //== 집중 중이면 집중이 끝날 때 알리므로 재촉은 미룬다
+                _nextPokeTime = Time.unscaledTime + _pokeMinutes * 60f;
+                return;
+            }
+
+            Announce(Texts.Format("bubble.notify.poke", unread), Texts.Get("bubble.notify.title"), true);
+        }
+
+        //== 말풍선 + 캐릭터 반응. 재촉 시계는 알릴 때마다 처음부터 다시 잰다
+        private void Announce(string body, string title, bool isPoke)
+        {
+            if (_bubbles != null)
+            {
+                Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenNotifications) : null;
+                _bubbles.Say(title, body, open, open != null ? Texts.Get("bubble.hint.notification") : null, BubbleSeconds);
+            }
+
+            if (_director != null)
+            {
+                _director.PlayNotify(isPoke);
+            }
+
+            ResetPoke();
+        }
+
+        private void ResetPoke()
+        {
+            _nextPokeTime = _isEnabled && _pokeMinutes > 0f && UnreadCount > 0 ? Time.unscaledTime + _pokeMinutes * 60f : float.MaxValue;
+        }
+
+        private bool IsQuietNow()
+        {
+            return IsQuietInFocus && _focus != null && _focus.Timer != null && _focus.Timer.Phase == FocusPhase.Focus;
+        }
+
+        private static string Shorten(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return Texts.Get("bubble.notify.hidden");
+            }
+
+            text = text.Replace('\n', ' ');
+            return text.Length > BodyMaxLength ? text.Substring(0, BodyMaxLength) + "…" : text;
+        }
+
+        #endregion
+
+        #region Private Helpers - Events
+
+        //== 고르지 않은 앱은 목록에만 남기고 바로 읽음으로 둔다
+        private void OnAdded(NotificationItem item)
+        {
+            if (IsWatched(item.App) == false)
+            {
+                item.MarkRead();
+                return;
+            }
+
+            _arrived.Add(item);
+            UnreadChanged?.Invoke();
+        }
+
+        private void OnRead(NotificationItem item)
+        {
+            if (UnreadCount == 0)
+            {
+                _nextPokeTime = float.MaxValue;
+            }
+
+            UnreadChanged?.Invoke();
+        }
+
+        private void OnFocusPhaseFinished(FocusPhase phase, bool isCompleted)
+        {
+            if (phase != FocusPhase.Focus || _quietCount == 0)
+            {
+                return;
+            }
+
+            int count = _quietCount;
+            _quietCount = 0;
+            if (UnreadCount > 0)
+            {
+                Announce(Texts.Format("bubble.notify.focus_done", count), Texts.Get("bubble.notify.title"), false);
+            }
+        }
+
+        private bool IsWatched(NotificationApp app)
+        {
+            switch (app)
+            {
+                case NotificationApp.Slack:
+                    return _isSlackWatched;
+                case NotificationApp.KakaoTalk:
+                    return _isKakaoTalkWatched;
+                default:
+                    return _isEtcWatched;
+            }
+        }
+
+        #endregion
+    }
+}

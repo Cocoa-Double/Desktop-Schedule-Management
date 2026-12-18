@@ -14,6 +14,7 @@ namespace DesktopSchedule.App
     /// <item>드래그 중(가장 우선): 매달려 있습니다. 클릭 반응은 버리고, 알람은 내려놓은 뒤 이어서 재생합니다.</item>
     /// <item>알람: 쉬는 중이어도 일어나 알리고, 끝나면 하던 상태(서 있기·졸기)로 돌아갑니다.</item>
     /// <item>쉬는 중(집중 타이머 휴식 또는 자리 비움): 엎드려 좁니다. 클릭해도 깨지 않습니다.</item>
+    /// <item>메시지 알림(notify, notify_poke): 서 있을 때만 합니다. 쉬는 중·드래그 중·알람 중이면 하지 않고 말풍선만 뜹니다.</item>
     /// <item>클릭 반응: 서 있을 때만 합니다.</item>
     /// </list>
     /// <para>
@@ -52,6 +53,14 @@ namespace DesktopSchedule.App
         [Tooltip("쉬기가 끝날 때 한 번 재생하고 Idle 로 넘어갈 애니메이션.")]
         [SerializeField]
         private string _wakeClip = "doze_end";
+
+        [Tooltip("메시지 알림이 왔을 때 한 번 재생할 애니메이션.")]
+        [SerializeField]
+        private string _notifyClip = "notify";
+
+        [Tooltip("안 읽은 알림을 재촉할 때 한 번 재생할 애니메이션.")]
+        [SerializeField]
+        private string _notifyPokeClip = "notify_poke";
 
         [Tooltip("PC 입력이 이 시간(분) 동안 없으면 졸기 시작합니다. 0 이면 끕니다.")]
         [SerializeField]
@@ -167,6 +176,25 @@ namespace DesktopSchedule.App
             }
 
             return _character.Play(CharacterMotion.Interact);
+        }
+
+        /// <summary>메시지 알림 반응. 서 있을 때만 재생하며, 재생했으면 true.</summary>
+        /// <param name="isPoke">안 읽은 알림 재촉이면 true(notify_poke), 새 알림이면 false(notify).</param>
+        public bool PlayNotify(bool isPoke)
+        {
+            string clip = isPoke ? _notifyPokeClip : _notifyClip;
+            if (_isDragging || IsResting || string.IsNullOrEmpty(clip) || _character.SpriteAnimator.HasAnimation(clip) == false)
+            {
+                return false;
+            }
+
+            //== 알람이 우선이다. 알람 그림이 재생 중이면 끊지 않는다
+            if (_character.CurrentClipName == _character.GetMotionClip(CharacterMotion.Alarm))
+            {
+                return false;
+            }
+
+            return _character.PlayClipThen(clip, CharacterMotion.Idle);
         }
 
         /// <summary>일정 알람. 드래그 중이면 내려놓은 뒤 재생합니다.</summary>

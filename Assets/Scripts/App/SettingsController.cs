@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Save;
@@ -14,7 +15,8 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면).
+    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
+    /// 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
     /// <para>
@@ -32,6 +34,7 @@ namespace DesktopSchedule.App
 
         private static readonly float[] CharacterScales = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
         private static readonly float[] UiScales = { 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f };
+        private static readonly int[] PokeMinutes = { 0, 3, 5, 10, 15, 30 };
 
         #endregion
 
@@ -54,6 +57,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private CharacterAmbient _ambient;
 
+        [Tooltip("알림 수집 설정을 적용할 곳.")]
+        [SerializeField]
+        private NotificationController _notifications;
+
         private AppSettings _settings;
         private DesktopWindow _window;
 
@@ -63,6 +70,7 @@ namespace DesktopSchedule.App
         private readonly List<string> _monitorOptions = new List<string>();
         private readonly List<string> _characterScaleOptions = new List<string>();
         private readonly List<string> _uiScaleOptions = new List<string>();
+        private readonly List<string> _pokeOptions = new List<string>();
         private int _optionsVersion = -1;
         private int _monitorSignature = -1;
 
@@ -166,6 +174,17 @@ namespace DesktopSchedule.App
                 .Header("settings.section.graphics")
                 .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null);
 
+            SettingsPage notification = new SettingsPage("settings.tab.notification")
+                .Header("settings.section.collect")
+                .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
+                .Toggle("settings.notify_slack", "settings.notify_slack.desc", () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
+                .Toggle("settings.notify_kakaotalk", "settings.notify_kakaotalk.desc", () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn)
+                .Toggle("settings.notify_etc", null, () => _settings.IsNotifyEtc, value => SetNotify(() => _settings.IsNotifyEtc = value), IsNotifyOn)
+                .Header("settings.section.reaction")
+                .Toggle("settings.notify_show_content", "settings.notify_show_content.desc", () => _settings.IsNotifyContentShown, value => SetNotify(() => _settings.IsNotifyContentShown = value), IsNotifyOn)
+                .Toggle("settings.notify_quiet_focus", "settings.notify_quiet_focus.desc", () => _settings.IsNotifyQuietInFocus, value => SetNotify(() => _settings.IsNotifyQuietInFocus = value), IsNotifyOn)
+                .Choice("settings.notify_poke", "settings.notify_poke.desc", GetPokeOptions, () => NearestIndex(PokeMinutes, _settings.NotifyPokeMinutes), index => SetNotify(() => _settings.NotifyPokeMinutes = PokeMinutes[Mathf.Clamp(index, 0, PokeMinutes.Length - 1)]), IsNotifyOn);
+
             SettingsPage sound = new SettingsPage("settings.tab.sound")
                 .Header("settings.section.volume")
                 .Slider("settings.volume", "settings.volume.desc", 0f, 1f, () => _audio != null ? _audio.Volume : 1f, SetVolume, value => Texts.Format("settings.percent", Mathf.RoundToInt(value * 100f)), () => _audio != null)
@@ -175,7 +194,7 @@ namespace DesktopSchedule.App
                 .Header("settings.section.graphics")
                 .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale);
 
-            return new[] { general, character, sound, display };
+            return new[] { general, character, notification, sound, display };
         }
 
         #endregion
@@ -221,6 +240,12 @@ namespace DesktopSchedule.App
 
             FillScaleOptions(_characterScaleOptions, CharacterScales);
             FillScaleOptions(_uiScaleOptions, UiScales);
+
+            _pokeOptions.Clear();
+            for (int i = 0; i < PokeMinutes.Length; i++)
+            {
+                _pokeOptions.Add(PokeMinutes[i] == 0 ? Texts.Get("settings.poke.off") : Texts.Format("duration.minutes", PokeMinutes[i]));
+            }
         }
 
         private static void FillScaleOptions(List<string> options, float[] values)
@@ -268,6 +293,12 @@ namespace DesktopSchedule.App
             return _uiScaleOptions;
         }
 
+        private IReadOnlyList<string> GetPokeOptions()
+        {
+            RefreshOptions();
+            return _pokeOptions;
+        }
+
         private int GetLanguageIndex()
         {
             RefreshOptions();
@@ -287,6 +318,12 @@ namespace DesktopSchedule.App
         private bool CanChooseMonitor()
         {
             return _window != null && _window.Settings.mode == DesktopWindowMode.Overlay && DesktopSpace.Monitors.Count > 0;
+        }
+
+        private static int NearestIndex(int[] values, int value)
+        {
+            int index = Array.IndexOf(values, value);
+            return index >= 0 ? index : 0;
         }
 
         private static int NearestIndex(float[] values, float value)
@@ -326,6 +363,40 @@ namespace DesktopSchedule.App
             }
 
             UiScale.Factor = _settings.UiScale;
+            ApplyNotify();
+        }
+
+        private bool CanNotify()
+        {
+            return _notifications != null && _notifications.IsAvailable;
+        }
+
+        private bool IsNotifyOn()
+        {
+            return CanNotify() && _settings.IsNotifyEnabled;
+        }
+
+        private void SetNotify(Action change)
+        {
+            change();
+            ApplyNotify();
+            Save();
+        }
+
+        private void ApplyNotify()
+        {
+            if (_notifications == null)
+            {
+                return;
+            }
+
+            _notifications.IsSlackWatched = _settings.IsNotifySlack;
+            _notifications.IsKakaoTalkWatched = _settings.IsNotifyKakaoTalk;
+            _notifications.IsEtcWatched = _settings.IsNotifyEtc;
+            _notifications.IsContentShown = _settings.IsNotifyContentShown;
+            _notifications.IsQuietInFocus = _settings.IsNotifyQuietInFocus;
+            _notifications.PokeMinutes = _settings.NotifyPokeMinutes;
+            _notifications.IsEnabled = _settings.IsNotifyEnabled;
         }
 
         private void SetLanguage(int index)

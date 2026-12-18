@@ -28,6 +28,25 @@ namespace DesktopSchedule.App
         //== 다른 창을 쓰는 동안 소리 끄기
         public bool IsBackgroundMuted;
 
+        //== Windows 알림 센터에서 메시지 알림 모으기
+        public bool IsNotifyEnabled = true;
+
+        public bool IsNotifySlack = true;
+
+        public bool IsNotifyKakaoTalk = true;
+
+        //== 슬랙·카카오톡 말고 다른 앱
+        public bool IsNotifyEtc;
+
+        //== 말풍선에 보낸 사람·내용 보이기
+        public bool IsNotifyContentShown = true;
+
+        //== 집중 단계 동안 모아 뒀다가 끝나면 알리기
+        public bool IsNotifyQuietInFocus = true;
+
+        //== 안 읽은 알림 재촉 간격(분). 0 이면 안 함
+        public int NotifyPokeMinutes = 10;
+
         #endregion
     }
 }

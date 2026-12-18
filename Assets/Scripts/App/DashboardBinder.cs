@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 일정·메모·집중 창(DashboardView)에 앱의 저장소와 타이머를 묶고, 창을 여는 함수를 모아 둡니다.
+    /// 일정·메모·집중·알림 창(DashboardView)에 앱의 저장소·타이머·받은 알림을 묶고, 창을 여는 함수를 모아 둡니다.
     /// </summary>
     /// <remarks>
     /// UI 는 App 을 모르므로 여기서 이어 줍니다. 메뉴는 이 컴포넌트의 Open 함수들을 부릅니다.
@@ -27,6 +27,10 @@ namespace DesktopSchedule.App
 
         [SerializeField]
         private DashboardView _view;
+
+        [Tooltip("알림 탭에 보일 알림. 비우면 알림 탭이 비어 있습니다.")]
+        [SerializeField]
+        private NotificationController _notifications;
 
         #endregion
 
@@ -64,7 +68,10 @@ namespace DesktopSchedule.App
                 _app != null ? _app.Memos : null,
                 _focus != null ? _focus.Timer : null,
                 stopFocus,
-                saveFocusSettings);
+                saveFocusSettings,
+                _notifications != null ? _notifications.Inbox : null,
+                _notifications != null ? new Func<bool>(() => _notifications.IsAvailable) : null,
+                _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null);
         }
 
         #endregion
@@ -106,6 +113,11 @@ namespace DesktopSchedule.App
         public void OpenFocus()
         {
             Open(DashboardView.Tab.Focus);
+        }
+
+        public void OpenNotifications()
+        {
+            Open(DashboardView.Tab.Notification);
         }
 
         #endregion
