@@ -1249,6 +1249,248 @@ MonoBehaviour:
     m_Localized: Click to open the folder
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Get started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Hi, I'm Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: I'll keep track of your events and to-dos on the desktop and tell
+      you about messenger notifications. First, pick a language.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: Getting along with me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: Drag me anywhere you like. Click me and I'll react; right-click
+      to open the menu, where you'll find events, to-dos, notes and settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: Jot it down in one line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Press the quick entry shortcut anywhere and type one line, such
+      as '\uB0B4\uC77C 3\uC2DC \uD68C\uC758', '\uD560\uC77C \uC6B0\uC720 \uC0AC\uAE30'
+      or '\uB9E4\uC8FC \uC6D4\uC694\uC77C 9\uC2DC \uC2A4\uD0E0\uB4DC\uC5C5' (Korean
+      phrases for now). You can change shortcuts in Settings."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Message notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: I'll gather messages that Slack and KakaoTalk for PC send as Windows
+      notifications and let you know. They're read only on this PC and sent nowhere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: All set
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: You can send events to Google Calendar from the menu. You can see
+      this guide again in Settings > General.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: Show the guide again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Show
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: Calendar file (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Export events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: Saves all events as an .ics file other calendar apps can open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: File to import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: Shows .ics files in the import and Downloads folders.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: No .ics files
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: Import folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: Calendar file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: Saved {0} events. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: Imported {0}. Skipped {1} already here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: '{0} had unsupported repeats, so only the first time was added.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: Couldn't handle the file. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: No .ics files. Put one in the import folder or Downloads.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd, MMM d, yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Clear date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Set time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: Set due date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Messengers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: Also collects Windows notifications from apps not listed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: Other messengers like Telegram, LINE, Discord and Teams can be turned
+      on or off in Settings > Notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: Missing notifications?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: Couldn't read the Windows notification store.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: KakaoTalk has never sent a Windows notification. It may be using
+      only its own pop-ups. Check KakaoTalk's notification settings for the Windows
+      notification option, and make sure KakaoTalk is on in Windows Settings > System
+      > Notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: KakaoTalk is registered for Windows notifications, but none are
+      in the notification center now. They may be turned off in Windows Settings
+      or cleared. KakaoTalk may also skip alerts for chats you have open.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: '{0} KakaoTalk notifications are readable. New ones will be picked
+      up too.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: 'Messengers with notifications in the center now:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: none
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

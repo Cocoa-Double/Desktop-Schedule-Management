@@ -1249,6 +1249,247 @@ MonoBehaviour:
     m_Localized: Klik untuk membuka folder
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Lewati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: Kembali
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Lanjut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Mulai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Hai, aku Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: Aku akan menjaga jadwal dan tugasmu di desktop serta memberi tahu
+      notifikasi pesan. Pilih bahasa dulu, ya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: Cara bersamaku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: Seret aku ke mana saja. Klik aku untuk reaksi; klik kanan untuk
+      membuka menu berisi jadwal, tugas, catatan, dan pengaturan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: Catat dalam satu baris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Tekan pintasan input cepat di mana saja dan ketik satu baris, misalnya
+      '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' atau '\uD560\uC77C \uC6B0\uC720 \uC0AC\uAE30'
+      (untuk sekarang format Korea). Pintasan bisa diubah di Pengaturan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Notifikasi pesan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: Aku akan mengumpulkan pesan yang dikirim Slack dan KakaoTalk PC
+      sebagai notifikasi Windows. Hanya dibaca di PC ini dan tidak dikirim ke mana
+      pun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: Siap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: Kirim jadwal ke Google Kalender lewat menu. Panduan ini bisa dilihat
+      lagi di Pengaturan > Umum.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: Lihat panduan lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Lihat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: File kalender (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Ekspor jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: Simpan semua jadwal sebagai file .ics yang bisa dibuka aplikasi
+      kalender lain.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Ekspor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: File untuk diimpor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: Menampilkan file .ics di folder impor dan Unduhan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: Tidak ada file .ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Impor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Impor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: Folder impor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Buka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: File kalender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: Tersimpan {0} jadwal. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: Diimpor {0}. {1} yang sudah ada dilewati.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: '{0} punya pengulangan yang tak didukung, hanya yang pertama ditambahkan.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: Gagal memproses file. Cek log-nya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: Tidak ada .ics. Taruh di folder impor atau Unduhan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd, d MMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Hapus tanggal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Atur jam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: Atur tenggat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Aplikasi pesan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: Juga mengumpulkan notifikasi Windows dari aplikasi di luar daftar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: Aplikasi lain seperti Telegram, LINE, Discord, dan Teams bisa diatur
+      di Pengaturan > Notifikasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: Notifikasi tidak masuk?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: Tidak bisa membaca penyimpanan notifikasi Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: KakaoTalk belum pernah mengirim notifikasi Windows; mungkin hanya
+      memakai pop-up sendiri. Periksa opsi notifikasi Windows di pengaturan KakaoTalk
+      dan pastikan aktif di Pengaturan Windows > Sistem > Notifikasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: KakaoTalk terdaftar untuk notifikasi Windows, tapi saat ini tidak
+      ada di pusat notifikasi. Mungkin dimatikan di Pengaturan Windows atau sudah
+      dihapus. Obrolan yang sedang dibuka juga mungkin tidak memberi notifikasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: '{0} notifikasi KakaoTalk bisa dibaca. Yang baru juga akan masuk.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: 'Aplikasi pesan dengan notifikasi saat ini:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: tidak ada
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

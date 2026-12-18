@@ -1288,6 +1288,264 @@ MonoBehaviour:
     m_Localized: "B\u1EA5m \u0111\u1EC3 m\u1EDF th\u01B0 m\u1EE5c"
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: "B\u1ECF qua"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: "Quay l\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: "Ti\u1EBFp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: "B\u1EAFt \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: "Ch\xE0o, m\xECnh l\xE0 Neko"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "M\xECnh s\u1EBD theo d\xF5i l\u1ECBch v\xE0 vi\u1EC7c c\u1EA7n
+      l\xE0m tr\xEAn m\xE0n h\xECnh, v\xE0 b\xE1o cho b\u1EA1n th\xF4ng b\xE1o tin
+      nh\u1EAFn. Tr\u01B0\u1EDBc ti\xEAn h\xE3y ch\u1ECDn ng\xF4n ng\u1EEF."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: "C\xE1ch \u1EDF c\xF9ng m\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "K\xE9o m\xECnh \u0111\u1EBFn ch\u1ED7 n\xE0o c\u0169ng \u0111\u01B0\u1EE3c.
+      B\u1EA5m v\xE0o m\xECnh s\u1EBD ph\u1EA3n \u1EE9ng, b\u1EA5m chu\u1ED9t ph\u1EA3i
+      \u0111\u1EC3 m\u1EDF menu c\xF3 l\u1ECBch, vi\u1EC7c c\u1EA7n l\xE0m, ghi ch\xFA
+      v\xE0 c\xE0i \u0111\u1EB7t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: "Ghi nhanh m\u1ED9t d\xF2ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Nh\u1EA5n ph\xEDm t\u1EAFt nh\u1EADp nhanh \u1EDF b\u1EA5t c\u1EE9
+      \u0111\xE2u v\xE0 g\xF5 m\u1ED9t d\xF2ng nh\u01B0 '\uB0B4\uC77C 3\uC2DC \uD68C\uC758'
+      hay '\uD560\uC77C \uC6B0\uC720 \uC0AC\uAE30' (hi\u1EC7n d\xF9ng c\xFA ph\xE1p
+      ti\u1EBFng H\xE0n). C\xF3 th\u1EC3 \u0111\u1ED5i ph\xEDm t\u1EAFt trong C\xE0i
+      \u0111\u1EB7t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: "Th\xF4ng b\xE1o tin nh\u1EAFn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: "M\xECnh s\u1EBD gom tin nh\u1EAFn m\xE0 Slack v\xE0 KakaoTalk PC
+      g\u1EEDi qua th\xF4ng b\xE1o Windows \u0111\u1EC3 b\xE1o cho b\u1EA1n. Ch\u1EC9
+      \u0111\u1ECDc tr\xEAn m\xE1y n\xE0y, kh\xF4ng g\u1EEDi \u0111i \u0111\xE2u
+      c\u1EA3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: "Xong r\u1ED3i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: "C\xF3 th\u1EC3 g\u1EEDi l\u1ECBch sang Google Calendar t\u1EEB
+      menu. Xem l\u1EA1i h\u01B0\u1EDBng d\u1EABn n\xE0y trong C\xE0i \u0111\u1EB7t
+      > Chung."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: "Xem l\u1EA1i h\u01B0\u1EDBng d\u1EABn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Xem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: "T\u1EC7p l\u1ECBch (.ics)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: "Xu\u1EA5t l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: "L\u01B0u m\u1ECDi l\u1ECBch th\xE0nh t\u1EC7p .ics m\xE0 \u1EE9ng
+      d\u1EE5ng l\u1ECBch kh\xE1c m\u1EDF \u0111\u01B0\u1EE3c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: "Xu\u1EA5t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: "T\u1EC7p c\u1EA7n nh\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: "Hi\u1EC7n t\u1EC7p .ics trong th\u01B0 m\u1EE5c nh\u1EADp v\xE0
+      T\u1EA3i xu\u1ED1ng."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: "Kh\xF4ng c\xF3 t\u1EC7p .ics"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: "Nh\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: "Nh\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: "Th\u01B0 m\u1EE5c nh\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: "M\u1EDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: "T\u1EC7p l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: "\u0110\xE3 l\u01B0u {0} l\u1ECBch. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "\u0110\xE3 nh\u1EADp {0}. B\u1ECF qua {1} c\xE1i \u0111\xE3 c\xF3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: "{0} c\xE1i l\u1EB7p ki\u1EC3u kh\xE1c n\xEAn ch\u1EC9 th\xEAm l\u1EA7n
+      \u0111\u1EA7u."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: "Kh\xF4ng x\u1EED l\xFD \u0111\u01B0\u1EE3c t\u1EC7p. Xem log nh\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: "Kh\xF4ng c\xF3 .ics. H\xE3y \u0111\u1EC3 v\xE0o th\u01B0 m\u1EE5c
+      nh\u1EADp ho\u1EB7c T\u1EA3i xu\u1ED1ng."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd, d/M/yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: Xong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: "X\xF3a ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: "\u0110\u1EB7t gi\u1EDD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: "\u0110\u1EB7t h\u1EA1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: "\u1EE8ng d\u1EE5ng nh\u1EAFn tin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: "Thu c\u1EA3 th\xF4ng b\xE1o Windows c\u1EE7a \u1EE9ng d\u1EE5ng
+      ngo\xE0i danh s\xE1ch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: "C\xE1c \u1EE9ng d\u1EE5ng kh\xE1c nh\u01B0 Telegram, LINE, Discord,
+      Teams b\u1EADt t\u1EAFt \u1EDF C\xE0i \u0111\u1EB7t > Th\xF4ng b\xE1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: "Thi\u1EBFu th\xF4ng b\xE1o?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c kho th\xF4ng b\xE1o
+      c\u1EE7a Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: "KakaoTalk ch\u01B0a t\u1EEBng g\u1EEDi th\xF4ng b\xE1o Windows,
+      c\xF3 th\u1EC3 ch\u1EC9 d\xF9ng c\u1EEDa s\u1ED5 b\u1EADt l\xEAn ri\xEAng.
+      H\xE3y ki\u1EC3m tra t\xF9y ch\u1ECDn th\xF4ng b\xE1o Windows trong KakaoTalk
+      v\xE0 b\u1EADt KakaoTalk trong C\xE0i \u0111\u1EB7t Windows > H\u1EC7 th\u1ED1ng
+      > Th\xF4ng b\xE1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "KakaoTalk \u0111\xE3 \u0111\u0103ng k\xFD th\xF4ng b\xE1o Windows
+      nh\u01B0ng hi\u1EC7n kh\xF4ng c\xF3 th\xF4ng b\xE1o n\xE0o trong trung t\xE2m.
+      C\xF3 th\u1EC3 \u0111\xE3 t\u1EAFt trong C\xE0i \u0111\u1EB7t Windows ho\u1EB7c
+      \u0111\xE3 b\u1ECB x\xF3a. Ph\xF2ng chat \u0111ang m\u1EDF c\xF3 th\u1EC3 kh\xF4ng
+      b\xE1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: "\u0110\u1ECDc \u0111\u01B0\u1EE3c {0} th\xF4ng b\xE1o KakaoTalk.
+      Th\xF4ng b\xE1o m\u1EDBi c\u0169ng s\u1EBD nh\u1EADn \u0111\u01B0\u1EE3c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: "\u1EE8ng d\u1EE5ng \u0111ang c\xF3 th\xF4ng b\xE1o:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: "kh\xF4ng c\xF3"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

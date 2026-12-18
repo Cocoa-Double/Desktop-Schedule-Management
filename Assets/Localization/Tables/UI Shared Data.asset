@@ -1239,6 +1239,234 @@ MonoBehaviour:
     m_Key: bubble.hint.folder
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Key: onboarding.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Key: onboarding.skip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Key: onboarding.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Key: onboarding.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Key: onboarding.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Key: onboarding.welcome.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Key: onboarding.welcome.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Key: onboarding.character.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Key: onboarding.character.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Key: onboarding.schedule.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Key: onboarding.schedule.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Key: onboarding.notification.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Key: onboarding.notification.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Key: onboarding.finish.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Key: onboarding.finish.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Key: settings.onboarding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Key: settings.onboarding.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Key: settings.section.ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Key: settings.ics_export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Key: settings.ics_export.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Key: settings.ics_export.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Key: settings.ics_pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Key: settings.ics_pick.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Key: settings.ics_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Key: settings.ics_import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Key: settings.ics_import.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Key: settings.ics_folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Key: settings.ics_folder.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Key: bubble.ics.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Key: bubble.ics.exported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Key: bubble.ics.imported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Key: bubble.ics.unsupported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Key: bubble.ics.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Key: bubble.ics.no_file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Key: format.picker_date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Key: picker.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Key: picker.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Key: picker.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Key: todo.field.due_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Key: settings.section.messengers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Key: settings.notify_etc.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Key: onboarding.notification.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Key: notification.app.telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Key: notification.app.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Key: notification.app.discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Key: notification.app.teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Key: notification.app.whatsapp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Key: notification.app.kakaowork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Key: notification.app.naverworks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Key: notification.app.jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Key: notification.diagnose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Key: notification.diag.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Key: notification.diag.kakao_never
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Key: notification.diag.kakao_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Key: notification.diag.kakao_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Key: notification.diag.sources
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Key: notification.diag.sources_none
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -1252,6 +1252,252 @@ MonoBehaviour:
     m_Localized: Clique para abrir a pasta
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Pular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: Voltar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: "Pr\xF3ximo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: "Come\xE7ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Oi, eu sou a Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "Vou cuidar dos seus eventos e tarefas na \xE1rea de trabalho e
+      avisar das notifica\xE7\xF5es de mensageiros. Primeiro, escolha um idioma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: Como conviver comigo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "Arraste-me para onde quiser. Clique e eu reajo; clique com o bot\xE3o
+      direito para abrir o menu com eventos, tarefas, notas e configura\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: Anote em uma linha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Pressione o atalho de entrada r\xE1pida em qualquer lugar e escreva
+      uma linha, como '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' ou '\uD560\uC77C \uC6B0\uC720
+      \uC0AC\uAE30' (por enquanto em coreano). Os atalhos mudam nas Configura\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: "Notifica\xE7\xF5es de mensagens"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: "Vou reunir as mensagens que o Slack e o KakaoTalk para PC enviam
+      como notifica\xE7\xF5es do Windows. Elas s\xE3o lidas s\xF3 neste PC e n\xE3o
+      v\xE3o para lugar nenhum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: Tudo pronto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: "Voc\xEA pode enviar eventos ao Google Agenda pelo menu. Este guia
+      pode ser visto de novo em Configura\xE7\xF5es > Geral."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: Ver o guia de novo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: "Arquivo de calend\xE1rio (.ics)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Exportar eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: "Salva todos os eventos em um arquivo .ics que outros apps de calend\xE1rio
+      abrem."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: Arquivo a importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: "Mostra os .ics da pasta de importa\xE7\xE3o e de Downloads."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: Nenhum arquivo .ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: "Pasta de importa\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: "Arquivo de calend\xE1rio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: Salvei {0} eventos. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "Importei {0}. Pulei {1} que j\xE1 existiam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: "{0} tinham repeti\xE7\xE3o n\xE3o suportada; s\xF3 a primeira foi
+      adicionada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: "N\xE3o consegui processar o arquivo. Veja o log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: "Nenhum .ics. Coloque um na pasta de importa\xE7\xE3o ou em Downloads."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd, d 'de' MMM 'de' yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Limpar data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Definir hora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: Definir prazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Mensageiros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: "Tamb\xE9m coleta notifica\xE7\xF5es do Windows de apps fora da
+      lista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: "Outros mensageiros como Telegram, LINE, Discord e Teams ficam em
+      Configura\xE7\xF5es > Notifica\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: "Faltam notifica\xE7\xF5es?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: "N\xE3o foi poss\xEDvel ler o armazenamento de notifica\xE7\xF5es
+      do Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: "O KakaoTalk nunca enviou notifica\xE7\xE3o do Windows; talvez use
+      s\xF3 pop-ups pr\xF3prios. Veja nas configura\xE7\xF5es dele a op\xE7\xE3o
+      de notifica\xE7\xF5es do Windows e se est\xE1 ativado em Configura\xE7\xF5es
+      do Windows > Sistema > Notifica\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "O KakaoTalk est\xE1 registrado para notifica\xE7\xF5es do Windows,
+      mas n\xE3o h\xE1 nenhuma na central agora. Podem estar desativadas ou ter sido
+      apagadas. Chats abertos tamb\xE9m podem n\xE3o notificar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: "{0} notifica\xE7\xF5es do KakaoTalk podem ser lidas. As novas tamb\xE9m
+      chegam."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: "Mensageiros com notifica\xE7\xF5es agora:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: nenhum
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

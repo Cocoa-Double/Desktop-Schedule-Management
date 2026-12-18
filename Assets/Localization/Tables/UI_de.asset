@@ -1252,6 +1252,249 @@ MonoBehaviour:
     m_Localized: "Klicken, um den Ordner zu \xF6ffnen"
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: "\xDCberspringen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: "Zur\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Weiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Los geht's
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Hallo, ich bin Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "Ich behalte deine Termine und Aufgaben auf dem Desktop im Blick
+      und melde Messenger-Benachrichtigungen. W\xE4hle zuerst eine Sprache."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: So kommst du mit mir klar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "Zieh mich, wohin du willst. Bei einem Klick reagiere ich, ein Rechtsklick
+      \xF6ffnet das Men\xFC mit Terminen, Aufgaben, Notizen und Einstellungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: In einer Zeile notieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Dr\xFCck \xFCberall die Schnelleingabe-Taste und schreib eine Zeile
+      wie '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' oder '\uD560\uC77C \uC6B0\uC720 \uC0AC\uAE30'
+      (vorerst auf Koreanisch). Tastenk\xFCrzel \xE4nderst du in den Einstellungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Nachrichten-Benachrichtigungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: "Ich sammle Nachrichten, die Slack und KakaoTalk f\xFCr PC als Windows-Benachrichtigungen
+      senden. Sie werden nur auf diesem PC gelesen und nirgendwohin gesendet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: Alles bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: "Termine kannst du \xFCber das Men\xFC an Google Kalender senden.
+      Diese Einf\xFChrung findest du wieder unter Einstellungen > Allgemein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: "Einf\xFChrung erneut zeigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Zeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: Kalenderdatei (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Termine exportieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: "Speichert alle Termine als .ics-Datei, die andere Kalender \xF6ffnen
+      k\xF6nnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Exportieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: Zu importierende Datei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: Zeigt .ics-Dateien aus dem Import- und Download-Ordner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: Keine .ics-Dateien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Importieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Importieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: Import-Ordner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: "\xD6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: Kalenderdatei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: '{0} Termine gespeichert. {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "{0} importiert, {1} vorhandene \xFCbersprungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: "Bei {0} wurde die Wiederholung nicht unterst\xFCtzt, nur der erste
+      Termin kam rein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: Datei konnte nicht verarbeitet werden. Schau ins Log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: Keine .ics-Datei. Leg eine in den Import- oder Download-Ordner.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd, d. MMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: "Datum l\xF6schen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Uhrzeit festlegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: "F\xE4lligkeit setzen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Messenger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: "Sammelt auch Windows-Benachrichtigungen nicht aufgef\xFChrter Apps."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: Andere Messenger wie Telegram, LINE, Discord und Teams schaltest
+      du unter Einstellungen > Benachrichtigungen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: Fehlen Benachrichtigungen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: Der Windows-Benachrichtigungsspeicher konnte nicht gelesen werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: "KakaoTalk hat noch nie eine Windows-Benachrichtigung gesendet und
+      nutzt vielleicht nur eigene Pop-ups. Pr\xFCfe in KakaoTalk die Option f\xFCr
+      Windows-Benachrichtigungen und ob KakaoTalk unter Windows-Einstellungen > System
+      > Benachrichtigungen an ist."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "KakaoTalk ist f\xFCr Windows-Benachrichtigungen registriert, aber
+      gerade ist keine im Infocenter. Sie sind vielleicht deaktiviert oder gel\xF6scht.
+      F\xFCr offene Chats meldet KakaoTalk sich eventuell nicht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: '{0} KakaoTalk-Benachrichtigungen sind lesbar. Neue kommen auch
+      an.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: 'Messenger mit Benachrichtigungen:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: keine
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

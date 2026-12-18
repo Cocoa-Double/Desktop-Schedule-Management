@@ -1259,6 +1259,252 @@ MonoBehaviour:
     m_Localized: Clique pour ouvrir le dossier
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Passer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: Retour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Suivant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Commencer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Salut, je suis Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "Je garde un \u0153il sur tes \xE9v\xE9nements et t\xE2ches depuis
+      le bureau et je te signale les notifications de messagerie. Choisis d'abord
+      une langue."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: Comment vivre avec moi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "Fais-moi glisser o\xF9 tu veux. Clique et je r\xE9agis ; clic droit
+      pour ouvrir le menu avec \xE9v\xE9nements, t\xE2ches, notes et r\xE9glages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: Note-le en une ligne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Appuie sur le raccourci de saisie rapide n'importe o\xF9 et \xE9cris
+      une ligne, comme '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' ou '\uD560\uC77C \uC6B0\uC720
+      \uC0AC\uAE30' (en cor\xE9en pour l'instant). Les raccourcis se changent dans
+      les R\xE9glages."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Notifications de messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: "Je rassemble les messages que Slack et KakaoTalk pour PC envoient
+      en notifications Windows. Ils sont lus uniquement sur ce PC et envoy\xE9s nulle
+      part."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: "C'est pr\xEAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: "Tu peux envoyer les \xE9v\xE9nements vers Google Agenda depuis
+      le menu. Ce guide est disponible dans R\xE9glages > G\xE9n\xE9ral."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: Revoir le guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Voir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: Fichier d'agenda (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: "Exporter les \xE9v\xE9nements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: "Enregistre tous les \xE9v\xE9nements dans un fichier .ics lisible
+      par d'autres agendas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Exporter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: "Fichier \xE0 importer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: "Affiche les .ics du dossier d'import et des T\xE9l\xE9chargements."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: Aucun fichier .ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Importer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Importer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: Dossier d'import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Ouvrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: Fichier d'agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: "{0} \xE9v\xE9nements enregistr\xE9s. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "{0} import\xE9s. {1} d\xE9j\xE0 pr\xE9sents ignor\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: "{0} avaient une r\xE9p\xE9tition non prise en charge : seule la
+      premi\xE8re a \xE9t\xE9 ajout\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: Impossible de traiter le fichier. Regarde le journal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: "Aucun .ics. Mets-en un dans le dossier d'import ou T\xE9l\xE9chargements."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd d MMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Effacer la date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: "Pr\xE9ciser l'heure"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: "Fixer une \xE9ch\xE9ance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Messageries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: "Collecte aussi les notifications Windows des applis non list\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: "Les autres messageries (Telegram, LINE, Discord, Teams\u2026) se
+      r\xE8glent dans R\xE9glages > Notifications."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: Notifications manquantes ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: Impossible de lire le stockage des notifications Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: "KakaoTalk n'a jamais envoy\xE9 de notification Windows ; il utilise
+      peut-\xEAtre seulement ses propres pop-ups. V\xE9rifie l'option de notifications
+      Windows dans KakaoTalk et qu'il est activ\xE9 dans Param\xE8tres Windows >
+      Syst\xE8me > Notifications."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "KakaoTalk est inscrit aux notifications Windows, mais aucune n'est
+      dans le centre de notifications. Elles sont peut-\xEAtre d\xE9sactiv\xE9es
+      ou effac\xE9es. Les discussions ouvertes peuvent aussi ne pas notifier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: '{0} notifications KakaoTalk sont lisibles. Les nouvelles le seront
+      aussi.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: 'Messageries avec des notifications :'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: aucune
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

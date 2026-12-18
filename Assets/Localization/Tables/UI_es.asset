@@ -1251,6 +1251,250 @@ MonoBehaviour:
     m_Localized: Toca para abrir la carpeta
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Omitir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: "Atr\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Siguiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Empezar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Hola, soy Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "Cuidar\xE9 tus eventos y tareas en el escritorio y te avisar\xE9
+      de las notificaciones de mensajer\xEDa. Primero, elige un idioma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: "C\xF3mo convivir conmigo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "Arr\xE1strame donde quieras. Si me haces clic reacciono; con clic
+      derecho se abre el men\xFA con eventos, tareas, notas y ajustes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: "Ap\xFAntalo en una l\xEDnea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Pulsa el atajo de entrada r\xE1pida en cualquier lugar y escribe
+      una l\xEDnea, como '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' o '\uD560\uC77C \uC6B0\uC720
+      \uC0AC\uAE30' (por ahora en coreano). Puedes cambiar los atajos en Ajustes."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Notificaciones de mensajes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: "Reunir\xE9 los mensajes que Slack y KakaoTalk para PC env\xEDan
+      como notificaciones de Windows y te avisar\xE9. Solo se leen en este PC y no
+      se env\xEDan a ning\xFAn sitio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: Todo listo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: "Puedes enviar eventos a Google Calendar desde el men\xFA. Puedes
+      volver a ver esta gu\xEDa en Ajustes > General."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: "Ver la gu\xEDa de nuevo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Ver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: Archivo de calendario (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Exportar eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: Guarda todos los eventos en un archivo .ics que otras apps de calendario
+      pueden abrir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Exportar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: Archivo a importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: "Muestra los .ics de la carpeta de importaci\xF3n y de Descargas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: No hay archivos .ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Importar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: "Carpeta de importaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: Archivo de calendario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: "Guard\xE9 {0} eventos. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "Import\xE9 {0}. Omit\xED {1} que ya estaban."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: "{0} ten\xEDan repeticiones no compatibles; solo a\xF1ad\xED la
+      primera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: No pude procesar el archivo. Mira el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: "No hay .ics. Pon uno en la carpeta de importaci\xF3n o en Descargas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd d 'de' MMM 'de' yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: Aceptar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Quitar fecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Fijar hora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: Poner fecha
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: "Mensajer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: "Tambi\xE9n recoge avisos de Windows de apps que no est\xE1n en
+      la lista."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: Otras apps como Telegram, LINE, Discord o Teams se activan en Ajustes
+      > Notificaciones.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: "\xBFFaltan avisos?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: "No se pudo leer el almac\xE9n de avisos de Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: "KakaoTalk nunca ha enviado un aviso de Windows; puede que solo
+      use sus propias ventanas. Revisa en sus ajustes de notificaci\xF3n la opci\xF3n
+      de avisos de Windows y que est\xE9 activado en Configuraci\xF3n de Windows
+      > Sistema > Notificaciones."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "KakaoTalk est\xE1 registrado para avisos de Windows, pero ahora
+      no hay ninguno en el centro de notificaciones. Puede que est\xE9n desactivados
+      o borrados. Tambi\xE9n puede omitir los chats abiertos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: "Se pueden leer {0} avisos de KakaoTalk. Los nuevos tambi\xE9n llegar\xE1n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: "Mensajer\xEDas con avisos ahora:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: ninguna
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

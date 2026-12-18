@@ -1254,6 +1254,245 @@ MonoBehaviour:
     m_Localized: Clicca per aprire la cartella
     m_Metadata:
       m_Items: []
+  - m_Id: 149137822572544
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292800
+    m_Localized: Salta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292801
+    m_Localized: Indietro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292802
+    m_Localized: Avanti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292803
+    m_Localized: Inizia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292804
+    m_Localized: Ciao, sono Neko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292805
+    m_Localized: "Terr\xF2 d'occhio eventi e attivit\xE0 dal desktop e ti avviser\xF2
+      delle notifiche dei messenger. Prima scegli una lingua."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292806
+    m_Localized: Come stare con me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292807
+    m_Localized: "Trascinami dove vuoi. Se mi clicchi reagisco; con il tasto destro
+      si apre il menu con eventi, attivit\xE0, note e impostazioni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292808
+    m_Localized: Annota in una riga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292809
+    m_Localized: "Premi ovunque la scorciatoia di inserimento rapido e scrivi una
+      riga, come '\uB0B4\uC77C 3\uC2DC \uD68C\uC758' o '\uD560\uC77C \uC6B0\uC720
+      \uC0AC\uAE30' (per ora in coreano). Le scorciatoie si cambiano nelle Impostazioni."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292810
+    m_Localized: Notifiche dei messaggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292811
+    m_Localized: Raccolgo i messaggi che Slack e KakaoTalk per PC inviano come notifiche
+      di Windows. Vengono letti solo su questo PC e non inviati altrove.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292812
+    m_Localized: Tutto pronto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137881292813
+    m_Localized: Puoi inviare eventi a Google Calendar dal menu. Puoi rivedere questa
+      guida in Impostazioni > Generali.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487104
+    m_Localized: Rivedi la guida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487105
+    m_Localized: Mostra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487106
+    m_Localized: File calendario (.ics)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487107
+    m_Localized: Esporta eventi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487108
+    m_Localized: Salva tutti gli eventi in un file .ics apribile da altre app calendario.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487109
+    m_Localized: Esporta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487110
+    m_Localized: File da importare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487111
+    m_Localized: Mostra i file .ics della cartella di importazione e di Download.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487112
+    m_Localized: Nessun file .ics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487113
+    m_Localized: Importa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487114
+    m_Localized: Importa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487115
+    m_Localized: Cartella di importazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487116
+    m_Localized: Apri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487117
+    m_Localized: File calendario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487118
+    m_Localized: Salvati {0} eventi. {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487119
+    m_Localized: "Importati {0}. Saltati {1} gi\xE0 presenti."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487120
+    m_Localized: '{0} avevano ripetizioni non supportate: aggiunta solo la prima.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487121
+    m_Localized: Non sono riuscita a gestire il file. Guarda il log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149137885487122
+    m_Localized: Nessun .ics. Mettine uno nella cartella di importazione o in Download.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844508446720
+    m_Localized: ddd d MMM yyyy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806848
+    m_Localized: OK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806849
+    m_Localized: Cancella data
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806850
+    m_Localized: Imposta ora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806851
+    m_Localized: Imposta scadenza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806852
+    m_Localized: Messaggistica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806853
+    m_Localized: Raccoglie anche le notifiche Windows delle app non elencate.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806854
+    m_Localized: Altre app come Telegram, LINE, Discord e Teams si attivano in Impostazioni
+      > Notifiche.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806855
+    m_Localized: Telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806856
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806857
+    m_Localized: Discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806858
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806859
+    m_Localized: WhatsApp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806860
+    m_Localized: Kakao Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806861
+    m_Localized: NAVER WORKS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806862
+    m_Localized: JANDI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806863
+    m_Localized: Notifiche mancanti?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806864
+    m_Localized: Impossibile leggere l'archivio notifiche di Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806865
+    m_Localized: 'KakaoTalk non ha mai inviato notifiche di Windows: forse usa solo
+      i suoi pop-up. Controlla nelle sue impostazioni l''opzione per le notifiche
+      di Windows e che sia attivo in Impostazioni di Windows > Sistema > Notifiche.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806866
+    m_Localized: "KakaoTalk \xE8 registrato per le notifiche di Windows, ma ora non
+      ce ne sono nel centro notifiche. Potrebbero essere disattivate o cancellate.
+      Le chat aperte potrebbero non notificare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806867
+    m_Localized: Si leggono {0} notifiche di KakaoTalk. Anche le nuove arriveranno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806868
+    m_Localized: 'App con notifiche ora:'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 218844537806869
+    m_Localized: nessuna
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
