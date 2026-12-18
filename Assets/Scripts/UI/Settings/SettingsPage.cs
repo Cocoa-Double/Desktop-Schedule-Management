@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+
+namespace DesktopSchedule.UI.Settings
+{
+    /// <summary>
+    /// 설정 창의 탭 하나. 줄(SettingsRow)을 위에서부터 늘어놓습니다.
+    /// </summary>
+    /// <remarks>
+    /// 앱(App)이 옵션마다 값을 읽고 쓰는 함수를 넣어 만듭니다. UI 는 무엇을 바꾸는지 모르고 그리기만 합니다.
+    /// 새 옵션은 앱에서 줄을 하나 더하면 됩니다. 글은 키로 받아 그릴 때 현재 언어로 바꿉니다.
+    /// </remarks>
+    public sealed class SettingsPage
+    {
+        #region Fields
+
+        private readonly List<SettingsRow> _rows = new List<SettingsRow>();
+
+        #endregion
+
+        #region Initialization
+
+        public SettingsPage(string titleKey)
+        {
+            TitleKey = titleKey;
+        }
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>왼쪽 탭에 보일 이름 키.</summary>
+        public string TitleKey { get; }
+
+        public IReadOnlyList<SettingsRow> Rows
+        {
+            get { return _rows; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>"▶ 시스템" 같은 묶음 제목.</summary>
+        public SettingsPage Header(string labelKey)
+        {
+            _rows.Add(new SettingsHeaderRow(labelKey));
+            return this;
+        }
+
+        public SettingsPage Toggle(string labelKey, string descriptionKey, Func<bool> get, Action<bool> set, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsToggleRow(labelKey, descriptionKey, get, set, isEnabled));
+            return this;
+        }
+
+        /// <summary>드롭다운. options 는 그릴 때마다 부르므로 앱이 캐시해 둡니다.</summary>
+        public SettingsPage Choice(string labelKey, string descriptionKey, Func<IReadOnlyList<string>> options, Func<int> get, Action<int> set, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsChoiceRow(labelKey, descriptionKey, options, get, set, isEnabled));
+            return this;
+        }
+
+        public SettingsPage Slider(string labelKey, string descriptionKey, float min, float max, Func<float> get, Action<float> set, Func<float, string> format, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsSliderRow(labelKey, descriptionKey, min, max, get, set, format, isEnabled));
+            return this;
+        }
+
+        public SettingsPage Button(string labelKey, string descriptionKey, string buttonKey, Action onClick, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsButtonRow(labelKey, descriptionKey, buttonKey, onClick, isEnabled));
+            return this;
+        }
+
+        #endregion
+    }
+
+    /// <summary>설정 줄 하나.</summary>
+    public abstract class SettingsRow
+    {
+        #region Initialization
+
+        protected SettingsRow(string labelKey, string descriptionKey, Func<bool> isEnabled)
+        {
+            LabelKey = labelKey;
+            DescriptionKey = descriptionKey;
+            EnabledGetter = isEnabled;
+        }
+
+        #endregion
+
+        #region Properties
+
+        public string LabelKey { get; }
+
+        /// <summary>이름 아래 작은 설명. 비우면 없음.</summary>
+        public string DescriptionKey { get; }
+
+        public bool IsEnabled
+        {
+            get { return EnabledGetter == null || EnabledGetter(); }
+        }
+
+        private Func<bool> EnabledGetter { get; }
+
+        #endregion
+    }
+
+    public sealed class SettingsHeaderRow : SettingsRow
+    {
+        public SettingsHeaderRow(string labelKey) : base(labelKey, null, null)
+        {
+        }
+    }
+
+    public sealed class SettingsToggleRow : SettingsRow
+    {
+        public SettingsToggleRow(string labelKey, string descriptionKey, Func<bool> get, Action<bool> set, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Set = set ?? throw new ArgumentNullException(nameof(set));
+        }
+
+        public Func<bool> Get { get; }
+
+        public Action<bool> Set { get; }
+    }
+
+    public sealed class SettingsChoiceRow : SettingsRow
+    {
+        public SettingsChoiceRow(string labelKey, string descriptionKey, Func<IReadOnlyList<string>> options, Func<int> get, Action<int> set, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            Options = options ?? throw new ArgumentNullException(nameof(options));
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Set = set ?? throw new ArgumentNullException(nameof(set));
+        }
+
+        public Func<IReadOnlyList<string>> Options { get; }
+
+        public Func<int> Get { get; }
+
+        public Action<int> Set { get; }
+    }
+
+    public sealed class SettingsSliderRow : SettingsRow
+    {
+        public SettingsSliderRow(string labelKey, string descriptionKey, float min, float max, Func<float> get, Action<float> set, Func<float, string> format, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            Min = min;
+            Max = max;
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Set = set ?? throw new ArgumentNullException(nameof(set));
+            Format = format;
+        }
+
+        public float Min { get; }
+
+        public float Max { get; }
+
+        public Func<float> Get { get; }
+
+        public Action<float> Set { get; }
+
+        /// <summary>오른쪽에 보일 값 글. 비우면 숨김.</summary>
+        public Func<float, string> Format { get; }
+    }
+
+    public sealed class SettingsButtonRow : SettingsRow
+    {
+        public SettingsButtonRow(string labelKey, string descriptionKey, string buttonKey, Action onClick, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            ButtonKey = buttonKey;
+            OnClick = onClick ?? throw new ArgumentNullException(nameof(onClick));
+        }
+
+        public string ButtonKey { get; }
+
+        public Action OnClick { get; }
+    }
+}
