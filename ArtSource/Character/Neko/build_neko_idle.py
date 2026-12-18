@@ -3,8 +3,8 @@
 PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리 끝을 정리하고,
 CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprite JSON Array)를 만든다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -31,6 +31,8 @@ CocoaLib 타임라인에서 합성할 부품 시트(Neko_parts.png/json, Aseprit
                    종이를 들고 있는 동안의 눈은 1차의 질린 지토메 눈으로 덮어 표정을 맞춘다(NOTIFY_POKE_EYES, --notify 가 함께 있어야 한다)
   groom_paw_body_00~19 딴짓 손 그루밍(원본 2~21번째 프레임, 200ms): 손등을 고양이처럼 핥고 그 손으로 볼과 귀 앞을 한 번 닦고 내림.
                    원본을 그대로 쓰지 않고 머리카락 자글거림 고정(stabilize_hair) → 입 보강(GROOM_PAW_MOUTH) → 거의 멈춘 꼬리를 idle 꼬리로 교체(swap_idle_tail)
+  ear_flick_body_00~11 딴짓 귀 파닥(길이는 EAR_FLICK, 합계 900ms): 몸은 그대로 귀만 옆으로 눕혔다 세우기를 빠르게 두 번.
+                   원본 프레임 순서·길이를 바꿔 쓰고, 목 아래는 idle 0번 몸, 꼬리는 idle 꼬리를 동작 길이에 맞춰 한 바퀴(idle_body_with_tail)
   tick_a, tick_b   종이를 내밀 때 종이 왼쪽에 뜨는 짧은 선 세 줄(재촉 표시). 번갈아 쓴다
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
@@ -143,6 +145,14 @@ GROOM_PAW_MOUTH = {
     18: [(35, 43, "af4562")],                                   # 손이 내려오는 17~20 은 입이 (35~36,43) → (35,42) 로 한 칸씩만 움직이게
     19: [(34, 42, "fcd7bb"), (35, 42, "af4562")],
 }
+EAR_FLICK_SRC = pop_option("--ear-flick")
+#== 귀 파닥(딴짓): 원본은 귀를 한 번 눕혀(2~8) 오래 버티다 세우는(9~10) 그림이라, 프레임 순서와 길이를 바꿔 빠르게 두 번 파닥이게 한다.
+#== (원본 프레임, ms). None 은 idle 0번 프레임 머리로 끝내 idle 로 그대로 이어지게 한 것. 합계 900ms
+EAR_FLICK = [(1, 60), (2, 60), (4, 120), (9, 60), (10, 60),      # 귀를 눕혔다 세움
+             (1, 60), (2, 60), (4, 100), (9, 60), (10, 60),      # 한 번 더
+             (12, 100), (None, 100)]                             # 자리 잡기 → idle 머리
+#== 원본은 1 번부터 입이 한 톤 어두운 색(88394b)이라 idle 입 색으로 맞춘다
+EAR_FLICK_MOUTH = {"from": "88394b", "to": "af4562", "box": (34, 41, 37, 44)}
 #== 매달림 원본에서 쓸 프레임(0 부터). 0~2 는 서 있는 그림이라 뺀다
 HANG_LIFT = range(2, 7)
 HANG_SWING = range(7, 16)
@@ -431,6 +441,36 @@ def swap_idle_tail(frames, idle, cycles=2):
     return out
 
 
+def idle_body_with_tail(frames, durations, idle):
+    """짧은 딴짓용: 목 아래(y 46~)를 idle 0번 몸으로 덮고, 동작 전체 길이에 맞춰 idle 꼬리 8장을 한 바퀴 돌린다(0 에서 시작해 7 로 끝나 idle 로 이어짐)."""
+    mask = np.zeros(frames[0].shape[:2], bool)
+    mask[IDLE_TAIL_Y0:IDLE_TAIL_ROOT_Y, IDLE_TAIL_X0_UPPER:] = True
+    mask[IDLE_TAIL_ROOT_Y:IDLE_TAIL_Y1, IDLE_TAIL_X0_LOWER:] = True
+    total, t, out = sum(durations), 0, []
+    for f, ms in zip(frames, durations):
+        k = min(7, t * 8 // total)
+        f = f.copy()
+        f[HEAD_Y1:] = idle[0][HEAD_Y1:]
+        tail = np.roll(idle[k], -HEAD_DY[k], axis=0)
+        f[mask] = tail[mask]
+        out.append(f)
+        t += ms
+    return out
+
+
+def recolor(frames, rule):
+    """rule["box"](x0, y0, x1, y1) 안의 rule["from"] 색을 rule["to"] 색으로."""
+    x0, y0, x1, y1 = rule["box"]
+    src, dst = tuple(bytes.fromhex(rule["from"])), tuple(bytes.fromhex(rule["to"])) + (255,)
+    out = []
+    for f in frames:
+        f = f.copy()
+        box = f[y0:y1, x0:x1]
+        box[(box[:, :, :3] == src).all(axis=2) & (box[:, :, 3] > 0)] = dst
+        out.append(f)
+    return out
+
+
 #== 볼 터치: 원본(92) 좌표와 색. 가까운 쪽 눈 아래(31~33, 41), 먼 쪽 볼(40, 41~42). 맨살 위에만 얹는다
 BLUSH_LIGHT = (250, 178, 162, 255)
 BLUSH_DEEP = (244, 142, 130, 255)
@@ -522,7 +562,7 @@ def mark(rows, lift=0):
     return ov
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     #== 한 줄에 8칸. 프레임이 늘어 세로가 텍스처 최대 크기(4096)에 가까워져 5칸에서 늘렸다
@@ -603,6 +643,8 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("tick_b", fx_tick("b"), 100, 0, 0))
     if groom_paw:
         add("groom_paw_body", [groom_paw[i] for i in GROOM_PAW], mouth=False, durations=[GROOM_PAW_MS] * len(GROOM_PAW))
+    if ear_flick:
+        add("ear_flick_body", ear_flick, mouth=False, durations=[ms for i, ms in EAR_FLICK])
     rows = (len(parts) + COLS - 1) // COLS
     SW, SH = COLS * (CW + PAD) + PAD, rows * (CH + PAD) + PAD
     sheet = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
@@ -619,7 +661,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
             {"name": "eye_half", "from": 8, "to": 8, "direction": "forward", "color": "#000000ff", "repeat": "1"},
             {"name": "eye_closed", "from": 9, "to": 9, "direction": "forward", "color": "#000000ff", "repeat": "1"}]
     names = [n for n, a, ms, dx, dy in parts]
-    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False)):
+    for tag, loop in (("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False), ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False), ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False), ("ear_flick_body", False)):
         idx = [k for k, n in enumerate(names) if n.startswith(tag + "_")]
         if idx:
             t = {"name": tag, "from": idx[0], "to": idx[-1], "direction": "forward", "color": "#000000ff"}
@@ -689,7 +731,13 @@ if __name__ == "__main__":
     if groom_paw:
         #== 머리카락 자글거림 고정 → 입 보강 → 거의 멈춘 꼬리를 idle 꼬리로
         groom_paw = swap_idle_tail(patch_pixels(stabilize_hair(groom_paw), GROOM_PAW_MOUTH), fixed)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw)
+    ear_flick = load(EAR_FLICK_SRC)
+    if ear_flick:
+        #== 머리카락 자글거림 고정 → 입 색 맞춤 → 순서·길이 바꾸기 → 몸은 idle 0번, 꼬리는 idle 한 바퀴
+        src = recolor(stabilize_hair(ear_flick), EAR_FLICK_MOUTH)
+        seq = [fixed[0] if i is None else src[i] for i, ms in EAR_FLICK]
+        ear_flick = idle_body_with_tail(seq, [ms for i, ms in EAR_FLICK], fixed)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw, ear_flick)
     if PREVIEW_DIR:
         overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
@@ -737,5 +785,9 @@ if __name__ == "__main__":
         if groom_paw:
             write_preview(pick("groom_paw_body_") + pick("idle_breath_")[:5], overlays, [], GROOM_PAW_MS * len(GROOM_PAW) + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_groom_paw_preview.gif"))
+        if ear_flick:
+            idle = pick("idle_breath_")
+            write_preview(idle + pick("ear_flick_body_") + idle, overlays, [], 1600 + sum(ms for i, ms in EAR_FLICK) + 1600,
+                          os.path.join(PREVIEW_DIR, "Neko_ear_flick_preview.gif"))
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", os.path.join(PARTS_OUT, "Neko_parts.png"), "pivot:", feet_cx, PIVOT_Y)
