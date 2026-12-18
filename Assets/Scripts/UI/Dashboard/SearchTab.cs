@@ -108,7 +108,8 @@ namespace DesktopSchedule.UI.Dashboard
             _deferred.Add(() => _isFocusRequested = true);
         }
 
-        public void Draw(UiStyles styles)
+        /// <param name="contentWidth">탭 안쪽 너비. 결과 줄을 이 너비에 맞춰 스크롤바에 가리지 않게 합니다.</param>
+        public void Draw(UiStyles styles, float contentWidth)
         {
             _deferred.RunOnLayout();
             if (Event.current.type == EventType.Layout && (_isDirty || _appliedQuery != _query))
@@ -121,7 +122,8 @@ namespace DesktopSchedule.UI.Dashboard
             DrawInput(styles);
             GUILayout.Space(styles.Px(6f));
 
-            _scroll = GUILayout.BeginScrollView(_scroll, GUILayout.ExpandHeight(true));
+            _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(contentWidth, styles)));
             if (string.IsNullOrWhiteSpace(_appliedQuery))
             {
                 GUILayout.Label(Texts.Get("search.hint"), styles.MutedLabel);
@@ -138,6 +140,7 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 
@@ -194,7 +197,7 @@ namespace DesktopSchedule.UI.Dashboard
                     continue;
                 }
 
-                if (UiControls.LayoutButton(FormatRow(hit), styles.Row, GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
+                if (UiControls.LayoutButton(FormatRow(hit), styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
                 {
                     _deferred.Add(() => Opened?.Invoke(hit));
                 }

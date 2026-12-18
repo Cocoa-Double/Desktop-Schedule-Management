@@ -38,6 +38,9 @@ namespace DesktopSchedule.UI.Dashboard
         private IReadOnlyList<KeyValuePair<string, int>> _tagCounts = Array.Empty<KeyValuePair<string, int>>();
         private bool _isDirty = true;
         private Vector2 _listScroll;
+
+        //== 이번 그리기의 탭 안쪽 너비. 목록 줄을 이 너비에 맞춘다
+        private float _contentWidth;
         private Vector2 _textScroll;
 
         //== 편집 칸. 선택한 메모가 없으면 새 메모
@@ -97,6 +100,7 @@ namespace DesktopSchedule.UI.Dashboard
         /// <param name="contentWidth">탭 안쪽 너비. 태그 버튼 줄바꿈에 씁니다.</param>
         public void Draw(UiStyles styles, float contentWidth)
         {
+            _contentWidth = contentWidth;
             _deferred.RunOnLayout();
             if (Event.current.type == EventType.Layout && (_isDirty || _appliedQuery != _query))
             {
@@ -204,7 +208,8 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawList(UiStyles styles)
         {
-            _listScroll = GUILayout.BeginScrollView(_listScroll, GUILayout.Height(styles.Px(150f)));
+            _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.Height(styles.Px(150f)));
+            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_results.Count == 0)
             {
                 GUILayout.Label(Texts.Get(string.IsNullOrWhiteSpace(_query) ? "memo.empty" : "memo.not_found"), styles.MutedLabel);
@@ -216,12 +221,13 @@ namespace DesktopSchedule.UI.Dashboard
                 string pin = entry.IsPinned ? Texts.Get("memo.pinned_mark") + " " : string.Empty;
                 string tags = MemoTags.Format(entry.AllTags);
                 string label = $"{pin}{entry.Title}   {Texts.FormatDate(entry.UpdatedAt, "format.memo_time")}" + (tags.Length > 0 ? "   " + tags : string.Empty);
-                if (UiControls.LayoutButton(label, entry.Id == _selectedId ? styles.SelectedRow : styles.Row, GUILayout.Height(styles.Px(32f))))
+                if (UiControls.LayoutButton(label, entry.Id == _selectedId ? styles.SelectedRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(32f))))
                 {
                     _deferred.Add(() => Select(entry));
                 }
             }
 
+            GUILayout.EndVertical();
             GUILayout.EndScrollView();
         }
 
@@ -238,7 +244,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.EndHorizontal();
 
-            _textScroll = GUILayout.BeginScrollView(_textScroll, GUILayout.Height(styles.Px(110f)));
+            _textScroll = UiControls.BeginVerticalScroll(_textScroll, GUILayout.Height(styles.Px(110f)));
             string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.ExpandHeight(true));
             GUILayout.EndScrollView();
 

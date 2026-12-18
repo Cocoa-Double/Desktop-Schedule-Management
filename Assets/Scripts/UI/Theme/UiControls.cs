@@ -76,6 +76,27 @@ namespace DesktopSchedule.UI.Theme
 
         #endregion
 
+        #region Public API - Scroll
+
+        //== 세로 스크롤바 너비(여백 포함, UI 크기 1배 기준). 목록 너비를 셀 때 뺀다
+        private const float ScrollbarReserve = 14f;
+
+        /// <summary>
+        /// 세로로만 스크롤하는 영역. 가로 스크롤바는 그리지 않으므로 안의 내용은 ListWidth 로 너비를 맞춥니다.
+        /// </summary>
+        public static Vector2 BeginVerticalScroll(Vector2 scroll, params GUILayoutOption[] options)
+        {
+            return GUILayout.BeginScrollView(scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, options);
+        }
+
+        /// <summary>스크롤 영역 안에서 쓸 수 있는 너비. 세로 스크롤바 자리를 늘 비워 둡니다.</summary>
+        public static float ListWidth(float available, UiStyles styles)
+        {
+            return Mathf.Max(styles.Px(80f), available - styles.Px(ScrollbarReserve));
+        }
+
+        #endregion
+
         #region Public API - Switch
 
         /// <summary>ON/OFF 알약 스위치. 누르면 바뀐 값을 돌려줍니다.</summary>

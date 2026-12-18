@@ -22,6 +22,7 @@ namespace DesktopSchedule.UI.Theme
 
         private static readonly Dictionary<int, UiStyles> _cache = new Dictionary<int, UiStyles>();
         private static float _cacheScale = -1f;
+        private static float _cacheFontFactor = -1f;
         private static int _cacheTextVersion = -1;
 
         #endregion
@@ -103,10 +104,12 @@ namespace DesktopSchedule.UI.Theme
         public static UiStyles Get(int baseFontSize)
         {
             float scale = UiScale.Factor;
-            if (Mathf.Approximately(scale, _cacheScale) == false || _cacheTextVersion != Texts.Version)
+            float fontFactor = UiScale.FontFactor;
+            if (Mathf.Approximately(scale, _cacheScale) == false || Mathf.Approximately(fontFactor, _cacheFontFactor) == false || _cacheTextVersion != Texts.Version)
             {
                 _cache.Clear();
                 _cacheScale = scale;
+                _cacheFontFactor = fontFactor;
                 _cacheTextVersion = Texts.Version;
             }
 
@@ -115,7 +118,7 @@ namespace DesktopSchedule.UI.Theme
                 return styles;
             }
 
-            styles = Create(baseFontSize, scale);
+            styles = Create(baseFontSize, scale, fontFactor);
             _cache[baseFontSize] = styles;
             return styles;
         }
@@ -141,11 +144,11 @@ namespace DesktopSchedule.UI.Theme
 
         #region Private Helpers - Create
 
-        private static UiStyles Create(int baseFontSize, float scale)
+        private static UiStyles Create(int baseFontSize, float scale, float fontFactor)
         {
             UiStyles s = new UiStyles();
             s.Scale = scale;
-            s.FontSize = Mathf.Max(8, Mathf.RoundToInt(baseFontSize * scale));
+            s.FontSize = Mathf.Max(8, Mathf.RoundToInt(baseFontSize * scale * fontFactor));
             s.Font = UiTheme.GetFont(Texts.LanguageCode, 16);
             int size = s.FontSize;
 
@@ -211,10 +214,12 @@ namespace DesktopSchedule.UI.Theme
             s.Row.alignment = TextAnchor.MiddleLeft;
             s.Row.wordWrap = false;
             s.Row.clipping = TextClipping.Clip;
+            s.Row.clipping = TextClipping.Clip;
             s.Row.padding = Offset(s, 10f, 10f, 6f, 6f);
             s.SelectedRow = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
             s.SelectedRow.alignment = TextAnchor.MiddleLeft;
             s.SelectedRow.wordWrap = false;
+            s.SelectedRow.clipping = TextClipping.Clip;
             s.SelectedRow.clipping = TextClipping.Clip;
             s.SelectedRow.padding = s.Row.padding;
             s.SelectedRow.fontStyle = FontStyle.Bold;
@@ -286,20 +291,38 @@ namespace DesktopSchedule.UI.Theme
             skin.settings.cursorColor = UiTheme.Ink;
             skin.settings.selectionColor = UiTheme.Selection;
 
+            //== 세로 스크롤바: 옅은 하늘색 길에 하늘색 손잡이. 가로 스크롤바는 쓰지 않는다(내용을 창 너비에 맞춤)
             int barWidth = Mathf.Max(6, s.PxInt(8f));
             int barRadius = barWidth / 2;
-            skin.verticalScrollbar.normal.background = UiTextures.Rounded(UiTheme.WithAlpha(UiTheme.Row, 0.8f), UiTheme.Row, barRadius, 0);
+            skin.verticalScrollbar.normal.background = UiTextures.Rounded(UiTheme.Sidebar, UiTheme.Sidebar, barRadius, 0);
             skin.verticalScrollbar.border = UiTextures.Border(barRadius, 0);
             skin.verticalScrollbar.fixedWidth = barWidth;
             skin.verticalScrollbar.margin = new RectOffset(s.PxInt(4f), 0, 0, 0);
             skin.verticalScrollbarThumb.normal.background = UiTextures.Rounded(UiTheme.Frame, UiTheme.Frame, barRadius, 0);
+            skin.verticalScrollbarThumb.hover.background = UiTextures.Rounded(UiTheme.Accent, UiTheme.Accent, barRadius, 0);
+            skin.verticalScrollbarThumb.active.background = UiTextures.Rounded(UiTheme.AccentPressed, UiTheme.AccentPressed, barRadius, 0);
             skin.verticalScrollbarThumb.border = UiTextures.Border(barRadius, 0);
             skin.verticalScrollbarThumb.fixedWidth = barWidth;
             skin.verticalScrollbarUpButton.fixedHeight = 0f;
             skin.verticalScrollbarDownButton.fixedHeight = 0f;
-            skin.horizontalScrollbar.fixedHeight = 0f;
+            HideScrollbar(skin.horizontalScrollbar);
+            HideScrollbar(skin.horizontalScrollbarThumb);
+            HideScrollbar(skin.horizontalScrollbarLeftButton);
+            HideScrollbar(skin.horizontalScrollbarRightButton);
             skin.scrollView.normal.background = null;
             return skin;
+        }
+
+        private static void HideScrollbar(GUIStyle style)
+        {
+            style.normal.background = null;
+            style.hover.background = null;
+            style.active.background = null;
+            style.fixedHeight = 0f;
+            style.fixedWidth = 0f;
+            style.margin = new RectOffset();
+            style.padding = new RectOffset();
+            style.border = new RectOffset();
         }
 
         private static GUIStyle Background(Texture2D texture, RectOffset border)
