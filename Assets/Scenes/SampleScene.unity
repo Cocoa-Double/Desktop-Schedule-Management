@@ -139,6 +139,7 @@ GameObject:
   - component: {fileID: 121847132}
   - component: {fileID: 121847133}
   - component: {fileID: 121847134}
+  - component: {fileID: 121847135}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -165,6 +166,7 @@ MonoBehaviour:
   _dashboard: {fileID: 121847124}
   _focus: {fileID: 525448414}
   _app: {fileID: 525448413}
+  _settings: {fileID: 525448417}
   _showAnimationItems: 1
 --- !u!114 &121847124
 MonoBehaviour:
@@ -206,7 +208,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Dashboard.DashboardView
   _fontSize: 14
-  _size: {x: 460, y: 560}
+  _size: {x: 480, y: 580}
 --- !u!114 &121847127
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -306,6 +308,20 @@ MonoBehaviour:
   _bubbles: {fileID: 121847133}
   _dashboard: {fileID: 121847124}
   _isHotkeyEnabled: 1
+--- !u!114 &121847135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c79368f69c8f4c90beaa38b3d3ef0e71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Settings.SettingsView
+  _fontSize: 14
+  _size: {x: 640, y: 500}
 --- !u!4 &121847129
 Transform:
   m_ObjectHideFlags: 0
@@ -469,6 +485,9 @@ GameObject:
   - component: {fileID: 525448415}
   - component: {fileID: 525448413}
   - component: {fileID: 525448414}
+  - component: {fileID: 525448416}
+  - component: {fileID: 525448417}
+  - component: {fileID: 525448418}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -502,6 +521,51 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.FocusController
   _director: {fileID: 1886963845}
+--- !u!114 &525448416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db66fab61d704cc48add6b1cdda0ea18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AppLocalization
+--- !u!114 &525448417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56a9b786ca344482a35aed7ce82aac54, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.SettingsController
+  _view: {fileID: 121847135}
+  _localization: {fileID: 525448416}
+  _audio: {fileID: 525448418}
+  _placement: {fileID: 1886963850}
+  _ambient: {fileID: 1886963851}
+--- !u!114 &525448418
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5a2f08628bc4ee6bd2cf5766a96cd84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AppAudio
+  _uiClick: {fileID: 0}
+  _uiClickVolume: 0.6
+  _character: {fileID: 1886963844}
+  _characterSounds: []
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0
@@ -618,6 +682,8 @@ GameObject:
   - component: {fileID: 1886963848}
   - component: {fileID: 1886963845}
   - component: {fileID: 1886963847}
+  - component: {fileID: 1886963850}
+  - component: {fileID: 1886963851}
   m_Layer: 0
   m_Name: Neko_parts
   m_TagString: Untagged
@@ -847,6 +913,39 @@ MonoBehaviour:
   _target: {fileID: 0}
   _requireBoundsHit: 1
   _dragThreshold: 4
+--- !u!114 &1886963850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886963840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f91c71f1664d406bbcd30a40ee683e58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterPlacement
+  _gravityPixels: 5000
+  _cornerMarginPixels: 24
+--- !u!114 &1886963851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886963840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7404962378064499aed452990493d0e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterAmbient
+  _idleSeconds: {x: 12, y: 40}
+  _walkChance: 0.6
+  _walkSeconds: {x: 2, y: 6}
+  _walkSpeedPixels: 60
+  _isWalkClipFacingRight: 0
+  _idleClips:
+  - stretch
 --- !u!1 &1919623166
 GameObject:
   m_ObjectHideFlags: 0

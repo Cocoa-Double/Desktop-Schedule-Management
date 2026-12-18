@@ -10,13 +10,17 @@ ArtSource/                       Unity 가 가져가지 않는 원본 (PixelLab 
 Assets/
 ├─ Art/
 │  └─ Character/Neko/            부품 시트 (Neko_parts.png + .json → Neko_parts.asset), 타임라인 (Neko_timeline.asset)
+├─ Localization/
+│  ├─ UI.csv                     화면 글 원본 (key, ko, en, ja, zh-Hans, zh-Hant, es, fr, de, it, pt-BR, ru, vi, th, id)
+│  └─ LocalizationSettings, Locales/, Tables/   UI.csv 에서 자동 생성 (손으로 고치지 않음)
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
 │  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
 │  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (예정)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
-│  ├─ UI/                DesktopSchedule.UI                우클릭 메뉴, 일정·메모·집중 창, 말풍선, 빠른 입력창 (IMGUI 첫 버전)
-│  └─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩)
+│  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI)
+│  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결)
+│  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
 ```
@@ -29,7 +33,9 @@ App ──► Data ─────────────┐
  │  ──► Character ────────┼──► Core
  │  ──► UI ───────────────┘
  ├────► CocoaLib (Data, Character, UI도 필요 시 참조)
- └────► CocoaLib.Desktop (바탕화면 창, UI도 히트 테스터 때문에 참조)
+ ├────► CocoaLib.Desktop (바탕화면 창, UI도 히트 테스터 때문에 참조)
+ └────► CocoaLib.Localization + Unity.Localization (문자열 조회)
+Editor ──► Core, Unity.Localization.Editor
 Tests.EditMode ──► Core
 ```
 
@@ -47,6 +53,8 @@ Tests.EditMode ──► Core
 | Common | `IClock`, `SystemClock` | 현재 시각 주입 (테스트에서 시간 고정) |
 | Common | `DateTimeInput` | 입력 칸의 날짜·시각을 너그럽게 해석(내일, 12/24, 9, 930, 오후 3시) + 표시용 형식 |
 | Common | `IUserActivity` | PC 전체 마지막 입력 뒤 지난 시간(자리 비움 감지 계약) |
+| Common | `Texts`, `ITextSource` | 화면 글 조회(키 → 현재 언어 글, 없으면 키), `Format`(자리 표시 채우기), `FormatDate`(언어별 날짜 서식 키), 언어 바뀜 `Changed`·`Version`. 공급자는 App 이 넣는다 |
+| Common | `CsvTable`, `DictionaryTextSource` | 문자열 원본 CSV 읽기(에디터 동기화·테스트 공용), 사전 공급자(테스트에서 한국어 열 사용) |
 | Memo | `MemoEntry`, `MemoTags`, `MemoQuery` | 메모 모델(직접 단 태그 + 본문 #해시태그 = `AllTags`), 태그 정리·입력 해석·추출, 검색어 해석("회의 #업무" = 낱말과 태그 모두 만족) |
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
 | Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일 |
@@ -104,30 +112,39 @@ Tests.EditMode ──► Core
 - 반응 우선순위는 App 의 `CharacterDirector` 가 정한다(아래 App 참고).
 
 ### UI
-- 캐릭터와 같은 투명 창 하나 안에 표시한다. 첫 버전은 프리팹 없이 IMGUI 로 그리고, 쓰기 편한지 확인한 뒤 모양을 다듬거나 uGUI·UI Toolkit(+ CocoaLib `UIStack`)으로 바꾼다.
-- 한글: 글꼴은 Windows 맑은 고딕(`Font.CreateDynamicFontFromOSFont`). IME 입력은 Unity 가 엔진에서 처리하지만, Input System 만 켠 상태에서 IMGUI 입력 칸의 한글 조합이 제대로 되는지는 빌드에서 확인해야 한다(안 되면 Active Input Handling 을 Both 로).
-- `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴(IMGUI).
-- `DashboardView`(+ `DashboardHitTester`): 일정·메모·집중 탭이 있는 창. 제목 표시줄을 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
-  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30·60분 전, 메모), 삭제 확인.
-  - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정), 삭제 확인.
+- 캐릭터와 같은 투명 창 하나 안에 프리팹 없이 IMGUI 로 그린다. 모든 글은 `Texts.Get(키)`, 원본은 `Assets/Localization/UI.csv`.
+- 테마(`UI/Theme`): 캐릭터의 하늘색·파란색에 맞춘 `UiTheme`(색, 언어별 Windows 글꼴), `UiTextures`(둥근 사각형 9-slice), `UiStyles`(모든 스타일·스킨 묶음, 언어·배율이 바뀌면 다시 만듦), `UiControls`(버튼 래퍼·ON/OFF 알약 스위치·슬라이더·진행 막대·제목 띠, 버튼을 누르면 `Clicked` 로 클릭 소리).
+- UI 크기: `UiScale.Factor`(0.75~2.5). 글자가 흐려지지 않도록 GUI.matrix 대신 글꼴 크기와 사각형(`UiStyles.Px`)에 배율을 곱한다.
+- 글꼴: 한국어 맑은 고딕, 일본어 Yu Gothic UI, 간체 Microsoft YaHei UI, 번체 Microsoft JhengHei UI, 태국어 Leelawadee UI, 그 밖 Segoe UI. 앞 글꼴에 없는 글자는 뒤 글꼴로 채운다(언어 목록처럼 여러 문자가 섞인 글).
+- 한글 입력: IME 는 Unity 가 처리하지만, Input System 만 켠 상태에서 IMGUI 입력 칸의 한글 조합은 빌드에서 확인해야 한다(안 되면 Active Input Handling 을 Both 로).
+- `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
+- `DashboardView`(+ `DashboardHitTester`): 일정·메모·집중 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
+  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 메모), 삭제 확인.
+  - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
+- `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
-- `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창) 위에서 클릭을 받는다.
+- `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
 - `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonMemoRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Memos` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
+- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
+- `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
+- `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX), 꺼져 있으면 `Idle Clips` 의 제자리 동작만. 다른 반응이 시작되면 그쪽이 우선.
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머를 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
 - `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약을 짧은 반말로 띄운다.
 - `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에) 또는 메모로 저장하고 말풍선으로 알린다.
 - `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
 - `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
-- 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 아이콘 내장 메뉴로 항상 위, 클릭 통과, 불투명도, 위치 초기화, Windows 시작 시 실행, 종료를 제공한다.
+- 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 메뉴: 설정, 위치 초기화(앱 항목), 항상 위, 작업 표시줄에 표시, 클릭 통과, 불투명도, Windows 시작 시 실행, 종료(내장 항목, 글은 현재 언어).
 
 ## 3. 런타임 흐름
 
@@ -157,16 +174,26 @@ Tests.EditMode ──► Core
 
 - 메인 씬(`SampleScene`) 구성
   - `DesktopWindow`: Overlay 모드, 끌기 대상 = `Neko_parts`
-  - `Neko_parts`: `SpriteSheetAnimator`, `CharacterAnimator`(Idle·Walk·Hang·Doze 반복, Alarm·Interact(`touch_head`) 한 번), `DesktopDragHandle`, `CharacterPointer`, `CharacterBodyRegions`, `CharacterDirector`, `CharacterDesktopController`
-  - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결)
-  - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`, `SpeechBubbleView`, `QuickEntryView`, `ScreenPanelHitTester`, `BubblePresenter`, `QuickEntryController`
+  - `Neko_parts`: `SpriteSheetAnimator`, `CharacterAnimator`(Idle·Walk·Hang·Doze 반복, Alarm·Interact(`touch_head`) 한 번), `DesktopDragHandle`, `CharacterPointer`, `CharacterBodyRegions`, `CharacterDirector`, `CharacterDesktopController`, `CharacterPlacement`, `CharacterAmbient`
+  - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결), `AppLocalization`, `SettingsController`, `AppAudio`
+  - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`, `SpeechBubbleView`, `QuickEntryView`, `ScreenPanelHitTester`, `BubblePresenter`, `QuickEntryController`, `SettingsView`
 - Input System: `Assets/Settings/InputSystem.inputsettings.asset`(프로젝트 설정으로 등록), Background Behavior = Ignore Focus. 창이 포커스를 잃어도 우클릭을 받기 위해서다.
 - 씬 구성: `GameObject > Cocoa > Lib > Desktop Pet Setup` 으로 `DesktopWindow` 를 만들고 카메라를 투명 배경(Solid Color, 알파 0)·직교·HDR 끔으로 맞춘다. `DesktopWindow` 기본 설정의 모드는 `Overlay`, `Overlay Drag Target` 은 캐릭터.
 - 프로젝트 설정: `Cocoa > Lib > Desktop > 프로젝트 설정 점검` 의 `필수 항목 고치기`. DXGI flip model 끔, Windowed, Run In Background, Graphics API D3D11 우선, 카메라 알파 0, URP HDR 끔을 점검한다(그래픽 API 변경은 확인 후 따로 고침).
 - 에디터: 게임 뷰를 창으로 보는 모의 모드. 초록 테두리 = 클릭 받음, 회색 = 통과. 인스펙터에서 트레이 메뉴를 눌러 볼 수 있다.
 - 종료: 트레이 메뉴 `종료` 또는 캐릭터 우클릭 메뉴 `종료`. 작업 표시줄 숨김은 트레이 아이콘이 있을 때만 적용된다.
 
-## 5. 작업 순서 (출퇴근 1회 단위)
+## 5. 현지화
+
+- 패키지: `com.unity.localization`(1.5.x) + CocoaLib `Localization` 모듈. Player Settings 의 Scripting Define Symbols(Standalone)에 `COCOALIB_LOCALIZATION_PRELOAD` 를 둔다(미리 읽기 모드, `Cocoa > Lib > Localization > 조회 모드` 메뉴와 같은 기호).
+- 원본은 `Assets/Localization/UI.csv` 하나. 첫 줄 `key, ko, en, …`, 그 아래 키마다 한 줄. 저장하면 `LocalizationCsvSync`(에디터)가 Locale·Localization Settings·String Table Collection "UI" 를 만들고 키를 추가·수정·삭제한다. 손으로 돌리려면 `Tools > Desktop Schedule > 문자열 동기화`.
+- 새 글: CSV 에 키를 더하고 코드에서 `Texts.Get("키")` 또는 `Texts.Format("키", 값…)`. 자리 표시는 `{0}`, `{1}`(언어마다 순서를 바꿔도 된다). 날짜는 `format.*` 키에 .NET 서식(`/`, `:` 는 `'/'`, `':'` 로 감쌈)을 적고 `Texts.FormatDate`.
+- 키 이름: `영역.항목`(예: `schedule.error.title`, `bubble.alarm.now`, `settings.ambient.desc`). 말풍선(`bubble.*`)은 캐릭터 말투(도도하고 졸린 반말)로 옮긴다.
+- 한국어·영어·일본어·중국어(간체·번체)는 모든 키가 있어야 한다(`LocalizationCsvTests`). 나머지 언어의 빈 칸은 영어로 보인다.
+- 테스트는 `KoreanTextsSetUp` 이 CSV 의 한국어 열을 `Texts` 에 넣고 돌린다.
+- 빠른 입력·날짜 칸의 입력 해석(내일, 오후 3시 …)은 아직 한국어 낱말만 알아듣는다. 숫자 형식(12/24, 14:30)은 모든 언어에서 된다.
+
+## 6. 작업 순서 (출퇴근 1회 단위)
 
 1. 구조 골격: asmdef, Core 계약, 이 문서 ✅
 2. Core: `NotificationInbox`, `NotificationAppResolver` + EditMode 테스트 ✅
@@ -185,9 +212,12 @@ Tests.EditMode ──► Core
 13. 캐릭터 반응 우선순위·자리 비움 — `CharacterDirector` 코드 완료, 검증 대기
 14. 말풍선(알람·집중·구글·오늘 요약) — 코드 완료, 검증 대기
 15. 빠른 입력 + 전역 단축키 — 코드 완료(`QuickEntryParserTests`), 검증 대기
-16. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
+16. 현지화(14개 언어, CSV → String Table) — 코드·CSV 완료(`LocalizationCsvTests`), 패키지 설치·동기화·검증 대기
+17. 하늘색 테마 + UI 크기 배율 — 코드 완료, 검증 대기
+18. 설정 창(언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 자율 행동, 캐릭터 크기, 작업 표시줄에 붙이기, 볼륨, 백그라운드 음소거, UI 크기) — 코드 완료, 검증 대기
+19. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
 
-## 6. 컨벤션
+## 7. 컨벤션
 
 - 루트 네임스페이스 `DesktopSchedule`, 하위는 폴더 구조를 따른다 (`DesktopSchedule.Core.Notification`).
 - Allman, private 필드 `_camelCase`, 설명 주석 `//==`, region 순서 Nested Types → Constants → Static → Fields → Events → Properties → Initialization → Public API → Private Helpers.
