@@ -166,6 +166,7 @@ MonoBehaviour:
   _dashboard: {fileID: 121847124}
   _focus: {fileID: 525448414}
   _app: {fileID: 525448413}
+  _notifications: {fileID: 525448419}
   _settings: {fileID: 525448417}
   _showAnimationItems: 1
 --- !u!114 &121847124
@@ -183,6 +184,7 @@ MonoBehaviour:
   _app: {fileID: 525448413}
   _focus: {fileID: 525448414}
   _view: {fileID: 121847126}
+  _notifications: {fileID: 525448419}
 --- !u!114 &121847125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -488,6 +490,7 @@ GameObject:
   - component: {fileID: 525448416}
   - component: {fileID: 525448417}
   - component: {fileID: 525448418}
+  - component: {fileID: 525448419}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -550,6 +553,7 @@ MonoBehaviour:
   _audio: {fileID: 525448418}
   _placement: {fileID: 1886963850}
   _ambient: {fileID: 1886963851}
+  _notifications: {fileID: 525448419}
 --- !u!114 &525448418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -566,6 +570,23 @@ MonoBehaviour:
   _uiClickVolume: 0.6
   _character: {fileID: 1886963844}
   _characterSounds: []
+--- !u!114 &525448419
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39213781e1d64865a07781067e8b368e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.NotificationController
+  _pollSeconds: 3
+  _bubbles: {fileID: 121847133}
+  _director: {fileID: 1886963845}
+  _focus: {fileID: 525448414}
+  _dashboard: {fileID: 121847124}
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0

@@ -16,7 +16,7 @@ Assets/
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
 │  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
-│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (예정)
+│  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (wpndatabase)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
 │  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI)
 │  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결)
@@ -63,7 +63,8 @@ Tests.EditMode ──► Core
 | Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
 | Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림·삭제 대기 기록)과 저장 형식 |
 | Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
-| Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄) |
+| Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄), `SyncRead`(플랫폼에서 사라진 알림 = 읽음) |
+| Notification | `ToastPayload` | 토스트 XML 에서 제목(첫 text)·본문(나머지 text, attribution·actions 제외), FILETIME → 이 PC 시각 |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림 |
 
@@ -89,10 +90,14 @@ Tests.EditMode ──► Core
 - `WindowsUserActivity : IUserActivity` — `GetLastInputInfo` 로 PC 전체 마지막 입력 뒤 시간. Windows 가 아니면 늘 0.
 - `GlobalHotkey` — `GetAsyncKeyState` 로 전역 단축키 감지(다른 앱 입력을 가로채지 않음). 조합을 눌렀다 다 뗀 순간 한 번.
 - `WindowActivator` — 이 프로세스의 Unity 창(UnityWndClass)을 찾아 앞으로 가져온다. 포커스 훔치기 방지를 넘으려고 Alt 를 한 번 눌렀다 떼는 입력을 보낸 뒤 SetForegroundWindow. 에디터에서는 하지 않는다.
-- 알림 수집 구현 (프로토타입으로 결정):
-  - A안 `UserNotificationListener` (WinRT): 패키지 ID가 필요해 Unity에서 직접 호출이 어렵다 → 별도 .NET 헬퍼 프로세스 + IPC.
-  - B안 `wpndatabase.db` (SQLite) 읽기 전용: ID 불필요, 비공식 포맷.
-- P/Invoke 호출부는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR`로 감싸고, 에디터에서는 아무것도 하지 않는 구현이 선택되도록 팩토리에서 분기한다.
+- 알림 수집은 B안으로 구현했다: `WpnDatabaseNotificationSource : INotificationSource`.
+  - `%LocalAppData%\Microsoft\Windows\Notifications\wpndatabase.db`(SQLite, WAL)를 읽기 전용으로 연다. SQLite 는 Windows 내장 `winsqlite3.dll`(P/Invoke, 넣을 DLL 없음).
+  - `Notification`(Type = 'toast', Id 증가) ⨝ `NotificationHandler.PrimaryId`(AUMID → `NotificationAppResolver`). Payload(XML)는 `ToastPayload` 로 해석.
+  - 알림 센터에서 지운 알림은 표에서 사라지므로 `CollectActiveIds` 로 읽음을 맞춘다.
+  - 비공개 형식이라 쿼리가 실패하면 오류를 한 번 남기고 수집을 끈다. Windows 에디터에서도 동작한다(그 밖의 플랫폼은 `IsAvailable` false).
+  - Windows 알림을 쓰는 앱만 잡힌다. Slack 은 알림 방식을 Windows 알림 센터로, PC 카카오톡은 자체 팝업만 쓰면 잡히지 않는다(그때 A안 또는 앱별 방식을 검토).
+  - A안 `UserNotificationListener`(WinRT)는 패키지 ID 가 필요해 별도 .NET 헬퍼 + IPC 가 필요하므로 보류.
+- P/Invoke 호출부는 Windows 에서만 부르고, 다른 플랫폼에서는 아무것도 하지 않거나 false 를 돌려준다.
 
 ### Character
 - 그림은 CocoaLib `SpriteSheetAnimator`(스프라이트 시트 애니메이션)로 그린다.
@@ -122,6 +127,7 @@ Tests.EditMode ──► Core
   - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 메모), 삭제 확인.
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
+  - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. GUILayout 없이 직접 계산해 그린다.
@@ -133,12 +139,13 @@ Tests.EditMode ──► Core
 - `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonMemoRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Memos` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
-- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격)(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
-- `DashboardBinder`: `DashboardView` 에 저장소·타이머를 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
+- `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
+- `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
 - `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약을 짧은 반말로 띄운다.
 - `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에) 또는 메모로 저장하고 말풍선으로 알린다.
@@ -149,10 +156,10 @@ Tests.EditMode ──► Core
 ## 3. 런타임 흐름
 
 ```
-[알림]  INotificationSource.Fetch (주기 폴링)
-          → NotificationInbox (중복 제거, 앱 분류)
-          → EventBus: NotificationReceived
-          → Character: Notify 반응 / UI: 목록 갱신
+[알림]  NotificationController (3초 폴링) → WpnDatabaseNotificationSource.Fetch (wpndatabase.db, Id > LastId)
+          → NotificationInbox (중복 제거, 앱 분류) → SyncRead (알림 센터에서 사라짐 = 읽음)
+          → 새 알림: CharacterDirector.PlayNotify(notify) + 말풍선 / 안 읽음이 남으면 간격마다 notify_poke
+          → NotificationTab 목록 갱신
 
 [일정]  UI 편집 → IScheduleRepository.Upsert → 즉시 파일 저장 → Changed → AlarmPlanner.Rebuild·화면 갱신
         우클릭 메뉴 '구글 연동' → NeedsGooglePush 인 일정을 구글 캘린더에 추가·수정 → MarkGooglePushed, PendingGoogleDeleteIds 를 구글에서 삭제 → MarkGoogleDeleted
@@ -175,7 +182,7 @@ Tests.EditMode ──► Core
 - 메인 씬(`SampleScene`) 구성
   - `DesktopWindow`: Overlay 모드, 끌기 대상 = `Neko_parts`
   - `Neko_parts`: `SpriteSheetAnimator`, `CharacterAnimator`(Idle·Walk·Hang·Doze 반복, Alarm·Interact(`touch_head`) 한 번), `DesktopDragHandle`, `CharacterPointer`, `CharacterBodyRegions`, `CharacterDirector`, `CharacterDesktopController`, `CharacterPlacement`, `CharacterAmbient`
-  - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결), `AppLocalization`, `SettingsController`, `AppAudio`
+  - `App`: `AppBootstrap`, `FocusController`(둘 다 캐릭터의 `CharacterDirector` 연결), `AppLocalization`, `SettingsController`, `AppAudio`, `NotificationController`
   - `UI`: `ContextMenuView`, `ContextMenuHitTester`, `DashboardView`, `DashboardHitTester`, `DashboardBinder`, `CharacterMenuPresenter`, `SpeechBubbleView`, `QuickEntryView`, `ScreenPanelHitTester`, `BubblePresenter`, `QuickEntryController`, `SettingsView`
 - Input System: `Assets/Settings/InputSystem.inputsettings.asset`(프로젝트 설정으로 등록), Background Behavior = Ignore Focus. 창이 포커스를 잃어도 우클릭을 받기 위해서다.
 - 씬 구성: `GameObject > Cocoa > Lib > Desktop Pet Setup` 으로 `DesktopWindow` 를 만들고 카메라를 투명 배경(Solid Color, 알파 0)·직교·HDR 끔으로 맞춘다. `DesktopWindow` 기본 설정의 모드는 `Overlay`, `Overlay Drag Target` 은 캐릭터.
@@ -215,7 +222,8 @@ Tests.EditMode ──► Core
 16. 현지화(14개 언어, CSV → String Table) — 코드·CSV 완료(`LocalizationCsvTests`), 패키지 설치·동기화·검증 대기
 17. 하늘색 테마 + UI 크기 배율 — 코드 완료, 검증 대기
 18. 설정 창(언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 자율 행동, 캐릭터 크기, 작업 표시줄에 붙이기, 볼륨, 백그라운드 음소거, UI 크기) — 코드 완료, 검증 대기
-19. 알림 수집 프로토타입 (B안 먼저 검증 → 필요 시 A안)
+19. 알림 수집 B안(wpndatabase) — 코드 완료(`ToastPayloadTests`, `NotificationInboxTests` SyncRead), 슬랙·카카오톡이 잡히는지 실제 PC 검증 대기
+20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
 
 ## 7. 컨벤션
 
