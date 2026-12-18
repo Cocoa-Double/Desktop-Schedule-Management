@@ -67,7 +67,7 @@ Tests.EditMode ──► Core
 | Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일. 반복 낱말(매일·평일·매주·매월/매달·매년/해마다, "매월 25일")이 있으면 반복 일정(날짜가 없으면 오늘부터 종일). "할일"·"할 일"·"todo" 로 시작하면 할 일 |
 | Memo | `MemoExporter` | 메모 목록을 마크다운(## 제목, 시각·태그·고정 한 줄, 본문, 구분선) 또는 텍스트로 한 파일 내용으로 만들기 |
 | Todo | `TodoCalendar` | 기한 있는 안 끝낸 할 일을 달력 칸마다 세기·그날 목록 모으기 |
-| Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
+| Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택, 시각까지 정할 수 있음 `HasDueTime`). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
 | Common | `HotkeyBinding` | 전역 단축키 조합(Ctrl·Alt·Shift·Win + 가상 키). "Ctrl+Alt+Space" 글로 저장·읽기, F 키가 아니면 Ctrl·Alt·Win 중 하나 필요(IsUsable) |
 | Search | `GlobalSearch`, `SearchHit` | 일정·할 일·메모 한 번에 찾기. 낱말 모두 포함(대소문자 무시), 일정은 제목·메모(다가오는 순 → 지난 것 최근 순, 반복은 다음 발생 날), 할 일은 글, 메모는 MemoQuery 규칙. 종류마다 30개, 찾은 곳 둘레 한 줄 미리보기 |
 | Backup | `BackupData` | 백업 파일 형식(버전, 만든 시각, 일정·할 일·메모 저장 형식). 더 새 버전은 되돌리지 않는다 |
@@ -120,6 +120,8 @@ Tests.EditMode ──► Core
   - 알림 센터에서 지운 알림은 표에서 사라지므로 `CollectActiveIds` 로 읽음을 맞춘다.
   - 비공개 형식이라 쿼리가 실패하면 오류를 한 번 남기고 수집을 끈다. Windows 에디터에서도 동작한다(그 밖의 플랫폼은 `IsAvailable` false).
   - Windows 알림을 쓰는 앱만 잡힌다. Slack 은 알림 방식을 Windows 알림 센터로, PC 카카오톡은 자체 팝업만 쓰면 잡히지 않는다(그때 A안 또는 앱별 방식을 검토).
+  - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
+  - 진단(`CollectSummary`): 알림 앱으로 등록된 앱과 지금 남은 토스트 수만 읽는다(내용은 읽지 않고 저장하지 않음). 알림 탭의 '알림이 안 와요?' 가 카카오톡이 등록된 적 없음(자체 팝업) / 등록됐지만 알림 없음(Windows 설정에서 꺼짐 등) / 정상을 알려 준다.
   - A안 `UserNotificationListener`(WinRT)는 패키지 ID 가 필요해 별도 .NET 헬퍼 + IPC 가 필요하므로 보류.
 - P/Invoke 호출부는 Windows 에서만 부르고, 다른 플랫폼에서는 아무것도 하지 않거나 false 를 돌려준다.
 
@@ -128,7 +130,7 @@ Tests.EditMode ──► Core
 - 리소스: `Assets/Art/Character/Neko/` (132x136, 발 밑 피벗 x=57 y=130, Point 필터). 원본과 재생성 방법은 `ArtSource/Character/Neko/README.md`.
 - 아이들: CocoaLib 타임라인(`Neko_timeline.asset`)이 숨쉬기(`idle_breath`)와 눈 오버레이(`eye_half`, `eye_closed`)를 `eyes` 기준점으로 맞춰 합성한 `idle`(4800ms 반복, 386ms 에 깜빡임)을 `Neko_parts` 시트에 구워 넣는다. Idle 동작에는 이 `idle` 하나만 연결한다.
 - 걷기: 같은 타임라인의 `walk`(제자리걸음 `walk_base` 3바퀴 4800ms 반복, 1000ms·3700ms 에 깜빡임)를 Walk 동작에 연결한다. 그림은 왼쪽 방향이고 오른쪽은 flipX 로 뒤집는다.
-- 매달림: 드래그를 시작하면 `hang_start`(들려 올라가기 1000ms, 한 번)를 재생하고 이어서 `hang`(대롱대롱 3600ms 반복, 2500ms 에 깜빡임)으로 넘긴다. 내려놓으면 `hang_end`(`hang_start` 역재생 1000ms, 한 번) 뒤에 Idle 로 돌아간다. 커서는 프레임마다 있는 `grab` 기준점(목덜미)에 맞춘다.
+- 매달림: 드래그를 시작하면 `hang_start`(들려 올라가기 1000ms, 한 번)를 재생하고 이어서 `hang`(대롱대롱 3600ms 반복, 2500ms 에 깜빡임)으로 넘긴다. 내려놓으면 `hang_end`(`hang_start` 역재생 1000ms, 한 번) 뒤에 Idle 로 돌아간다. 놓은 순간 보이던 프레임에 맞춰 `hang_end` 의 시작 칸을 고르고(`HangDropPlanner`: 들림 k 칸 → 역순 칸, 흔들림 가운데·오른쪽 → 가까운 칸), 왼쪽으로 흔들린 자세(흔들림 3~5 칸)는 `hang_end_left` 로 내려놓는다. `hang_end_left` 가 아직 시트에 없으면 `hang_end` 의 살짝 왼쪽 칸(0.6초)부터 재생한다. 커서는 프레임마다 있는 `grab` 기준점(목덜미)에 맞춘다.
 - 알림: 알람이 울리면 `alarm`(3270ms, 한 번)을 재생한다. 깜짝 놀라 꼬리털이 부풀고 좌우를 둘러본 뒤 안심하고 몸을 정돈하며, 놀라는 순간 느낌표가 잠깐 뜬다. 끝 자세가 서 있는 자세라 그대로 Idle 로 돌아간다.
 - 일정 임박: `imminent`(소매에서 회중시계를 꺼내 보고 귀 쫑긋·꼬리 탁탁 → 넣고 정색, 한 번). 아직 제작 전(인계 문서 `claude/neko-idle-actions-handoff.md`). 시트에 없으면 재생하지 않는다.
 - 메시지 알림: 슬랙·PC카카오톡에 안 읽은 메시지가 오면 `notify`(가슴 섶에서 작은 흰 종이를 꺼내 질린 표정으로 들어 보임 2750ms, 한 번)로 조용히 알리고, 일정 시간 확인하지 않으면 `notify_poke`(가슴 섶에서 종이를 꺼내 1차와 같은 질린 표정으로 콕콕 내밀며 재촉 3000ms, 한 번)를 일정 간격으로 재생한다. 재촉 효과음은 종이를 내미는 900·1500·1950ms 에 맞춘다. 기다리는 간격은 코드에서 정한다.
@@ -139,6 +141,7 @@ Tests.EditMode ──► Core
 - `CharacterPointer`: 캐릭터 위 우클릭(Input System). CocoaLib 에 오른쪽 버튼 처리가 없어 여기서 다룬다. 판정은 `SpriteRenderer.bounds`.
 - `CharacterBodyRegions`: 화면 좌표 → 부위(`CharacterPart`: Head, Body, Tail). 프레임 픽셀 사각형(왼쪽 위 원점, idle·walk 기준)으로 판정하고 위에 있는 부위가 먼저. flipX 반영, 선택 시 씬 뷰에 사각형 표시.
 - 왼쪽 클릭과 끌기는 CocoaLib `DesktopDragHandle` 이 운영체제에서 직접 읽는다. 4px(배율 반영) 넘게 움직이면 끌기, 그 전에 놓으면 `Clicked`.
+- UI 가림: 커서가 UI 오브젝트의 히트 테스터(일정 창, 설정 창, 말풍선, 메뉴 등) 위면 `CharacterDesktopController` 가 버튼이 떨어져 있을 때 `DesktopDragHandle`·`CharacterPointer` 를 끈다. 그래서 창을 끌어도 캐릭터가 따라오지 않고, 창을 눌러도 캐릭터 클릭 반응이 나오지 않는다.
 - 반응 우선순위는 App 의 `CharacterDirector` 가 정한다(아래 App 참고).
 
 ### UI
@@ -149,16 +152,16 @@ Tests.EditMode ──► Core
 - 조합 입력(한글·일본어·중국어): IMGUI 입력 칸은 조합 중인 글자를 기존 입력 관리자에서 받으므로 Active Input Handling 을 **Both** 로 둔다(Input System 만이면 조합이 안 됨). `UiIme.Sync` 가 입력 칸에 커서가 있는 동안만 IME 를 켠다(`Input.imeCompositionMode`, `Keyboard.SetIMEEnabled`). IME 없이 치는 언어(영어·유럽어·러시아어·태국어 등)는 설정과 관계없이 입력된다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
 - `DashboardView`(+ `DashboardHitTester`): 일정·할 일·메모·집중·알림·찾기 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
-  - `ScheduleTab`: '하루/달력' 전환. 달력(`ScheduleMonthView`)은 6주 칸에 날짜·일정 수(●)·그날이 기한인 안 끝낸 할 일 수(☐), 주 시작 요일·요일 이름은 현재 언어 문화권, ◀ ▶ 는 한 달씩, 칸을 누르면 그날 목록으로. 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다.
+  - `ScheduleTab`: '하루/달력' 전환. 달력(`ScheduleMonthView`)은 6주 칸에 날짜·일정 수(●)·그날이 기한인 안 끝낸 할 일 수(☐), 주 시작 요일·요일 이름은 현재 언어 문화권, ◀ ▶ 는 한 달씩, 칸을 누르면 그날 목록으로. 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다. 편집 칸은 스크롤하고 저장·취소는 창 아래에 고정. 날짜·반복 끝은 눌러서 `DatePickerPanel`(칸 아래에 펼치는 작은 달력)로 고른다.
   - `SearchTab`: 검색 칸 하나, 결과를 종류별(일정·할 일·메모) 머리글과 함께. 누르면 `DashboardView` 가 그 탭으로 옮겨 연다(일정은 그 날 목록 + 고치기, 할 일은 위 칸으로 가져와 고치기, 메모는 골라 열기). 우클릭 메뉴 '찾기'.
   - 할 일 ↔ 일정: 하루 목록 아래 '이날까지 할 일' 에서 ☐ 로 끝내거나 글을 눌러 할 일 탭에서 연다. 할 일 줄의 '일정으로' 는 그 글·기한(없으면 오늘)으로 종일 새 일정 입력을 연다(저장 전까지 만들지 않고 할 일은 그대로). 연결은 `DashboardView` 가 두 탭의 이벤트로 잇는다.
-  - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 칸(선택), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
+  - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 단추(선택: `DatePickerPanel` 달력 + 시간 지정 스위치와 시·분 ◀▶, 날짜 비우기), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인. 지금 목록(검색·태그로 거른 것)을 MD·TXT 로 내보내기 — `DashboardBinder` 가 `MemoExportService` 로 쓰고 말풍선으로 알림(누르면 폴더 열기).
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
-  - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
+  - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체 + 알림이 있는 메신저 + 기타 거르기, 줄마다 앱 배지, '알림이 안 와요?' 진단, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 단축키 입력 — 누르면 다음 조합을 받고 Esc 취소·Backspace 지우기, 거절되면 설명 자리에 이유 — 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
-- `Onboarding/OnboardingView`(+ `OnboardingStep`): 첫 실행 안내 창. 화면 가운데, 쪽마다 제목·설명과 바로 바꿀 설정 줄(설정 창과 같은 `SettingsPage` 줄을 스위치·◀값▶·단추·단축키 보기로 그림, 쓸 수 없는 줄은 숨김). 건너뛰기·이전·다음·시작하기, Esc 는 건너뛰기. 끝나면 `Finished`.
+- `Onboarding/OnboardingView`(+ `OnboardingStep`): 첫 실행 안내 창. 화면 가운데, 쪽마다 제목·설명과 바로 바꿀 설정 줄(설정 창과 같은 `SettingsPage` 줄을 스위치·◀값▶·단추·단축키 보기로 그림, 쓸 수 없는 줄은 숨김). 건너뛰기·이전·다음·시작하기, Esc 는 건너뛰기. 끝나면 `Finished`. 줄 글은 너비를 정해 줄바꿈하고 줄 사이 간격을 둔다(가로 묶음 안 wordWrap 높이 오류 회피).
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. `BubbleMessage.WithAction` 으로 아래 줄에 작은 버튼(예: "5분 뒤")을 둘 수 있다. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
 - `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
@@ -175,7 +178,7 @@ Tests.EditMode ──► Core
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다. 알람 소리(`IAlarmSounds`): 코드로 만든 기본 소리 `AlarmTones`(차임·삐삐삐·부드러운 종)에 인스펙터의 Alarm Library(CocoaLib `SoundLibrary`)의 SoundDefinition 을 더한 목록. 기본 소리는 설정 `AlarmSound`.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 찾기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 찾기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 에디터에서만), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
