@@ -57,19 +57,25 @@ Tests.EditMode ──► Core
 | Common | `CsvTable`, `DictionaryTextSource` | 문자열 원본 CSV 읽기(에디터 동기화·테스트 공용), 사전 공급자(테스트에서 한국어 열 사용) |
 | Memo | `MemoEntry`, `MemoTags`, `MemoQuery` | 메모 모델(직접 단 태그 + 본문 #해시태그 = `AllTags`), 태그 정리·입력 해석·추출, 검색어 해석("회의 #업무" = 낱말과 태그 모두 만족) |
 | Memo | `IMemoRepository`, `MemoBook`, `MemoSaveData` | 메모 저장소 계약, 메모리 목록(고정 먼저·최근 수정 순, 검색, 태그 집계), 저장 형식 |
-| Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일 |
+| Quick | `QuickEntryParser`, `QuickEntry` | 빠른 입력 한 줄 해석. 날짜·시각(내일, 12월 24일, 다음주 월요일, 3시반, 오후 2시 30분 …)이 있으면 일정, 없으면 메모. 오전·오후 없는 1~6시는 오후로 짐작, 시각만 있고 지났으면 내일. 반복 낱말(매일·평일·매주·매월/매달·매년/해마다, "매월 25일")이 있으면 반복 일정(날짜가 없으면 오늘부터 종일). "할일"·"할 일"·"todo" 로 시작하면 할 일 |
+| Todo | `TodoEntry`, `ITodoRepository`, `TodoBook`, `TodoSaveData` | 날짜 없는 체크 목록(기한은 선택). 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것 뒤), 끝낸 것은 최근 순. 끝낸 시각 기록, 끝낸 것 한 번에 지우기 |
+| Backup | `BackupData` | 백업 파일 형식(버전, 만든 시각, 일정·할 일·메모 저장 형식). 더 새 버전은 되돌리지 않는다 |
 | Focus | `FocusTimer`, `FocusSettings`, `FocusPhase`, `FocusText` | 뽀모도로 타이머(집중 → 짧은 휴식, n회마다 긴 휴식, 일시정지·건너뛰기·중지, 오늘 횟수), 설정, 표시 글 |
 | Notification | `NotificationItem`, `NotificationApp`, `INotificationSource` | 플랫폼과 무관한 알림 모델, 폴링 수집 계약 |
-| Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID 포함), 저장소 계약(`Changed` 이벤트) |
+| Schedule | `ScheduleEntry`, `IScheduleRepository` | 일정 모델(수정 시각, 구글 일정 ID, 반복 규칙·반복 끝 날짜 포함), 저장소 계약(`Changed` 이벤트) |
+| Schedule | `ScheduleRepeat`, `ScheduleRecurrence`, `ScheduleOccurrence` | 반복(없음·매일·평일·매주·매월·매년). 일정 하나를 기간 안의 발생으로 펼치기(`Expand`·`Collect`), 다음 발생 찾기. 매월 31일처럼 없는 날은 그 달을 건너뛴다(2/29 매년도 같음) |
 | Schedule | `ScheduleBook`, `ScheduleSaveData` | 메모리 일정 목록(Id 발급, 시작 순 정렬, 반열린 구간 조회, 수정 시각, 구글 올림·삭제 대기 기록)과 저장 형식 |
 | Interaction | `ContextMenuItem` | 우클릭 메뉴 항목 모델 (표시 글자, 선택 표시, 구분선, 실행할 일) |
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄), `SyncRead`(플랫폼에서 사라진 알림 = 읽음) |
 | Notification | `ToastPayload` | 토스트 XML 에서 제목(첫 text)·본문(나머지 text, attribution·actions 제외), FILETIME → 이 PC 시각 |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
-| Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림 |
+| Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본) |
 
 ### Data
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
+- `JsonTodoRepository : ITodoRepository` — `TodoBook` 을 감싸 키 `todos` 로 저장. 읽기 전용 규칙은 일정과 같다.
+- 세 저장소 모두 `Export()`(깊은 복사)와 `Replace(data)`(통째로 바꾸고 바로 기록, 읽기 전용 해제)를 둔다. 일정 `Replace` 는 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정을 `PendingGoogleDeleteIds` 에 넣어, 다음 연동 때 구글에서도 지운다.
+- `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남긴다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
 - 일정은 PC 로컬에만 저장한다. 모바일 연동(Drive 동기화 등)은 하지 않는다.
@@ -79,6 +85,7 @@ Tests.EditMode ──► Core
 - 대상은 `ScheduleEntry.NeedsGooglePush`(올린 적 없음 → POST 추가, 올린 뒤 고침 → PUT 수정, 구글에서 지워졌으면 다시 추가). 올린 뒤 `MarkGooglePushed(id, 구글 ID, 올릴 때의 수정 시각)` 으로 기록해, 올리는 사이에 고친 일정은 다음에 다시 올린다.
 - 구글에 올린 일정을 로컬에서 지우면 구글 일정 ID 가 `PendingGoogleDeleteIds` 에 쌓이고, 다음 연동 때 DELETE 뒤 `MarkGoogleDeleted` 로 뺀다. 구글에 이미 없으면(404·410) 지운 것으로 본다.
 - 이벤트 JSON 은 Core `GoogleEventBody` 가 만든다(시간 일정은 PC 시간대 오프셋, 종일 일정은 다음 날을 끝으로, 알람은 팝업 하나 또는 기본 알림 끔). EditMode 테스트 있음.
+- 반복 일정은 `recurrence` 에 RRULE 하나(FREQ=DAILY / WEEKLY;BYDAY=MO..FR / WEEKLY / MONTHLY / YEARLY, 끝 날짜는 UNTIL — 종일은 날짜, 시간 일정은 그날 끝을 UTC 로). 구글은 반복하는 시간 일정에 시간대 이름을 요구하므로, 처음 한 번 `GET /calendars/{id}` 로 캘린더 `timeZone` 을 받아 start·end 에 넣는다(못 받으면 UTC).
 - 통신은 CocoaLib `NetworkClient`(재시도, 401 이면 토큰 갱신 후 재요청). 추가(POST)는 중복을 막으려고 재시도하지 않는다.
 - 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`.
 - 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
@@ -123,8 +130,9 @@ Tests.EditMode ──► Core
 - 글꼴: 한국어 맑은 고딕, 일본어 Yu Gothic UI, 간체 Microsoft YaHei UI, 번체 Microsoft JhengHei UI, 태국어 Leelawadee UI, 그 밖 Segoe UI. 앞 글꼴에 없는 글자는 뒤 글꼴로 채운다(언어 목록처럼 여러 문자가 섞인 글).
 - 조합 입력(한글·일본어·중국어): IMGUI 입력 칸은 조합 중인 글자를 기존 입력 관리자에서 받으므로 Active Input Handling 을 **Both** 로 둔다(Input System 만이면 조합이 안 됨). `UiIme.Sync` 가 입력 칸에 커서가 있는 동안만 IME 를 켠다(`Input.imeCompositionMode`, `Keyboard.SetIMEEnabled`). IME 없이 치는 언어(영어·유럽어·러시아어·태국어 등)는 설정과 관계없이 입력된다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
-- `DashboardView`(+ `DashboardHitTester`): 일정·메모·집중 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
-  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 메모), 삭제 확인.
+- `DashboardView`(+ `DashboardHitTester`): 일정·할 일·메모·집중·알림 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
+  - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶, 반복 일정은 그날의 발생으로 펼쳐 ↻ 표시), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 반복, 반복 끝, 메모), 삭제 확인. 반복 일정을 고치거나 지우면 반복 전체에 적용된다.
+  - `TodoTab`: 위 칸에 쓰고 Enter(IME 조합 중 Enter 는 제외)·추가, 기한 칸(선택), ☐/☑ 로 끝내기, 글을 누르면 고치기, 기한 지남 강조, '끝낸 n개 지우기'.
   - `MemoTab`: 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저), 편집(본문, 태그 칸, 고정 스위치), 삭제 확인.
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
   - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체/슬랙/카카오톡/기타 거르기, 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
@@ -136,19 +144,20 @@ Tests.EditMode ──► Core
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
-- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonMemoRepository`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Memos` 로 저장소를 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
+- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonTodoRepository`·`JsonMemoRepository`·`BackupService`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Todos`·`Memos`·`Backup` 으로 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
-- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격)(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
+- `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기).
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
-- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
+- `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
-- `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약을 짧은 반말로 띄운다.
-- `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에) 또는 메모로 저장하고 말풍선으로 알린다.
+- `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·남은 시간, 30초, 누르면 일정 창), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약(반복 일정 포함, 남은 할 일 수)을 짧은 반말로 띄운다.
+- `QuickEntryController`: Ctrl+Alt+Space(전역) 또는 메뉴 '빠른 입력'으로 입력창을 열고 창을 앞으로 가져온다. 일정(시간 일정은 10분 전 알람, #태그는 일정 메모에, 반복 낱말은 반복 규칙으로)·할 일·메모로 저장하고 말풍선으로 알린다.
 - `CharacterDirector`(캐릭터 오브젝트): 반응 우선순위. 드래그 중 > 알람 > 쉬는 중(집중 휴식·자리 비움, 엎드려 졸기, 클릭 무시) > 클릭 반응. 드래그 중 알람은 내려놓은 뒤 재생. 자리 비움은 PC 입력이 5분(설정) 없으면 졸고 입력이 오면 일어난다.
 - `CharacterDesktopController`: `DesktopWindow.DragStarted`/`DragEnded` → 디렉터 `BeginDrag`/`EndDrag`, `DesktopDragHandle.Clicked` → Idle·Walk 중이면 누른 부위의 `touch_head`/`touch_body`/`touch_tail`, 그 밖에는 Interact 를 디렉터 `PlayTouch` 로. 커서는 `DesktopSpace.TryGetCursor`(운영체제 좌표)로 읽는다.
 - 창: 씬의 CocoaLib `DesktopWindow`(Overlay 모드). 트레이 메뉴: 설정, 위치 초기화(앱 항목), 항상 위, 작업 표시줄에 표시, 클릭 통과, 불투명도, Windows 시작 시 실행, 종료(내장 항목, 글은 현재 언어).
@@ -171,6 +180,8 @@ Tests.EditMode ──► Core
 [입력]  캐릭터 누름 → DesktopDragHandle: 문턱 넘으면 끌기(DragStarted → hang_start → Hang, DragEnded → hang_end → Idle), 아니면 Clicked → 부위별 터치(머리·몸·꼬리) 또는 Interact
         캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView → DashboardBinder(창) / FocusController / AppBootstrap(구글)
 
+[할 일] TodoTab·빠른 입력 → ITodoRepository.Upsert → 즉시 파일 저장 → Changed → 목록 갱신
+[백업]  BackupController(시작·매시) → BackupService.TryCreate(auto) / 설정 '되돌리기' → 지금 상태 자동 백업 → 세 저장소 Replace → Changed → 알람·화면 갱신
 [메모]  MemoTab 저장 → IMemoRepository.Upsert(태그 정리) → 즉시 파일 저장 → Changed → 목록·태그 버튼 갱신
 [집중]  FocusController.Update → FocusTimer.Tick → 휴식 시작: CharacterDirector.SetFocusResting(true) → doze_start → Doze
                                               → 휴식 끝·중지: SetFocusResting(false) → doze_end → Idle
