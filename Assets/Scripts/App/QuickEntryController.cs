@@ -1,6 +1,7 @@
 using System;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Quick;
 using DesktopSchedule.Core.Schedule;
@@ -172,12 +173,11 @@ namespace DesktopSchedule.App
 
             if (_app.Schedules == null || _app.Schedules.Upsert(schedule) <= 0)
             {
-                Say("저장 못 했어", "일정 파일을 읽지 못한 상태일 수 있어. 로그를 봐 줘.", null);
+                Say(Texts.Get("quick.save_failed"), Texts.Get("quick.save_failed_schedule"), null);
                 return;
             }
 
-            string when = QuickEntryParser.Describe(entry).Replace("일정 · ", string.Empty);
-            Say("일정 추가", when, _dashboard != null ? new Action(_dashboard.OpenSchedule) : null);
+            Say(Texts.Get("quick.saved_schedule"), QuickEntryParser.DescribeWhen(entry), _dashboard != null ? new Action(_dashboard.OpenSchedule) : null);
         }
 
         private void SaveMemo(QuickEntry entry)
@@ -187,18 +187,18 @@ namespace DesktopSchedule.App
 
             if (_app.Memos == null || _app.Memos.Upsert(memo) <= 0)
             {
-                Say("저장 못 했어", "메모 파일을 읽지 못한 상태일 수 있어. 로그를 봐 줘.", null);
+                Say(Texts.Get("quick.save_failed"), Texts.Get("quick.save_failed_memo"), null);
                 return;
             }
 
-            Say("메모 저장", memo.Title, _dashboard != null ? new Action(_dashboard.OpenMemo) : null);
+            Say(Texts.Get("quick.saved_memo"), memo.Title, _dashboard != null ? new Action(_dashboard.OpenMemo) : null);
         }
 
         private void Say(string title, string body, Action onClick)
         {
             if (_bubbles != null)
             {
-                _bubbles.Say(title, body, onClick, onClick != null ? "눌러서 보기" : null);
+                _bubbles.Say(title, body, onClick, onClick != null ? Texts.Get("bubble.hint.view") : null);
                 return;
             }
 

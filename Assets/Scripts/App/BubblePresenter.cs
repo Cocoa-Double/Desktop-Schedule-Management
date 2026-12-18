@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data.Google;
@@ -14,7 +15,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 매 프레임 캐릭터 그림의 위쪽 가운데를 화면 좌표로 바꿔 말풍선 위치를 맞춥니다. 캐릭터를 끌어 옮겨도 따라갑니다.
-    /// 말투는 캐릭터(도도하고 졸린 고양이)에 맞춰 짧은 반말로 씁니다.
+    /// 말투는 캐릭터(도도하고 졸린 고양이)에 맞춰 짧은 반말로 씁니다. 글은 Texts(Assets/Localization/UI.csv 의 bubble.*)에서 가져옵니다.
     /// </para>
     /// <para>
     /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
@@ -84,12 +85,21 @@ namespace DesktopSchedule.App
 
             if (_isBriefOnStart)
             {
-                BriefToday();
+                //== 현지화가 준비되기 전에는 키가 보이므로 준비를 기다린다
+                if (Texts.IsReady)
+                {
+                    BriefToday();
+                }
+                else
+                {
+                    Texts.Changed += BriefWhenReady;
+                }
             }
         }
 
         private void OnDestroy()
         {
+            Texts.Changed -= BriefWhenReady;
             if (_app != null)
             {
                 _app.AlarmTriggered -= OnAlarm;
@@ -156,22 +166,22 @@ namespace DesktopSchedule.App
 
         private void OnAlarm(ScheduleEntry entry)
         {
-            string title = string.IsNullOrEmpty(entry.Title) ? "(제목 없음)" : entry.Title;
+            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             string body;
             if (entry.IsAllDay)
             {
-                body = "오늘 하루 일정이야.";
+                body = Texts.Get("bubble.alarm.all_day");
             }
             else if (entry.AlarmMinutesBefore > 0)
             {
-                body = $"{entry.StartAt:HH:mm} 시작. {FormatMinutes(entry.AlarmMinutesBefore)} 남았어.";
+                body = Texts.Format("bubble.alarm.before", DateTimeInput.FormatTime(entry.StartAt), FormatMinutes(entry.AlarmMinutesBefore));
             }
             else
             {
-                body = $"{entry.StartAt:HH:mm}, 지금이야.";
+                body = Texts.Format("bubble.alarm.now", DateTimeInput.FormatTime(entry.StartAt));
             }
 
-            Say(title, body, OpenSchedule(), "눌러서 일정 보기", AlarmSeconds);
+            Say(title, body, OpenSchedule(), Texts.Get("bubble.hint.schedule"), AlarmSeconds);
         }
 
         private void OnFocusPhaseStarted(FocusPhase phase)
@@ -183,10 +193,8 @@ namespace DesktopSchedule.App
 
             FocusTimer timer = _focus.Timer;
             int minutes = (int)Math.Round(timer.Remaining.TotalMinutes);
-            string body = phase == FocusPhase.LongBreak
-                ? $"많이 했네. {minutes}분 푹 쉬어. 오늘 {timer.CompletedToday}번째."
-                : $"{minutes}분 쉬어. 오늘 {timer.CompletedToday}번째.";
-            Say("집중 끝", body, OpenFocus(), "눌러서 타이머 보기");
+            string body = Texts.Format(phase == FocusPhase.LongBreak ? "bubble.focus_done.long" : "bubble.focus_done.short", minutes, timer.CompletedToday);
+            Say(Texts.Get("bubble.focus_done.title"), body, OpenFocus(), Texts.Get("bubble.hint.focus"));
         }
 
         private void OnFocusPhaseFinished(FocusPhase phase, bool isCompleted)
@@ -199,37 +207,49 @@ namespace DesktopSchedule.App
             //== 집중을 바로 시작하는 설정이면 PhaseFinished 다음에 PhaseStarted 가 오므로, 다음 프레임 상태를 보지 않고 설정으로 판단한다
             FocusTimer timer = _focus.Timer;
             string body = timer.Settings.AutoStartFocus
-                ? $"다시 집중하자. {timer.Settings.FocusMinutes}분."
-                : "준비되면 다시 시작해.";
-            Say("쉬는 시간 끝", body, OpenFocus(), "눌러서 타이머 보기");
+                ? Texts.Format("bubble.break_done.auto", timer.Settings.FocusMinutes)
+                : Texts.Get("bubble.break_done.manual");
+            Say(Texts.Get("bubble.break_done.title"), body, OpenFocus(), Texts.Get("bubble.hint.focus"));
         }
 
         private void OnGooglePushed(GooglePushResult result)
         {
+            string title = Texts.Get("bubble.google.title");
             switch (result.Status)
             {
                 case GooglePushResult.Kind.Completed:
                     if (result.Failed > 0)
                     {
-                        Say("구글 캘린더", $"일부 못 올렸어. 실패 {result.Failed}개. 로그를 봐 줘.");
+                        Say(title, Texts.Format("bubble.google.partial", result.Failed));
                     }
                     else if (result.Inserted + result.Updated + result.Deleted == 0)
                     {
-                        Say("구글 캘린더", "올릴 게 없었어. 다 최신이야.");
+                        Say(title, Texts.Get("bubble.google.nothing"));
                     }
                     else
                     {
-                        Say("구글 캘린더", $"올렸어. 추가 {result.Inserted} · 수정 {result.Updated} · 삭제 {result.Deleted}");
+                        Say(title, Texts.Format("bubble.google.done", result.Inserted, result.Updated, result.Deleted));
                     }
 
                     break;
                 case GooglePushResult.Kind.LoginFailed:
-                    Say("구글 캘린더", "로그인이 안 됐어. google_client.json 이랑 브라우저 로그인을 확인해 줘.", null, null, 10f);
+                    Say(title, Texts.Get("bubble.google.login_failed"), null, null, 10f);
                     break;
                 case GooglePushResult.Kind.Error:
-                    Say("구글 캘린더", "연동하다 문제가 생겼어. 로그를 봐 줘.", null, null, 10f);
+                    Say(title, Texts.Get("bubble.google.error"), null, null, 10f);
                     break;
             }
+        }
+
+        private void BriefWhenReady()
+        {
+            if (Texts.IsReady == false)
+            {
+                return;
+            }
+
+            Texts.Changed -= BriefWhenReady;
+            BriefToday();
         }
 
         //== 앱을 켰을 때 한 번. 남은 일정 수와 다음 일정
@@ -244,7 +264,7 @@ namespace DesktopSchedule.App
             IReadOnlyList<ScheduleEntry> today = _app.Schedules.GetRange(now.Date, now.Date.AddDays(1));
             if (today.Count == 0)
             {
-                Say(null, "오늘은 일정 없어. 느긋하게 가자.", OpenSchedule(), "눌러서 일정 보기");
+                Say(null, Texts.Get("bubble.brief.none"), OpenSchedule(), Texts.Get("bubble.hint.schedule"));
                 return;
             }
 
@@ -258,10 +278,19 @@ namespace DesktopSchedule.App
                 }
             }
 
-            string body = next == null
-                ? "오늘 일정은 다 지났어."
-                : "다음은 " + (next.IsAllDay ? "종일 " : next.StartAt.ToString("HH:mm") + " ") + (string.IsNullOrEmpty(next.Title) ? "(제목 없음)" : next.Title) + ".";
-            Say($"오늘 일정 {today.Count}개", body, OpenSchedule(), "눌러서 일정 보기", 10f);
+            string body;
+            if (next == null)
+            {
+                body = Texts.Get("bubble.brief.all_passed");
+            }
+            else
+            {
+                string when = next.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(next.StartAt);
+                string title = string.IsNullOrEmpty(next.Title) ? Texts.Get("schedule.untitled") : next.Title;
+                body = Texts.Format("bubble.brief.next", when + " " + title);
+            }
+
+            Say(Texts.Format("bubble.brief.title", today.Count), body, OpenSchedule(), Texts.Get("bubble.hint.schedule"), 10f);
         }
 
         private Action OpenSchedule()
@@ -278,10 +307,10 @@ namespace DesktopSchedule.App
         {
             if (minutes >= 60 && minutes % 60 == 0)
             {
-                return $"{minutes / 60}시간";
+                return Texts.Format("duration.hours", minutes / 60);
             }
 
-            return $"{minutes}분";
+            return Texts.Format("duration.minutes", minutes);
         }
 
         #endregion

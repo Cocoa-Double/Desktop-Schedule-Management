@@ -239,6 +239,13 @@ namespace DesktopSchedule.Character
             }
         }
 
+        /// <summary>동작에 연결된 애니메이션 이름. 없으면 빈 문자열. 지금 그 동작의 그림이 재생 중인지 CurrentClipName 과 비교할 때 씁니다.</summary>
+        public string GetMotionClip(CharacterMotion motion)
+        {
+            MotionBinding binding = FindBinding(motion);
+            return binding != null && binding.Clip != null ? binding.Clip : string.Empty;
+        }
+
         /// <summary>동작에 애니메이션이 연결되어 있는지.</summary>
         public bool HasMotion(CharacterMotion motion)
         {
