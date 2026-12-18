@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
+using UnityEngine;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
 
@@ -129,6 +130,31 @@ namespace DesktopSchedule.Data
         public bool Remove(long id)
         {
             return RejectIfReadOnly() == false && _book.Remove(id);
+        }
+
+        /// <summary>지금 내용의 깊은 복사본. 백업에 씁니다.</summary>
+        public MemoSaveData Export()
+        {
+            return JsonUtility.FromJson<MemoSaveData>(JsonUtility.ToJson(_book.SaveData));
+        }
+
+        /// <summary>
+        /// 내용을 통째로 바꾸고 바로 기록합니다(백업 되돌리기). 읽기 전용 상태도 풀립니다.
+        /// </summary>
+        /// <returns>기록했는지. 실패하면 메모리 내용만 바뀐 상태입니다.</returns>
+        public bool Replace(MemoSaveData data)
+        {
+            MemoSaveData copy = JsonUtility.FromJson<MemoSaveData>(JsonUtility.ToJson(data ?? new MemoSaveData()));
+            _book.Load(copy);
+            _loadStatus = SaveStatus.Success;
+            SaveResult result = _saveManager.Save(_saveKey, _book.SaveData);
+            if (result.IsSuccess == false)
+            {
+                Log.Error($"[Memo] 되돌린 내용을 저장하지 못했다({result.Status}).");
+            }
+
+            Changed?.Invoke();
+            return result.IsSuccess;
         }
 
         #endregion

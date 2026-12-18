@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
+using UnityEngine;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 
@@ -145,6 +146,61 @@ namespace DesktopSchedule.Data
         public bool MarkGoogleDeleted(string googleEventId)
         {
             return RejectIfReadOnly() == false && _book.MarkGoogleDeleted(googleEventId);
+        }
+
+        /// <summary>지금 내용의 깊은 복사본. 백업에 씁니다.</summary>
+        public ScheduleSaveData Export()
+        {
+            return JsonUtility.FromJson<ScheduleSaveData>(JsonUtility.ToJson(_book.SaveData));
+        }
+
+        /// <summary>
+        /// 내용을 통째로 바꾸고 바로 기록합니다(백업 되돌리기). 읽기 전용 상태도 풀립니다.
+        /// </summary>
+        /// <returns>기록했는지. 실패하면 메모리 내용만 바뀐 상태입니다.</returns>
+        public bool Replace(ScheduleSaveData data)
+        {
+            ScheduleSaveData copy = JsonUtility.FromJson<ScheduleSaveData>(JsonUtility.ToJson(data ?? new ScheduleSaveData()));
+
+            //== 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정은 다음 연동 때 구글에서도 지운다
+            HashSet<string> kept = new HashSet<string>();
+            for (int i = 0; i < copy.Entries.Count; i++)
+            {
+                if (copy.Entries[i] != null && copy.Entries[i].HasGoogleEvent)
+                {
+                    kept.Add(copy.Entries[i].GoogleEventId);
+                }
+            }
+
+            IReadOnlyList<ScheduleEntry> current = _book.GetAll();
+            for (int i = 0; i < current.Count; i++)
+            {
+                string googleId = current[i].GoogleEventId;
+                if (current[i].HasGoogleEvent && kept.Contains(googleId) == false && copy.PendingGoogleDeleteIds.Contains(googleId) == false)
+                {
+                    copy.PendingGoogleDeleteIds.Add(googleId);
+                }
+            }
+
+            for (int i = 0; i < _book.PendingGoogleDeleteIds.Count; i++)
+            {
+                string googleId = _book.PendingGoogleDeleteIds[i];
+                if (kept.Contains(googleId) == false && copy.PendingGoogleDeleteIds.Contains(googleId) == false)
+                {
+                    copy.PendingGoogleDeleteIds.Add(googleId);
+                }
+            }
+
+            _book.Load(copy);
+            _loadStatus = SaveStatus.Success;
+            SaveResult result = _saveManager.Save(_saveKey, _book.SaveData);
+            if (result.IsSuccess == false)
+            {
+                Log.Error($"[Schedule] 되돌린 내용을 저장하지 못했다({result.Status}).");
+            }
+
+            Changed?.Invoke();
+            return result.IsSuccess;
         }
 
         #endregion

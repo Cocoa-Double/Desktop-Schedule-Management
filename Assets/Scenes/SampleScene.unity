@@ -491,6 +491,7 @@ GameObject:
   - component: {fileID: 525448417}
   - component: {fileID: 525448418}
   - component: {fileID: 525448419}
+  - component: {fileID: 525448420}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -554,6 +555,7 @@ MonoBehaviour:
   _placement: {fileID: 1886963850}
   _ambient: {fileID: 1886963851}
   _notifications: {fileID: 525448419}
+  _backup: {fileID: 525448420}
 --- !u!114 &525448418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -587,6 +589,21 @@ MonoBehaviour:
   _director: {fileID: 1886963845}
   _focus: {fileID: 525448414}
   _dashboard: {fileID: 121847124}
+--- !u!114 &525448420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70977e2f294f4aacbc2d0390767199c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.BackupController
+  _app: {fileID: 525448413}
+  _settings: {fileID: 525448417}
+  _bubbles: {fileID: 121847133}
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0

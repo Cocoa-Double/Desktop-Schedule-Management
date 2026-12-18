@@ -47,6 +47,9 @@ namespace DesktopSchedule.App
         //== 안 읽은 알림 재촉 간격(분). 0 이면 안 함
         public int NotifyPokeMinutes = 10;
 
+        //== 하루 한 번 자동 백업(문서\Desktop Schedule\Backups)
+        public bool IsAutoBackup = true;
+
         #endregion
     }
 }

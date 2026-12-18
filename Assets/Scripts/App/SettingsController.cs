@@ -16,7 +16,8 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
-    /// 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면).
+    /// 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
+    /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
     /// <para>
@@ -60,6 +61,10 @@ namespace DesktopSchedule.App
         [Tooltip("알림 수집 설정을 적용할 곳.")]
         [SerializeField]
         private NotificationController _notifications;
+
+        [Tooltip("백업 탭의 동작을 맡을 곳.")]
+        [SerializeField]
+        private BackupController _backup;
 
         private AppSettings _settings;
         private DesktopWindow _window;
@@ -194,7 +199,15 @@ namespace DesktopSchedule.App
                 .Header("settings.section.graphics")
                 .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale);
 
-            return new[] { general, character, notification, sound, display };
+            SettingsPage backup = new SettingsPage("settings.tab.backup")
+                .Header("settings.section.backup")
+                .Toggle("settings.auto_backup", "settings.auto_backup.desc", () => _settings.IsAutoBackup, SetAutoBackup, () => _backup != null)
+                .Button("settings.backup_now", "settings.backup_now.desc", "settings.backup_now.button", () => _backup.CreateNow(), () => _backup != null)
+                .Choice("settings.backup_pick", null, () => _backup != null ? _backup.Options : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIndex : 0, index => { if (_backup != null) { _backup.SelectedIndex = index; } }, () => _backup != null && _backup.HasBackups)
+                .Button("settings.restore", "settings.restore.desc", "settings.restore.button", () => _backup.RestoreSelected(), () => _backup != null && _backup.HasBackups)
+                .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null);
+
+            return new[] { general, character, notification, sound, display, backup };
         }
 
         #endregion
@@ -453,6 +466,12 @@ namespace DesktopSchedule.App
                 _placement.SetScale(_settings.CharacterScale);
             }
 
+            Save();
+        }
+
+        private void SetAutoBackup(bool value)
+        {
+            _settings.IsAutoBackup = value;
             Save();
         }
 
