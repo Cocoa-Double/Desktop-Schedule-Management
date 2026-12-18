@@ -1491,6 +1491,38 @@ MonoBehaviour:
     m_Localized: none
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Hour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Minute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: Close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: Text size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: Makes only the text bigger or smaller; windows stay the same size.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: Small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

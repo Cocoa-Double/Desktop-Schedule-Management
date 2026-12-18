@@ -1495,6 +1495,38 @@ MonoBehaviour:
     m_Localized: ninguna
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Hora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Minuto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: Cerrar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: "Tama\xF1o de texto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: Agranda o reduce solo el texto; las ventanas no cambian.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: "Peque\xF1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: Mediano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: Grande
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1498,6 +1498,38 @@ MonoBehaviour:
     m_Localized: nenhum
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Hora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Minuto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: Fechar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: Tamanho do texto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: "Aumenta ou diminui s\xF3 o texto; as janelas ficam iguais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: Pequeno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: "M\xE9dio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: Grande
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

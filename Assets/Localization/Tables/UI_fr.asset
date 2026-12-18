@@ -1505,6 +1505,38 @@ MonoBehaviour:
     m_Localized: aucune
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Heure
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Minute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: Fermer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: Taille du texte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: "Agrandit ou r\xE9duit seulement le texte, sans changer les fen\xEAtres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: Petit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: Moyen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: Grand
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

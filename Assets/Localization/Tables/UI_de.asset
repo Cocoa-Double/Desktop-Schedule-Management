@@ -1495,6 +1495,38 @@ MonoBehaviour:
     m_Localized: keine
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Stunde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Minute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: "Schlie\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: "Textgr\xF6\xDFe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: "\xC4ndert nur die Schriftgr\xF6\xDFe, die Fenster bleiben gleich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: Klein
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: Mittel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: "Gro\xDF"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

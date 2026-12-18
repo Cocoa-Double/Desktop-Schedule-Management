@@ -1490,6 +1490,38 @@ MonoBehaviour:
     m_Localized: tidak ada
     m_Metadata:
       m_Items: []
+  - m_Id: 224840949686272
+    m_Localized: Jam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852096
+    m_Localized: Menit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852097
+    m_Localized: Tutup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852098
+    m_Localized: Ukuran teks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852099
+    m_Localized: Hanya membesarkan atau mengecilkan teks; ukuran jendela tetap.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852100
+    m_Localized: Kecil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852101
+    m_Localized: Sedang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 224840974852102
+    m_Localized: Besar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
