@@ -11324,6 +11324,61 @@ MonoBehaviour:
         loopMode: 2
         offset: {x: 0, y: 0}
         alignSocket: 
+  - name: hang_end_left
+    loop: 0
+    lengthMs: 950
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 1
+        source: hang_swing_04
+        startMs: 0
+        durationMs: 150
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_swing_06
+        startMs: 150
+        durationMs: 150
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_swing_07
+        startMs: 300
+        durationMs: 150
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_lift_02
+        startMs: 450
+        durationMs: 150
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_lift_01
+        startMs: 600
+        durationMs: 150
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_lift_00
+        startMs: 750
+        durationMs: 200
+        clipOffsetMs: 0
+        loopMode: 2
+        offset: {x: 0, y: 0}
+        alignSocket: 
   - name: alarm
     loop: 0
     lengthMs: 3270
