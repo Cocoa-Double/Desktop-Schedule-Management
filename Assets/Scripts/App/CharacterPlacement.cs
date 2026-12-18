@@ -19,9 +19,9 @@ namespace DesktopSchedule.App
     /// 모니터 정보가 없으면(에디터 등) 카메라 화면 아래쪽을 바닥으로 씁니다. 자리를 옮긴 뒤에는 DesktopWindow 에 저장해 다음 실행에 복원됩니다.
     /// </para>
     /// <para>
-    /// 작업 표시줄에 붙이기가 켜져 있고 끌거나 떨어지는 중이 아니면 "발 = 바닥" 을 늘 지킵니다. 매 프레임 바닥 높이와 비교해 어긋났으면 맞추고,
-    /// 맞춘 뒤 어긋남이 멈춘 프레임에 자리를 저장합니다. 시작할 때 창이 Overlay 크기로 바뀌거나 기억한 위치를 복원하는 시점은 정해져 있지 않아,
-    /// 정해진 프레임에 한 번 맞추는 대신 어긋난 순간에 바로잡습니다. 작업 표시줄 자동 숨김 등으로 작업 영역이 바뀌어도 같이 따라갑니다.
+    /// 창 배치(Overlay 크기 적용, 기억한 위치 복원)가 끝나면 DesktopWindow.LayoutCompleted 가 옵니다. 그때 붙이기가 켜져 있으면 바닥에 세우고 저장합니다.
+    /// 처음 적용, 모니터 배치 변경, 창 설정 변경 모두 같은 이벤트로 옵니다. 이 컴포넌트가 늦게 시작해 이미 배치가 끝났으면(IsLayoutReady) 바로 한 번 세웁니다.
+    /// 위치 초기화를 미룬 경우(다른 모니터로 옮길 때)도 그 배치가 끝난 뒤에 합니다.
     /// </para>
     /// </remarks>
     [RequireComponent(typeof(SpriteRenderer))]
@@ -29,16 +29,6 @@ namespace DesktopSchedule.App
     [DisallowMultipleComponent]
     public sealed class CharacterPlacement : MonoBehaviour
     {
-        #region Constants
-
-        //== 창이 모니터를 옮긴 뒤(카메라가 맞춰진 뒤) 위치 초기화를 하도록 몇 프레임 기다린다
-        private const int SettleFrames = 3;
-
-        //== 바닥과 이만큼(화면 픽셀) 넘게 어긋나면 바로잡는다
-        private const float FloorTolerancePixels = 0.5f;
-
-        #endregion
-
         #region Fields
 
         [Tooltip("떨어질 때 중력(초당 화면 픽셀²).")]
@@ -64,11 +54,8 @@ namespace DesktopSchedule.App
         private float _fallSpeed;
         private bool _isDragging;
 
-        //== 남은 프레임이 0 이 되면 위치 초기화. -1 이면 없음
-        private int _resetFrames = -1;
-
-        //== 바닥에 다시 맞춘 뒤 아직 저장하지 않았는지
-        private bool _isFloorDirty;
+        //== 창 배치가 끝나면 위치 초기화를 할지(다른 모니터로 옮길 때)
+        private bool _isResetPending;
 
         #endregion
 
@@ -122,12 +109,22 @@ namespace DesktopSchedule.App
         private void Start()
         {
             _window = DesktopWindow.Current;
-            if (_window != null)
+            if (_window == null)
             {
-                _window.DragStarted += OnDragStarted;
-                _window.DragEnded += OnDragEnded;
+                //== 창이 없으면(Desktop Pet 설정 없음) 기다릴 배치도 없으므로 바로 세운다
+                OnLayoutCompleted();
+                return;
             }
 
+            _window.DragStarted += OnDragStarted;
+            _window.DragEnded += OnDragEnded;
+            _window.LayoutCompleted += OnLayoutCompleted;
+
+            //== 이미 배치가 끝난 뒤에 시작했으면 이벤트가 다시 오지 않으므로 바로 한 번 세운다
+            if (_window.IsLayoutReady)
+            {
+                OnLayoutCompleted();
+            }
         }
 
         private void OnDestroy()
@@ -136,6 +133,7 @@ namespace DesktopSchedule.App
             {
                 _window.DragStarted -= OnDragStarted;
                 _window.DragEnded -= OnDragEnded;
+                _window.LayoutCompleted -= OnLayoutCompleted;
             }
         }
 
@@ -154,13 +152,6 @@ namespace DesktopSchedule.App
         private void LateUpdate()
         {
             MeasureBody();
-
-            if (_resetFrames >= 0 && _resetFrames-- == 0)
-            {
-                ResetPosition();
-            }
-
-            KeepOnFloor();
         }
 
         #endregion
@@ -207,10 +198,18 @@ namespace DesktopSchedule.App
             Save();
         }
 
-        /// <summary>창이 다른 모니터로 옮겨 간 뒤(카메라가 맞춰진 뒤) 초기화하도록 몇 프레임 미룹니다.</summary>
+        /// <summary>
+        /// 창이 다른 모니터로 옮겨 간 뒤(배치가 끝나 카메라가 맞춰진 뒤) 초기화합니다. 지금 배치 중이 아니면(배치가 이미 끝났거나 창이 없음) 바로 합니다.
+        /// </summary>
         public void ResetPositionLater()
         {
-            _resetFrames = SettleFrames;
+            if (_window != null && _window.IsLayoutReady == false)
+            {
+                _isResetPending = true;
+                return;
+            }
+
+            ResetPosition();
         }
 
         /// <summary>걸어 다닐 수 있는 가로 범위(월드). 캐릭터 가운데가 이 안에 있어야 몸이 화면 밖으로 나가지 않습니다.</summary>
@@ -281,30 +280,25 @@ namespace DesktopSchedule.App
 
         #endregion
 
-        #region Private Helpers - Keep On Floor
+        #region Private Helpers - Layout
 
-        //== 붙이기가 켜져 있으면 발이 바닥에서 어긋난 순간 바로잡는다(창 크기 변경, 기억한 위치 복원, 작업 영역 변경).
-        //== 바로잡은 뒤 어긋남이 멈춘 첫 프레임에 저장해, 복원이 여러 번 와도 저장은 한 번만 한다
-        private void KeepOnFloor()
+        //== 창 배치(Overlay 크기 적용, 기억한 위치 복원)가 끝났다. 미룬 초기화가 있으면 하고, 아니면 붙이기가 켜져 있을 때 바닥에 세운다
+        private void OnLayoutCompleted()
         {
-            if (_isTaskbarAttached == false || _isDragging || _isFalling)
+            if (_isResetPending)
+            {
+                _isResetPending = false;
+                ResetPosition();
+                return;
+            }
+
+            if (_isTaskbarAttached == false || _isDragging)
             {
                 return;
             }
 
-            float tolerance = FloorTolerancePixels * WorldPerPixel();
-            if (Mathf.Abs(transform.position.y - GetFloorY()) > tolerance)
-            {
-                SnapToFloor();
-                _isFloorDirty = true;
-                return;
-            }
-
-            if (_isFloorDirty)
-            {
-                _isFloorDirty = false;
-                Save();
-            }
+            SnapToFloor();
+            Save();
         }
 
         #endregion
