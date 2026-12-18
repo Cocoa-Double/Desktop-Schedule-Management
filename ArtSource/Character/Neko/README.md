@@ -20,6 +20,7 @@
   - `notify`: 메시지 1차 안내 2750ms, 한 번. 귀 쫑긋 → 오른손으로 가슴 섶에서 작은 흰 종이를 꺼내 얼굴 앞에 들어 보임(눈은 뜬 채 윗눈꺼풀이 내려온 질린 지토메) → 다시 넣음. 효과 없음
   - `notify_poke`: 메시지 2차 재촉 3000ms, 한 번. 오른손을 가슴 섶에 넣어 종이를 꺼내 1차와 같은 질린 지토메로 보는 사람 쪽에 콕콕 내밂. 900·1500·1950ms 에 종이 왼쪽 짧은 선(150ms). 효과음은 내미는 박자(900, 1500, 1950ms)에 맞추면 된다
   - `groom_paw`: 딴짓 손 그루밍 4000ms, 한 번. 오른손을 천천히 입으로 올려 손등을 고양이처럼 핥고, 그 손으로 볼과 귀 앞을 한 번 닦고 내림. 무심한 표정, 꼬리는 idle 처럼 살랑(2바퀴). 효과 없음. 끝나면 코드가 Idle 로 돌린다. 효과음은 핥는 구간(1200~2000ms)에 맞추면 된다
+  - `ear_flick`: 딴짓 귀 파닥 900ms, 한 번. 몸은 그대로 귀만 옆으로 눕혔다 세우기를 빠르게 두 번(0~360, 360~800ms), 꼬리는 그동안 idle 꼬리를 한 바퀴 휙 돌린다. 효과 없음. 끝 그림이 idle 첫 프레임이라 Idle 로 그대로 이어진다
 
 ## 폴더
 
@@ -38,9 +39,10 @@
 | `PixelLab/Notify_south-west.gif` | PixelLab 메시지 1차 안내 원본 (92x92, 17프레임, 200ms). 0 기본 자세, 1~2 귀 쫑긋, 3~6 오른손으로 가슴 섶에서 종이를 꺼냄, 7~13 질린 지토메로 종이를 들어 보임, 14~16 다시 넣음(14~15 짧게 눈 깜빡임) |
 | `PixelLab/NotifyPoke_south-west.gif` | PixelLab 메시지 2차 재촉 원본 (92x92, 21프레임, 200ms). 0 기본 자세, 1~5 가슴 섶에서 종이를 꺼냄, 6~16 콕콕 내밂(7, 11, 14 에 가장 멀리 내밂), 17~20 다시 넣음. 원본 눈은 평소처럼 떠 있어, 빌드 때 7~16 의 눈을 1차 원본 10번째 프레임의 지토메 눈으로 덮는다 |
 | `PixelLab/GroomPaw_south-west.gif` | PixelLab 딴짓 손 그루밍 원본 (92x92, 21프레임, 200ms, Custom 모드). 0 기본 자세, 1~4 오른손을 입으로 올림, 5~10 손등을 핥음(7~10 혀), 11~17 손으로 볼과 귀 앞을 닦음, 18~20 손을 내림(20 은 손이 다 내려오기 직전). 원본은 머리카락이 프레임마다 자글거리고 입이 군데군데 빠지며 꼬리가 거의 멈춰 있어, 빌드 때 고친다 |
+| `PixelLab/EarFlick_south-west.gif` | PixelLab 딴짓 귀 파닥 원본 (92x92, 17프레임, 200ms, Custom 모드). 0 기본 자세, 1~2 귀가 옆으로 눕음, 3~8 눕힌 채 버팀, 9~10 귀가 섬, 11~16 그대로. 파닥임이 한 번뿐이고 오래 버텨, 빌드 때 순서·길이를 바꿔 두 번 파닥이게 한다 |
 | `PixelLab/WakeLowStretch_south-west.gif` | 쓰지 않는 보관본. 식빵 자세에서 시작하는 깨어나기를 뽑으려다 서 있는 자세에서 시작해 버린 결과. 6~10번째의 바닥에 손을 뻗는 고양이 기지개는 나중에 쓸 수 있다 |
 | `Parts/Neko_parts.png` / `.json` | 부품 시트 원본 (Assets 쪽과 같은 파일) |
-| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif`, `Neko_groom_paw_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle`, `groom_paw`→`idle` 결과 미리보기 |
+| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif`, `Neko_groom_paw_preview.gif`, `Neko_ear_flick_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle`, `groom_paw`→`idle`, `idle`→`ear_flick`→`idle` 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 딴짓 원본 후처리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
 
@@ -49,7 +51,7 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif
 cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
 ```
 
@@ -62,6 +64,7 @@ cp ../../../Assets/Art/Character/Neko/Neko_parts.* Parts/
    - 머리카락 자글거림 고정 (`stabilize_hair`): PixelLab 이 프레임마다 머리카락 질감을 새로 그려 머리가 반짝이므로, 정수리 실루엣으로 머리 이동량을 재서 0번 프레임 머리카락을 그만큼 옮겨 덮는다. 머리카락·리본 색(`HAIR_COLORS`)끼리만 바꾸고 손·소매가 들어온 곳 주변(`HAIR_GUARD`)과 외곽선·얼굴은 원본 그대로. 끝으로 앞뒤 프레임은 같은데 한 프레임만 튀는 픽셀을 앞뒤 색으로 맞춘다
    - 입 보강 (`GROOM_PAW_MOUTH`): 입이 빠지거나 튀는 프레임에 입을 찍는다. 위치는 정수리 실루엣이 아니라 눈 위치 기준 (머리카락만 출렁이는 구간이 있어 실루엣 기준이면 입이 튄다)
    - 꼬리 교체 (`swap_idle_tail`): PixelLab 이 꼬리를 거의 멈춰 둬서, 꼬리 정리한 idle 꼬리 8장을 동작 전체에 2바퀴 돌려 갈아 끼운다(0 에서 시작해 7 에서 끝나 idle 로 이어짐). 발이 고정된 딴짓이면 다른 동작에도 그대로 쓸 수 있다
+4-2. 딴짓(`ear_flick`) 원본 후처리: 머리카락 고정 → 한 톤 어두운 입 색을 idle 입 색으로(`EAR_FLICK_MOUTH`) → 원본 프레임 순서·길이를 `EAR_FLICK` 대로 바꿈(같은 프레임을 두 번 쓰고, 마지막은 idle 0번 머리) → 목 아래를 idle 0번 몸으로 덮고 꼬리는 동작 길이(900ms)에 맞춰 idle 꼬리 8장을 한 바퀴 (`idle_body_with_tail`). 1초 안팎의 짧은 딴짓은 이 방식으로 몸·꼬리가 앞뒤 idle 과 정확히 이어진다
 5. Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=57, y=130), `eyes`, `grab` 기준점
 6. 미리보기 GIF: 타임라인 `idle`, `walk`, `hang_start`→`hang` 결과를 흉내 낸다 (깜빡임 시각은 스크립트의 `IDLE_BLINKS`, `WALK_BLINKS`, `HANG_BLINKS`)
 
@@ -114,6 +117,8 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `blush_1`, `blush_2` | JSON 태그 | X | 볼 터치 오버레이 (재료) |
 | `groom_paw_body` | JSON 태그 | X | 딴짓 손 그루밍 몸 동작 (재료) |
 | `groom_paw` | `Neko_timeline` 굽기 | X | 서 있는 동안 딴짓으로 한 번(`CharacterAmbient`). 끝나면 Idle |
+| `ear_flick_body` | JSON 태그 | X | 딴짓 귀 파닥 몸 동작 (재료) |
+| `ear_flick` | `Neko_timeline` 굽기 | X | 서 있는 동안 딴짓으로 한 번. 끝나면 Idle |
 
 ## 부품 시트 (Parts/Neko_parts)
 
@@ -142,6 +147,7 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 | `zzz_1`, `zzz_2`, `zzz_3` | Zzz 오버레이. 골뱅이와 같은 옅은 남회색, 머리 오른쪽 위로 작은 z, 작은 z, 큰 z 가 비스듬히 올라간다(1, 2, 3개). alignSocket 없음 |
 | `blush_1`, `blush_2` | 볼 터치 오버레이 (연함, 조금 진함). 가까운 쪽 눈 아래와 먼 쪽 볼에 몇 점, 맨살 위에만. alignSocket = `eyes` |
 | `groom_paw_body_00~19` | 딴짓 손 그루밍 (원본 2~21번째 프레임, 200ms, 합계 4000ms). 머리카락 고정·입 보강·idle 꼬리 교체를 거친 그림 (위 4-1). 핥고 닦는 동안 원본에 눈 감기가 들어 있어 깜빡임 오버레이를 겹치지 않는다. 마지막 프레임은 손이 다 내려오기 직전이라 idle 로 넘어갈 때 손이 한 칸 내려온다 |
+| `ear_flick_body_00~11` | 딴짓 귀 파닥 (원본 1, 2, 4, 9, 10 을 두 번 + 12 + idle 0번 머리). 길이 60~120ms (스크립트의 `EAR_FLICK`, 합계 900ms). 목 아래는 idle 0번 몸, 꼬리는 idle 꼬리 0→7 한 바퀴 (위 4-2) |
 | `mark_in`, `mark_up`, `mark` | 느낌표 오버레이: 작게 → 길게 튀어 오름 → 자리 잡음. 얼굴 앞쪽 위 (x 8~18, y 18~44). 위치가 그림에 들어 있어 alignSocket 없이 겹친다 |
 
 - 프레임 크기 132x136. 피벗은 위에서 130 번째 줄(발 밑)이다. 처음에는 128x136 이었고, 누워 자는 자세 때문에 왼쪽으로 4px 넓혔다(그림, 피벗, 기준점이 모두 4px 오른쪽으로 옮겨져 화면에서는 달라지지 않음).
@@ -150,7 +156,7 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 - 타임라인에서 눈 블록의 alignSocket 을 `eyes` 로 두면 아래 레이어(숨쉬기) 프레임의 기준점에 맞춰 자동으로 옮겨진다 (3~5번째에서는 위로 2px).
 - 0번째 프레임은 PixelLab 이 눈 주변을 조금 다르게 그려서 오버레이 가장자리가 1px 정도 어긋날 수 있다. 깜빡임은 0번째 프레임 구간(바퀴마다 0~200ms)만 피하면 된다.
 - 피벗: 발 밑 (x=57, y=130).
-- 시트 크기: 219프레임, 1065x3837. 텍스처 최대 4096 까지 한 줄 8칸으로는 232프레임(29줄)만 들어가므로, 딴짓을 하나 더 넣기 전에 한 줄 칸 수(`write_parts` 의 `COLS`)를 늘려야 한다.
+- 시트 크기: 231프레임, 1065x3974. 텍스처 최대 4096 까지 한 줄 8칸으로는 232프레임(29줄)만 들어가므로, 딴짓을 하나 더 넣기 전에 한 줄 칸 수(`write_parts` 의 `COLS`)를 늘려야 한다.
 
 ## Unity 가져오기
 
@@ -176,7 +182,8 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 16. 타임라인 `notify`: 반복 끔, 2750ms, 레이어 body 에 `notify_body` (마지막 프레임 유지)
 17. 타임라인 `notify_poke`: 반복 끔, 3000ms, 레이어 body 에 `notify_poke_body` (마지막 프레임 유지), 레이어 tick 에 `tick_a` 900, `tick_b` 1500, `tick_a` 1950 (각 150ms) (alignSocket 없음)
 18. 타임라인 `groom_paw`: 반복 끔, 4000ms, 레이어 body 에 `groom_paw_body` (마지막 프레임 유지)
-19. 굽기
+19. 타임라인 `ear_flick`: 반복 끔, 900ms, 레이어 body 에 `ear_flick_body` (마지막 프레임 유지)
+20. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 
