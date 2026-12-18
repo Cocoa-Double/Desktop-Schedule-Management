@@ -11,7 +11,7 @@ namespace DesktopSchedule.Character
     /// </summary>
     /// <remarks>
     /// 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결합니다. 애니메이션 이름은 같은 오브젝트의 시트에서 드롭다운으로 고릅니다.
-    /// 반복하지 않는 동작(클릭 반응 등)은 끝까지 재생되면 Idle 로 돌아갑니다. 다른 재생에 끊긴 경우에는 돌아가지 않습니다.
+    /// 반복하지 않는 동작(클릭 반응 등)은 끝까지 재생되면 RestMotion(기본 Idle, 쉬는 중이면 Doze)으로 돌아갑니다. 다른 재생에 끊긴 경우에는 돌아가지 않습니다.
     /// 시작·끝 연출이 따로 있는 동작(매달림의 hang_start → hang 등)은 PlayClipThen 으로 한 번 재생할 애니메이션 뒤에 이어 갈 동작을 정합니다.
     /// </remarks>
     [RequireComponent(typeof(SpriteSheetAnimator))]
@@ -80,8 +80,11 @@ namespace DesktopSchedule.Character
         //== 반복하지 않는 재생이 끝나면 다음 동작으로 넘어가는 콜백. 재생마다 델리게이트를 만들지 않도록 한 번만 만든다
         private Action _onOneShotCompleted;
 
-        //== 지금 한 번 재생 중인 애니메이션이 끝나면 넘어갈 동작. 보통 Idle, PlayClipThen 으로 바꾼다
+        //== 지금 한 번 재생 중인 애니메이션이 끝나면 넘어갈 동작. 보통 RestMotion, PlayClipThen 으로 바꾼다
         private CharacterMotion _nextMotion = CharacterMotion.Idle;
+
+        //== 한 번 재생하는 동작이 끝나면 돌아갈 기본 동작
+        private CharacterMotion _restMotion = CharacterMotion.Idle;
 
         #endregion
 
@@ -97,6 +100,16 @@ namespace DesktopSchedule.Character
         public string CurrentClipName
         {
             get { return SpriteAnimator.GetCurrentAnimationName(); }
+        }
+
+        /// <summary>
+        /// 한 번 재생하는 동작(클릭 반응, 알람 등)이 끝나면 돌아갈 기본 동작. 기본은 Idle 이고, 쉬는 동안은 Doze 로 둡니다.
+        /// 바꿔도 지금 재생 중인 것은 그대로 두므로, 바로 바꿔 보이려면 따로 재생합니다.
+        /// </summary>
+        public CharacterMotion RestMotion
+        {
+            get { return _restMotion; }
+            set { _restMotion = value; }
         }
 
         /// <summary>그림을 그리는 CocoaLib 애니메이터.</summary>
@@ -154,7 +167,7 @@ namespace DesktopSchedule.Character
                 return false;
             }
 
-            if (PlayInternal(binding.Clip, binding.IsLoop, CharacterMotion.Idle) == false)
+            if (PlayInternal(binding.Clip, binding.IsLoop, _restMotion) == false)
             {
                 return false;
             }
@@ -182,7 +195,7 @@ namespace DesktopSchedule.Character
                 return false;
             }
 
-            return PlayInternal(clip.name, clip.loop, CharacterMotion.Idle);
+            return PlayInternal(clip.name, clip.loop, _restMotion);
         }
 
         /// <summary>
@@ -264,10 +277,14 @@ namespace DesktopSchedule.Character
         private void OnOneShotCompleted()
         {
             CharacterMotion next = _nextMotion;
-            _nextMotion = CharacterMotion.Idle;
+            _nextMotion = _restMotion;
             if (HasMotion(next))
             {
                 Play(next);
+            }
+            else if (next != _restMotion && HasMotion(_restMotion))
+            {
+                Play(_restMotion);
             }
             else if (next != CharacterMotion.Idle && HasMotion(CharacterMotion.Idle))
             {
