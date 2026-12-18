@@ -9110,6 +9110,21 @@ MonoBehaviour:
         loopMode: 0
         offset: {x: 0, y: 0}
         alignSocket: eyes
+  - name: eye_rub
+    loop: 0
+    lengthMs: 2460
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: eye_rub_body
+        startMs: 0
+        durationMs: 2460
+        clipOffsetMs: 0
+        loopMode: 2
+        offset: {x: 0, y: 0}
+        alignSocket: 
   _output:
     padding: 1
     extrude: 1
