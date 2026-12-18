@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Schedule;
 
 namespace DesktopSchedule.Core.Quick
 {
     /// <summary>
-    /// 빠른 입력 한 줄을 해석한 결과. 일정이면 시각·제목, 메모면 본문을 담는다.
+    /// 빠른 입력 한 줄을 해석한 결과. 일정이면 시각·제목·반복, 할 일이면 글, 메모면 본문을 담는다.
     /// </summary>
     public sealed class QuickEntry
     {
@@ -19,7 +20,10 @@ namespace DesktopSchedule.Core.Quick
             Schedule = 1,
 
             //== 날짜·시각이 없음
-            Memo = 2
+            Memo = 2,
+
+            //== "할일" 로 시작
+            Todo = 3
         }
 
         #endregion
@@ -45,6 +49,12 @@ namespace DesktopSchedule.Core.Quick
 
         public bool IsAllDay { get; internal set; }
 
+        /// <summary>반복 규칙(매일, 평일, 매주, 매월, 매년).</summary>
+        public ScheduleRepeat Repeat { get; internal set; }
+
+        /// <summary>할 일 글("할일" 뒤의 나머지). 할 일이 아니면 비어 있다.</summary>
+        public string TodoText { get; internal set; } = string.Empty;
+
         /// <summary>시각을 오전·오후 없이 써서 오후로 짐작했는지(예: "3시" → 15:00). 미리보기에 알려 준다.</summary>
         public bool IsPmGuessed { get; internal set; }
 
@@ -56,6 +66,11 @@ namespace DesktopSchedule.Core.Quick
         public bool IsMemo
         {
             get { return EntryKind == Kind.Memo; }
+        }
+
+        public bool IsTodo
+        {
+            get { return EntryKind == Kind.Todo; }
         }
 
         #endregion

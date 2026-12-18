@@ -4,13 +4,14 @@ using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정·메모·집중·알림을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
+    /// 일정·할 일·메모·집중·알림을 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -30,9 +31,10 @@ namespace DesktopSchedule.UI.Dashboard
         public enum Tab
         {
             Schedule = 0,
-            Memo = 1,
-            Focus = 2,
-            Notification = 3
+            Todo = 1,
+            Memo = 2,
+            Focus = 3,
+            Notification = 4
         }
 
         #endregion
@@ -48,7 +50,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
-        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification" };
+        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification" };
 
         #endregion
 
@@ -60,7 +62,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         [Tooltip("창 크기(UI 크기 1배 기준, 픽셀).")]
         [SerializeField]
-        private Vector2 _size = new Vector2(480f, 580f);
+        private Vector2 _size = new Vector2(500f, 580f);
 
         private UiStyles _styles;
 
@@ -70,6 +72,7 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _hasRect;
 
         private ScheduleTab _scheduleTab;
+        private TodoTab _todoTab;
         private MemoTab _memoTab;
         private FocusTab _focusTab;
         private NotificationTab _notificationTab;
@@ -138,6 +141,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void OnDestroy()
         {
             _scheduleTab?.Dispose();
+            _todoTab?.Dispose();
             _memoTab?.Dispose();
             _notificationTab?.Dispose();
         }
@@ -152,14 +156,16 @@ namespace DesktopSchedule.UI.Dashboard
         /// <param name="notifications">모은 알림. null 이면 알림 탭을 비워 둡니다.</param>
         /// <param name="isNotificationAvailable">이 PC 에서 알림을 읽을 수 있는지.</param>
         /// <param name="isNotificationEnabled">설정에서 알림 수집을 켰는지.</param>
-        public void Bind(IScheduleRepository schedules, IMemoRepository memos, FocusTimer focusTimer, Action stopFocus, Action<FocusSettings> saveFocusSettings,
+        public void Bind(IScheduleRepository schedules, ITodoRepository todos, IMemoRepository memos, FocusTimer focusTimer, Action stopFocus, Action<FocusSettings> saveFocusSettings,
             NotificationInbox notifications = null, Func<bool> isNotificationAvailable = null, Func<bool> isNotificationEnabled = null)
         {
             _scheduleTab?.Dispose();
+            _todoTab?.Dispose();
             _memoTab?.Dispose();
             _notificationTab?.Dispose();
 
             _scheduleTab = schedules != null ? new ScheduleTab(schedules, SystemClock.Default) : null;
+            _todoTab = todos != null ? new TodoTab(todos, SystemClock.Default) : null;
             _memoTab = memos != null ? new MemoTab(memos) : null;
             _focusTab = focusTimer != null ? new FocusTab(focusTimer, stopFocus, saveFocusSettings) : null;
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
@@ -184,6 +190,13 @@ namespace DesktopSchedule.UI.Dashboard
         {
             Open(Tab.Schedule);
             _scheduleTab?.BeginNew();
+        }
+
+        /// <summary>할 일 탭을 열고 입력 칸에 초점을 둡니다.</summary>
+        public void OpenTodoInput()
+        {
+            Open(Tab.Todo);
+            _todoTab?.FocusInput();
         }
 
         /// <summary>새 메모 입력을 연 채로 창을 엽니다.</summary>
@@ -260,6 +273,9 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 case Tab.Schedule:
                     DrawOrPlaceholder(_scheduleTab != null, () => _scheduleTab.Draw(s));
+                    break;
+                case Tab.Todo:
+                    DrawOrPlaceholder(_todoTab != null, () => _todoTab.Draw(s));
                     break;
                 case Tab.Memo:
                     DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(s, contentWidth));

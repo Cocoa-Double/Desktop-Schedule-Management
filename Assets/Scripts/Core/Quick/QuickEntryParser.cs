@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Schedule;
 
 namespace DesktopSchedule.Core.Quick
 {
@@ -16,6 +17,8 @@ namespace DesktopSchedule.Core.Quick
     /// <item>"에", "까지", "부터" 가 붙어도 읽는다(예: 내일까지, 3시에).</item>
     /// <item>#태그 는 일정이면 제목에서 빼고 Tags 에, 메모면 본문에 그대로 둔다.</item>
     /// <item>시각만 있으면 오늘, 그 시각이 지났으면 내일. 날짜만 있으면 종일 일정. 시간 일정은 1시간짜리로 만든다.</item>
+    /// <item>반복: 매일, 평일, 매주, 매월(매달), 매년(해마다). 반복 낱말이 있으면 날짜·시각이 없어도 일정이다(오늘부터 종일). 매주는 요일을, 매월은 "25일" 을 함께 쓸 수 있다.</item>
+    /// <item>"할일"(또는 "할 일", "todo")로 시작하면 나머지 글이 할 일이다.</item>
     /// </list>
     /// 날짜·시각은 처음 나온 것만 쓰고, 그 뒤의 것은 제목에 남긴다.
     /// </remarks>
@@ -26,6 +29,8 @@ namespace DesktopSchedule.Core.Quick
         private static readonly string[] Particles = { "까지", "부터", "에" };
 
         private static readonly string[] WeekdayNames = { "월요일", "화요일", "수요일", "목요일", "금요일", "토요일", "일요일" };
+
+        private static readonly string[] TodoPrefixes = { "할 일:", "할 일", "할일:", "할일", "todo:", "todo" };
 
         #endregion
 
@@ -40,11 +45,19 @@ namespace DesktopSchedule.Core.Quick
                 return entry;
             }
 
+            if (TryReadTodo(text.Trim(), out string todoText))
+            {
+                entry.EntryKind = QuickEntry.Kind.Todo;
+                entry.TodoText = todoText;
+                return entry;
+            }
+
             string[] tokens = text.Trim().Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             List<string> titleTokens = new List<string>(tokens.Length);
             DateTime? date = null;
             TimeSpan? time = null;
             bool isPmGuessed = false;
+            ScheduleRepeat repeat = ScheduleRepeat.None;
 
             for (int i = 0; i < tokens.Length; i++)
             {
@@ -52,6 +65,19 @@ namespace DesktopSchedule.Core.Quick
                 if (token[0] == '#')
                 {
                     entry.Tags.AddRange(MemoTags.ParseInput(token));
+                    continue;
+                }
+
+                if (repeat == ScheduleRepeat.None && TryReadRepeat(token, out ScheduleRepeat readRepeat))
+                {
+                    repeat = readRepeat;
+                    continue;
+                }
+
+                //== 매월 25일
+                if (date == null && repeat == ScheduleRepeat.Monthly && TryReadMonthDay(token, now, out DateTime monthDay))
+                {
+                    date = monthDay;
                     continue;
                 }
 
@@ -73,7 +99,7 @@ namespace DesktopSchedule.Core.Quick
                 titleTokens.Add(token);
             }
 
-            if (date == null && time == null)
+            if (date == null && time == null && repeat == ScheduleRepeat.None)
             {
                 entry.EntryKind = QuickEntry.Kind.Memo;
                 entry.MemoText = text.Trim();
@@ -83,12 +109,14 @@ namespace DesktopSchedule.Core.Quick
             entry.EntryKind = QuickEntry.Kind.Schedule;
             entry.Title = titleTokens.Count > 0 ? string.Join(" ", titleTokens) : Texts.Get("schedule.untitled");
             entry.IsPmGuessed = isPmGuessed;
+            entry.Repeat = repeat;
 
             if (time == null)
             {
+                DateTime day = (date ?? now).Date;
                 entry.IsAllDay = true;
-                entry.StartAt = date.Value.Date;
-                entry.EndAt = date.Value.Date.AddDays(1).AddMinutes(-1);
+                entry.StartAt = day;
+                entry.EndAt = day.AddDays(1).AddMinutes(-1);
                 return entry;
             }
 
@@ -114,6 +142,8 @@ namespace DesktopSchedule.Core.Quick
                     return Texts.Format("quick.describe.schedule", DescribeWhen(entry));
                 case QuickEntry.Kind.Memo:
                     return Texts.Format("quick.describe.memo", FirstLine(entry.MemoText));
+                case QuickEntry.Kind.Todo:
+                    return Texts.Format("quick.describe.todo", entry.TodoText);
                 default:
                     return string.Empty;
             }
@@ -131,7 +161,112 @@ namespace DesktopSchedule.Core.Quick
             string when = entry.IsAllDay ? day + " " + Texts.Get("schedule.field.all_day") : day + " " + DateTimeInput.FormatTime(entry.StartAt);
             string tags = entry.Tags.Count > 0 ? " " + MemoTags.Format(entry.Tags) : string.Empty;
             string guess = entry.IsPmGuessed ? "  " + Texts.Get("quick.pm_guess") : string.Empty;
-            return $"{when} {entry.Title}{tags}{guess}";
+            string repeat = entry.Repeat != ScheduleRepeat.None ? GetRepeatLabel(entry.Repeat) + " " : string.Empty;
+            return $"{repeat}{when} {entry.Title}{tags}{guess}";
+        }
+
+        /// <summary>반복 이름. 예: "매주".</summary>
+        public static string GetRepeatLabel(ScheduleRepeat repeat)
+        {
+            switch (repeat)
+            {
+                case ScheduleRepeat.Daily:
+                    return Texts.Get("schedule.repeat.daily");
+                case ScheduleRepeat.Weekdays:
+                    return Texts.Get("schedule.repeat.weekdays");
+                case ScheduleRepeat.Weekly:
+                    return Texts.Get("schedule.repeat.weekly");
+                case ScheduleRepeat.Monthly:
+                    return Texts.Get("schedule.repeat.monthly");
+                case ScheduleRepeat.Yearly:
+                    return Texts.Get("schedule.repeat.yearly");
+                default:
+                    return Texts.Get("schedule.repeat.none");
+            }
+        }
+
+        #endregion
+
+        #region Private Helpers - Repeat, Todo
+
+        private static bool TryReadTodo(string text, out string todoText)
+        {
+            todoText = string.Empty;
+            for (int i = 0; i < TodoPrefixes.Length; i++)
+            {
+                string prefix = TodoPrefixes[i];
+                if (text.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == false)
+                {
+                    continue;
+                }
+
+                //== "할일정리" 처럼 낱말 일부면 할 일이 아니다
+                string rest = text.Substring(prefix.Length);
+                if (prefix.EndsWith(":", StringComparison.Ordinal) == false && rest.Length > 0 && char.IsWhiteSpace(rest[0]) == false && rest[0] != ':')
+                {
+                    continue;
+                }
+
+                todoText = rest.TrimStart(':').Trim();
+                return todoText.Length > 0;
+            }
+
+            return false;
+        }
+
+        private static bool TryReadRepeat(string token, out ScheduleRepeat repeat)
+        {
+            switch (token)
+            {
+                case "매일":
+                    repeat = ScheduleRepeat.Daily;
+                    return true;
+                case "평일":
+                case "평일마다":
+                    repeat = ScheduleRepeat.Weekdays;
+                    return true;
+                case "매주":
+                    repeat = ScheduleRepeat.Weekly;
+                    return true;
+                case "매월":
+                case "매달":
+                    repeat = ScheduleRepeat.Monthly;
+                    return true;
+                case "매년":
+                case "해마다":
+                    repeat = ScheduleRepeat.Yearly;
+                    return true;
+                default:
+                    repeat = ScheduleRepeat.None;
+                    return false;
+            }
+        }
+
+        //== "25일" → 이번 달 25일, 이미 지났으면 다음 달
+        private static bool TryReadMonthDay(string token, DateTime now, out DateTime date)
+        {
+            date = default;
+            string core = StripParticle(token);
+            if (core.EndsWith("일", StringComparison.Ordinal) == false || TryNumber(core, 1, out int day) == false || day < 1 || day > 31)
+            {
+                return false;
+            }
+
+            DateTime month = new DateTime(now.Year, now.Month, 1);
+            for (int i = 0; i < 12; i++, month = month.AddMonths(1))
+            {
+                if (day <= DateTime.DaysInMonth(month.Year, month.Month))
+                {
+                    DateTime candidate = new DateTime(month.Year, month.Month, day);
+                    if (candidate >= now.Date)
+                    {
+                        date = candidate;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         #endregion

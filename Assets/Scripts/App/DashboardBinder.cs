@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 일정·메모·집중·알림 창(DashboardView)에 앱의 저장소·타이머·받은 알림을 묶고, 창을 여는 함수를 모아 둡니다.
+    /// 일정·할 일·메모·집중·알림 창(DashboardView)에 앱의 저장소·타이머·받은 알림을 묶고, 창을 여는 함수를 모아 둡니다.
     /// </summary>
     /// <remarks>
     /// UI 는 App 을 모르므로 여기서 이어 줍니다. 메뉴는 이 컴포넌트의 Open 함수들을 부릅니다.
@@ -65,6 +65,7 @@ namespace DesktopSchedule.App
 
             _view.Bind(
                 _app != null ? _app.Schedules : null,
+                _app != null ? _app.Todos : null,
                 _app != null ? _app.Memos : null,
                 _focus != null ? _focus.Timer : null,
                 stopFocus,
@@ -91,6 +92,18 @@ namespace DesktopSchedule.App
             }
 
             _view.OpenNewSchedule();
+            FocusDesktopWindow();
+        }
+
+        /// <summary>할 일 탭을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다.</summary>
+        public void OpenTodo()
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            _view.OpenTodoInput();
             FocusDesktopWindow();
         }
 

@@ -1,5 +1,6 @@
 using System;
 using DesktopSchedule.Core.Quick;
+using DesktopSchedule.Core.Schedule;
 using NUnit.Framework;
 
 namespace DesktopSchedule.Tests.Quick
@@ -178,6 +179,61 @@ namespace DesktopSchedule.Tests.Quick
             Assert.AreEqual("일정 · 12/19(토) 15:00 회의 #업무  (오후로 봤어요)", QuickEntryParser.Describe(Schedule("내일 3시 회의 #업무")));
             Assert.AreEqual("일정 · 12/24(목) 종일 파티", QuickEntryParser.Describe(Schedule("12월 24일 파티")));
             Assert.AreEqual("메모 · 첫 줄", QuickEntryParser.Describe(Memo("첫 줄\n둘째 줄")));
+        }
+
+        #endregion
+
+        #region Repeat, Todo
+
+        [Test]
+        public void EveryWeekday_Time()
+        {
+            QuickEntry entry = Schedule("평일 9시 스탠드업");
+            Assert.AreEqual(ScheduleRepeat.Weekdays, entry.Repeat);
+            Assert.AreEqual("스탠드업", entry.Title);
+            Assert.AreEqual(9, entry.StartAt.Hour);
+        }
+
+        [Test]
+        public void EveryDay_WithoutDate_IsScheduleFromToday()
+        {
+            QuickEntry entry = Schedule("매일 약 챙기기");
+            Assert.AreEqual(ScheduleRepeat.Daily, entry.Repeat);
+            Assert.IsTrue(entry.IsAllDay);
+            Assert.AreEqual(Now.Date, entry.StartAt);
+        }
+
+        [Test]
+        public void EveryMonth_Day()
+        {
+            QuickEntry entry = Schedule("매월 25일 월급");
+            Assert.AreEqual(ScheduleRepeat.Monthly, entry.Repeat);
+            Assert.AreEqual(new DateTime(2026, 12, 25), entry.StartAt);
+            Assert.AreEqual("월급", entry.Title);
+        }
+
+        [Test]
+        public void EveryMonth_PastDay_NextMonth()
+        {
+            QuickEntry entry = Schedule("매달 5일 관리비");
+            Assert.AreEqual(new DateTime(2027, 1, 5), entry.StartAt);
+        }
+
+        [TestCase("할일 우유 사기")]
+        [TestCase("할 일 우유 사기")]
+        [TestCase("할일: 우유 사기")]
+        [TestCase("todo 우유 사기")]
+        public void TodoPrefix(string text)
+        {
+            QuickEntry entry = QuickEntryParser.Parse(text, Now);
+            Assert.IsTrue(entry.IsTodo);
+            Assert.AreEqual("우유 사기", entry.TodoText);
+        }
+
+        [Test]
+        public void TodoWordInside_NotTodo()
+        {
+            Assert.IsFalse(QuickEntryParser.Parse("할일정리 노트", Now).IsTodo);
         }
 
         #endregion

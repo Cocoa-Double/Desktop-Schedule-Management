@@ -10,7 +10,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 앱 소식을 캐릭터 머리 위 말풍선으로 알립니다. 알람, 집중 타이머 전환, 구글 연동 결과, 시작할 때 오늘 일정 요약.
+    /// 앱 소식을 캐릭터 머리 위 말풍선으로 알립니다. 알람, 집중 타이머 전환, 구글 연동 결과, 시작할 때 오늘 일정·할 일 요약.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -57,6 +57,8 @@ namespace DesktopSchedule.App
         [Tooltip("시작할 때 오늘 일정을 요약해 알려 줍니다.")]
         [SerializeField]
         private bool _isBriefOnStart = true;
+
+        private readonly List<ScheduleOccurrence> _briefOccurrences = new List<ScheduleOccurrence>();
 
         #endregion
 
@@ -252,7 +254,7 @@ namespace DesktopSchedule.App
             BriefToday();
         }
 
-        //== 앱을 켰을 때 한 번. 남은 일정 수와 다음 일정
+        //== 앱을 켰을 때 한 번. 오늘 일정 수와 다음 일정, 남은 할 일 수
         private void BriefToday()
         {
             if (_app == null || _app.Schedules == null)
@@ -261,36 +263,40 @@ namespace DesktopSchedule.App
             }
 
             DateTime now = DateTime.Now;
-            IReadOnlyList<ScheduleEntry> today = _app.Schedules.GetRange(now.Date, now.Date.AddDays(1));
-            if (today.Count == 0)
+            ScheduleRecurrence.Collect(_app.Schedules.GetAll(), now.Date, now.Date.AddDays(1), _briefOccurrences);
+            int todoCount = _app.Todos != null ? _app.Todos.RemainingCount : 0;
+            string todoLine = todoCount > 0 ? "\n" + Texts.Format("bubble.brief.todo", todoCount) : string.Empty;
+
+            if (_briefOccurrences.Count == 0)
             {
-                Say(null, Texts.Get("bubble.brief.none"), OpenSchedule(), Texts.Get("bubble.hint.schedule"));
+                Say(null, Texts.Get("bubble.brief.none") + todoLine, OpenSchedule(), Texts.Get("bubble.hint.schedule"));
                 return;
             }
 
-            ScheduleEntry next = null;
-            for (int i = 0; i < today.Count; i++)
+            ScheduleOccurrence? next = null;
+            for (int i = 0; i < _briefOccurrences.Count; i++)
             {
-                if (today[i].IsAllDay || today[i].StartAt >= now)
+                if (_briefOccurrences[i].Entry.IsAllDay || _briefOccurrences[i].StartAt >= now)
                 {
-                    next = today[i];
+                    next = _briefOccurrences[i];
                     break;
                 }
             }
 
             string body;
-            if (next == null)
+            if (next.HasValue == false)
             {
                 body = Texts.Get("bubble.brief.all_passed");
             }
             else
             {
-                string when = next.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(next.StartAt);
-                string title = string.IsNullOrEmpty(next.Title) ? Texts.Get("schedule.untitled") : next.Title;
+                ScheduleEntry entry = next.Value.Entry;
+                string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(next.Value.StartAt);
+                string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
                 body = Texts.Format("bubble.brief.next", when + " " + title);
             }
 
-            Say(Texts.Format("bubble.brief.title", today.Count), body, OpenSchedule(), Texts.Get("bubble.hint.schedule"), 10f);
+            Say(Texts.Format("bubble.brief.title", _briefOccurrences.Count), body + todoLine, OpenSchedule(), Texts.Get("bubble.hint.schedule"), 10f);
         }
 
         private Action OpenSchedule()

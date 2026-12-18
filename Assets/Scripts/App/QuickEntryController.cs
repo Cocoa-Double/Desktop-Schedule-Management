@@ -5,6 +5,7 @@ using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Quick;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Platform.Windows;
 using DesktopSchedule.UI.Quick;
 using UnityEngine;
@@ -158,6 +159,9 @@ namespace DesktopSchedule.App
                 case QuickEntry.Kind.Memo:
                     SaveMemo(entry);
                     break;
+                case QuickEntry.Kind.Todo:
+                    SaveTodo(entry);
+                    break;
             }
         }
 
@@ -168,6 +172,7 @@ namespace DesktopSchedule.App
             schedule.StartAt = entry.StartAt;
             schedule.EndAt = entry.EndAt;
             schedule.IsAllDay = entry.IsAllDay;
+            schedule.Repeat = entry.Repeat;
             schedule.AlarmMinutesBefore = entry.IsAllDay ? -1 : ScheduleAlarmMinutes;
             schedule.Memo = entry.Tags.Count > 0 ? MemoTags.Format(entry.Tags) : null;
 
@@ -192,6 +197,20 @@ namespace DesktopSchedule.App
             }
 
             Say(Texts.Get("quick.saved_memo"), memo.Title, _dashboard != null ? new Action(_dashboard.OpenMemo) : null);
+        }
+
+        private void SaveTodo(QuickEntry entry)
+        {
+            TodoEntry todo = new TodoEntry();
+            todo.Text = entry.TodoText;
+
+            if (_app.Todos == null || _app.Todos.Upsert(todo) <= 0)
+            {
+                Say(Texts.Get("quick.save_failed"), Texts.Get("quick.save_failed_todo"), null);
+                return;
+            }
+
+            Say(Texts.Get("quick.saved_todo"), todo.Text, _dashboard != null ? new Action(_dashboard.OpenTodo) : null);
         }
 
         private void Say(string title, string body, Action onClick)
