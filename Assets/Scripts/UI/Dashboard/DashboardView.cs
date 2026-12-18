@@ -47,6 +47,12 @@ namespace DesktopSchedule.UI.Dashboard
         private const int WindowId = 0x5D5D;
         private const string PositionKeyX = "DesktopSchedule.Dashboard.X";
         private const string PositionKeyY = "DesktopSchedule.Dashboard.Y";
+        private const string SizeKeyW = "DesktopSchedule.Dashboard.W";
+        private const string SizeKeyH = "DesktopSchedule.Dashboard.H";
+
+        //== 오른쪽 아래 모서리를 끌어 바꿀 수 있는 창 크기 범위(UI 크기 1배 기준)
+        private static readonly Vector2 MinSize = new Vector2(420f, 460f);
+        private const float GripSize = 18f;
         private const float TitleHeight = 34f;
         private const float Inset = 6f;
 
@@ -63,7 +69,7 @@ namespace DesktopSchedule.UI.Dashboard
         [SerializeField]
         private int _fontSize = 14;
 
-        [Tooltip("창 크기(UI 크기 1배 기준, 픽셀).")]
+        [Tooltip("처음 창 크기(UI 크기 1배 기준, 픽셀). 오른쪽 아래 모서리를 끌어 바꾸면 그 크기를 기억합니다.")]
         [SerializeField]
         private Vector2 _size = new Vector2(500f, 580f);
 
@@ -86,6 +92,13 @@ namespace DesktopSchedule.UI.Dashboard
         private int _tabLabelsUnread = -1;
 
         private readonly DeferredActions _deferred = new DeferredActions();
+
+        //== 크기 바꾸기(모서리 끌기)
+        private bool _hasLoadedSize;
+        private Vector2 _resizeStartMouse;
+        private Vector2 _resizeStartSize;
+        private GUIStyle _gripStyle;
+        private GUIStyle _gripSource;
 
         #endregion
 
@@ -342,10 +355,10 @@ namespace DesktopSchedule.UI.Dashboard
             switch (_tab)
             {
                 case Tab.Schedule:
-                    DrawOrPlaceholder(_scheduleTab != null, () => _scheduleTab.Draw(s));
+                    DrawOrPlaceholder(_scheduleTab != null, () => _scheduleTab.Draw(s, contentWidth));
                     break;
                 case Tab.Todo:
-                    DrawOrPlaceholder(_todoTab != null, () => _todoTab.Draw(s));
+                    DrawOrPlaceholder(_todoTab != null, () => _todoTab.Draw(s, contentWidth));
                     break;
                 case Tab.Memo:
                     DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(s, contentWidth));
@@ -354,14 +367,16 @@ namespace DesktopSchedule.UI.Dashboard
                     DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s));
                     break;
                 case Tab.Search:
-                    DrawOrPlaceholder(_searchTab != null, () => _searchTab.Draw(s));
+                    DrawOrPlaceholder(_searchTab != null, () => _searchTab.Draw(s, contentWidth));
                     break;
                 default:
-                    DrawOrPlaceholder(_notificationTab != null, () => _notificationTab.Draw(s));
+                    DrawOrPlaceholder(_notificationTab != null, () => _notificationTab.Draw(s, contentWidth));
                     break;
             }
 
             GUILayout.EndArea();
+
+            HandleResize(s);
 
             //== 제목 띠(닫기 단추 제외)를 끌어 창을 옮긴다
             GUI.DragWindow(new Rect(0f, 0f, titleRect.xMax - titleRect.height, titleRect.yMax));
@@ -401,9 +416,72 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(Texts.Get("common.not_ready"), _styles.MutedLabel);
         }
 
+        //== 오른쪽 아래 모서리(◢)를 끌어 창 크기를 바꾼다. 크기는 UI 크기 1배 기준으로 기억해 배율이 바뀌어도 비율이 맞다
+        private void HandleResize(UiStyles s)
+        {
+            Rect grip = new Rect(_rect.width - s.Px(GripSize + 2f), _rect.height - s.Px(GripSize + 2f), s.Px(GripSize), s.Px(GripSize));
+            int id = GUIUtility.GetControlID(FocusType.Passive);
+            Event current = Event.current;
+            switch (current.GetTypeForControl(id))
+            {
+                case EventType.MouseDown:
+                    if (current.button == 0 && grip.Contains(current.mousePosition))
+                    {
+                        GUIUtility.hotControl = id;
+                        _resizeStartMouse = GUIUtility.GUIToScreenPoint(current.mousePosition);
+                        _resizeStartSize = _size;
+                        current.Use();
+                    }
+
+                    break;
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl == id)
+                    {
+                        Vector2 delta = (GUIUtility.GUIToScreenPoint(current.mousePosition) - _resizeStartMouse) / Mathf.Max(0.01f, s.Scale);
+                        _size = ClampSize(_resizeStartSize + delta, s.Scale);
+                        current.Use();
+                    }
+
+                    break;
+                case EventType.MouseUp:
+                    if (GUIUtility.hotControl == id)
+                    {
+                        GUIUtility.hotControl = 0;
+                        PlayerPrefs.SetFloat(SizeKeyW, _size.x);
+                        PlayerPrefs.SetFloat(SizeKeyH, _size.y);
+                        PlayerPrefs.Save();
+                        current.Use();
+                    }
+
+                    break;
+                case EventType.Repaint:
+                    if (_gripSource != s.MutedLabel)
+                    {
+                        _gripSource = s.MutedLabel;
+                        _gripStyle = new GUIStyle(s.MutedLabel) { alignment = TextAnchor.LowerRight, wordWrap = false, padding = new RectOffset(), margin = new RectOffset() };
+                    }
+
+                    _gripStyle.Draw(grip, new GUIContent("◢"), false, false, false, false);
+                    break;
+            }
+        }
+
+        private static Vector2 ClampSize(Vector2 size, float scale)
+        {
+            float maxW = Screen.width / Mathf.Max(0.01f, scale);
+            float maxH = Screen.height / Mathf.Max(0.01f, scale);
+            return new Vector2(Mathf.Clamp(size.x, MinSize.x, Mathf.Max(MinSize.x, maxW)), Mathf.Clamp(size.y, MinSize.y, Mathf.Max(MinSize.y, maxH)));
+        }
+
         //== 처음 열 때 저장된 위치, 없으면 화면 오른쪽 아래(작업 표시줄 위 여유). 배율이 바뀌면 크기만 바꾼다
         private void EnsureRect()
         {
+            if (_hasLoadedSize == false)
+            {
+                _hasLoadedSize = true;
+                _size = ClampSize(new Vector2(PlayerPrefs.GetFloat(SizeKeyW, _size.x), PlayerPrefs.GetFloat(SizeKeyH, _size.y)), _styles.Scale);
+            }
+
             Vector2 size = _size * _styles.Scale;
             size.x = Mathf.Min(size.x, Screen.width);
             size.y = Mathf.Min(size.y, Screen.height);
