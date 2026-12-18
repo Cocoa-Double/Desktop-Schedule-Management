@@ -17,5 +17,11 @@ namespace DesktopSchedule.Core.Notification
         /// sinceId보다 큰 ID의 알림을 results에 추가하고 추가한 개수를 반환한다.
         /// </summary>
         int Fetch(long sinceId, List<NotificationItem> results);
+
+        /// <summary>
+        /// fromId 이상인 알림 중 아직 플랫폼에 남아 있는(알림 센터에서 지우지 않은) 것의 ID 를 results 에 채운다.
+        /// 확인할 수 없으면 false 를 돌려주고, 그때는 읽음 동기화를 하지 않는다.
+        /// </summary>
+        bool CollectActiveIds(long fromId, ICollection<long> results);
     }
 }

@@ -16,6 +16,9 @@ namespace DesktopSchedule.Tests.Notification
 
         public bool IsAvailable { get; set; } = true;
 
+        //== false 면 CollectActiveIds 가 확인할 수 없다고 답한다
+        public bool CanCollectActive { get; set; } = true;
+
         public long LastRequestedSinceId { get; private set; } = -1;
 
         #endregion
@@ -25,6 +28,30 @@ namespace DesktopSchedule.Tests.Notification
         public void Push(NotificationItem item)
         {
             _pending.Add(item);
+        }
+
+        //== 알림 센터에서 지워진 것처럼 만든다
+        public void Dismiss(long id)
+        {
+            _pending.RemoveAll(item => item.Id == id);
+        }
+
+        public bool CollectActiveIds(long fromId, ICollection<long> results)
+        {
+            if (CanCollectActive == false)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                if (_pending[i].Id >= fromId)
+                {
+                    results.Add(_pending[i].Id);
+                }
+            }
+
+            return true;
         }
 
         public int Fetch(long sinceId, List<NotificationItem> results)

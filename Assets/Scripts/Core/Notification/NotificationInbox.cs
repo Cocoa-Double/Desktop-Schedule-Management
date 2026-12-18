@@ -26,6 +26,8 @@ namespace DesktopSchedule.Core.Notification
 
         private readonly List<NotificationItem> _fetchBuffer = new List<NotificationItem>();
 
+        private readonly HashSet<long> _activeBuffer = new HashSet<long>();
+
         private readonly int _capacity;
 
         private long _lastId;
@@ -144,6 +146,55 @@ namespace DesktopSchedule.Core.Notification
             }
 
             return added;
+        }
+
+        /// <summary>
+        /// 플랫폼에서 사라진(알림 센터에서 지웠거나 앱이 읽음 처리한) 알림을 읽음으로 바꾸고, 바꾼 개수를 반환한다.
+        /// 안 읽은 알림이 없거나 소스가 확인할 수 없으면 아무것도 하지 않는다.
+        /// </summary>
+        public int SyncRead(INotificationSource source)
+        {
+            if (source == null || source.IsAvailable == false)
+            {
+                return 0;
+            }
+
+            long minUnreadId = long.MaxValue;
+            for (int i = 0; i < _items.Count; i++)
+            {
+                if (_items[i].IsRead == false && _items[i].Id < minUnreadId)
+                {
+                    minUnreadId = _items[i].Id;
+                }
+            }
+
+            if (minUnreadId == long.MaxValue)
+            {
+                return 0;
+            }
+
+            _activeBuffer.Clear();
+            if (source.CollectActiveIds(minUnreadId, _activeBuffer) == false)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            for (int i = 0; i < _items.Count; i++)
+            {
+                NotificationItem item = _items[i];
+                if (item.IsRead || _activeBuffer.Contains(item.Id))
+                {
+                    continue;
+                }
+
+                item.MarkRead();
+                NotificationRead?.Invoke(item);
+                count++;
+            }
+
+            _activeBuffer.Clear();
+            return count;
         }
 
         #endregion

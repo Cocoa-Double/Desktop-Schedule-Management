@@ -219,5 +219,62 @@ namespace DesktopSchedule.Tests.Notification
         }
 
         #endregion
+
+        #region SyncRead
+
+        [Test]
+        public void SyncRead_DismissedOnPlatform_MarkedRead()
+        {
+            FakeNotificationSource source = new FakeNotificationSource();
+            source.Push(Create(1));
+            source.Push(Create(2));
+            source.Push(Create(3));
+            NotificationInbox inbox = new NotificationInbox();
+            inbox.Pull(source);
+            List<long> readIds = new List<long>();
+            inbox.NotificationRead += item => readIds.Add(item.Id);
+
+            source.Dismiss(2);
+
+            Assert.AreEqual(1, inbox.SyncRead(source));
+            CollectionAssert.AreEqual(new long[] { 2 }, readIds);
+            Assert.AreEqual(2, inbox.GetUnreadCount());
+        }
+
+        [Test]
+        public void SyncRead_SourceCannotTell_ChangesNothing()
+        {
+            FakeNotificationSource source = new FakeNotificationSource();
+            source.Push(Create(1));
+            NotificationInbox inbox = new NotificationInbox();
+            inbox.Pull(source);
+
+            source.Dismiss(1);
+            source.CanCollectActive = false;
+
+            Assert.AreEqual(0, inbox.SyncRead(source));
+            Assert.AreEqual(1, inbox.GetUnreadCount());
+        }
+
+        [Test]
+        public void SyncRead_AlreadyRead_NotReported()
+        {
+            FakeNotificationSource source = new FakeNotificationSource();
+            source.Push(Create(1));
+            source.Push(Create(2));
+            NotificationInbox inbox = new NotificationInbox();
+            inbox.Pull(source);
+            inbox.MarkRead(1);
+            int readEvents = 0;
+            inbox.NotificationRead += _ => readEvents++;
+
+            source.Dismiss(1);
+            source.Dismiss(2);
+
+            Assert.AreEqual(1, inbox.SyncRead(source));
+            Assert.AreEqual(1, readEvents);
+        }
+
+        #endregion
     }
 }
