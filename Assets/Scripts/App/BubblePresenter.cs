@@ -18,7 +18,7 @@ namespace DesktopSchedule.App
     /// 말투는 캐릭터(도도하고 졸린 고양이)에 맞춰 짧은 반말로 씁니다. 글은 Texts(Assets/Localization/UI.csv 의 bubble.*)에서 가져옵니다.
     /// </para>
     /// <para>
-    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
+    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. "5분 뒤"·"10분 뒤" 버튼으로 다시 알림을 받을 수 있습니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -28,6 +28,9 @@ namespace DesktopSchedule.App
 
         private const float AlarmSeconds = 30f;
         private const float NormalSeconds = 7f;
+
+        //== 알람 말풍선의 다시 알림 버튼(분)
+        private static readonly int[] SnoozeMinutes = { 5, 10 };
 
         #endregion
 
@@ -169,21 +172,53 @@ namespace DesktopSchedule.App
         private void OnAlarm(ScheduleEntry entry)
         {
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            DateTime now = DateTime.Now;
             string body;
             if (entry.IsAllDay)
             {
                 body = Texts.Get("bubble.alarm.all_day");
             }
-            else if (entry.AlarmMinutesBefore > 0)
+            else if (entry.StartAt > now.AddSeconds(30))
             {
-                body = Texts.Format("bubble.alarm.before", DateTimeInput.FormatTime(entry.StartAt), FormatMinutes(entry.AlarmMinutesBefore));
+                //== 다시 알림이면 '몇 분 전' 설정과 남은 시간이 다르므로 실제 남은 시간으로 말한다
+                int minutes = Mathf.Max(1, Mathf.RoundToInt((float)(entry.StartAt - now).TotalMinutes));
+                body = Texts.Format("bubble.alarm.before", DateTimeInput.FormatTime(entry.StartAt), FormatMinutes(minutes));
+            }
+            else if (entry.StartAt < now.AddMinutes(-1))
+            {
+                body = Texts.Format("bubble.alarm.started", DateTimeInput.FormatTime(entry.StartAt));
             }
             else
             {
                 body = Texts.Format("bubble.alarm.now", DateTimeInput.FormatTime(entry.StartAt));
             }
 
-            Say(title, body, OpenSchedule(), Texts.Get("bubble.hint.schedule"), AlarmSeconds);
+            BubbleMessage message = BubbleMessage.Create(title, body, AlarmSeconds);
+            Action open = OpenSchedule();
+            if (open != null)
+            {
+                message.WithClick(open, Texts.Get("bubble.hint.schedule"));
+            }
+
+            if (_app != null)
+            {
+                for (int i = 0; i < SnoozeMinutes.Length; i++)
+                {
+                    int minutes = SnoozeMinutes[i];
+                    message.WithAction(Texts.Format("bubble.alarm.snooze", minutes), () => SnoozeAlarm(entry, minutes));
+                }
+            }
+
+            Say(message);
+        }
+
+        private void SnoozeAlarm(ScheduleEntry entry, int minutes)
+        {
+            DateTime? at = _app.Snooze(entry, minutes);
+            if (at.HasValue)
+            {
+                Say(null, Texts.Format("bubble.alarm.snoozed", DateTimeInput.FormatTime(at.Value)), null, null, 4f);
+            }
         }
 
         private void OnFocusPhaseStarted(FocusPhase phase)
