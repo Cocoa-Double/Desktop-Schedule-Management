@@ -102,6 +102,12 @@ namespace DesktopSchedule.Character
             get { return SpriteAnimator.GetCurrentAnimationName(); }
         }
 
+        /// <summary>지금 애니메이션이 시작된 뒤 흐른 시간(초). 반복이면 바퀴를 모두 더한 값. 재생이 없으면 0.</summary>
+        public float CurrentClipTime
+        {
+            get { return SpriteAnimator.State != null ? SpriteAnimator.State.GetTime(0) : 0f; }
+        }
+
         /// <summary>
         /// 한 번 재생하는 동작(클릭 반응, 알람 등)이 끝나면 돌아갈 기본 동작. 기본은 Idle 이고, 쉬는 동안은 Doze 로 둡니다.
         /// 바꿔도 지금 재생 중인 것은 그대로 두므로, 바로 바꿔 보이려면 따로 재생합니다.
@@ -216,6 +222,36 @@ namespace DesktopSchedule.Character
 
             //== 반복 애니메이션은 끝나지 않으므로 이어 갈 수 없다. 한 번만 재생한다
             return PlayInternal(clip.name, false, next);
+        }
+
+        /// <summary>
+        /// PlayClipThen 과 같되 startSeconds 지점부터 재생합니다. 앞 동작의 마지막 프레임과 이어지는 칸부터 시작할 때 씁니다.
+        /// </summary>
+        public bool PlayClipThen(string clipName, CharacterMotion next, float startSeconds)
+        {
+            SpriteClip clip = FindSheetClip(clipName);
+            if (clip == null)
+            {
+                return Play(next);
+            }
+
+            if (PlayInternal(clip.name, false, next) == false)
+            {
+                return false;
+            }
+
+            if (startSeconds > 0f && SpriteAnimator.State != null)
+            {
+                SpriteAnimator.State.SetTime(0, startSeconds);
+            }
+
+            return true;
+        }
+
+        /// <summary>시트에 그 이름의 애니메이션이 있는지.</summary>
+        public bool HasClip(string clipName)
+        {
+            return string.IsNullOrEmpty(clipName) == false && SpriteAnimator.HasAnimation(clipName);
         }
 
         /// <summary>시트에 있는 애니메이션 이름을 시트 순서대로 채웁니다. result 는 먼저 비웁니다.</summary>

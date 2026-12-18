@@ -1,6 +1,7 @@
 using System;
 using DesktopSchedule.Character;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Interaction;
 using DesktopSchedule.Platform.Windows;
 using UnityEngine;
 
@@ -43,9 +44,13 @@ namespace DesktopSchedule.App
         [SerializeField]
         private string _hangStartClip = "hang_start";
 
-        [Tooltip("내려놓을 때 한 번 재생할 애니메이션.")]
+        [Tooltip("내려놓을 때 한 번 재생할 애니메이션. 놓은 순간의 매달림 프레임에 맞는 칸부터 시작합니다.")]
         [SerializeField]
         private string _hangEndClip = "hang_end";
+
+        [Tooltip("왼쪽으로 흔들린 자세에서 내려놓을 때 쓸 애니메이션. 시트에 없으면 Hang End Clip 의 가까운 칸부터 재생합니다.")]
+        [SerializeField]
+        private string _hangEndLeftClip = "hang_end_left";
 
         [Tooltip("쉬기 시작할 때 한 번 재생하고 Doze 로 넘어갈 애니메이션.")]
         [SerializeField]
@@ -157,14 +162,17 @@ namespace DesktopSchedule.App
             _isShowingRest = IsResting;
             _character.RestMotion = IsResting ? CharacterMotion.Doze : CharacterMotion.Idle;
 
+            CharacterMotion next = IsResting ? CharacterMotion.Doze : CharacterMotion.Idle;
             if (_hasPendingAlarm)
             {
                 _hasPendingAlarm = false;
-                _character.PlayClipThen(_hangEndClip, CharacterMotion.Alarm);
-                return;
+                next = CharacterMotion.Alarm;
             }
 
-            _character.PlayClipThen(_hangEndClip, IsResting ? CharacterMotion.Doze : CharacterMotion.Idle);
+            //== 놓은 순간 보이던 매달림 프레임과 이어지는 칸부터 내려놓는다(왼쪽으로 흔들렸으면 왼쪽용)
+            HangDrop drop = HangDropPlanner.Choose(GetHangPhase(), _character.CurrentClipTime, _character.HasClip(_hangEndLeftClip));
+            string clip = drop.IsLeft ? _hangEndLeftClip : _hangEndClip;
+            _character.PlayClipThen(clip, next, drop.StartSeconds);
         }
 
         /// <summary>클릭 반응. 서 있을 때만 재생합니다. 재생했으면 true.</summary>
@@ -223,6 +231,22 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Private Helpers
+
+        private HangPhase GetHangPhase()
+        {
+            string current = _character.CurrentClipName;
+            if (string.IsNullOrEmpty(current))
+            {
+                return HangPhase.None;
+            }
+
+            if (current == _hangStartClip)
+            {
+                return HangPhase.Lifting;
+            }
+
+            return current == _character.GetMotionClip(CharacterMotion.Hang) ? HangPhase.Swinging : HangPhase.None;
+        }
 
         //== 서 있을 때만 하는 짧은 연출. 알람 그림은 끊지 않는다
         private bool PlayCue(string clip)
