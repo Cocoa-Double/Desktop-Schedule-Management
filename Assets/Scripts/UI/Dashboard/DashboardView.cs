@@ -123,6 +123,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             _rect = GUI.Window(WindowId, _rect, DrawWindow, GUIContent.none, _styles.Window);
             _rect = ClampToScreen(_rect);
+            UiIme.Sync();
         }
 
         private void OnDisable()
@@ -201,6 +202,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             _isOpen = false;
             GUIUtility.keyboardControl = 0;
+            UiIme.Disable();
             SavePosition();
             OpenChanged?.Invoke(false);
         }

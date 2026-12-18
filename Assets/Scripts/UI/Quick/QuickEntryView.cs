@@ -128,6 +128,8 @@ namespace DesktopSchedule.UI.Quick
                 GUI.FocusControl(FieldName);
                 _needsFocus = false;
             }
+
+            UiIme.Sync();
         }
 
         #endregion
@@ -151,6 +153,7 @@ namespace DesktopSchedule.UI.Quick
             _isOpen = false;
             _hasRect = false;
             GUIUtility.keyboardControl = 0;
+            UiIme.Disable();
         }
 
         public void Toggle()

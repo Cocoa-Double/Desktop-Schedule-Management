@@ -116,7 +116,7 @@ Tests.EditMode ──► Core
 - 테마(`UI/Theme`): 캐릭터의 하늘색·파란색에 맞춘 `UiTheme`(색, 언어별 Windows 글꼴), `UiTextures`(둥근 사각형 9-slice), `UiStyles`(모든 스타일·스킨 묶음, 언어·배율이 바뀌면 다시 만듦), `UiControls`(버튼 래퍼·ON/OFF 알약 스위치·슬라이더·진행 막대·제목 띠, 버튼을 누르면 `Clicked` 로 클릭 소리).
 - UI 크기: `UiScale.Factor`(0.75~2.5). 글자가 흐려지지 않도록 GUI.matrix 대신 글꼴 크기와 사각형(`UiStyles.Px`)에 배율을 곱한다.
 - 글꼴: 한국어 맑은 고딕, 일본어 Yu Gothic UI, 간체 Microsoft YaHei UI, 번체 Microsoft JhengHei UI, 태국어 Leelawadee UI, 그 밖 Segoe UI. 앞 글꼴에 없는 글자는 뒤 글꼴로 채운다(언어 목록처럼 여러 문자가 섞인 글).
-- 한글 입력: IME 는 Unity 가 처리하지만, Input System 만 켠 상태에서 IMGUI 입력 칸의 한글 조합은 빌드에서 확인해야 한다(안 되면 Active Input Handling 을 Both 로).
+- 조합 입력(한글·일본어·중국어): IMGUI 입력 칸은 조합 중인 글자를 기존 입력 관리자에서 받으므로 Active Input Handling 을 **Both** 로 둔다(Input System 만이면 조합이 안 됨). `UiIme.Sync` 가 입력 칸에 커서가 있는 동안만 IME 를 켠다(`Input.imeCompositionMode`, `Keyboard.SetIMEEnabled`). IME 없이 치는 언어(영어·유럽어·러시아어·태국어 등)는 설정과 관계없이 입력된다.
 - `ContextMenuView`: `ContextMenuItem` 목록을 받아 그리는 우클릭 메뉴.
 - `DashboardView`(+ `DashboardHitTester`): 일정·메모·집중 탭이 있는 창. 제목 띠를 끌어 옮기고 위치를 기억한다. 열린 동안 창 사각형 위에서만 클릭을 받는다. ESC(입력 중이 아닐 때)로 닫는다.
   - `ScheduleTab`: 하루 단위 목록(◀ 오늘 ▶), 추가·수정(제목, 날짜, 시작·끝, 종일, 알람 없음/정각/5·10·30분·1시간 전, 메모), 삭제 확인.
@@ -136,7 +136,7 @@ Tests.EditMode ──► Core
 - `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 백그라운드 음소거(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김).
 - `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다.
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발 위치는 Idle 그림으로 잰다. 옮긴 뒤 `DesktopWindow.SaveNow`.
-- `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX), 꺼져 있으면 `Idle Clips` 의 제자리 동작만. 다른 반응이 시작되면 그쪽이 우선.
+- `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 방향에 맞춰 flipX)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다. 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 끌 수 있음), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머를 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
