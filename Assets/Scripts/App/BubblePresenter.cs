@@ -18,7 +18,7 @@ namespace DesktopSchedule.App
     /// 말투는 캐릭터(도도하고 졸린 고양이)에 맞춰 짧은 반말로 씁니다. 글은 Texts(Assets/Localization/UI.csv 의 bubble.*)에서 가져옵니다.
     /// </para>
     /// <para>
-    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. "5분 뒤"·"10분 뒤" 버튼으로 다시 알림을 받을 수 있습니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
+    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. "5분 뒤"·"10분 뒤" 버튼으로 다시 알림을 받을 수 있습니다. 확인할 때까지 울리는 설정이면 "확인" 버튼이 붙고, 누르면 소리가 멈춥니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -48,6 +48,10 @@ namespace DesktopSchedule.App
         [Tooltip("말풍선을 누르면 열 창. 비우면 누를 수 없습니다.")]
         [SerializeField]
         private DashboardBinder _dashboard;
+
+        [Tooltip("알람 소리. 말풍선을 누르거나 확인·다시 알림을 누르면 멈춥니다. 비우면 소리를 다루지 않습니다.")]
+        [SerializeField]
+        private AlarmRinger _ringer;
 
         [Tooltip("말풍선이 가리킬 캐릭터 그림.")]
         [SerializeField]
@@ -193,11 +197,19 @@ namespace DesktopSchedule.App
                 body = Texts.Format("bubble.alarm.now", DateTimeInput.FormatTime(entry.StartAt));
             }
 
-            BubbleMessage message = BubbleMessage.Create(title, body, AlarmSeconds);
+            //== 확인할 때까지 울리면 말풍선도 그동안 남겨 둔다
+            bool isRepeating = _ringer != null && _ringer.IsRepeatUntilConfirmed && entry.IsAlarmSilent == false;
+            BubbleMessage message = BubbleMessage.Create(title, body, isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
             Action open = OpenSchedule();
-            if (open != null)
+            message.WithClick(() =>
             {
-                message.WithClick(open, Texts.Get("bubble.hint.schedule"));
+                StopRinging();
+                open?.Invoke();
+            }, open != null ? Texts.Get("bubble.hint.schedule") : null);
+
+            if (isRepeating)
+            {
+                message.WithAction(Texts.Get("bubble.alarm.confirm"), StopRinging);
             }
 
             if (_app != null)
@@ -212,8 +224,17 @@ namespace DesktopSchedule.App
             Say(message);
         }
 
+        private void StopRinging()
+        {
+            if (_ringer != null)
+            {
+                _ringer.Stop();
+            }
+        }
+
         private void SnoozeAlarm(ScheduleEntry entry, int minutes)
         {
+            StopRinging();
             DateTime? at = _app.Snooze(entry, minutes);
             if (at.HasValue)
             {
