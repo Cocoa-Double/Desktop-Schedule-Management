@@ -50,6 +50,9 @@ namespace DesktopSchedule.App
         //== 하루 한 번 자동 백업(문서\Desktop Schedule\Backups)
         public bool IsAutoBackup = true;
 
+        //== 일정 임박 연출을 시작 몇 분 전부터 할지. 0 이면 끔
+        public int ImminentMinutes = 10;
+
         #endregion
     }
 }

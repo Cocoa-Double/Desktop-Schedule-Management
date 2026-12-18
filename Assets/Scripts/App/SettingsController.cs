@@ -16,7 +16,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
-    /// 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
+    /// 일정 임박 연출(캐릭터) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거(소리) · UI 크기(화면) ·
     /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
     /// </para>
@@ -36,6 +36,7 @@ namespace DesktopSchedule.App
         private static readonly float[] CharacterScales = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
         private static readonly float[] UiScales = { 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f };
         private static readonly int[] PokeMinutes = { 0, 3, 5, 10, 15, 30 };
+        private static readonly int[] ImminentMinutes = { 0, 5, 10, 15, 30 };
 
         #endregion
 
@@ -62,6 +63,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private NotificationController _notifications;
 
+        [Tooltip("일정 임박 연출을 적용할 곳.")]
+        [SerializeField]
+        private ImminentController _imminent;
+
         [Tooltip("백업 탭의 동작을 맡을 곳.")]
         [SerializeField]
         private BackupController _backup;
@@ -76,6 +81,7 @@ namespace DesktopSchedule.App
         private readonly List<string> _characterScaleOptions = new List<string>();
         private readonly List<string> _uiScaleOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
+        private readonly List<string> _imminentOptions = new List<string>();
         private int _optionsVersion = -1;
         private int _monitorSignature = -1;
 
@@ -177,7 +183,8 @@ namespace DesktopSchedule.App
                 .Toggle("settings.ambient", "settings.ambient.desc", () => _settings.IsAmbientEnabled, SetAmbient, () => _ambient != null)
                 .Toggle("settings.taskbar_attach", "settings.taskbar_attach.desc", () => _settings.IsTaskbarAttached, SetTaskbarAttached, () => _placement != null)
                 .Header("settings.section.graphics")
-                .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null);
+                .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null)
+                .Choice("settings.imminent", "settings.imminent.desc", GetImminentOptions, () => NearestIndex(ImminentMinutes, _settings.ImminentMinutes), SetImminent, () => _imminent != null);
 
             SettingsPage notification = new SettingsPage("settings.tab.notification")
                 .Header("settings.section.collect")
@@ -254,6 +261,12 @@ namespace DesktopSchedule.App
             FillScaleOptions(_characterScaleOptions, CharacterScales);
             FillScaleOptions(_uiScaleOptions, UiScales);
 
+            _imminentOptions.Clear();
+            for (int i = 0; i < ImminentMinutes.Length; i++)
+            {
+                _imminentOptions.Add(ImminentMinutes[i] == 0 ? Texts.Get("settings.imminent.off") : Texts.Format("settings.imminent.item", ImminentMinutes[i]));
+            }
+
             _pokeOptions.Clear();
             for (int i = 0; i < PokeMinutes.Length; i++)
             {
@@ -310,6 +323,12 @@ namespace DesktopSchedule.App
         {
             RefreshOptions();
             return _pokeOptions;
+        }
+
+        private IReadOnlyList<string> GetImminentOptions()
+        {
+            RefreshOptions();
+            return _imminentOptions;
         }
 
         private int GetLanguageIndex()
@@ -373,6 +392,11 @@ namespace DesktopSchedule.App
             if (_audio != null)
             {
                 _audio.IsBackgroundMuted = _settings.IsBackgroundMuted;
+            }
+
+            if (_imminent != null)
+            {
+                _imminent.LeadMinutes = _settings.ImminentMinutes;
             }
 
             UiScale.Factor = _settings.UiScale;
@@ -464,6 +488,17 @@ namespace DesktopSchedule.App
             if (_placement != null)
             {
                 _placement.SetScale(_settings.CharacterScale);
+            }
+
+            Save();
+        }
+
+        private void SetImminent(int index)
+        {
+            _settings.ImminentMinutes = ImminentMinutes[Mathf.Clamp(index, 0, ImminentMinutes.Length - 1)];
+            if (_imminent != null)
+            {
+                _imminent.LeadMinutes = _settings.ImminentMinutes;
             }
 
             Save();

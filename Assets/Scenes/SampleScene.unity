@@ -492,6 +492,7 @@ GameObject:
   - component: {fileID: 525448418}
   - component: {fileID: 525448419}
   - component: {fileID: 525448420}
+  - component: {fileID: 525448421}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -555,6 +556,7 @@ MonoBehaviour:
   _placement: {fileID: 1886963850}
   _ambient: {fileID: 1886963851}
   _notifications: {fileID: 525448419}
+  _imminent: {fileID: 525448421}
   _backup: {fileID: 525448420}
 --- !u!114 &525448418
 MonoBehaviour:
@@ -604,6 +606,22 @@ MonoBehaviour:
   _app: {fileID: 525448413}
   _settings: {fileID: 525448417}
   _bubbles: {fileID: 121847133}
+--- !u!114 &525448421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b63f78e385c645278858046892b8ba36, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.ImminentController
+  _app: {fileID: 525448413}
+  _director: {fileID: 1886963845}
+  _leadMinutes: 10
+  _repeatSeconds: 180
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0
