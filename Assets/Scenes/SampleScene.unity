@@ -309,7 +309,6 @@ MonoBehaviour:
   _app: {fileID: 525448413}
   _bubbles: {fileID: 121847133}
   _dashboard: {fileID: 121847124}
-  _isHotkeyEnabled: 1
 --- !u!114 &121847135
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -493,6 +492,7 @@ GameObject:
   - component: {fileID: 525448419}
   - component: {fileID: 525448420}
   - component: {fileID: 525448421}
+  - component: {fileID: 525448422}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -557,6 +557,7 @@ MonoBehaviour:
   _ambient: {fileID: 1886963851}
   _notifications: {fileID: 525448419}
   _imminent: {fileID: 525448421}
+  _hotkeys: {fileID: 525448422}
   _backup: {fileID: 525448420}
 --- !u!114 &525448418
 MonoBehaviour:
@@ -622,6 +623,20 @@ MonoBehaviour:
   _director: {fileID: 1886963845}
   _leadMinutes: 10
   _repeatSeconds: 180
+--- !u!114 &525448422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aa0285a8c454396b7b876f2b4af02c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.HotkeyController
+  _quickEntry: {fileID: 121847134}
+  _dashboard: {fileID: 121847124}
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0

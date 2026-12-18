@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using DesktopSchedule.Core.Common;
 
 namespace DesktopSchedule.Platform.Windows
 {
@@ -23,6 +24,8 @@ namespace DesktopSchedule.Platform.Windows
         public const int VkAlt = 0x12;
         public const int VkShift = 0x10;
         public const int VkSpace = 0x20;
+        public const int VkLeftWin = 0x5B;
+        public const int VkRightWin = 0x5C;
 
         #endregion
 
@@ -31,6 +34,7 @@ namespace DesktopSchedule.Platform.Windows
         private readonly bool _useControl;
         private readonly bool _useAlt;
         private readonly bool _useShift;
+        private readonly bool _useWin;
         private readonly int _key;
 
         //== 조합이 눌렸고 아직 손을 떼지 않음
@@ -41,12 +45,18 @@ namespace DesktopSchedule.Platform.Windows
         #region Initialization
 
         /// <param name="key">가상 키 코드. 예: VkSpace</param>
-        public GlobalHotkey(bool useControl, bool useAlt, bool useShift, int key)
+        public GlobalHotkey(bool useControl, bool useAlt, bool useShift, int key, bool useWin = false)
         {
             _useControl = useControl;
             _useAlt = useAlt;
             _useShift = useShift;
+            _useWin = useWin;
             _key = key;
+        }
+
+        /// <summary>저장된 조합으로 만듭니다. 빈 조합이면 Poll 은 늘 false.</summary>
+        public GlobalHotkey(HotkeyBinding binding) : this(binding.Control, binding.Alt, binding.Shift, binding.Key, binding.Win)
+        {
         }
 
         #endregion
@@ -57,11 +67,17 @@ namespace DesktopSchedule.Platform.Windows
         public bool Poll()
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+            if (_key == 0)
+            {
+                return false;
+            }
+
             bool isKeyDown = IsDown(_key);
             bool isComboDown = isKeyDown
                 && IsDown(VkControl) == _useControl
                 && IsDown(VkAlt) == _useAlt
-                && IsDown(VkShift) == _useShift;
+                && IsDown(VkShift) == _useShift
+                && IsWinDown() == _useWin;
 
             if (isComboDown)
             {
@@ -75,7 +91,7 @@ namespace DesktopSchedule.Platform.Windows
             }
 
             //== 조합 키를 하나라도 누르고 있으면 다 뗄 때까지 기다린다
-            bool isAnyHeld = isKeyDown || (_useControl && IsDown(VkControl)) || (_useAlt && IsDown(VkAlt)) || (_useShift && IsDown(VkShift));
+            bool isAnyHeld = isKeyDown || (_useControl && IsDown(VkControl)) || (_useAlt && IsDown(VkAlt)) || (_useShift && IsDown(VkShift)) || (_useWin && IsWinDown());
             if (isAnyHeld)
             {
                 return false;
@@ -96,6 +112,11 @@ namespace DesktopSchedule.Platform.Windows
         private static bool IsDown(int virtualKey)
         {
             return (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
+        }
+
+        private static bool IsWinDown()
+        {
+            return IsDown(VkLeftWin) || IsDown(VkRightWin);
         }
 
         [DllImport("user32.dll")]

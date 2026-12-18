@@ -84,6 +84,23 @@ namespace DesktopSchedule.App
             Open(DashboardView.Tab.Schedule);
         }
 
+        /// <summary>창이 열려 있으면 닫고, 닫혀 있으면 일정 탭으로 엽니다(전역 단축키).</summary>
+        public void ToggleSchedule()
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            if (_view.IsOpen)
+            {
+                _view.Close();
+                return;
+            }
+
+            OpenSchedule();
+        }
+
         public void OpenNewSchedule()
         {
             if (_view == null)

@@ -123,7 +123,7 @@ namespace DesktopSchedule.App
 
             if (_quickEntry != null)
             {
-                _items.Add(new ContextMenuItem(Texts.Format("menu.quick_entry", _quickEntry.HotkeyLabel), _quickEntry.Open));
+                _items.Add(new ContextMenuItem((string.IsNullOrEmpty(_quickEntry.HotkeyLabel) ? Texts.Get("menu.quick_entry_plain") : Texts.Format("menu.quick_entry", _quickEntry.HotkeyLabel)), _quickEntry.Open));
                 _items.Add(ContextMenuItem.CreateSeparator());
             }
 

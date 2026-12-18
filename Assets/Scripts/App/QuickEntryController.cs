@@ -13,7 +13,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 빠른 입력을 엽니다(전역 단축키 Ctrl+Alt+Space 또는 메뉴). 입력한 한 줄을 일정이나 메모로 저장하고 말풍선으로 알립니다.
+    /// 빠른 입력을 엽니다(전역 단축키 — 기본 Ctrl+Alt+Space, HotkeyController 가 받음 — 또는 메뉴). 입력한 한 줄을 일정이나 메모로 저장하고 말풍선으로 알립니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -50,29 +50,16 @@ namespace DesktopSchedule.App
         [SerializeField]
         private DashboardBinder _dashboard;
 
-        [Tooltip("Ctrl+Alt+Space 전역 단축키를 씁니다.")]
-        [SerializeField]
-        private bool _isHotkeyEnabled = true;
-
-        private GlobalHotkey _hotkey;
-
         #endregion
 
         #region Properties
 
-        public string HotkeyLabel
-        {
-            get { return "Ctrl+Alt+Space"; }
-        }
+        /// <summary>메뉴에 보일 단축키 글. HotkeyController 가 설정한 조합을 넣습니다. 비면 메뉴에 단축키를 쓰지 않습니다.</summary>
+        public string HotkeyLabel { get; set; } = "Ctrl+Alt+Space";
 
         #endregion
 
         #region Initialization
-
-        private void Awake()
-        {
-            _hotkey = new GlobalHotkey(true, true, false, GlobalHotkey.VkSpace);
-        }
 
         private void OnEnable()
         {
@@ -88,18 +75,6 @@ namespace DesktopSchedule.App
             if (_view != null)
             {
                 _view.Submitted -= OnSubmitted;
-            }
-        }
-
-        #endregion
-
-        #region Unity Events
-
-        private void Update()
-        {
-            if (_isHotkeyEnabled && _hotkey.Poll())
-            {
-                Toggle();
             }
         }
 
