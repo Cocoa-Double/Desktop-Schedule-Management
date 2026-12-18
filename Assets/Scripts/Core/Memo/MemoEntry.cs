@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
 
 namespace DesktopSchedule.Core.Memo
 {
@@ -40,14 +41,14 @@ namespace DesktopSchedule.Core.Memo
 
         #region Properties
 
-        /// <summary>목록에 보일 제목. 본문 첫 줄, 비어 있으면 "(빈 메모)".</summary>
+        /// <summary>목록에 보일 제목. 본문 첫 줄, 비어 있으면 memo.untitled 글(예: "(빈 메모)").</summary>
         public string Title
         {
             get
             {
                 if (string.IsNullOrWhiteSpace(Text))
                 {
-                    return "(빈 메모)";
+                    return Texts.Get("memo.untitled");
                 }
 
                 string trimmed = Text.TrimStart();

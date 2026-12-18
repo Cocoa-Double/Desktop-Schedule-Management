@@ -1,9 +1,10 @@
 using System;
+using DesktopSchedule.Core.Common;
 
 namespace DesktopSchedule.Core.Focus
 {
     /// <summary>
-    /// 집중 타이머를 화면·메뉴에 보일 때 쓰는 글.
+    /// 집중 타이머를 화면·메뉴에 보일 때 쓰는 글. 단계 이름은 현재 언어(Texts)로 돌려준다.
     /// </summary>
     public static class FocusText
     {
@@ -15,13 +16,13 @@ namespace DesktopSchedule.Core.Focus
             switch (phase)
             {
                 case FocusPhase.Focus:
-                    return "집중";
+                    return Texts.Get("focus.phase.focus");
                 case FocusPhase.ShortBreak:
-                    return "짧은 휴식";
+                    return Texts.Get("focus.phase.short_break");
                 case FocusPhase.LongBreak:
-                    return "긴 휴식";
+                    return Texts.Get("focus.phase.long_break");
                 default:
-                    return "대기";
+                    return Texts.Get("focus.phase.idle");
             }
         }
 

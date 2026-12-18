@@ -81,7 +81,7 @@ namespace DesktopSchedule.Core.Quick
             }
 
             entry.EntryKind = QuickEntry.Kind.Schedule;
-            entry.Title = titleTokens.Count > 0 ? string.Join(" ", titleTokens) : "(제목 없음)";
+            entry.Title = titleTokens.Count > 0 ? string.Join(" ", titleTokens) : Texts.Get("schedule.untitled");
             entry.IsPmGuessed = isPmGuessed;
 
             if (time == null)
@@ -111,16 +111,27 @@ namespace DesktopSchedule.Core.Quick
             switch (entry.EntryKind)
             {
                 case QuickEntry.Kind.Schedule:
-                    string day = $"{entry.StartAt.Month}/{entry.StartAt.Day}({DateTimeInput.GetKoreanDayOfWeek(entry.StartAt.DayOfWeek)})";
-                    string when = entry.IsAllDay ? day + " 종일" : day + " " + DateTimeInput.FormatTime(entry.StartAt);
-                    string tags = entry.Tags.Count > 0 ? " " + MemoTags.Format(entry.Tags) : string.Empty;
-                    string guess = entry.IsPmGuessed ? "  (오후로 봤어요)" : string.Empty;
-                    return $"일정 · {when} {entry.Title}{tags}{guess}";
+                    return Texts.Format("quick.describe.schedule", DescribeWhen(entry));
                 case QuickEntry.Kind.Memo:
-                    return "메모 · " + FirstLine(entry.MemoText);
+                    return Texts.Format("quick.describe.memo", FirstLine(entry.MemoText));
                 default:
                     return string.Empty;
             }
+        }
+
+        /// <summary>일정의 언제·무엇 부분. 예: "12/19(토) 15:00 회의 #업무  (오후로 봤어요)". 일정이 아니면 빈 문자열.</summary>
+        public static string DescribeWhen(QuickEntry entry)
+        {
+            if (entry.EntryKind != QuickEntry.Kind.Schedule)
+            {
+                return string.Empty;
+            }
+
+            string day = Texts.FormatDate(entry.StartAt, "format.short_day");
+            string when = entry.IsAllDay ? day + " " + Texts.Get("schedule.field.all_day") : day + " " + DateTimeInput.FormatTime(entry.StartAt);
+            string tags = entry.Tags.Count > 0 ? " " + MemoTags.Format(entry.Tags) : string.Empty;
+            string guess = entry.IsPmGuessed ? "  " + Texts.Get("quick.pm_guess") : string.Empty;
+            return $"{when} {entry.Title}{tags}{guess}";
         }
 
         #endregion

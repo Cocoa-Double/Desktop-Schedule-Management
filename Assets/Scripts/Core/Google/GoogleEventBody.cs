@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 
 namespace DesktopSchedule.Core.Google
@@ -32,7 +33,7 @@ namespace DesktopSchedule.Core.Google
             StringBuilder builder = new StringBuilder(256);
             builder.Append('{');
 
-            AppendString(builder, "summary", string.IsNullOrEmpty(entry.Title) ? "(제목 없음)" : entry.Title);
+            AppendString(builder, "summary", string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
             builder.Append(',');
 
             if (string.IsNullOrEmpty(entry.Memo) == false)
