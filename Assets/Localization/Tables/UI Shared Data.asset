@@ -1499,6 +1499,58 @@ MonoBehaviour:
     m_Key: settings.font_size.large
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Key: menu.to_tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Key: tray.show_character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Key: quit.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Key: quit.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Key: quit.body_no_tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Key: quit.remember
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Key: quit.to_tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Key: quit.quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Key: settings.quit_action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Key: settings.quit_action.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Key: settings.quit_action.ask
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Key: settings.quit_action.tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Key: settings.quit_action.quit
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

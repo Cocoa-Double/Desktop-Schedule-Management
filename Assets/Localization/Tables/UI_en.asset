@@ -1523,6 +1523,62 @@ MonoBehaviour:
     m_Localized: Large
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: Send to tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Show character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: Quit?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: Sending to the tray only hides the character and windows; schedule
+      alarms and messenger notifications keep coming. Click the tray icon at the
+      right of the taskbar to bring it back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: There's no tray icon, so it can't go to the tray. Quitting also
+      stops schedule alarms and messenger notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: Don't ask again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: Send to tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: When quitting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: What the right-click menu's Quit does. Quit in the tray menu always
+      exits right away.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Ask every time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: Send to tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: Quit right away
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

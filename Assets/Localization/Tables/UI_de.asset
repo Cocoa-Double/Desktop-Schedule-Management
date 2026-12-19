@@ -1527,6 +1527,62 @@ MonoBehaviour:
     m_Localized: "Gro\xDF"
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: In den Infobereich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Figur anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: Beenden?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: "Im Infobereich werden nur Figur und Fenster ausgeblendet; Termin-Alarme
+      und Messenger-Benachrichtigungen kommen weiter. Klicke auf das Symbol rechts
+      in der Taskleiste, um sie zur\xFCckzuholen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: "Kein Infobereich-Symbol, daher nicht m\xF6glich. Beim Beenden stoppen
+      auch Alarme und Benachrichtigungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: Nicht mehr fragen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: In den Infobereich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: Beim Beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: "Was Beenden im Rechtsklickmen\xFC tut. Beenden im Infobereich-Men\xFC
+      beendet immer sofort."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Immer fragen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: In den Infobereich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: Sofort beenden
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

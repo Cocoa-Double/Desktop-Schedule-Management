@@ -1522,6 +1522,62 @@ MonoBehaviour:
     m_Localized: Besar
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: Kirim ke tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Tampilkan karakter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: Keluar?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: Di tray, hanya karakter dan jendela yang disembunyikan; alarm jadwal
+      dan notifikasi pesan tetap masuk. Klik ikon tray di kanan taskbar untuk memunculkannya
+      lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: Tidak ada ikon tray, jadi tidak bisa dikirim ke sana. Keluar juga
+      menghentikan alarm dan notifikasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: Jangan tanya lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: Ke tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Keluar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: Saat keluar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: Tindakan Keluar di menu klik kanan. Keluar di menu tray selalu langsung
+      menutup.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Selalu tanya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: Kirim ke tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: Langsung keluar
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1537,6 +1537,63 @@ MonoBehaviour:
     m_Localized: Grand
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: Envoyer dans la zone de notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Afficher le personnage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: Quitter ?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: "Dans la zone de notification, seuls le personnage et les fen\xEAtres
+      sont masqu\xE9s ; les alarmes et les notifications de messagerie continuent.
+      Cliquez sur l'ic\xF4ne \xE0 droite de la barre des t\xE2ches pour le faire
+      revenir."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: "Pas d'ic\xF4ne dans la zone de notification : impossible d'y envoyer.
+      Quitter arr\xEAte aussi les alarmes et les notifications."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: Ne plus demander
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: Zone de notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: En quittant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: "Action de Quitter dans le menu clic droit. Quitter dans le menu
+      de la zone de notification ferme toujours aussit\xF4t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Toujours demander
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: Zone de notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: "Quitter aussit\xF4t"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

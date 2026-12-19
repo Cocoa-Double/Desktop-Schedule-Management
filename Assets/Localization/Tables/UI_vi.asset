@@ -1579,6 +1579,64 @@ MonoBehaviour:
     m_Localized: "L\u1EDBn"
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: "Thu v\xE0o khay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: "Hi\u1EC7n nh\xE2n v\u1EADt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: "Tho\xE1t?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: "Thu v\xE0o khay ch\u1EC9 \u1EA9n nh\xE2n v\u1EADt v\xE0 c\u1EEDa
+      s\u1ED5; b\xE1o th\u1EE9c l\u1ECBch v\xE0 th\xF4ng b\xE1o tin nh\u1EAFn v\u1EABn
+      ti\u1EBFp t\u1EE5c. B\u1EA5m bi\u1EC3u t\u01B0\u1EE3ng \u1EDF khay b\xEAn ph\u1EA3i
+      thanh t\xE1c v\u1EE5 \u0111\u1EC3 hi\u1EC7n l\u1EA1i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: "Kh\xF4ng c\xF3 bi\u1EC3u t\u01B0\u1EE3ng khay n\xEAn kh\xF4ng th\u1EC3
+      thu v\xE0o. Tho\xE1t s\u1EBD d\u1EEBng c\u1EA3 b\xE1o th\u1EE9c v\xE0 th\xF4ng
+      b\xE1o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: "Kh\xF4ng h\u1ECFi l\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: "Thu v\xE0o khay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: "Tho\xE1t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: "Khi b\u1EA5m tho\xE1t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: "Vi\u1EC7c l\xE0m khi b\u1EA5m Tho\xE1t \u1EDF menu chu\u1ED9t ph\u1EA3i.
+      Tho\xE1t \u1EDF menu khay lu\xF4n tho\xE1t ngay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: "Lu\xF4n h\u1ECFi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: "Thu v\xE0o khay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: "Tho\xE1t ngay"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

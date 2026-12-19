@@ -1527,6 +1527,62 @@ MonoBehaviour:
     m_Localized: Grande
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: Enviar a la bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Mostrar personaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: "\xBFSalir?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: "Al enviarlo a la bandeja solo se ocultan el personaje y las ventanas;
+      las alarmas y los avisos de mensajer\xEDa siguen llegando. Pulsa el icono de
+      la bandeja a la derecha de la barra de tareas para que vuelva."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: "No hay icono en la bandeja, as\xED que no puede ir all\xED. Al
+      salir tambi\xE9n se detienen las alarmas y los avisos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: No volver a preguntar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: A la bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: Al salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: "Qu\xE9 hace Salir en el men\xFA contextual. Salir en el men\xFA
+      de la bandeja siempre cierra al instante."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Preguntar siempre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: Enviar a la bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: Salir al instante
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

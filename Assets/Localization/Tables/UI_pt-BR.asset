@@ -1530,6 +1530,62 @@ MonoBehaviour:
     m_Localized: Grande
     m_Metadata:
       m_Items: []
+  - m_Id: 550841822994432
+    m_Localized: Enviar para a bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354560
+    m_Localized: Mostrar personagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354561
+    m_Localized: Sair?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354562
+    m_Localized: "Na bandeja, s\xF3 o personagem e as janelas ficam ocultos; alarmes
+      e notifica\xE7\xF5es de mensageiros continuam chegando. Clique no \xEDcone
+      \xE0 direita da barra de tarefas para traz\xEA-lo de volta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354563
+    m_Localized: "Sem \xEDcone na bandeja, n\xE3o \xE9 poss\xEDvel enviar para l\xE1.
+      Ao sair, alarmes e notifica\xE7\xF5es tamb\xE9m param."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354564
+    m_Localized: "N\xE3o perguntar de novo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354565
+    m_Localized: Para a bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354566
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354567
+    m_Localized: Ao sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354568
+    m_Localized: "O que Sair faz no menu do bot\xE3o direito. Sair no menu da bandeja
+      sempre fecha na hora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354569
+    m_Localized: Perguntar sempre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354570
+    m_Localized: Enviar para a bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 550841852354571
+    m_Localized: Sair na hora
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
