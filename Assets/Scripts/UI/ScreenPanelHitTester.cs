@@ -9,6 +9,7 @@ namespace DesktopSchedule.UI
     /// </summary>
     /// <remarks>
     /// 패널마다 히트 테스터를 따로 두지 않도록 하나로 묶습니다. 열린 패널이 없으면 판정에서 빠집니다.
+    /// 컴포넌트가 꺼진 패널(트레이로 숨김 등)은 열려 있어도 그리지 않으므로 판정에서 뺍니다.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class ScreenPanelHitTester : DesktopHitTesterBehaviour
@@ -33,7 +34,7 @@ namespace DesktopSchedule.UI
                 CollectPanels();
                 for (int i = 0; i < _panels.Count; i++)
                 {
-                    if (_panels[i].IsOpen)
+                    if (IsShown(_panels[i]))
                     {
                         return true;
                     }
@@ -52,7 +53,7 @@ namespace DesktopSchedule.UI
             CollectPanels();
             for (int i = 0; i < _panels.Count; i++)
             {
-                if (_panels[i].IsOpen && _panels[i].ContainsScreenPoint(screenPoint))
+                if (IsShown(_panels[i]) && _panels[i].ContainsScreenPoint(screenPoint))
                 {
                     return DesktopHitResult.Hit;
                 }
@@ -72,6 +73,17 @@ namespace DesktopSchedule.UI
             {
                 GetComponents(_panels);
             }
+        }
+
+        //== 열려 있고 실제로 그리는 중인지(꺼진 컴포넌트는 OnGUI 가 돌지 않음)
+        private static bool IsShown(IScreenPanel panel)
+        {
+            if (panel.IsOpen == false)
+            {
+                return false;
+            }
+
+            return !(panel is Behaviour behaviour) || behaviour.isActiveAndEnabled;
         }
 
         #endregion

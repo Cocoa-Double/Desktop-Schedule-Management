@@ -47,6 +47,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private DashboardBinder _dashboard;
 
+        [Tooltip("트레이로 숨겨 두었을 때 단축키를 누르면 먼저 꺼냅니다. 비우면 그대로 실행합니다.")]
+        [SerializeField]
+        private TrayController _tray;
+
         private readonly HotkeyBinding[] _bindings = new HotkeyBinding[ActionCount];
         private readonly GlobalHotkey[] _hotkeys = new GlobalHotkey[ActionCount];
 
@@ -115,6 +119,12 @@ namespace DesktopSchedule.App
 
         private void Run(Command command)
         {
+            //== 숨긴 채로 창을 열면 아무것도 안 보이므로 먼저 꺼낸다
+            if (_tray != null && _tray.IsHidden)
+            {
+                _tray.Restore();
+            }
+
             switch (command)
             {
                 case Command.QuickEntry:

@@ -67,6 +67,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private bool _showAnimationItems = true;
 
+        [Tooltip("트레이로 보내기·종료 확인. 비우면 종료가 바로 끕니다.")]
+        [SerializeField]
+        private TrayController _tray;
+
         private readonly List<ContextMenuItem> _items = new List<ContextMenuItem>();
         private readonly List<string> _clipNames = new List<string>();
 
@@ -177,6 +181,11 @@ namespace DesktopSchedule.App
                 _items.Add(ContextMenuItem.CreateSeparator());
             }
 
+            if (_tray != null)
+            {
+                _items.Add(new ContextMenuItem(Texts.Get("menu.to_tray"), _tray.HideToTray));
+            }
+
             _items.Add(new ContextMenuItem(Texts.Get("menu.quit"), QuitApplication));
         }
 
@@ -220,18 +229,17 @@ namespace DesktopSchedule.App
             }
         }
 
-        //== DesktopWindow 가 있으면 설정·위치를 저장하고 끈다(에디터에서는 플레이 모드를 끝냄)
-        private static void QuitApplication()
+        //== 트레이 처리가 있으면 설정에 따라 묻거나 트레이로 보내거나 끄고, 없으면 바로 끈다
+        private void QuitApplication()
         {
             Log.Info("[CharacterMenu] 우클릭 메뉴에서 종료.");
-            DesktopWindow window = DesktopWindow.Current;
-            if (window != null)
+            if (_tray != null)
             {
-                window.Quit();
+                _tray.RequestQuit();
                 return;
             }
 
-            Application.Quit();
+            TrayController.QuitNow();
         }
 
         #endregion

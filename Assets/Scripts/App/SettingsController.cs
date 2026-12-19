@@ -43,6 +43,9 @@ namespace DesktopSchedule.App
         private static readonly float[] CharacterScales = { 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
         private static readonly float[] UiScales = { 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f };
 
+        //== 종료를 눌렀을 때: 묻기·트레이로 보내기·종료 (TrayController.QuitAction 순서)
+        private static readonly string[] QuitActionKeys = { "settings.quit_action.ask", "settings.quit_action.tray", "settings.quit_action.quit" };
+
         //== 글자 크기: 작게·보통·크게 (UiScale.FontFactor)
         private static readonly float[] FontFactors = { 0.9f, 1f, 1.15f };
         private static readonly string[] FontSizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
@@ -94,6 +97,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private BackupController _backup;
 
+        [Tooltip("트레이로 보내기·종료 확인. 비우면 트레이 메뉴의 캐릭터 보이기와 종료 설정을 숨깁니다.")]
+        [SerializeField]
+        private TrayController _tray;
+
         private AppSettings _settings;
         private DesktopWindow _window;
 
@@ -104,6 +111,7 @@ namespace DesktopSchedule.App
         private readonly List<string> _characterScaleOptions = new List<string>();
         private readonly List<string> _uiScaleOptions = new List<string>();
         private readonly List<string> _fontSizeOptions = new List<string>();
+        private readonly List<string> _quitActionOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
         private readonly List<string> _imminentOptions = new List<string>();
         private readonly List<string> _alarmSoundOptions = new List<string>();
@@ -119,6 +127,17 @@ namespace DesktopSchedule.App
         public AppSettings Settings
         {
             get { return _settings; }
+        }
+
+        /// <summary>종료를 눌렀을 때 할 일(TrayController.QuitAction 숫자). 바꾸면 저장합니다.</summary>
+        public int QuitAction
+        {
+            get { return Mathf.Clamp(_settings.QuitAction, 0, QuitActionKeys.Length - 1); }
+            set
+            {
+                _settings.QuitAction = Mathf.Clamp(value, 0, QuitActionKeys.Length - 1);
+                Save();
+            }
         }
 
         #endregion
@@ -216,6 +235,7 @@ namespace DesktopSchedule.App
                 .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
                 .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
+                .Choice("settings.quit_action", "settings.quit_action.desc", GetQuitActionOptions, () => QuitAction, index => QuitAction = index, () => _tray != null)
                 .Header("settings.section.window")
                 .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
                 .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
@@ -333,6 +353,12 @@ namespace DesktopSchedule.App
                 _fontSizeOptions.Add(Texts.Get(FontSizeKeys[i]));
             }
 
+            _quitActionOptions.Clear();
+            for (int i = 0; i < QuitActionKeys.Length; i++)
+            {
+                _quitActionOptions.Add(Texts.Get(QuitActionKeys[i]));
+            }
+
             _imminentOptions.Clear();
             for (int i = 0; i < ImminentMinutes.Length; i++)
             {
@@ -389,6 +415,12 @@ namespace DesktopSchedule.App
         {
             RefreshOptions();
             return _uiScaleOptions;
+        }
+
+        private IReadOnlyList<string> GetQuitActionOptions()
+        {
+            RefreshOptions();
+            return _quitActionOptions;
         }
 
         private IReadOnlyList<string> GetFontSizeOptions()
@@ -895,6 +927,11 @@ namespace DesktopSchedule.App
             _window.SetTrayLabels(labels);
 
             DesktopTray.ClearItems();
+            if (_tray != null)
+            {
+                DesktopTray.AddItem(Texts.Get("tray.show_character"), _tray.ToggleHidden, () => _tray.IsHidden == false);
+            }
+
             DesktopTray.AddItem(Texts.Get("menu.settings"), Open);
             DesktopTray.AddItem(Texts.Get("settings.reset_position"), ResetCharacterPosition, null, () => _placement != null);
         }

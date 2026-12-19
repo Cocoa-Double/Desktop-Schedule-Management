@@ -72,6 +72,9 @@ namespace DesktopSchedule.App
         /// <summary>알람이 울렸습니다. 말풍선 등 다른 표시를 붙일 때 씁니다.</summary>
         public event Action<ScheduleEntry> AlarmTriggered;
 
+        /// <summary>알람을 울리기 직전(캐릭터 반응 전). 트레이로 숨겨 두었으면 먼저 꺼내도록 씁니다.</summary>
+        public event Action<ScheduleEntry> AlarmTriggering;
+
         /// <summary>구글 연동이 끝났습니다. 결과 표시를 붙일 때 씁니다.</summary>
         public event Action<GooglePushResult> GooglePushCompleted;
 
@@ -277,6 +280,7 @@ namespace DesktopSchedule.App
         private void OnAlarmTriggered(ScheduleEntry entry)
         {
             Log.Info($"[App] 알람: {entry.Title} ({entry.StartAt:HH:mm})");
+            AlarmTriggering?.Invoke(entry);
 
             if (_character != null)
             {

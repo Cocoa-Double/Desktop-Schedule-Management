@@ -141,6 +141,7 @@ GameObject:
   - component: {fileID: 121847134}
   - component: {fileID: 121847135}
   - component: {fileID: 121847136}
+  - component: {fileID: 121847137}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -170,6 +171,7 @@ MonoBehaviour:
   _notifications: {fileID: 525448419}
   _settings: {fileID: 525448417}
   _showAnimationItems: 1
+  _tray: {fileID: 525448424}
 --- !u!114 &121847124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -341,6 +343,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Onboarding.OnboardingView
   _fontSize: 14
   _size: {x: 520, y: 440}
+--- !u!114 &121847137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dfc959dd0c443b990af1a9e80822898, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quit.QuitPromptView
+  _fontSize: 14
+  _width: 420
 --- !u!4 &121847129
 Transform:
   m_ObjectHideFlags: 0
@@ -512,6 +528,7 @@ GameObject:
   - component: {fileID: 525448421}
   - component: {fileID: 525448422}
   - component: {fileID: 525448423}
+  - component: {fileID: 525448424}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -580,6 +597,7 @@ MonoBehaviour:
   _hotkeys: {fileID: 525448422}
   _onboarding: {fileID: 121847136}
   _backup: {fileID: 525448420}
+  _tray: {fileID: 525448424}
 --- !u!114 &525448418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -659,6 +677,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.HotkeyController
   _quickEntry: {fileID: 121847134}
   _dashboard: {fileID: 121847124}
+  _tray: {fileID: 525448424}
 --- !u!114 &525448423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -674,6 +693,31 @@ MonoBehaviour:
   _app: {fileID: 525448413}
   _audio: {fileID: 525448418}
   _repeatSeconds: 15
+--- !u!114 &525448424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3624d47c5fc49d59d44eba0edb20272, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.TrayController
+  _character: {fileID: 1886963840}
+  _uiViews:
+  - {fileID: 121847126}
+  - {fileID: 121847125}
+  - {fileID: 121847128}
+  - {fileID: 121847127}
+  - {fileID: 121847130}
+  - {fileID: 121847131}
+  - {fileID: 121847135}
+  - {fileID: 121847136}
+  _prompt: {fileID: 121847137}
+  _settings: {fileID: 525448417}
+  _app: {fileID: 525448413}
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0

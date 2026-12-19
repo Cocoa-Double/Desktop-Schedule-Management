@@ -26,6 +26,9 @@ namespace DesktopSchedule.App
         //== 글자 크기 0 작게, 1 보통, 2 크게(UI 크기와 따로 글자만)
         public int FontSize = 1;
 
+        //== 종료를 눌렀을 때 0 묻기, 1 트레이로 보내기, 2 종료(TrayController.QuitAction)
+        public int QuitAction;
+
         //== 켜면 놓았을 때 작업 표시줄 위로 떨어진다
         public bool IsTaskbarAttached = true;
 
