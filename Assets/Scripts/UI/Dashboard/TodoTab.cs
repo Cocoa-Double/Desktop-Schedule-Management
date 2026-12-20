@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.UI.Theme;
@@ -8,13 +9,25 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 할 일 탭. 날짜 없는 체크 목록. 위 칸에 쓰고 Enter(또는 추가)로 넣고, 네모를 눌러 끝낸다.
+    /// 할 일 탭. 위 칸에 쓰고 Enter(또는 추가)로 넣고, 네모를 눌러 끝낸다. [오늘] [전체] 로 볼 목록을 고른다.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 기한 칸은 비워도 된다(일정 탭의 날짜 칸과 같은 규칙: 내일, 12/24, 금요일 등). 기한이 지난 할 일은 빨간 글로 표시한다.
-    /// 글을 누르면 위 칸으로 가져와 고친다. 끝낸 할 일은 아래로 내려가고 '끝낸 n개 지우기' 로 한 번에 지운다.
-    /// '일정으로' 를 누르면 그 글과 기한(없으면 오늘)으로 새 일정 입력을 연다(ScheduleRequested → DashboardView). 할 일은 그대로 둔다.
+    /// 여러 개 한 번에: 입력 칸은 여러 줄을 받는다(Shift+Enter 로 줄바꿈, 붙여 넣기 그대로). 넣을 때 TodoSplitter 규칙(줄바꿈·세미콜론·글머리표·번호, 세 조각 이상의 쉼표)으로 나누고,
+    /// 조각마다 "내일", "금요일까지", "3시" 같은 말을 기한으로 읽는다(TodoInput). 둘 이상으로 나뉘면 입력 칸 아래에 어떻게 나뉘는지 미리 보여 준다.
+    /// </para>
+    /// <para>
+    /// 오늘: 기한이 오늘이거나 지난 안 끝낸 할 일과 오늘 끝낸 할 일. 오늘 목록에서 넣으면 기한을 오늘로 둔다(글에 날짜가 있으면 그 날짜).
+    /// 전체: 모든 할 일. 여기서 넣으면 기한 없이 넣는다. 기한 칸(▾)으로 직접 고르면 그 값이 우선이다.
+    /// </para>
+    /// <para>
+    /// 시작: 따로 정하지 않으면 등록한 시각이다. 할 일을 눌러 고치기로 열면 '시작 날짜 정하기' 로 바꾸고 '등록 시각으로' 로 되돌린다.
+    /// AI 정리: Organizer(앱의 AI 설정)가 준비돼 있으면 'AI 정리' 단추가 보인다. 누르면 입력 칸의 글을 AI 가 할 일 한 줄씩으로 다듬어 입력 칸에 다시 넣고,
+    /// 사용자가 확인·수정한 뒤 Enter 로 넣는다(AI 결과를 바로 저장하지 않음). 정리하는 동안 단추는 '정리 중…' 으로 바뀐다.
+    /// </para>
+    /// <para>
+    /// 완료와 메모: 네모를 눌러 끝내면 그 줄 아래에 메모 칸이 열린다(비워 둬도 됨). 끝낸 할 일을 누르면 메모를 고친다.
+    /// '일정으로' 를 누르면 그 글과 기한(없으면 오늘)으로 새 일정 입력을 연다(ScheduleRequested → DashboardView).
     /// </para>
     /// <para>
     /// 한글 등 IME 로 글자를 조합하는 중의 Enter 는 조합을 끝내는 키이므로 추가로 보지 않는다.
@@ -25,6 +38,8 @@ namespace DesktopSchedule.UI.Dashboard
         #region Constants
 
         private const string InputControlName = "TodoInput";
+        private const string MemoControlName = "TodoMemo";
+        private const int PreviewMaxItems = 4;
 
         #endregion
 
@@ -37,6 +52,7 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly List<TodoEntry> _entries = new List<TodoEntry>();
         private int _doneCount;
         private bool _isDirty = true;
+        private bool _isTodayView = true;
         private Vector2 _listScroll;
         private float _contentWidth;
         private Vector2 _pickerScroll;
@@ -45,19 +61,42 @@ namespace DesktopSchedule.UI.Dashboard
         private string _text = string.Empty;
         private DateTime? _dueDate;
         private TimeSpan? _dueTime;
+        private bool _isDuePicked;
+        private DateTime? _startDate;
         private readonly DatePickerPanel _duePicker = new DatePickerPanel();
+        private readonly DatePickerPanel _startPicker = new DatePickerPanel();
 
-        //== 입력 칸처럼 보이는 기한 단추. 원본이 바뀌면(배율) 다시 만든다
+        //== 여러 개로 나뉠 때의 미리보기. 글이 바뀌는 이벤트와 컨트롤 수가 어긋나지 않게 Layout 에서만 다시 잰다
+        private readonly List<string> _preview = new List<string>();
+        private string _previewSource;
+
+        //== 메모를 쓰는 할 일. 없으면 0
+        private long _memoId;
+        private string _memoText = string.Empty;
+        private bool _isMemoFocusRequested;
+
+        //== 입력 칸처럼 보이는 기한 단추와 여러 줄 입력 칸. 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _dueButtonSource;
         private GUIStyle _dueButton;
+        private GUIStyle _inputSource;
+        private GUIStyle _input;
         private long _editingId;
         private string _errorKey;
+        private string _infoText;
         private bool _isFocusRequested;
 
         //== 기한 색을 넣으려고 행 모양을 서식 허용으로 복사해 둔다. 원본이 바뀌면(배율, 언어) 다시 만든다
         private GUIStyle _richRowSource;
         private GUIStyle _richRow;
         private GUIStyle _richSelectedRow;
+        private GUIStyle _memoLine;
+
+        #endregion
+
+        #region Properties
+
+        /// <summary>'AI 정리' 에 쓸 정리기. null 이거나 준비가 안 됐으면 단추를 숨긴다.</summary>
+        public ITodoOrganizer Organizer { get; set; }
 
         #endregion
 
@@ -96,6 +135,17 @@ namespace DesktopSchedule.UI.Dashboard
             });
         }
 
+        /// <summary>오늘 목록으로 바꾸고 입력 칸에 바로 쓸 수 있게 한다(메뉴의 '오늘 할 일 추가').</summary>
+        public void FocusTodayInput()
+        {
+            _deferred.Add(() =>
+            {
+                SetTodayView(true);
+                ClearInput();
+                _isFocusRequested = true;
+            });
+        }
+
         /// <summary>할 일 하나를 위 칸으로 가져와 고치기로 엽니다(찾기 결과).</summary>
         public void EditById(long id)
         {
@@ -103,6 +153,12 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 if (_repository.TryGet(id, out TodoEntry entry))
                 {
+                    //== 오늘 목록에 없는 할 일이면 전체로 바꿔 보이게 한다
+                    if (IsInToday(entry, _clock.Now) == false)
+                    {
+                        SetTodayView(false);
+                    }
+
                     BeginEdit(entry);
                 }
             });
@@ -113,19 +169,33 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _contentWidth = contentWidth;
             _deferred.RunOnLayout();
-            if (_isDirty && Event.current.type == EventType.Layout)
+            if (Event.current.type == EventType.Layout)
             {
-                Reload();
+                if (_isDirty)
+                {
+                    Reload();
+                }
+
+                RefreshPreview();
             }
 
             _duePicker.Sync();
+            _startPicker.Sync();
+            DrawViewSwitch(styles);
+            GUILayout.Space(styles.Px(4f));
             DrawInput(styles);
             GUILayout.Space(styles.Px(6f));
 
-            //== 기한 고르기는 달력과 시·분 칸까지 있어 길다. 펼친 동안은 목록 자리에서 스크롤로 보인다
+            //== 날짜 고르기는 달력과 시·분 칸까지 있어 길다. 펼친 동안은 목록 자리에서 스크롤로 보인다
             if (_duePicker.IsOpen)
             {
-                DrawDuePicker(styles);
+                DrawPicker(styles, _duePicker, OnDuePicked, OnDueCleared);
+                return;
+            }
+
+            if (_startPicker.IsOpen)
+            {
+                DrawPicker(styles, _startPicker, OnStartPicked, OnStartCleared);
                 return;
             }
 
@@ -138,20 +208,44 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
+        private void DrawViewSwitch(UiStyles styles)
+        {
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutButton(Texts.Get("todo.view.today"), _isTodayView ? styles.SelectedChip : styles.Chip, GUILayout.ExpandWidth(false)) && _isTodayView == false)
+            {
+                _deferred.Add(() => SetTodayView(true));
+            }
+
+            if (UiControls.LayoutButton(Texts.Get("todo.view.all"), _isTodayView ? styles.Chip : styles.SelectedChip, GUILayout.ExpandWidth(false)) && _isTodayView)
+            {
+                _deferred.Add(() => SetTodayView(false));
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(Texts.Get("todo.input_hint"), styles.SmallLabel, GUILayout.ExpandWidth(false));
+            GUILayout.EndHorizontal();
+        }
+
         private void DrawInput(UiStyles styles)
         {
             HandleEnter();
 
             GUILayout.BeginHorizontal();
             GUI.SetNextControlName(InputControlName);
-            _text = GUILayout.TextField(_text ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(30f)));
+            _text = GUILayout.TextArea(_text ?? string.Empty, InputStyle(styles), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f)));
+
             //== 기한: 눌러서 달력과 시각을 고른다
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(false));
             if (UiControls.LayoutButton(FormatDueButton(), DueButton(styles), GUILayout.Width(styles.Px(150f)), GUILayout.Height(styles.Px(30f))))
             {
                 DateTime today = _clock.Now.Date;
+                _startPicker.Close();
                 _duePicker.Toggle(_dueDate ?? today, _dueTime, true, true);
             }
 
+            GUILayout.EndVertical();
+
+            GUILayout.BeginVertical(GUILayout.ExpandWidth(false));
             string addLabel = Texts.Get(_editingId != 0 ? "common.save" : "todo.add");
             if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
             {
@@ -163,11 +257,38 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(ClearInput);
             }
 
+            if (_editingId == 0 && Organizer != null && Organizer.IsReady)
+            {
+                bool isBusy = Organizer.IsBusy;
+                bool wasEnabled = GUI.enabled;
+                GUI.enabled = wasEnabled && isBusy == false;
+                if (UiControls.LayoutButton(Texts.Get(isBusy ? "todo.ai.busy" : "todo.ai"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
+                {
+                    _deferred.Add(RequestOrganize);
+                }
+
+                GUI.enabled = wasEnabled;
+            }
+
+            GUILayout.EndVertical();
             GUILayout.EndHorizontal();
+
+            if (_editingId != 0)
+            {
+                DrawStartRow(styles);
+            }
+            else if (_preview.Count > 1)
+            {
+                GUILayout.Label(FormatPreview(), styles.SmallLabel);
+            }
 
             if (_errorKey != null)
             {
                 GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
+            }
+            else if (_infoText != null)
+            {
+                GUILayout.Label(_infoText, styles.SmallLabel);
             }
 
             if (_isFocusRequested && Event.current.type == EventType.Repaint)
@@ -177,33 +298,53 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        private void DrawDuePicker(UiStyles styles)
+        //== 고치는 중일 때만: 시작(등록 시각 또는 정한 날짜)과 바꾸기
+        private void DrawStartRow(UiStyles styles)
+        {
+            if (_repository.TryGet(_editingId, out TodoEntry stored) == false)
+            {
+                return;
+            }
+
+            GUILayout.BeginHorizontal();
+            string start = _startDate.HasValue
+                ? Texts.Format("todo.start.custom", Texts.FormatDate(_startDate.Value, "format.month_day"))
+                : Texts.Format("todo.start.created", FormatStamp(new DateTime(stored.CreatedTicks), _clock.Now));
+            GUILayout.Label(start, styles.SmallLabel, GUILayout.ExpandWidth(false));
+            if (UiControls.LayoutButton(Texts.Get("todo.start.pick"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            {
+                _duePicker.Close();
+                _startPicker.Toggle(_startDate ?? _clock.Now.Date, null, false, true);
+            }
+
+            if (_startDate.HasValue && UiControls.LayoutButton(Texts.Get("todo.start.reset"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            {
+                _deferred.Add(() => _startDate = null);
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
+
+        private void DrawPicker(UiStyles styles, DatePickerPanel picker, Action<DateTime, TimeSpan?> onPicked, Action onCleared)
         {
             _pickerScroll = UiControls.BeginVerticalScroll(_pickerScroll, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
-            DatePickerPanel.Result result = _duePicker.Draw(styles, _clock.Now.Date);
+            DatePickerPanel.Result result = picker.Draw(styles, _clock.Now.Date);
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
             switch (result)
             {
                 case DatePickerPanel.Result.Picked:
                 {
-                    DateTime date = _duePicker.SelectedDate;
-                    TimeSpan? time = _duePicker.SelectedTime;
-                    _deferred.Add(() =>
-                    {
-                        _dueDate = date;
-                        _dueTime = time;
-                    });
+                    DateTime date = picker.SelectedDate;
+                    TimeSpan? time = picker.SelectedTime;
+                    _deferred.Add(() => onPicked(date, time));
                     break;
                 }
 
                 case DatePickerPanel.Result.Cleared:
-                    _deferred.Add(() =>
-                    {
-                        _dueDate = null;
-                        _dueTime = null;
-                    });
+                    _deferred.Add(onCleared);
                     break;
             }
         }
@@ -214,7 +355,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_entries.Count == 0)
             {
-                GUILayout.Label(Texts.Get("todo.empty"), styles.MutedLabel);
+                GUILayout.Label(Texts.Get(_isTodayView ? "todo.empty_today" : "todo.empty"), styles.MutedLabel);
             }
             else if (_doneCount == _entries.Count)
             {
@@ -223,7 +364,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             EnsureRichStyles(styles);
             float rowHeight = styles.Px(32f);
-            DateTime today = _clock.Now.Date;
+            DateTime now = _clock.Now;
             for (int i = 0; i < _entries.Count; i++)
             {
                 TodoEntry entry = _entries[i];
@@ -234,10 +375,21 @@ namespace DesktopSchedule.UI.Dashboard
                     _deferred.Add(() => SetDone(entry, entry.IsDone == false));
                 }
 
-                GUIStyle rowStyle = entry.Id == _editingId ? _richSelectedRow : _richRow;
-                if (UiControls.LayoutButton(FormatRow(entry, today), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                GUIStyle rowStyle = entry.Id == _editingId || entry.Id == _memoId ? _richSelectedRow : _richRow;
+                if (UiControls.LayoutButton(FormatRow(entry, now), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
-                    _deferred.Add(() => BeginEdit(entry));
+                    //== 끝낸 할 일은 메모를, 안 끝낸 할 일은 고치기를 연다
+                    _deferred.Add(() =>
+                    {
+                        if (entry.IsDone)
+                        {
+                            OpenMemo(entry);
+                        }
+                        else
+                        {
+                            BeginEdit(entry);
+                        }
+                    });
                 }
 
                 if (entry.IsDone == false && UiControls.LayoutButton(Texts.Get("todo.to_schedule"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(rowHeight)))
@@ -255,14 +407,62 @@ namespace DesktopSchedule.UI.Dashboard
                         {
                             ClearInput();
                         }
+
+                        if (_memoId == entry.Id)
+                        {
+                            CloseMemo();
+                        }
                     });
                 }
 
                 GUILayout.EndHorizontal();
+
+                if (entry.Id == _memoId)
+                {
+                    DrawMemoEditor(styles, rowHeight);
+                }
+                else if (entry.HasMemo)
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Space(rowHeight + styles.Px(8f));
+                    GUILayout.Label("✎ " + entry.Memo, _memoLine, GUILayout.MinWidth(0f));
+                    GUILayout.EndHorizontal();
+                }
             }
 
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
+        }
+
+        private void DrawMemoEditor(UiStyles styles, float indent)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(indent + styles.Px(8f));
+            GUI.SetNextControlName(MemoControlName);
+            _memoText = GUILayout.TextField(_memoText ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(28f)));
+            if (UiControls.LayoutButton(Texts.Get("todo.memo.save"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+            {
+                _deferred.Add(SaveMemo);
+            }
+
+            if (UiControls.LayoutButton(Texts.Get("picker.close"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+            {
+                _deferred.Add(CloseMemo);
+            }
+
+            GUILayout.EndHorizontal();
+
+            //== 글이 바뀌는 이벤트와 컨트롤 수가 어긋나지 않게 안내는 늘 보인다
+            GUILayout.BeginHorizontal();
+            GUILayout.Space(indent + styles.Px(8f));
+            GUILayout.Label(Texts.Get("todo.memo.hint"), styles.SmallLabel);
+            GUILayout.EndHorizontal();
+
+            if (_isMemoFocusRequested && Event.current.type == EventType.Repaint)
+            {
+                GUI.FocusControl(MemoControlName);
+                _isMemoFocusRequested = false;
+            }
         }
 
         private void DrawFooter(UiStyles styles)
@@ -288,40 +488,97 @@ namespace DesktopSchedule.UI.Dashboard
             _richRowSource = styles.Row;
             _richRow = new GUIStyle(styles.Row) { richText = true, alignment = TextAnchor.MiddleLeft };
             _richSelectedRow = new GUIStyle(styles.SelectedRow) { richText = true, alignment = TextAnchor.MiddleLeft };
+            _memoLine = new GUIStyle(styles.SmallLabel) { wordWrap = true };
         }
 
-        private static string FormatRow(TodoEntry entry, DateTime today)
+        private GUIStyle InputStyle(UiStyles styles)
+        {
+            if (_inputSource != styles.TextField)
+            {
+                _inputSource = styles.TextField;
+                _input = new GUIStyle(styles.TextField) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+            }
+
+            return _input;
+        }
+
+        private static string FormatRow(TodoEntry entry, DateTime now)
         {
             string text = string.IsNullOrEmpty(entry.Text) ? "-" : entry.Text;
             if (entry.IsDone)
             {
-                return "<color=#8AA3B8>" + EscapeRich(text) + "</color>";
+                string done = entry.DoneTicks > 0 ? "  · " + Texts.Format("todo.done_at", FormatStamp(new DateTime(entry.DoneTicks), now)) : string.Empty;
+                return "<color=#8AA3B8>" + EscapeRich(text) + done + "</color>";
             }
 
+            string start = "  <color=#9AAFC2>" + FormatStart(entry, now) + "</color>";
             if (entry.Due.HasValue == false)
             {
-                return EscapeRich(text);
+                return EscapeRich(text) + start;
             }
 
             string due = Texts.Format("todo.due", FormatDue(entry.Due.Value, entry.DueTime));
-            if (entry.IsOverdue(today))
+            if (entry.IsOverdue(now.Date))
             {
-                return EscapeRich(text) + "  <color=#E0607A>" + Texts.Get("todo.overdue") + " · " + due + "</color>";
+                return EscapeRich(text) + "  <color=#E0607A>" + Texts.Get("todo.overdue") + " · " + due + "</color>" + start;
             }
 
-            return EscapeRich(text) + "  <color=#6F8FB0>" + due + "</color>";
+            return EscapeRich(text) + "  <color=#6F8FB0>" + due + "</color>" + start;
+        }
+
+        //== 시작: 정한 날짜면 "12/23부터", 아니면 등록 시각("14:32 등록", 오늘이 아니면 날짜)
+        private static string FormatStart(TodoEntry entry, DateTime now)
+        {
+            if (entry.HasCustomStart)
+            {
+                return Texts.Format("todo.start.from", Texts.FormatDate(entry.Start, "format.month_day"));
+            }
+
+            return entry.CreatedTicks > 0 ? Texts.Format("todo.start.created_short", FormatStamp(entry.Start, now)) : string.Empty;
+        }
+
+        //== 오늘이면 시각만, 아니면 날짜와 시각
+        private static string FormatStamp(DateTime time, DateTime now)
+        {
+            string clock = time.ToString("HH:mm", CultureInfo.InvariantCulture);
+            return time.Date == now.Date ? clock : Texts.FormatDate(time, "format.month_day") + " " + clock;
         }
 
         private static string FormatDue(DateTime date, TimeSpan? time)
         {
             string text = Texts.FormatDate(date, "format.month_day");
-            return time.HasValue ? text + " " + date.Date.Add(time.Value).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) : text;
+            return time.HasValue ? text + " " + date.Date.Add(time.Value).ToString("HH:mm", CultureInfo.InvariantCulture) : text;
         }
 
         private string FormatDueButton()
         {
-            string text = _dueDate.HasValue ? Texts.Get("todo.field.due") + " " + FormatDue(_dueDate.Value, _dueTime) : Texts.Get("todo.field.due_none");
+            string text;
+            if (_dueDate.HasValue)
+            {
+                text = Texts.Get("todo.field.due") + " " + FormatDue(_dueDate.Value, _dueTime);
+            }
+            else if (_isTodayView && _editingId == 0 && _isDuePicked == false)
+            {
+                text = Texts.Get("todo.field.due_today");
+            }
+            else
+            {
+                text = Texts.Get("todo.field.due_none");
+            }
+
             return text + "  ▾";
+        }
+
+        private string FormatPreview()
+        {
+            int shown = Mathf.Min(PreviewMaxItems, _preview.Count);
+            string items = string.Join(" · ", _preview.GetRange(0, shown));
+            if (_preview.Count > shown)
+            {
+                items += " …";
+            }
+
+            return Texts.Format("todo.split_preview", _preview.Count, items);
         }
 
         private GUIStyle DueButton(UiStyles styles)
@@ -347,7 +604,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Edit
 
-        //== Enter 로 추가. IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
+        //== Enter 로 추가(메모 칸이면 메모 저장). Shift+Enter 는 줄바꿈. IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
         private void HandleEnter()
         {
             Event current = Event.current;
@@ -356,7 +613,15 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            if (GUI.GetNameOfFocusedControl() != InputControlName)
+            string focused = GUI.GetNameOfFocusedControl();
+            bool isInput = focused == InputControlName;
+            bool isMemo = focused == MemoControlName;
+            if (isInput == false && isMemo == false)
+            {
+                return;
+            }
+
+            if (isInput && current.shift)
             {
                 return;
             }
@@ -369,7 +634,7 @@ namespace DesktopSchedule.UI.Dashboard
 #endif
 
             current.Use();
-            _deferred.Add(Submit);
+            _deferred.Add(isMemo ? new Action(SaveMemo) : Submit);
         }
 
         private void Submit()
@@ -380,19 +645,19 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            TodoEntry entry;
-            if (_editingId == 0 || _repository.TryGet(_editingId, out TodoEntry stored) == false)
+            if (_editingId != 0 && _repository.TryGet(_editingId, out TodoEntry stored))
             {
-                entry = new TodoEntry();
+                TodoEntry entry = stored.Clone();
+                entry.Text = _text.Trim().Replace('\n', ' ');
+                entry.SetDue(_dueDate, _dueTime);
+                entry.SetStartDate(_startDate);
+                if (_repository.Upsert(entry) <= 0)
+                {
+                    _errorKey = "todo.error.save";
+                    return;
+                }
             }
-            else
-            {
-                entry = stored.Clone();
-            }
-
-            entry.Text = _text.Trim();
-            entry.SetDue(_dueDate, _dueTime);
-            if (_repository.Upsert(entry) <= 0)
+            else if (AddMany() == false)
             {
                 _errorKey = "todo.error.save";
                 return;
@@ -403,6 +668,57 @@ namespace DesktopSchedule.UI.Dashboard
             _isFocusRequested = true;
         }
 
+        //== 나눠서 넣는다. 기한 칸을 직접 골랐으면 모든 조각에 그 기한을, 아니면 조각 글의 날짜 또는 목록 기본값(오늘 목록이면 오늘)
+        private bool AddMany()
+        {
+            DateTime now = _clock.Now;
+            DateTime? defaultDue = _isTodayView ? now.Date : (DateTime?)null;
+            List<TodoEntry> entries = TodoInput.Create(_text, now, defaultDue);
+            bool isAllSaved = true;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                TodoEntry entry = entries[i];
+                if (_isDuePicked)
+                {
+                    entry.SetDue(_dueDate, _dueTime);
+                }
+
+                isAllSaved &= _repository.Upsert(entry) > 0;
+            }
+
+            return isAllSaved && entries.Count > 0;
+        }
+
+        //== AI 로 다듬어 입력 칸에 다시 넣는다. 사용자가 확인한 뒤 Enter 로 넣는다
+        private void RequestOrganize()
+        {
+            if (Organizer == null || Organizer.IsBusy)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(_text))
+            {
+                _errorKey = "todo.error.empty";
+                return;
+            }
+
+            _errorKey = null;
+            _infoText = null;
+            Organizer.Organize(_text, (lines, errorKey) => _deferred.Add(() =>
+            {
+                if (errorKey != null)
+                {
+                    _errorKey = errorKey;
+                    return;
+                }
+
+                _text = string.Join("\n", lines);
+                _infoText = Texts.Format("todo.ai.done", lines.Count);
+                _isFocusRequested = true;
+            }));
+        }
+
         private void SetDone(TodoEntry entry, bool isDone)
         {
             TodoEntry copy = entry.Clone();
@@ -410,45 +726,162 @@ namespace DesktopSchedule.UI.Dashboard
             if (_repository.Upsert(copy) <= 0)
             {
                 _errorKey = "todo.error.save";
+                return;
             }
+
+            //== 끝내면 바로 메모를 남길 수 있게 연다. 되돌리면 닫는다
+            if (isDone)
+            {
+                OpenMemo(copy);
+            }
+            else if (_memoId == entry.Id)
+            {
+                CloseMemo();
+            }
+        }
+
+        private void OpenMemo(TodoEntry entry)
+        {
+            _memoId = entry.Id;
+            _memoText = entry.Memo ?? string.Empty;
+            _isMemoFocusRequested = true;
+        }
+
+        private void SaveMemo()
+        {
+            if (_memoId != 0 && _repository.TryGet(_memoId, out TodoEntry stored))
+            {
+                TodoEntry copy = stored.Clone();
+                copy.Memo = string.IsNullOrWhiteSpace(_memoText) ? null : _memoText.Trim();
+                if (_repository.Upsert(copy) <= 0)
+                {
+                    _errorKey = "todo.error.save";
+                    return;
+                }
+            }
+
+            CloseMemo();
+        }
+
+        private void CloseMemo()
+        {
+            _memoId = 0;
+            _memoText = string.Empty;
+            GUIUtility.keyboardControl = 0;
         }
 
         private void BeginEdit(TodoEntry entry)
         {
+            CloseMemo();
             _editingId = entry.Id;
             _text = entry.Text ?? string.Empty;
             _dueDate = entry.Due;
             _dueTime = entry.DueTime;
+            _isDuePicked = true;
+            _startDate = entry.HasCustomStart ? entry.Start.Date : (DateTime?)null;
             _duePicker.Close();
+            _startPicker.Close();
             _errorKey = null;
             _isFocusRequested = true;
         }
 
         private void ClearInput()
         {
+            _infoText = null;
             _editingId = 0;
             _text = string.Empty;
             _dueDate = null;
             _dueTime = null;
+            _isDuePicked = false;
+            _startDate = null;
             _duePicker.Close();
+            _startPicker.Close();
             _errorKey = null;
+        }
+
+        private void OnDuePicked(DateTime date, TimeSpan? time)
+        {
+            _dueDate = date;
+            _dueTime = time;
+            _isDuePicked = true;
+        }
+
+        private void OnDueCleared()
+        {
+            _dueDate = null;
+            _dueTime = null;
+            _isDuePicked = true;
+        }
+
+        private void OnStartPicked(DateTime date, TimeSpan? time)
+        {
+            _startDate = date.Date;
+        }
+
+        private void OnStartCleared()
+        {
+            _startDate = null;
+        }
+
+        private void SetTodayView(bool isToday)
+        {
+            if (_isTodayView == isToday)
+            {
+                return;
+            }
+
+            _isTodayView = isToday;
+            _listScroll = Vector2.zero;
+            CloseMemo();
+            _isDirty = true;
+        }
+
+        //== 글이 바뀌었을 때만 다시 나눈다(고치는 중에는 나누지 않음)
+        private void RefreshPreview()
+        {
+            string source = _editingId != 0 ? string.Empty : _text ?? string.Empty;
+            if (source == _previewSource)
+            {
+                return;
+            }
+
+            _previewSource = source;
+            TodoSplitter.Split(source, _preview);
         }
 
         private void Reload()
         {
             _entries.Clear();
             _doneCount = 0;
+            DateTime now = _clock.Now;
             IReadOnlyList<TodoEntry> all = _repository.GetAll();
             for (int i = 0; i < all.Count; i++)
             {
-                _entries.Add(all[i]);
-                if (all[i].IsDone)
+                TodoEntry entry = all[i];
+                if (_isTodayView && IsInToday(entry, now) == false)
+                {
+                    continue;
+                }
+
+                _entries.Add(entry);
+                if (entry.IsDone)
                 {
                     _doneCount++;
                 }
             }
 
             _isDirty = false;
+        }
+
+        //== 오늘 목록: 기한이 오늘이거나 지난 안 끝낸 할 일, 오늘 끝낸 할 일
+        private static bool IsInToday(TodoEntry entry, DateTime now)
+        {
+            if (entry.IsDone)
+            {
+                return entry.DoneTicks > 0 && new DateTime(entry.DoneTicks).Date == now.Date;
+            }
+
+            return entry.Due.HasValue && entry.Due.Value <= now.Date;
         }
 
         private void MarkDirty()

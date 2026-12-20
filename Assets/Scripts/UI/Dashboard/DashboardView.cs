@@ -209,6 +209,15 @@ namespace DesktopSchedule.UI.Dashboard
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
         }
 
+        /// <summary>할 일 탭의 'AI 정리'. null 이면 단추를 숨깁니다.</summary>
+        public void SetTodoOrganizer(ITodoOrganizer organizer)
+        {
+            if (_todoTab != null)
+            {
+                _todoTab.Organizer = organizer;
+            }
+        }
+
         /// <summary>알림 탭의 '알림이 안 와요?' 진단. 결과 글을 돌려주는 함수.</summary>
         public void SetNotificationDiagnosis(Func<string> diagnose)
         {
@@ -241,6 +250,13 @@ namespace DesktopSchedule.UI.Dashboard
         {
             Open(Tab.Todo);
             _todoTab?.FocusInput();
+        }
+
+        /// <summary>할 일 탭의 오늘 목록을 열고 입력 칸에 초점을 둡니다.</summary>
+        public void OpenTodayTodoInput()
+        {
+            Open(Tab.Todo);
+            _todoTab?.FocusTodayInput();
         }
 
         /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
