@@ -1297,6 +1297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AiController
   _bubbles: {fileID: 121847133}
+  _settingsWindow: {fileID: 525448417}
 --- !u!114 &525448427
 MonoBehaviour:
   m_ObjectHideFlags: 0

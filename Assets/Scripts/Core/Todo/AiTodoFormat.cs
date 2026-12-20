@@ -130,5 +130,8 @@ namespace DesktopSchedule.Core.Todo
         /// 글을 정리합니다. 끝나면 메인 스레드에서 onDone(줄들, 실패 이유 글 키)을 부릅니다. 성공이면 이유는 null.
         /// </summary>
         void Organize(string text, Action<IReadOnlyList<string>, string> onDone);
+
+        /// <summary>준비가 안 됐을 때 설정(AI 종류·키)을 열어 줍니다.</summary>
+        void OpenSetup();
     }
 }

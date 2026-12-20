@@ -224,6 +224,18 @@ namespace DesktopSchedule.App
             DesktopWindow.Current?.Focus();
         }
 
+        /// <summary>설정 창을 titleKey 탭으로 엽니다.</summary>
+        public void OpenPage(string titleKey)
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            _view.OpenPage(titleKey);
+            DesktopWindow.Current?.Focus();
+        }
+
         public void Toggle()
         {
             if (_view == null)

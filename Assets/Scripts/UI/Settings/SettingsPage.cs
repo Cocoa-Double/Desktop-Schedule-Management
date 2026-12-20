@@ -86,6 +86,13 @@ namespace DesktopSchedule.UI.Settings
             return this;
         }
 
+        /// <summary>설명만 있는 줄(사용법 안내 등). 컨트롤이 없습니다.</summary>
+        public SettingsPage Note(string labelKey, string descriptionKey)
+        {
+            _rows.Add(new SettingsNoteRow(labelKey, descriptionKey));
+            return this;
+        }
+
         /// <summary>글 입력 칸. 바뀔 때마다 set 을 부릅니다. isSecret 이면 ● 로 가려 보입니다(API 키 등).</summary>
         public SettingsPage Text(string labelKey, string descriptionKey, Func<string> get, Action<string> set, bool isSecret = false, Func<bool> isEnabled = null)
         {
@@ -210,6 +217,13 @@ namespace DesktopSchedule.UI.Settings
         public string ButtonKey { get; }
 
         public Action OnClick { get; }
+    }
+
+    public sealed class SettingsNoteRow : SettingsRow
+    {
+        public SettingsNoteRow(string labelKey, string descriptionKey) : base(labelKey, descriptionKey, null)
+        {
+        }
     }
 
     public sealed class SettingsTextRow : SettingsRow

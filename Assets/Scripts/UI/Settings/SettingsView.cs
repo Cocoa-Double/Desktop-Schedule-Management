@@ -188,6 +188,23 @@ namespace DesktopSchedule.UI.Settings
             ClosePopup();
         }
 
+        /// <summary>titleKey 탭을 골라 엽니다(예: 할 일 탭의 'AI 설정 열기'). 없는 탭이면 지금 탭 그대로.</summary>
+        public void OpenPage(string titleKey)
+        {
+            for (int i = 0; i < _pages.Count; i++)
+            {
+                if (_pages[i].TitleKey == titleKey)
+                {
+                    _page = i;
+                    _scroll = Vector2.zero;
+                    ClosePopup();
+                    break;
+                }
+            }
+
+            Open();
+        }
+
         public void Open()
         {
             if (_isOpen)

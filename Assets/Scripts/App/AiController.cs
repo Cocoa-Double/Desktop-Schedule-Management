@@ -33,6 +33,11 @@ namespace DesktopSchedule.App
         private const string SaveKey = "ai_settings";
         private static readonly string[] ProviderKeys = { "ai.provider.none", "ai.provider.claude", "ai.provider.openai", "ai.provider.gemini" };
 
+        //== AI 마다 API 키를 만드는 곳
+        private const string ClaudeKeyUrl = "https://console.anthropic.com/settings/keys";
+        private const string OpenAiKeyUrl = "https://platform.openai.com/api-keys";
+        private const string GeminiKeyUrl = "https://aistudio.google.com/app/apikey";
+
         #endregion
 
         #region Fields
@@ -40,6 +45,10 @@ namespace DesktopSchedule.App
         [Tooltip("시험 결과를 띄울 말풍선.")]
         [SerializeField]
         private BubblePresenter _bubbles;
+
+        [Tooltip("할 일 탭의 'AI 설정 열기' 로 열 설정 창.")]
+        [SerializeField]
+        private SettingsController _settingsWindow;
 
         private AiSettings _settings;
         private AiKeyStore _keys;
@@ -103,12 +112,22 @@ namespace DesktopSchedule.App
             OrganizeAsync(text, onDone).Forget();
         }
 
-        /// <summary>설정 창의 'AI' 탭.</summary>
+        public void OpenSetup()
+        {
+            if (_settingsWindow != null)
+            {
+                _settingsWindow.OpenPage("settings.tab.ai");
+            }
+        }
+
+        /// <summary>설정 창의 'AI' 탭. 맨 위에 사용법을 두고, 고른 AI 의 키 발급 페이지를 바로 열 수 있게 합니다.</summary>
         public SettingsPage BuildSettingsPage()
         {
             return new SettingsPage("settings.tab.ai")
                 .Header("settings.section.ai")
+                .Note("ai.guide", "ai.guide.desc")
                 .Choice("ai.provider", "ai.provider.desc", GetProviderOptions, () => (int)Provider, SetProvider)
+                .Button("ai.get_key", "ai.get_key.desc", "ai.get_key.button", OpenKeyPage, IsProviderChosen)
                 .Text("ai.key", "ai.key.desc", GetKey, SetKey, true, IsProviderChosen)
                 .Text("ai.model", "ai.model.desc", GetModelSetting, SetModel, false, IsProviderChosen)
                 .Text("ai.style", "ai.style.desc", () => _settings.Style ?? string.Empty, value => Change(() => _settings.Style = value), false, IsProviderChosen)
@@ -185,6 +204,22 @@ namespace DesktopSchedule.App
                 string body = errorKey != null ? Texts.Get(errorKey) : string.Join("\n", lines);
                 _bubbles.Say(Texts.Get(errorKey != null ? "ai.test.failed" : "ai.test.ok"), body);
             });
+        }
+
+        private void OpenKeyPage()
+        {
+            switch (Provider)
+            {
+                case AiProvider.Claude:
+                    Application.OpenURL(ClaudeKeyUrl);
+                    break;
+                case AiProvider.OpenAI:
+                    Application.OpenURL(OpenAiKeyUrl);
+                    break;
+                case AiProvider.Gemini:
+                    Application.OpenURL(GeminiKeyUrl);
+                    break;
+            }
         }
 
         private bool IsProviderChosen()

@@ -87,6 +87,9 @@ namespace DesktopSchedule.UI.Dashboard
         private long _editingId;
         private string _errorKey;
         private string _infoText;
+
+        //== AI 를 아직 설정하지 않았을 때 'AI 정리' 를 누르면 펼치는 안내
+        private bool _isAiGuideOpen;
         private bool _isFocusRequested;
 
         //== 기한 색을 넣으려고 행 모양을 서식 허용으로 복사해 둔다. 원본이 바뀌면(배율, 언어) 다시 만든다
@@ -181,6 +184,12 @@ namespace DesktopSchedule.UI.Dashboard
                 }
 
                 RefreshPreview();
+
+                //== 설정에서 AI 를 넣었으면 안내는 접는다
+                if (_isAiGuideOpen && Organizer != null && Organizer.IsReady)
+                {
+                    _isAiGuideOpen = false;
+                }
             }
 
             _duePicker.Sync();
@@ -226,7 +235,8 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.FlexibleSpace();
-            GUILayout.Label(Texts.Get("todo.input_hint"), styles.SmallLabel, GUILayout.ExpandWidth(false));
+            bool isAiReady = Organizer != null && Organizer.IsReady;
+            GUILayout.Label(Texts.Get(isAiReady ? "todo.input_hint_ai" : "todo.input_hint"), styles.SmallLabel, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
         }
 
@@ -261,7 +271,8 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(ClearInput);
             }
 
-            if (_editingId == 0 && Organizer != null && Organizer.IsReady)
+            //== 설정 전에도 단추는 보인다. 누르면 무엇을 하는지와 설정 여는 길을 알려 준다
+            if (_editingId == 0 && Organizer != null)
             {
                 bool isBusy = Organizer.IsBusy;
                 bool wasEnabled = GUI.enabled;
@@ -275,6 +286,11 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.EndHorizontal();
+
+            if (_isAiGuideOpen && _editingId == 0)
+            {
+                DrawAiGuide(styles);
+            }
 
             if (_editingId != 0)
             {
@@ -299,6 +315,27 @@ namespace DesktopSchedule.UI.Dashboard
                 GUI.FocusControl(InputControlName);
                 _isFocusRequested = false;
             }
+        }
+
+        //== AI 정리를 아직 쓸 수 없을 때의 안내와 설정 열기
+        private void DrawAiGuide(UiStyles styles)
+        {
+            GUILayout.BeginVertical(styles.SettingRow);
+            GUILayout.Label(Texts.Get("todo.ai.guide"), styles.SmallLabel);
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutButton(Texts.Get("todo.ai.setup"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+            {
+                Organizer?.OpenSetup();
+            }
+
+            if (UiControls.LayoutButton(Texts.Get("picker.close"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+            {
+                _deferred.Add(() => _isAiGuideOpen = false);
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
         }
 
         //== 고치는 중일 때만: 시작(등록 시각 또는 정한 날짜)과 바꾸기
@@ -373,7 +410,7 @@ namespace DesktopSchedule.UI.Dashboard
                 TodoEntry entry = _entries[i];
                 GUILayout.BeginHorizontal();
 
-                if (UiControls.LayoutButton(entry.IsDone ? "☑" : "☐", styles.SecondaryButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutCheckbox(entry.IsDone, rowHeight))
                 {
                     _deferred.Add(() => SetDone(entry, entry.IsDone == false));
                 }
@@ -699,6 +736,15 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 return;
             }
+
+            //== 아직 AI 를 고르지 않았거나 키가 없으면 안내를 펼친다
+            if (Organizer.IsReady == false)
+            {
+                _isAiGuideOpen = true;
+                return;
+            }
+
+            _isAiGuideOpen = false;
 
             if (string.IsNullOrWhiteSpace(_text))
             {
