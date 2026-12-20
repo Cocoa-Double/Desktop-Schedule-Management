@@ -5,6 +5,7 @@ using System.IO;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Backup;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Data.Secret;
 using UnityEngine;
 
 namespace DesktopSchedule.Data.Backup
@@ -19,6 +20,10 @@ namespace DesktopSchedule.Data.Backup
     /// </para>
     /// <para>
     /// 되돌리기 전에는 지금 상태를 자동 백업으로 한 번 남겨, 잘못 되돌려도 다시 돌아올 수 있게 한다.
+    /// </para>
+    /// <para>
+    /// 비밀 모드에서는 파일 내용을 비밀번호 키로 암호화한다(SecretVault.ProtectBackup). 암호화된 백업은 잠금을 푼 같은 비밀번호로만 되돌릴 수 있다.
+    /// 비밀 모드를 켜고 끄거나 비밀번호를 바꿀 때는 ReadAllPlain → (키 바꾸기) → WriteAll 로 기존 백업도 새 상태에 맞춰 다시 쓴다.
     /// </para>
     /// </remarks>
     public sealed class BackupService
@@ -142,7 +147,7 @@ namespace DesktopSchedule.Data.Backup
             {
                 Directory.CreateDirectory(_folder);
                 string temp = path + ".tmp";
-                File.WriteAllText(temp, JsonUtility.ToJson(data, true));
+                File.WriteAllText(temp, SecretVault.ProtectBackup(JsonUtility.ToJson(data, true)));
                 if (File.Exists(path))
                 {
                     File.Delete(path);
@@ -171,7 +176,13 @@ namespace DesktopSchedule.Data.Backup
             BackupData data;
             try
             {
-                data = JsonUtility.FromJson<BackupData>(File.ReadAllText(path));
+                if (SecretVault.TryUnprotectBackup(File.ReadAllText(path), out string json) == false)
+                {
+                    Log.Error("[Backup] 암호화된 백업인데 풀 수 없다(다른 비밀번호로 만든 백업이거나 손상됨).");
+                    return false;
+                }
+
+                data = JsonUtility.FromJson<BackupData>(json);
             }
             catch (Exception exception)
             {
@@ -196,6 +207,56 @@ namespace DesktopSchedule.Data.Backup
             isSaved &= _memos.Replace(data.Memos);
             Log.Info($"[Backup] 백업으로 되돌렸다: {path}");
             return isSaved;
+        }
+
+        /// <summary>모든 백업 파일을 풀어 읽습니다(경로 → JSON). 풀 수 없는 파일은 빼고 경고합니다.</summary>
+        public Dictionary<string, string> ReadAllPlain()
+        {
+            Dictionary<string, string> results = new Dictionary<string, string>();
+            List<BackupInfo> backups = List();
+            for (int i = 0; i < backups.Count; i++)
+            {
+                try
+                {
+                    if (SecretVault.TryUnprotectBackup(File.ReadAllText(backups[i].Path), out string json))
+                    {
+                        results[backups[i].Path] = json;
+                    }
+                    else
+                    {
+                        Log.Warning($"[Backup] 풀 수 없는 백업은 그대로 둔다: {Path.GetFileName(backups[i].Path)}");
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Log.Warning($"[Backup] 백업을 읽지 못했다: {exception.Message}");
+                }
+            }
+
+            return results;
+        }
+
+        /// <summary>ReadAllPlain 으로 읽은 내용을 지금 상태(비밀 모드면 암호화)로 다시 씁니다. 다 썼으면 true.</summary>
+        public bool WriteAll(Dictionary<string, string> plainByPath)
+        {
+            bool isAllWritten = true;
+            foreach (KeyValuePair<string, string> pair in plainByPath)
+            {
+                try
+                {
+                    string temp = pair.Key + ".tmp";
+                    File.WriteAllText(temp, SecretVault.ProtectBackup(pair.Value));
+                    File.Delete(pair.Key);
+                    File.Move(temp, pair.Key);
+                }
+                catch (Exception exception)
+                {
+                    isAllWritten = false;
+                    Log.Warning($"[Backup] 백업을 다시 쓰지 못했다: {exception.Message}");
+                }
+            }
+
+            return isAllWritten;
         }
 
         #endregion
