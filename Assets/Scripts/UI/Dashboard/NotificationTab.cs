@@ -42,6 +42,10 @@ namespace DesktopSchedule.UI.Dashboard
         private Vector2 _scroll;
 
         //== 커서를 올려 둔 알림(전체 내용 펼치기)
+        //== 마우스를 올렸을 때 보일 본문 길이
+        private const int DetailMaxLines = 8;
+        private const int DetailMaxChars = 320;
+
         private long _hoverId;
         private float _hoverSince;
         private GUIStyle _detailSource;
@@ -347,7 +351,8 @@ namespace DesktopSchedule.UI.Dashboard
             float width = Mathf.Max(styles.Px(120f), row.width);
             string header = $"{GetAppName(hovered.App)} · {Texts.FormatDate(hovered.ArrivedAt, "format.memo_time")}";
             string title = string.IsNullOrEmpty(hovered.Title) ? "-" : hovered.Title;
-            string body = hovered.Body ?? string.Empty;
+            //== 긴 공지는 앞부분만. 전체는 메신저에서 본다
+            string body = NotificationText.Excerpt(hovered.Body, DetailMaxLines, DetailMaxChars);
             float textWidth = width - padding * 2f;
             float headerHeight = _detailSmall.CalcHeight(new GUIContent(header), textWidth);
             float titleHeight = _detailTitle.CalcHeight(new GUIContent(title), textWidth);

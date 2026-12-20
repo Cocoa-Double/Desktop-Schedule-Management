@@ -10,6 +10,7 @@ namespace DesktopSchedule.Core.Notification
     /// <remarks>
     /// 토스트는 &lt;toast&gt;&lt;visual&gt;&lt;binding&gt;&lt;text&gt;제목&lt;/text&gt;&lt;text&gt;본문&lt;/text&gt;… 구조입니다.
     /// 첫 &lt;text&gt; 를 제목, 나머지 &lt;text&gt; 를 줄바꿈으로 이어 본문으로 봅니다. hint-style 이 붙은 부가 글(앱 이름 등)과 attribution 은 뺍니다.
+    /// 제목·본문은 NotificationText.Clean 으로 다듬습니다(보이지 않는 서식 글자, 마크다운 기호, 긴 주소).
     /// 형식이 틀리면 false 를 돌려주고 예외를 던지지 않습니다. wpndatabase 같은 비공개 저장소에서 읽으므로 형식이 바뀌어도 앱이 멈추지 않게 합니다.
     /// </remarks>
     public static class ToastPayload
@@ -65,9 +66,9 @@ namespace DesktopSchedule.Core.Notification
                 return false;
             }
 
-            title = texts[0];
-            body = texts.Count > 1 ? string.Join("\n", texts.GetRange(1, texts.Count - 1)) : string.Empty;
-            return true;
+            title = NotificationText.Clean(texts[0]).Replace('\n', ' ');
+            body = texts.Count > 1 ? NotificationText.Clean(string.Join("\n", texts.GetRange(1, texts.Count - 1))) : string.Empty;
+            return title.Length > 0 || body.Length > 0;
         }
 
         /// <summary>FILETIME(UTC)을 이 PC 시각으로. 값이 이상하면 fallback.</summary>
