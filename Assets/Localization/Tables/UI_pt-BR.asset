@@ -1586,6 +1586,31 @@ MonoBehaviour:
     m_Localized: Sair na hora
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: "Pr\xF3ximo: {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: "Sem compromissos nas pr\xF3ximas 24 horas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: "Notifica\xE7\xF5es n\xE3o lidas: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Oculto \xB7 clique para mostrar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Iniciar na bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: "Inicia s\xF3 com o \xEDcone da bandeja, sem personagem. Ele aparece
+      quando um alarme toca ou ao clicar no \xEDcone."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

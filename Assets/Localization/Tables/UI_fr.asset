@@ -1594,6 +1594,31 @@ MonoBehaviour:
     m_Localized: "Quitter aussit\xF4t"
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: 'Prochain : {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: Aucun rendez-vous dans les 24 h
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Notifications non lues : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Masqu\xE9 \xB7 cliquez pour afficher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: "D\xE9marrer dans la zone de notification"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: "D\xE9marre avec la seule ic\xF4ne, sans personnage. Il appara\xEEt
+      quand une alarme sonne ou quand vous cliquez sur l'ic\xF4ne."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

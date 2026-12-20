@@ -1578,6 +1578,31 @@ MonoBehaviour:
     m_Localized: Langsung keluar
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: 'Berikutnya: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: Tidak ada jadwal dalam 24 jam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Notifikasi belum dibaca: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Tersembunyi \xB7 klik untuk menampilkan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Mulai di tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: Mulai hanya dengan ikon tray tanpa karakter. Karakter muncul saat
+      alarm berbunyi atau ikon diklik.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

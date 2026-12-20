@@ -1551,6 +1551,30 @@ MonoBehaviour:
     m_Key: settings.quit_action.quit
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Key: tray.tooltip.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Key: tray.tooltip.next_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Key: tray.tooltip.unread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Key: tray.tooltip.hidden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Key: settings.start_in_tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Key: settings.start_in_tray.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

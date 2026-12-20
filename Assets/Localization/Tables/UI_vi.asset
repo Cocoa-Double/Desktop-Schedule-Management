@@ -1637,6 +1637,32 @@ MonoBehaviour:
     m_Localized: "Tho\xE1t ngay"
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: "L\u1ECBch ti\u1EBFp theo {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: "Kh\xF4ng c\xF3 l\u1ECBch trong 24 gi\u1EDD t\u1EDBi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: "Th\xF4ng b\xE1o ch\u01B0a \u0111\u1ECDc: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "\u0110ang \u1EA9n \xB7 b\u1EA5m \u0111\u1EC3 hi\u1EC7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: "Kh\u1EDFi \u0111\u1ED9ng trong khay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: "Kh\u1EDFi \u0111\u1ED9ng ch\u1EC9 v\u1EDBi bi\u1EC3u t\u01B0\u1EE3ng
+      khay, kh\xF4ng c\xF3 nh\xE2n v\u1EADt. Nh\xE2n v\u1EADt hi\u1EC7n khi b\xE1o
+      th\u1EE9c k\xEAu ho\u1EB7c khi b\u1EA5m bi\u1EC3u t\u01B0\u1EE3ng."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

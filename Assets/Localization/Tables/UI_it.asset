@@ -1581,6 +1581,31 @@ MonoBehaviour:
     m_Localized: Esci subito
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: 'Prossimo: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: Nessun impegno nelle prossime 24 ore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Notifiche non lette: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Nascosto \xB7 clic per mostrare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Avvia nella barra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: Si avvia con la sola icona, senza personaggio. Appare quando suona
+      una sveglia o fai clic sull'icona.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1579,6 +1579,31 @@ MonoBehaviour:
     m_Localized: Quit right away
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: 'Next: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: No schedules in the next 24 hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Unread notifications: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Hidden \xB7 click to show"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Start in tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: Starts with only the tray icon, no character. It appears when an
+      alarm rings or you click the icon.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

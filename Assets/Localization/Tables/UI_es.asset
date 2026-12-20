@@ -1583,6 +1583,31 @@ MonoBehaviour:
     m_Localized: Salir al instante
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: 'Siguiente: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: "Sin citas en las pr\xF3ximas 24 horas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Notificaciones sin leer: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Oculto \xB7 haz clic para mostrar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Iniciar en la bandeja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: Inicia solo con el icono de la bandeja, sin personaje. Aparece al
+      sonar una alarma o al pulsar el icono.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

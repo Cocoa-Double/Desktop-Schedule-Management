@@ -1583,6 +1583,31 @@ MonoBehaviour:
     m_Localized: Sofort beenden
     m_Metadata:
       m_Items: []
+  - m_Id: 847420635209728
+    m_Localized: "N\xE4chster Termin: {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958464
+    m_Localized: "Keine Termine in den n\xE4chsten 24 Stunden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958465
+    m_Localized: 'Ungelesene Benachrichtigungen: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958466
+    m_Localized: "Ausgeblendet \xB7 zum Anzeigen klicken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958467
+    m_Localized: Im Infobereich starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 847420672958468
+    m_Localized: Startet nur mit dem Symbol, ohne Figur. Sie erscheint bei einem
+      Alarm oder beim Klick auf das Symbol.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
