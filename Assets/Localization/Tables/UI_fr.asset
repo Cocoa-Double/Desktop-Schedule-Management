@@ -1891,15 +1891,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: "Cl\xE9 API Claude (factur\xE9e \xE0 part)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: "Cl\xE9 API GPT (factur\xE9e \xE0 part)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: "Cl\xE9 API Gemini (niveau gratuit)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1954,8 +1954,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Choisissez une IA et saisissez la cl\xE9 dans R\xE9glages \u203A
-      IA."
+    m_Localized: "Choisissez une IA dans R\xE9glages \u203A IA. Avec un forfait Claude,
+      \xAB Abonnement Claude (Claude Code) \xBB est conseill\xE9."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2100,7 +2100,8 @@ MonoBehaviour:
     m_Localized: "\xAB Ranger avec l'IA \xBB transforme le texte en vrac coll\xE9
       ici (compte rendu, messages, notes) en une t\xE2che par ligne avec \xE9ch\xE9ance,
       puis le remet dans la zone. V\xE9rifiez et appuyez sur Entr\xE9e. Choisissez
-      d'abord une IA et saisissez votre cl\xE9 API."
+      d'abord une IA dans les r\xE9glages. Avec un forfait Claude, Claude Code fonctionne
+      sans cl\xE9 API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2112,9 +2113,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "1) Choisissez une IA ci-dessous, 2) cr\xE9ez une cl\xE9 avec \xAB
-      Obtenir une cl\xE9 \xBB, 3) collez-la. Collez ensuite votre texte dans T\xE2ches
-      et cliquez sur \xAB Ranger avec l'IA \xBB. Le fournisseur peut facturer l'usage."
+    m_Localized: "Conseill\xE9 : choisissez \xAB Abonnement Claude (Claude Code)
+      \xBB pour ranger avec votre forfait Claude (Pro/Max), sans cl\xE9 API. Installez
+      Claude Code sur ce PC et connectez-vous une fois. Collez ensuite le texte dans
+      T\xE2ches et cliquez sur \xAB Ranger avec l'IA \xBB. Les options par cl\xE9
+      API sont factur\xE9es \xE0 part."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2127,6 +2130,75 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: "Obtenir une cl\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Abonnement Claude (Claude Code \xB7 conseill\xE9)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: "Claude Code trouv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: "Range avec Claude Code sur ce PC. Pas de cl\xE9 API : utilise le
+      cr\xE9dit mensuel inclus dans votre forfait Claude. Si vous n'\xEAtes pas connect\xE9,
+      lancez claude une fois dans un terminal. Testez avec \xAB V\xE9rifier la connexion
+      \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: Claude Code introuvable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: "Claude Code est introuvable sur ce PC. Installez-le via \xAB Installation
+      \xBB, connectez-vous une fois puis cliquez sur \xAB Rechercher \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: Installation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: Ouvre le guide d'installation et de connexion de Claude Code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: Ouvrir le guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: "Install\xE9 ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Rechercher
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: "\xC0 propos du niveau gratuit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: "Avec une cl\xE9 Gemini gratuite (sans facturation), Google peut
+      utiliser vos envois et les r\xE9ponses pour am\xE9liorer ses produits. Prudence
+      avec le contenu professionnel."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "Claude Code introuvable. Voir \xAB Installation \xBB dans R\xE9glages
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: "Claude Code n'est pas connect\xE9. Lancez claude dans un terminal,
+      connectez-vous puis r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: "L'IA a mis trop de temps et a \xE9t\xE9 arr\xEAt\xE9e. R\xE9essayez
+      plus tard."
     m_Metadata:
       m_Items: []
   references:

@@ -1874,15 +1874,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: Chiave API Claude (a pagamento)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: Chiave API GPT (a pagamento)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: Chiave API Gemini (livello gratuito)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1937,7 +1937,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Scegli un'IA e inserisci la chiave in Impostazioni \u203A IA."
+    m_Localized: "Scegli un'IA in Impostazioni \u203A IA. Con un piano Claude consigliamo
+      \xABAbbonamento Claude (Claude Code)\xBB."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2078,8 +2079,8 @@ MonoBehaviour:
   - m_Id: 876900544143360
     m_Localized: "\xABRiordina con IA\xBB trasforma il testo disordinato incollato
       qui (verbali, messaggi, appunti) in un'attivit\xE0 per riga con scadenza e
-      lo rimette nel campo. Controlla e premi Invio. Prima scegli un'IA e inserisci
-      la tua chiave API."
+      lo rimette nel campo. Controlla e premi Invio. Prima scegli un'IA nelle impostazioni.
+      Con un piano Claude puoi usare Claude Code senza chiave API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2091,9 +2092,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "1) Scegli un'IA qui sotto, 2) crea una chiave con \xABOttieni chiave\xBB,
-      3) incollala. Poi incolla il testo in Attivit\xE0 e premi \xABRiordina con
-      IA\xBB. Il fornitore pu\xF2 addebitare l'uso."
+    m_Localized: "Consigliato: scegli \xABAbbonamento Claude (Claude Code)\xBB per
+      riordinare con il tuo piano Claude (Pro/Max), senza chiave API. Installa Claude
+      Code su questo PC ed effettua l'accesso una volta. Poi incolla il testo in
+      Attivit\xE0 e premi \xABRiordina con IA\xBB. Le opzioni con chiave API si pagano
+      a parte."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2106,6 +2109,73 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: Ottieni chiave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Abbonamento Claude (Claude Code \xB7 consigliato)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: Claude Code trovato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: "Riordina con Claude Code su questo PC. Nessuna chiave API; usa
+      il credito mensile incluso nel piano Claude. Se non hai ancora fatto l'accesso,
+      esegui claude una volta nel terminale. Prova con \xABVerifica connessione\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: Claude Code non trovato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: "Claude Code non trovato su questo PC. Installalo con \xABCome installare\xBB,
+      accedi una volta e premi \xABCerca di nuovo\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: Come installare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: Apre nel browser la guida di installazione e accesso a Claude Code.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: Apri guida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: Installato?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Cerca di nuovo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: Sul livello gratuito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: "Con una chiave Gemini gratuita (senza fatturazione), Google pu\xF2
+      usare ci\xF2 che invii e le risposte per migliorare i prodotti. Attenzione
+      ai contenuti di lavoro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "Claude Code non trovato. Vedi \xABCome installare\xBB in Impostazioni
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: Claude Code non ha effettuato l'accesso. Esegui claude nel terminale,
+      accedi e riprova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: "L'IA ci ha messo troppo ed \xE8 stata fermata. Riprova pi\xF9 tardi."
     m_Metadata:
       m_Items: []
   references:

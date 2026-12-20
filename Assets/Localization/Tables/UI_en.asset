@@ -1872,15 +1872,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: Claude API key (billed separately)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: GPT API key (billed separately)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: Gemini API key (free tier available)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1934,7 +1934,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Choose an AI and enter an API key in Settings \u203A AI."
+    m_Localized: "Choose an AI in Settings \u203A AI. With a Claude plan, 'Claude
+      subscription (Claude Code)' is recommended."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2075,8 +2076,8 @@ MonoBehaviour:
   - m_Id: 876900544143360
     m_Localized: AI tidy turns messy text you paste here (meeting notes, chat messages,
       memos) into one to-do per line, with due dates, and puts it back in the box.
-      Check it and press Enter to add. To use it, first choose an AI and enter your
-      own API key.
+      Check it and press Enter to add. First choose an AI in settings. With a Claude
+      plan you can use Claude Code with no API key.
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2088,9 +2089,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: 1) Choose an AI below, 2) create an API key with 'Get key', 3) paste
-      it in the key box. Then paste messy text into the To-do input and press 'AI
-      tidy' to get a to-do list. The AI provider may charge for usage.
+    m_Localized: 'Recommended: choose ''Claude subscription (Claude Code)'' to tidy
+      with your Claude plan (Pro/Max), no API key. Install Claude Code on this PC
+      and log in once. Then paste messy text into the To-do input and press ''AI
+      tidy''. The API key options are billed separately by the provider.'
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2103,6 +2105,72 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: Get key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Claude subscription (Claude Code \xB7 recommended)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: Claude Code found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: Tidies with Claude Code on this PC. No API key needed; it uses the
+      monthly credit included with your Claude plan. If you haven't logged in yet,
+      run claude once in a terminal and log in. Try it with 'Check connection' below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: Claude Code not found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: Claude Code wasn't found on this PC. Install it with 'How to install'
+      below, log in once, then press 'Search again'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: How to install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: Opens the Claude Code install and login guide in your browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: Open guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: Installed it?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Search again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: About the free tier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: With a free Gemini key (no billing), Google may use what you send
+      and the replies to improve its products. Be careful with work content.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "Claude Code wasn't found. See 'How to install' in Settings \u203A
+      AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: Claude Code isn't logged in. Run claude in a terminal, log in, then
+      try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: The AI took too long and was stopped. Try again later.
     m_Metadata:
       m_Items: []
   references:

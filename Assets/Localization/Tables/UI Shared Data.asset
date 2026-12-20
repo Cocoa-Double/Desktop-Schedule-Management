@@ -2059,6 +2059,66 @@ MonoBehaviour:
     m_Key: ai.get_key.button
     m_Metadata:
       m_Items: []
+  - m_Id: 887435423637504
+    m_Key: ai.provider.claude_code
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Key: ai.cc.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Key: ai.cc.found.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Key: ai.cc.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Key: ai.cc.missing.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Key: ai.cc.install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Key: ai.cc.install.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Key: ai.cc.install.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Key: ai.cc.recheck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Key: ai.cc.recheck.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Key: ai.gemini.note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Key: ai.gemini.note.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Key: ai.error.cc_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Key: ai.error.cc_login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Key: ai.error.timeout
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

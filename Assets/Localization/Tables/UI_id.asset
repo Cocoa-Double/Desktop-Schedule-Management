@@ -1872,15 +1872,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: Kunci API Claude (bayar terpisah)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: Kunci API GPT (bayar terpisah)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: Kunci API Gemini (ada tingkat gratis)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1934,7 +1934,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Pilih AI dan isi kunci API di Pengaturan \u203A AI."
+    m_Localized: "Pilih AI di Pengaturan \u203A AI. Dengan paket Claude, disarankan
+      'Langganan Claude (Claude Code)'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2077,8 +2078,8 @@ MonoBehaviour:
   - m_Id: 876900544143360
     m_Localized: Rapikan AI mengubah teks acak yang kamu tempel (notulen, pesan,
       catatan) jadi satu tugas per baris lengkap dengan tenggat, lalu menaruhnya
-      kembali di kotak. Periksa lalu tekan Enter. Untuk memakai, pilih AI dan isi
-      kunci API milikmu dulu.
+      kembali di kotak. Periksa lalu tekan Enter. Pertama pilih AI di pengaturan.
+      Dengan paket Claude kamu bisa memakai Claude Code tanpa kunci API.
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2090,9 +2091,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: 1) Pilih AI di bawah, 2) buat kunci dengan 'Dapatkan kunci', 3)
-      tempel di kolom kunci. Lalu tempel teks di kotak Tugas dan tekan 'Rapikan AI'.
-      Penyedia bisa mengenakan biaya sesuai pemakaian.
+    m_Localized: 'Disarankan: pilih ''Langganan Claude (Claude Code)'' untuk merapikan
+      dengan paket Claude (Pro/Max) tanpa kunci API. Pasang Claude Code di PC ini
+      dan login sekali. Lalu tempel teks di kotak Tugas dan tekan ''Rapikan AI''.
+      Opsi kunci API dibayar terpisah.'
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2105,6 +2107,73 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: Dapatkan kunci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Langganan Claude (Claude Code \xB7 disarankan)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: Claude Code ditemukan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: Merapikan dengan Claude Code di PC ini. Tanpa kunci API; memakai
+      kredit bulanan dari paket Claude. Jika belum login, jalankan claude sekali
+      di terminal. Coba dengan 'Cek koneksi' di bawah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: Claude Code tidak ditemukan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: Claude Code tidak ditemukan di PC ini. Pasang lewat 'Cara memasang',
+      login sekali, lalu tekan 'Cari lagi'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: Cara memasang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: Membuka panduan pemasangan dan login Claude Code di browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: Buka panduan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: Sudah dipasang?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Cari lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: Tentang tingkat gratis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: Dengan kunci Gemini gratis (tanpa penagihan), Google dapat memakai
+      yang kamu kirim dan balasannya untuk meningkatkan produk. Hati-hati dengan
+      isi kantor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "Claude Code tidak ditemukan. Lihat 'Cara memasang' di Pengaturan
+      \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: Claude Code belum login. Jalankan claude di terminal, login, lalu
+      coba lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: AI terlalu lama merespons dan dihentikan. Coba lagi nanti.
     m_Metadata:
       m_Items: []
   references:

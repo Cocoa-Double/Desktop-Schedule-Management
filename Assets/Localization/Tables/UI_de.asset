@@ -1878,15 +1878,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: "Claude-API-Schl\xFCssel (separat bezahlt)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: "GPT-API-Schl\xFCssel (separat bezahlt)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: "Gemini-API-Schl\xFCssel (kostenlose Stufe)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1941,8 +1941,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "W\xE4hle in Einstellungen \u203A KI eine KI und gib den Schl\xFCssel
-      ein."
+    m_Localized: "W\xE4hle in Einstellungen \u203A KI eine KI. Mit Claude-Plan empfehlen
+      wir \u201EClaude-Abo (Claude Code)\u201C."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2084,8 +2084,8 @@ MonoBehaviour:
   - m_Id: 876900544143360
     m_Localized: "\u201EKI ordnen\u201C macht aus eingef\xFCgtem Text (Protokolle,
       Nachrichten, Notizen) eine Aufgabe pro Zeile mit Termin und setzt sie ins Feld
-      zur\xFCck. Pr\xFCfen und Enter dr\xFCcken. Zuerst eine KI w\xE4hlen und deinen
-      API-Schl\xFCssel eintragen."
+      zur\xFCck. Pr\xFCfen und Enter dr\xFCcken. Zuerst in den Einstellungen eine
+      KI w\xE4hlen. Mit einem Claude-Plan geht Claude Code ohne API-Schl\xFCssel."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2097,10 +2097,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "1) Unten eine KI w\xE4hlen, 2) mit \u201ESchl\xFCssel holen\u201C
-      einen API-Schl\xFCssel erstellen, 3) einf\xFCgen. Dann Text im Aufgaben-Feld
-      einf\xFCgen und \u201EKI ordnen\u201C dr\xFCcken. Der Anbieter kann Kosten
-      berechnen."
+    m_Localized: "Empfohlen: \u201EClaude-Abo (Claude Code)\u201C w\xE4hlen und mit
+      deinem Claude-Plan (Pro/Max) ordnen, ohne API-Schl\xFCssel. Claude Code auf
+      diesem PC installieren und einmal anmelden. Dann Text ins Aufgabenfeld einf\xFCgen
+      und \u201EKI ordnen\u201C dr\xFCcken. API-Schl\xFCssel-Optionen kosten separat."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2113,6 +2113,75 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: "Schl\xFCssel holen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Claude-Abo (Claude Code \xB7 empfohlen)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: Claude Code gefunden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: "Ordnet mit Claude Code auf diesem PC. Kein API-Schl\xFCssel n\xF6tig;
+      nutzt das monatliche Guthaben deines Claude-Plans. Falls noch nicht angemeldet,
+      claude einmal im Terminal starten. Mit \u201EVerbindung pr\xFCfen\u201C testen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: Claude Code nicht gefunden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: "Claude Code wurde nicht gefunden. \xDCber \u201EInstallation\u201C
+      installieren, einmal anmelden und \u201EErneut suchen\u201C dr\xFCcken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: Installation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: "\xD6ffnet die Installations- und Anmeldeanleitung von Claude Code
+      im Browser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: "Anleitung \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: Installiert?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Erneut suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: Zur kostenlosen Stufe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: "Mit einem kostenlosen Gemini-Schl\xFCssel (ohne Abrechnung) kann
+      Google Gesendetes und Antworten zur Produktverbesserung nutzen. Vorsicht bei
+      Firmeninhalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "Claude Code nicht gefunden. Siehe \u201EInstallation\u201C unter
+      Einstellungen \u203A KI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: Claude Code ist nicht angemeldet. claude im Terminal starten, anmelden
+      und erneut versuchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: "Die KI hat zu lange gebraucht und wurde gestoppt. Sp\xE4ter erneut
+      versuchen."
     m_Metadata:
       m_Items: []
   references:

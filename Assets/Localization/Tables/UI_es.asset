@@ -1877,15 +1877,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude (Anthropic)
+    m_Localized: Clave API de Claude (pago aparte)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT (OpenAI)
+    m_Localized: Clave API de GPT (pago aparte)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini (Google)
+    m_Localized: Clave API de Gemini (con nivel gratuito)
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1940,7 +1940,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Elige una IA e introduce la clave en Ajustes \u203A IA."
+    m_Localized: "Elige una IA en Ajustes \u203A IA. Con plan Claude, recomendamos
+      'Suscripci\xF3n Claude (Claude Code)'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2082,8 +2083,8 @@ MonoBehaviour:
   - m_Id: 876900544143360
     m_Localized: "Ordenar con IA convierte el texto desordenado que pegues (actas,
       mensajes, notas) en una tarea por l\xEDnea con fecha y lo devuelve al cuadro.
-      Rev\xEDsalo y pulsa Enter. Para usarlo, elige una IA y pon tu propia clave
-      API."
+      Rev\xEDsalo y pulsa Enter. Primero elige una IA en ajustes. Con un plan Claude
+      puedes usar Claude Code sin clave API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2095,9 +2096,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "1) Elige una IA abajo, 2) crea una clave con 'Obtener clave', 3)
-      p\xE9gala en su campo. Luego pega texto en Tareas y pulsa 'Ordenar con IA'.
-      El proveedor puede cobrar por uso."
+    m_Localized: "Recomendado: elige 'Suscripci\xF3n Claude (Claude Code)' para ordenar
+      con tu plan Claude (Pro/Max), sin clave API. Instala Claude Code en este PC
+      e inicia sesi\xF3n una vez. Luego pega el texto en Tareas y pulsa 'Ordenar
+      con IA'. Las opciones con clave API se pagan aparte."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2110,6 +2112,74 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 876900544143366
     m_Localized: Obtener clave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435423637504
+    m_Localized: "Suscripci\xF3n Claude (Claude Code \xB7 recomendado)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940672
+    m_Localized: Claude Code encontrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940673
+    m_Localized: "Ordena con Claude Code en este PC. No hace falta clave API; usa
+      el cr\xE9dito mensual incluido en tu plan Claude. Si a\xFAn no iniciaste sesi\xF3n,
+      ejecuta claude una vez en una terminal. Pru\xE9balo con 'Comprobar conexi\xF3n'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940674
+    m_Localized: "No se encontr\xF3 Claude Code"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940675
+    m_Localized: "No se encontr\xF3 Claude Code en este PC. Inst\xE1lalo con 'C\xF3mo
+      instalar', inicia sesi\xF3n una vez y pulsa 'Buscar de nuevo'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940676
+    m_Localized: "C\xF3mo instalar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940677
+    m_Localized: "Abre en el navegador la gu\xEDa de instalaci\xF3n e inicio de sesi\xF3n
+      de Claude Code."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940678
+    m_Localized: "Abrir gu\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940679
+    m_Localized: "\xBFYa lo instalaste?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940680
+    m_Localized: Buscar de nuevo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435494940681
+    m_Localized: Sobre el nivel gratuito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134976
+    m_Localized: "Con una clave gratuita de Gemini (sin facturaci\xF3n), Google puede
+      usar lo que env\xEDes y las respuestas para mejorar sus productos. Cuidado
+      con contenido de trabajo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134977
+    m_Localized: "No se encontr\xF3 Claude Code. Mira 'C\xF3mo instalar' en Ajustes
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134978
+    m_Localized: "Claude Code no tiene sesi\xF3n iniciada. Ejecuta claude en una
+      terminal, inicia sesi\xF3n y vuelve a intentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 887435499134979
+    m_Localized: "La IA tard\xF3 demasiado y se detuvo. Int\xE9ntalo m\xE1s tarde."
     m_Metadata:
       m_Items: []
   references:
