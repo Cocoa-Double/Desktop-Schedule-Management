@@ -27,8 +27,14 @@ namespace DesktopSchedule.Core.Todo
 
         public long CreatedTicks;
 
+        //== 사용자가 정한 시작 날짜(0시). 0 이면 등록한 시각을 시작으로 본다
+        public long StartTicks;
+
         //== 끝낸 시각. 끝내지 않았으면 0
         public long DoneTicks;
+
+        //== 메모(끝낸 뒤 남기는 결과·느낀 점 등). 예전 저장 파일에는 없어서 null 로 읽힌다
+        public string Memo;
 
         public long UpdatedTicks;
 
@@ -66,6 +72,29 @@ namespace DesktopSchedule.Core.Todo
             DateTime day = date.Value.Date;
             DueTicks = time.HasValue ? day.Add(time.Value).Ticks : day.Ticks;
             HasDueTime = time.HasValue;
+        }
+
+        /// <summary>시작. 사용자가 시작 날짜를 정했으면 그날 0시, 아니면 등록한 시각.</summary>
+        public DateTime Start
+        {
+            get { return new DateTime(StartTicks > 0 ? StartTicks : CreatedTicks); }
+        }
+
+        /// <summary>시작 날짜를 사용자가 정했는지(false 면 등록한 시각).</summary>
+        public bool HasCustomStart
+        {
+            get { return StartTicks > 0; }
+        }
+
+        /// <summary>시작 날짜를 정합니다. null 이면 등록한 시각으로 되돌립니다.</summary>
+        public void SetStartDate(DateTime? date)
+        {
+            StartTicks = date.HasValue ? date.Value.Date.Ticks : 0;
+        }
+
+        public bool HasMemo
+        {
+            get { return string.IsNullOrWhiteSpace(Memo) == false; }
         }
 
         /// <summary>기한이 지났는데 아직 안 끝냈는지. 날짜 단위로 본다(오늘이 기한이면 아직 안 지남).</summary>
