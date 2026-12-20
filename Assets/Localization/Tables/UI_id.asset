@@ -1603,6 +1603,473 @@ MonoBehaviour:
       alarm berbunyi atau ikon diklik.
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Jam kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: Mode kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: Menyapa saat mulai dan selesai kerja, dan istirahat di luar jam
+      kerja. Hanya memakai jam yang kamu atur; kehadiran nyata tidak dicatat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: Jam masuk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: Jam pulang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: Jika lebih awal dari jam masuk, dianggap sif malam.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: Hari kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: "Senin\u2013Jumat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: "Senin\u2013Sabtu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: Setiap hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Istirahat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Istirahat 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Istirahat 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: Tidur saat istirahat yang diatur, seperti makan siang. Alarm dan
+      pesan ditampilkan sekaligus saat bangun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  Dari'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: '  Sampai'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: Reaksi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: Ringkasan awal hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: Menampilkan jadwal dan tugas hari ini saat jam masuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: Rangkuman akhir hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: Saat pulang, menampilkan jadwal pertama besok dan bisa memindahkan
+      tugas yang belum selesai ke besok.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: Istirahat di luar jam kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: Tidur di luar jam kerja dan hari libur, menjeda pengumpulan pesan
+      dan pengingat. Alarm ditampilkan sekaligus saat bangun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "Waktunya kerja. \u2026Santai saja."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: Waktunya pulang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: Besok tidak ada jadwal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: 'Besok pertama: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: Tersisa {0} tugas untuk hari ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: Pindah ke besok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: Alarm saat tidur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: 'Alarm terlewat: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: '{0} alarm terlewat. Pertama: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Istirahat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: Bangunkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "Istirahat \xB7 alarm saat bangun"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: Klik untuk melihat tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: Kirim ke tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: Klik ikon Neko di kanan taskbar sekali untuk memunculkannya lagi.
+      Jika tidak terlihat, klik ^ (ikon tersembunyi). Saat alarm berbunyi, Neko juga
+      muncul sendiri.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: Pintasan {0} juga memunculkannya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Sembunyikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: Semua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: 'Banyak sekaligus: baris baru (Shift+Enter) atau 3+ koma'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: 'Ditambahkan sebagai {0} tugas: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: Tidak ada untuk hari ini. Ketik di atas lalu Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: Jatuh tempo hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: 'Mulai: ditambahkan {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: 'Mulai: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: Atur tanggal mulai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: Pakai waktu ditambahkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: mulai {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: ditambahkan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: selesai {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Simpan catatan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: Catat hasil atau hal yang perlu diingat (opsional). Enter untuk
+      simpan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: Rapikan AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Merapikan\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: AI membuat {0} item. Periksa lalu tekan Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: Tambah tugas hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: Merapikan tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: Layanan AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: Teks di kotak input hanya dikirim ke AI terpilih saat kamu menekan
+      'Rapikan AI'. Pastikan dulu apakah informasi kantor boleh dikirim.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: Mati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: Kunci API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: Kunci milikmu. Disimpan terenkripsi di PC ini, tidak di file pengaturan
+      atau log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: Kosongkan untuk model bawaan yang cepat dan murah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: Gaya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: Opsional. Cara menulis tugas, mis. diawali kata kerja, awalan [Proyek].
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: Cek koneksi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Merapikan teks contoh dan menampilkannya di gelembung.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: Cek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: Buat slide rapat besok jam 3 dan bagikan ke atasan, beli susu, ajukan
+      biaya sebelum Jumat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: AI terhubung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: Koneksi AI gagal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "Pilih AI dan isi kunci API di Pengaturan \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: Kunci API salah atau tidak punya akses.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Model tidak ditemukan. Coba kosongkan model di Pengaturan \u203A
+      AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: Terlalu banyak permintaan atau batas tercapai. Coba lagi nanti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: Tidak bisa menghubungi AI. Periksa internet atau firewall kantor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: Layanan AI tidak merespons. Coba lagi nanti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: Balasan AI tidak bisa diubah jadi tugas. Coba lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: Keamanan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: Mode privat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: Mode privat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: Kata sandi saat mulai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: Mengenkripsi jadwal, tugas, memo, pengaturan, dan cadangan dengan
+      kata sandimu. Kata sandi tidak disimpan, jadi tidak bisa dipulihkan jika lupa.
+      File ekspor sendiri dan Google Kalender tidak termasuk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: Ubah kata sandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: Memastikan kata sandi saat ini lalu mengenkripsi ulang dengan yang
+      baru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: Ubah
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: Ubah kata sandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: Aktifkan mode privat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: Akan diminta mulai saat dibuka berikutnya. Minimal {0} karakter,
+      panjang dan sulit ditebak. Jika lupa, tidak ada yang bisa memulihkannya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Aktifkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: Nonaktifkan mode privat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: Data dan cadangan kembali tidak terenkripsi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: Nonaktifkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: Kata sandi baru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Ulangi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: Kata sandi saat ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: Minimal {0} karakter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: Kedua isian tidak cocok.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: Kata sandi saat ini salah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Mengenkripsi\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: Selesai. Kata sandi akan diminta mulai berikutnya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: Kata sandi diubah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: Mode privat nonaktif.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: Beberapa file gagal dikonversi. Periksa log.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -1606,6 +1606,471 @@ MonoBehaviour:
       una sveglia o fai clic sull'icona.
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Lavoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Orario di lavoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: "Modalit\xE0 lavoro"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: Saluta a inizio e fine lavoro e riposa fuori orario. Usa solo gli
+      orari impostati; la presenza reale non viene registrata.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: Inizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: Fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: "Se \xE8 prima dell'inizio, vale come turno notturno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: Giorni lavorativi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: "Lun\u2013Ven"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: "Lun\u2013Sab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: Ogni giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Pausa 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Pausa 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: Dorme nelle pause fissate, come il pranzo. Sveglie e notifiche arrivano
+      insieme al risveglio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  Dalle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: '  Alle'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: Reazioni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: Riepilogo d'inizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: "Mostra eventi e attivit\xE0 di oggi all'inizio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: Chiusura della giornata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: "A fine giornata mostra il primo evento di domani e sposta a domani
+      le attivit\xE0 rimaste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: Riposa fuori orario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: Dorme fuori orario e nei giorni liberi, sospendendo notifiche e
+      solleciti. Le sveglie arrivano insieme al risveglio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "\xC8 ora di lavorare. \u2026Con calma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: "\xC8 ora di staccare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: Domani niente eventi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: 'Domani per primo: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: "Restano {0} attivit\xE0 di oggi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: Sposta a domani
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: Sveglie mentre dormiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: 'Sveglia passata: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: '{0} sveglie passate. Prima: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Riposa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: Sveglia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "A riposo \xB7 sveglie al risveglio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: "Clic per le attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: Invio alla barra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: Fai clic una volta sull'icona Neko a destra della barra delle applicazioni
+      per farla tornare. Se non la vedi, premi ^ (icone nascoste). Torna anche da
+      sola quando suona una sveglia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: Anche la scorciatoia {0} la riporta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Nascondi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Oggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: Tutto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: "Pi\xF9 voci: a capo (Maiusc+Invio) o 3+ virgole"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: "Aggiunge {0} attivit\xE0: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: Niente per oggi. Scrivi sopra e premi Invio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: Entro oggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: 'Inizio: aggiunta {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: 'Inizio: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: Imposta inizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: Usa ora di aggiunta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: dal {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: aggiunta {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: fatta {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Salva nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: Annota il risultato o un promemoria (facoltativo). Invio per salvare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: Riordina con IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Riordino\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: L'IA ha creato {0} voci. Controlla e premi Invio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: "Aggiungi attivit\xE0 di oggi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: "Riordino attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: Servizio IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: "Solo premendo \xABRiordina con IA\xBB il testo del campo viene
+      inviato all'IA scelta. Verifica prima se puoi inviare informazioni di lavoro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: Disattivato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: Chiave API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: La tua chiave. Salvata cifrata su questo PC, mai nelle impostazioni
+      o nei log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: Modello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: Lascia vuoto per un modello rapido ed economico.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: Stile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: "Facoltativo. Come scrivere le attivit\xE0, es. inizia con un verbo,
+      prefisso [Progetto]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: Verifica connessione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Riordina un testo di esempio e lo mostra in un fumetto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: Verifica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: "Preparare le slide per la riunione di domani alle 15 e condividerle,
+      comprare il latte, inviare le spese entro venerd\xEC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: IA collegata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: Connessione IA non riuscita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "Scegli un'IA e inserisci la chiave in Impostazioni \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: Chiave API errata o senza accesso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Modello non trovato. Prova a svuotarlo in Impostazioni \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: "Troppe richieste o limite raggiunto. Riprova pi\xF9 tardi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: Impossibile raggiungere l'IA. Controlla internet o il firewall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: "Il servizio IA non ha risposto. Riprova pi\xF9 tardi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: "Impossibile trasformare la risposta in attivit\xE0. Riprova."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: Sicurezza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: "Modalit\xE0 privata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: "Modalit\xE0 privata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: Password all'avvio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: "Cifra eventi, attivit\xE0, memo, impostazioni e backup con la tua
+      password. Non viene salvata: se la dimentichi non si recupera. Esportazioni
+      e Google Calendar esclusi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: Cambia password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: Verifica l'attuale e ricifra con la nuova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: Cambia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: Cambia password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: "Attiva modalit\xE0 privata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: "Verr\xE0 chiesta dal prossimo avvio. Almeno {0} caratteri, lunga
+      e difficile da indovinare. Se la dimentichi nessuno pu\xF2 recuperarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Attiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: "Disattiva modalit\xE0 privata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: Dati e backup tornano non cifrati.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: Disattiva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: Nuova password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Ripeti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: Password attuale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: Almeno {0} caratteri.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: I due valori non coincidono.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: "La password attuale \xE8 errata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Cifratura\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: "Fatto. Chieder\xF2 la password dal prossimo avvio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: Password cambiata.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: "Modalit\xE0 privata disattivata."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: Alcuni file non sono stati convertiti. Controlla il log.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

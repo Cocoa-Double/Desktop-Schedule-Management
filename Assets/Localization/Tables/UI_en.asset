@@ -1604,6 +1604,470 @@ MonoBehaviour:
       alarm rings or you click the icon.
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Work hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: Work mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: Greets you at start and end of work and rests outside work hours.
+      Uses only the times you set; nothing about your actual attendance is recorded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: Start time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: End time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: If earlier than the start, it's treated as an overnight shift.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: Work days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: "Weekdays (Mon\u2013Fri)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: "Mon\u2013Sat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: Every day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Breaks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Break 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Break 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: Sleeps during set breaks like lunch. Alarms and messages are shown
+      together on waking.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  From'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: '  To'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: Reactions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: Start-of-day brief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: Shows today's events and to-dos at start time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: End-of-day wrap-up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: At end time, shows tomorrow's first event and lets you move today's
+      unfinished to-dos to tomorrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: Rest outside work hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: Sleeps after hours and on days off, pausing message collection and
+      reminders. Schedule alarms are shown together on waking.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "Work time. \u2026Let's not overdo it."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: Time to wrap up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: No events tomorrow.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: 'Tomorrow first: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: '{0} to-dos due today are left.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: Move to tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: Alarms while asleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: 'Missed alarm: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: '{0} alarms passed. First: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Take a rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: Wake up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "Resting \xB7 alarms shown on waking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: Click to see to-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: Sending to the tray
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: Click the Neko icon at the right of the taskbar once to bring it
+      back. If you can't see it, click ^ (show hidden icons). It also comes back
+      on its own when a schedule alarm rings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: Shortcut {0} also brings it back.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: 'Many at once: new lines (Shift+Enter) or 3+ comma items'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: 'Adds as {0} to-dos: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: Nothing for today. Type above and press Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: Due today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: 'Start: added {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: 'Start: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: Set start date
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: Use time added
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: from {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: added {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: done {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Save note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: Note the result or anything to remember (optional). Enter to save.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: AI tidy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Tidying\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: AI made {0} items. Check them and press Enter to add.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: Add today's to-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: To-do tidy-up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: AI service
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: Only when you press 'AI tidy' in the To-do tab, the text in the
+      input box is sent to the chosen AI. Check first whether you may send work information.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: API key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: Your own key. Stored encrypted on this PC, never in settings files
+      or logs.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: Leave empty to use a fast, low-cost default.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: House style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: Optional. How to word to-dos, e.g. start with a verb, prefix [Project].
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: Check connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Tidies a sample text once and shows the result in a bubble.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: Check
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: Make slides for tomorrow 3pm meeting and share with my lead, buy
+      milk, submit expenses by Friday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: AI connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: AI connection failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "Choose an AI and enter an API key in Settings \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: The API key is wrong or has no access.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Model not found. Try clearing the model in Settings \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: Too many requests or usage limit reached. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: Couldn't reach the AI. Check your internet or company firewall.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: The AI service didn't respond. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: Couldn't turn the AI reply into to-dos. Try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: Security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: Private mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: Private mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: Password at start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: Encrypts events, to-dos, memos, settings and backups with your password.
+      The password isn't stored, so it can't be recovered if forgotten. Files you
+      export yourself and Google Calendar are not covered.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: Change password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: Confirms the current password, then re-encrypts with the new one.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: Change password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: Turn on private mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: You'll be asked for it from the next start. Use at least {0} characters,
+      long and hard to guess. If forgotten, nobody can recover it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Turn on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: Turn off private mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: Data and backups go back to unencrypted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: Turn off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: New password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: Current password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: Use at least {0} characters.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: The two entries don't match.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: The current password is wrong.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Encrypting\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: Done. I'll ask for the password from the next start.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: Password changed.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: Private mode is off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: Some files couldn't be converted. Please check the log.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

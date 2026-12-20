@@ -1608,6 +1608,475 @@ MonoBehaviour:
       Alarm oder beim Klick auf das Symbol.
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Arbeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Arbeitszeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: Arbeitsmodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: "Begr\xFC\xDFt zu Arbeitsbeginn und -ende und ruht au\xDFerhalb
+      der Arbeitszeit. Nutzt nur die eingestellten Zeiten, deine echte Anwesenheit
+      wird nicht erfasst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: Arbeitsbeginn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: Arbeitsende
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: Liegt es vor dem Beginn, gilt es als Nachtschicht.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: Arbeitstage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: "Mo\u2013Fr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: "Mo\u2013Sa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: Jeden Tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Pausen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Pause 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Pause 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: "Schl\xE4ft in festen Pausen wie Mittag. Alarme und Nachrichten
+      kommen gesammelt beim Aufwachen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  Von'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: '  Bis'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: Reaktionen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: "Start-\xDCbersicht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: Zeigt zu Beginn die heutigen Termine und Aufgaben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: "Feierabend-R\xFCckblick"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: Zeigt zum Feierabend den ersten Termin von morgen und verschiebt
+      offene Aufgaben auf morgen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: "Au\xDFerhalb der Arbeitszeit ruhen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: "Schl\xE4ft nach Feierabend und an freien Tagen; Nachrichtensammeln
+      und Erinnerungen pausieren. Alarme kommen gesammelt beim Aufwachen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "Arbeitszeit. \u2026Nicht \xFCbertreiben."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: Feierabend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: Morgen keine Termine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: 'Morgen zuerst: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: "{0} Aufgaben f\xFCr heute offen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: Auf morgen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: Alarme im Schlaf
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: 'Verpasster Alarm: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: '{0} Alarme verpasst. Erster: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Pause machen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: Aufwecken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "Pause \xB7 Alarme beim Aufwachen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: "Klicken f\xFCr Aufgaben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: In den Infobereich
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: "Klicke einmal auf das Neko-Symbol rechts in der Taskleiste, um
+      sie zur\xFCckzuholen. Siehst du es nicht, klicke auf ^ (ausgeblendete Symbole).
+      Bei einem Terminalarm kommt sie von selbst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: "Auch das Tastenk\xFCrzel {0} holt sie zur\xFCck."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Ausblenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Heute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: Alle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: 'Mehrere: Zeilenumbruch (Umschalt+Enter) oder 3+ Kommas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: "Wird als {0} Aufgaben hinzugef\xFCgt: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: Heute nichts. Oben eingeben und Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: "Heute f\xE4llig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: 'Start: erstellt {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: 'Start: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: Startdatum festlegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: Erstellzeit nutzen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: ab {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: erstellt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: erledigt {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Notiz speichern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: Ergebnis oder Notiz eintragen (optional). Enter speichert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: KI ordnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Ordne\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: "Die KI hat {0} Eintr\xE4ge gemacht. Pr\xFCfen und Enter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: "Heutige Aufgaben hinzuf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: KI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: Aufgaben ordnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: KI-Dienst
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: "Nur beim Klick auf \u201EKI ordnen\u201C im Aufgaben-Tab wird der
+      Text im Eingabefeld an die gew\xE4hlte KI gesendet. Pr\xFCfe vorher, ob du
+      Firmendaten senden darfst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: Aus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: "API-Schl\xFCssel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: "Dein eigener Schl\xFCssel. Verschl\xFCsselt auf diesem PC, nie
+      in Einstellungen oder Logs."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: Modell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: "Leer lassen f\xFCr ein schnelles, g\xFCnstiges Standardmodell."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: Stil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: Optional. Wie Aufgaben formuliert werden, z. B. mit Verb beginnen,
+      [Projekt] voranstellen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: "Verbindung pr\xFCfen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Ordnet einen Beispieltext und zeigt ihn in einer Sprechblase.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: "Pr\xFCfen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: "Folien f\xFCr das Meeting morgen 15 Uhr machen und teilen, Milch
+      kaufen, Spesen bis Freitag einreichen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: KI verbunden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: KI-Verbindung fehlgeschlagen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "W\xE4hle in Einstellungen \u203A KI eine KI und gib den Schl\xFCssel
+      ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: "API-Schl\xFCssel falsch oder ohne Zugriff."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Modell nicht gefunden. Leere das Modell in Einstellungen \u203A
+      KI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: "Zu viele Anfragen oder Limit erreicht. Sp\xE4ter erneut versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: "KI nicht erreichbar. Internet oder Firmen-Firewall pr\xFCfen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: "Der KI-Dienst hat nicht geantwortet. Sp\xE4ter erneut versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: "KI-Antwort lie\xDF sich nicht umwandeln. Erneut versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: Sicherheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: Privatmodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: Privatmodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: Passwort beim Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: "Verschl\xFCsselt Termine, Aufgaben, Notizen, Einstellungen und
+      Backups mit deinem Passwort. Es wird nicht gespeichert und ist bei Verlust
+      nicht wiederherstellbar. Eigene Exporte und Google Kalender sind ausgenommen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: "Passwort \xE4ndern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: "Pr\xFCft das aktuelle und verschl\xFCsselt mit dem neuen neu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: "\xC4ndern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: "Passwort \xE4ndern"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: Privatmodus einschalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: "Ab dem n\xE4chsten Start wird es abgefragt. Mindestens {0} Zeichen,
+      lang und schwer zu erraten. Vergessen kann es niemand wiederherstellen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Einschalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: Privatmodus ausschalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: "Daten und Backups werden wieder unverschl\xFCsselt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: Ausschalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: Neues Passwort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Wiederholen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: Aktuelles Passwort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: Mindestens {0} Zeichen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: "Die Eingaben stimmen nicht \xFCberein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: Das aktuelle Passwort ist falsch.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Verschl\xFCssele\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: "Erledigt. Ab dem n\xE4chsten Start frage ich nach dem Passwort."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: "Passwort ge\xE4ndert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: Privatmodus aus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: "Einige Dateien konnten nicht umgewandelt werden. Bitte Log pr\xFCfen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

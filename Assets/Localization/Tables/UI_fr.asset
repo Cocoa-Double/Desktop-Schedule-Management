@@ -1619,6 +1619,479 @@ MonoBehaviour:
       quand une alarme sonne ou quand vous cliquez sur l'ic\xF4ne."
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Travail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Heures de travail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: Mode travail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: "Salue au d\xE9but et \xE0 la fin du travail et se repose en dehors
+      des heures. Utilise seulement les heures choisies, sans rien enregistrer de
+      votre pr\xE9sence."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: "Heure d'arriv\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: "Heure de d\xE9part"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: "Si elle est avant l'arriv\xE9e, c'est un travail de nuit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: "Jours travaill\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: Du lundi au vendredi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: Du lundi au samedi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: Tous les jours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Pauses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Pause 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Pause 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: "Dort pendant les pauses pr\xE9vues (d\xE9jeuner\u2026). Alarmes
+      et messages s'affichent ensemble au r\xE9veil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  De'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: "  \xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: "R\xE9actions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: "R\xE9sum\xE9 du matin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: "Affiche les \xE9v\xE9nements et t\xE2ches du jour \xE0 l'heure
+      d'arriv\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: "Bilan de fin de journ\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: "\xC0 l'heure de d\xE9part, affiche le premier \xE9v\xE9nement de
+      demain et permet de reporter les t\xE2ches du jour."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: Se reposer hors des heures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: "Dort apr\xE8s le travail et les jours off, en suspendant notifications
+      et rappels. Les alarmes s'affichent ensemble au r\xE9veil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "C'est l'heure. \u2026Sans trop forcer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: C'est l'heure de partir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: "Rien de pr\xE9vu demain."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: 'Demain d''abord : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: "Il reste {0} t\xE2ches pour aujourd'hui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: "Reporter \xE0 demain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: Alarmes pendant la sieste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: "Alarme pass\xE9e : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: "{0} alarmes pass\xE9es. Premi\xE8re : {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Se reposer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: "R\xE9veiller"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "Au repos \xB7 alarmes au r\xE9veil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: "Cliquez pour voir les t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: Envoi dans la zone de notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: "Cliquez une fois sur l'ic\xF4ne Neko \xE0 droite de la barre des
+      t\xE2ches pour la faire revenir. Si elle n'appara\xEEt pas, cliquez sur ^ (ic\xF4nes
+      cach\xE9es). Elle revient aussi quand une alarme sonne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: Le raccourci {0} la fait aussi revenir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Masquer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Aujourd'hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: Tout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: "Plusieurs : retours \xE0 la ligne (Maj+Entr\xE9e) ou 3+ virgules"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: "Ajout de {0} t\xE2ches : {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: "Rien pour aujourd'hui. \xC9crivez au-dessus puis Entr\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: Pour aujourd'hui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: "D\xE9but : ajout\xE9e {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: "D\xE9but : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: "Choisir le d\xE9but"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: "Revenir \xE0 l'ajout"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: "d\xE8s le {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: "ajout\xE9e {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: faite {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Enregistrer la note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: "Notez le r\xE9sultat ou un rappel (facultatif). Entr\xE9e pour
+      enregistrer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: Ranger avec l'IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Rangement\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: "L'IA a fait {0} t\xE2ches. V\xE9rifiez puis Entr\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: "Ajouter les t\xE2ches du jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: "Ranger les t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: Service d'IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: "Le texte de la zone n'est envoy\xE9 \xE0 l'IA choisie que lorsque
+      vous cliquez sur \xAB Ranger avec l'IA \xBB. V\xE9rifiez d'abord que vous pouvez
+      partager des infos professionnelles."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: "D\xE9sactiv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: "Cl\xE9 API"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: "Votre propre cl\xE9. Stock\xE9e chiffr\xE9e sur ce PC, jamais dans
+      les r\xE9glages ni les journaux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: "Mod\xE8le"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: "Laissez vide pour un mod\xE8le rapide et peu co\xFBteux."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: Style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: "Facultatif. Comment formuler les t\xE2ches, ex. commencer par un
+      verbe, pr\xE9fixe [Projet]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: "V\xE9rifier la connexion"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Range un texte d'exemple et l'affiche dans une bulle.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: "V\xE9rifier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: "Pr\xE9parer les slides de la r\xE9union de demain 15h et les partager,
+      acheter du lait, envoyer les notes de frais avant vendredi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: "IA connect\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: "\xC9chec de connexion \xE0 l'IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "Choisissez une IA et saisissez la cl\xE9 dans R\xE9glages \u203A
+      IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: "Cl\xE9 API incorrecte ou sans acc\xE8s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Mod\xE8le introuvable. Essayez de le vider dans R\xE9glages \u203A
+      IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: "Trop de requ\xEAtes ou limite atteinte. R\xE9essayez plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: "Impossible de joindre l'IA. V\xE9rifiez Internet ou le pare-feu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: "Le service d'IA n'a pas r\xE9pondu. R\xE9essayez plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: "R\xE9ponse de l'IA inutilisable. R\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: "S\xE9curit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: "Mode priv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: "Mode priv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: "Mot de passe au d\xE9marrage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: "Chiffre \xE9v\xE9nements, t\xE2ches, m\xE9mos, r\xE9glages et sauvegardes
+      avec votre mot de passe. Il n'est pas enregistr\xE9 : oubli\xE9, il est irr\xE9cup\xE9rable.
+      Les exports et Google Agenda ne sont pas concern\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: Changer le mot de passe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: "V\xE9rifie l'actuel puis rechiffre avec le nouveau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: Changer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: Changer le mot de passe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: "Activer le mode priv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: "Il sera demand\xE9 d\xE8s le prochain d\xE9marrage. Au moins {0}
+      caract\xE8res, long et difficile \xE0 deviner. Oubli\xE9, personne ne pourra
+      le r\xE9cup\xE9rer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Activer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: "D\xE9sactiver le mode priv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: "Donn\xE9es et sauvegardes redeviennent non chiffr\xE9es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: "D\xE9sactiver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: Nouveau mot de passe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Confirmer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: Mot de passe actuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: "Au moins {0} caract\xE8res."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: "Les deux saisies diff\xE8rent."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: Le mot de passe actuel est incorrect.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Chiffrement\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: "C'est fait. Je demanderai le mot de passe au prochain d\xE9marrage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: "Mot de passe chang\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: "Mode priv\xE9 d\xE9sactiv\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: "Certains fichiers n'ont pas pu \xEAtre convertis. Consultez le
+      journal."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

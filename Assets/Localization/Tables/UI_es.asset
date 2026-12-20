@@ -1608,6 +1608,473 @@ MonoBehaviour:
       sonar una alarma o al pulsar el icono.
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Localized: Trabajo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Localized: Horario laboral
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Localized: Modo trabajo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Localized: Saluda al empezar y terminar, y descansa fuera del horario. Solo
+      usa las horas que indiques; no registra tu asistencia real.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Localized: Hora de entrada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Localized: Hora de salida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Localized: Si es antes que la entrada, se toma como turno nocturno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Localized: "D\xEDas laborables"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Localized: Lunes a viernes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Localized: "Lunes a s\xE1bado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Localized: "Todos los d\xEDas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Localized: Descansos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Localized: Descanso 1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Localized: Descanso 2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Localized: Duerme en los descansos fijados, como el almuerzo. Alarmas y avisos
+      se muestran juntos al despertar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Localized: '  Desde'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Localized: '  Hasta'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Localized: Reacciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Localized: Resumen al empezar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Localized: Muestra los eventos y tareas de hoy a la hora de entrada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Localized: "Cierre del d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Localized: "Al salir muestra el primer evento de ma\xF1ana y permite pasar
+      a ma\xF1ana las tareas pendientes de hoy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Localized: Descansar fuera del horario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Localized: "Duerme fuera del horario y en d\xEDas libres, y pausa avisos y
+      recordatorios. Las alarmas se muestran juntas al despertar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Localized: "Hora de trabajar. \u2026Sin pasarse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Localized: Hora de salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Localized: "Ma\xF1ana no hay eventos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Localized: "Ma\xF1ana primero: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Localized: Quedan {0} tareas para hoy.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Localized: "Pasar a ma\xF1ana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Localized: "Alarmas mientras dorm\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Localized: 'Alarma pasada: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Localized: 'Pasaron {0} alarmas. Primera: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Localized: Descansar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Localized: Despertar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Localized: "Descansando \xB7 alarmas al despertar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Localized: Clic para ver tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Localized: "Se enviar\xE1 a la bandeja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Localized: "Haz clic una vez en el icono de Neko a la derecha de la barra de
+      tareas para que vuelva. Si no lo ves, pulsa ^ (mostrar iconos ocultos). Tambi\xE9n
+      vuelve solo si suena una alarma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Localized: "El atajo {0} tambi\xE9n la trae de vuelta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Localized: Ocultar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Localized: Hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Localized: Todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Localized: "Varias: saltos de l\xEDnea (Shift+Enter) o 3+ comas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Localized: "Se a\xF1adir\xE1n {0} tareas: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Localized: Nada para hoy. Escribe arriba y pulsa Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Localized: Para hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Localized: "Inicio: a\xF1adida {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Localized: 'Inicio: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Localized: Fijar fecha de inicio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Localized: Usar hora de alta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Localized: desde {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Localized: "a\xF1adida {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Localized: hecha {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Localized: Guardar nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Localized: Anota el resultado o algo para recordar (opcional). Enter para guardar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Localized: Ordenar con IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Localized: "Ordenando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Localized: "La IA hizo {0} tareas. Rev\xEDsalas y pulsa Enter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Localized: "A\xF1adir tareas de hoy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Localized: IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Localized: Ordenar tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Localized: Servicio de IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Localized: "Solo al pulsar 'Ordenar con IA' en Tareas se env\xEDa el texto
+      del cuadro a la IA elegida. Comprueba antes si puedes enviar informaci\xF3n
+      de trabajo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Localized: Desactivado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Localized: Claude (Anthropic)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Localized: GPT (OpenAI)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Localized: Gemini (Google)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Localized: Clave API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Localized: Tu propia clave. Se guarda cifrada en este PC, nunca en ajustes
+      ni registros.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Localized: Modelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Localized: "D\xE9jalo vac\xEDo para usar uno r\xE1pido y barato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Localized: Estilo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Localized: "Opcional. C\xF3mo redactar las tareas, p. ej. empezar con verbo,
+      prefijo [Proyecto]."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Localized: "Comprobar conexi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Localized: Ordena un texto de ejemplo y lo muestra en un globo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Localized: Comprobar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Localized: "Preparar las diapositivas de la reuni\xF3n de ma\xF1ana a las 3
+      y compartirlas, comprar leche, enviar gastos antes del viernes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Localized: IA conectada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Localized: "Fall\xF3 la conexi\xF3n con la IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Localized: "Elige una IA e introduce la clave en Ajustes \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Localized: "La clave API no es v\xE1lida o no tiene acceso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Localized: "Modelo no encontrado. Prueba a vaciarlo en Ajustes \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Localized: "Demasiadas solicitudes o l\xEDmite alcanzado. Int\xE9ntalo m\xE1s
+      tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Localized: No se pudo conectar con la IA. Revisa internet o el cortafuegos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Localized: "El servicio de IA no respondi\xF3. Int\xE9ntalo m\xE1s tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Localized: "No se pudo convertir la respuesta en tareas. Int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Localized: Seguridad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Localized: Modo privado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Localized: Modo privado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Localized: "Contrase\xF1a al iniciar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Localized: "Cifra eventos, tareas, notas, ajustes y copias con tu contrase\xF1a.
+      No se guarda, as\xED que si la olvidas no se puede recuperar. No cubre archivos
+      exportados ni Google Calendar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Localized: "Cambiar contrase\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Localized: Confirma la actual y vuelve a cifrar con la nueva.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Localized: Cambiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Localized: "Cambiar contrase\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Localized: Activar modo privado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Localized: "Se pedir\xE1 desde el pr\xF3ximo inicio. Usa al menos {0} caracteres,
+      larga y dif\xEDcil de adivinar. Si la olvidas, nadie podr\xE1 recuperarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Localized: Activar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Localized: Desactivar modo privado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Localized: Datos y copias vuelven a estar sin cifrar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Localized: Desactivar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Localized: "Nueva contrase\xF1a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Localized: Repetir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Localized: "Contrase\xF1a actual"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Localized: Usa al menos {0} caracteres.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Localized: No coinciden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Localized: "La contrase\xF1a actual no es correcta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Localized: "Cifrando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Localized: "Listo. Pedir\xE9 la contrase\xF1a desde el pr\xF3ximo inicio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Localized: "Contrase\xF1a cambiada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Localized: Modo privado desactivado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Localized: Algunos archivos no se pudieron convertir. Revisa el registro.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

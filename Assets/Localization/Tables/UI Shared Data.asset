@@ -1575,6 +1575,458 @@ MonoBehaviour:
     m_Key: settings.start_in_tray.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 870865183956992
+    m_Key: settings.tab.work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900032
+    m_Key: settings.section.work_hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900033
+    m_Key: work.enabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900034
+    m_Key: work.enabled.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900035
+    m_Key: work.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900036
+    m_Key: work.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900037
+    m_Key: work.end.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900038
+    m_Key: work.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900039
+    m_Key: work.days.weekdays
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900040
+    m_Key: work.days.mon_sat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900041
+    m_Key: work.days.every_day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900042
+    m_Key: settings.section.work_break
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900043
+    m_Key: work.break1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900044
+    m_Key: work.break2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900045
+    m_Key: work.break.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900046
+    m_Key: work.break.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900047
+    m_Key: work.break.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900048
+    m_Key: settings.section.work_reaction
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900049
+    m_Key: work.greet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900050
+    m_Key: work.greet.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900051
+    m_Key: work.wrap_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900052
+    m_Key: work.wrap_up.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900053
+    m_Key: work.rest_off_duty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900054
+    m_Key: work.rest_off_duty.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900055
+    m_Key: work.bubble.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900056
+    m_Key: work.bubble.end
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900057
+    m_Key: work.bubble.tomorrow_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900058
+    m_Key: work.bubble.tomorrow_first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900059
+    m_Key: work.bubble.todo_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900060
+    m_Key: work.bubble.carry_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900061
+    m_Key: work.bubble.held_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900062
+    m_Key: work.bubble.held_one
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900063
+    m_Key: work.bubble.held_many
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900064
+    m_Key: menu.rest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900065
+    m_Key: menu.wake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900066
+    m_Key: tray.tooltip.resting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900067
+    m_Key: bubble.hint.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900068
+    m_Key: tray_hint.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900069
+    m_Key: tray_hint.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900070
+    m_Key: tray_hint.hotkey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900071
+    m_Key: tray_hint.hide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865225900072
+    m_Key: todo.view.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288640
+    m_Key: todo.view.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288641
+    m_Key: todo.input_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288642
+    m_Key: todo.split_preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288643
+    m_Key: todo.empty_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288644
+    m_Key: todo.field.due_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288645
+    m_Key: todo.start.created
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288646
+    m_Key: todo.start.custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288647
+    m_Key: todo.start.pick
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288648
+    m_Key: todo.start.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288649
+    m_Key: todo.start.from
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288650
+    m_Key: todo.start.created_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288651
+    m_Key: todo.done_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288652
+    m_Key: todo.memo.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288653
+    m_Key: todo.memo.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288654
+    m_Key: todo.ai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288655
+    m_Key: todo.ai.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288656
+    m_Key: todo.ai.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288657
+    m_Key: menu.todo_today_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288658
+    m_Key: settings.tab.ai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288659
+    m_Key: settings.section.ai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288660
+    m_Key: ai.provider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288661
+    m_Key: ai.provider.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288662
+    m_Key: ai.provider.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288663
+    m_Key: ai.provider.claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288664
+    m_Key: ai.provider.openai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288665
+    m_Key: ai.provider.gemini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288666
+    m_Key: ai.key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288667
+    m_Key: ai.key.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288668
+    m_Key: ai.model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288669
+    m_Key: ai.model.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288670
+    m_Key: ai.style
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288671
+    m_Key: ai.style.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288672
+    m_Key: ai.test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288673
+    m_Key: ai.test.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288674
+    m_Key: ai.test.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288675
+    m_Key: ai.test.sample
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288676
+    m_Key: ai.test.ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288677
+    m_Key: ai.test.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288678
+    m_Key: ai.error.no_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288679
+    m_Key: ai.error.key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288680
+    m_Key: ai.error.model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288681
+    m_Key: ai.error.limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288682
+    m_Key: ai.error.network
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288683
+    m_Key: ai.error.server
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288684
+    m_Key: ai.error.reply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288685
+    m_Key: settings.tab.secret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288686
+    m_Key: settings.section.secret
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288687
+    m_Key: secret.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288688
+    m_Key: secret.enabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288689
+    m_Key: secret.enabled.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288690
+    m_Key: secret.change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288691
+    m_Key: secret.change.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288692
+    m_Key: secret.change.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288693
+    m_Key: secret.change.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288694
+    m_Key: secret.enable.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288695
+    m_Key: secret.enable.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865234288696
+    m_Key: secret.enable.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482944
+    m_Key: secret.disable.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482945
+    m_Key: secret.disable.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482946
+    m_Key: secret.disable.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482947
+    m_Key: secret.field.new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482948
+    m_Key: secret.field.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482949
+    m_Key: secret.field.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482950
+    m_Key: secret.error.short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482951
+    m_Key: secret.error.mismatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482952
+    m_Key: secret.error.wrong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482953
+    m_Key: secret.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482954
+    m_Key: secret.done.enabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482955
+    m_Key: secret.done.changed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482956
+    m_Key: secret.done.disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 870865238482957
+    m_Key: secret.done.partial
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
