@@ -18,6 +18,13 @@ namespace DesktopSchedule.UI.Dashboard
     /// </remarks>
     public sealed class ScheduleMonthView
     {
+        #region Constants
+
+        //== 칸 아래 표시(일정 점, 할 일 상자) 크기(UI 크기 1배 기준)
+        private const float MarkIconSize = 10f;
+
+        #endregion
+
         #region Fields
 
         private readonly IScheduleRepository _repository;
@@ -39,6 +46,7 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _cellToday;
         private GUIStyle _cellOther;
         private GUIStyle _dayName;
+        private GUIStyle _markText;
 
         #endregion
 
@@ -106,11 +114,12 @@ namespace DesktopSchedule.UI.Dashboard
                     }
 
                     GUIStyle style = day == selected.Date ? _cellSelected : day == today.Date ? _cellToday : _cell;
-                    string label = FormatCell(day, _counts[index], _todoCounts[index]);
-                    if (UiControls.Button(cell, label, style))
+                    if (UiControls.Button(cell, day.Day.ToString(CultureInfo.InvariantCulture), style))
                     {
                         onPick?.Invoke(day);
                     }
+
+                    DrawMarks(styles, cell, _counts[index], _todoCounts[index]);
                 }
             }
         }
@@ -119,21 +128,40 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers
 
-        private static string FormatCell(DateTime day, int scheduleCount, int todoCount)
+        //== 칸 아래쪽에 [● 일정 수] [☐ 할 일 수] 를 그림으로. 글꼴 기호는 작은 크기에서 뭉개져 직접 그린다
+        private void DrawMarks(UiStyles styles, Rect cell, int scheduleCount, int todoCount)
         {
-            string text = day.Day.ToString(CultureInfo.InvariantCulture);
-            if (scheduleCount == 0 && todoCount == 0)
+            if (Event.current.type != EventType.Repaint || (scheduleCount == 0 && todoCount == 0))
             {
-                return text;
+                return;
             }
 
-            string marks = scheduleCount > 0 ? "● " + scheduleCount : string.Empty;
+            float icon = Mathf.Round(styles.Px(MarkIconSize));
+            float gap = styles.Px(2f);
+            float spacing = styles.Px(5f);
+            string scheduleText = scheduleCount.ToString(CultureInfo.InvariantCulture);
+            string todoText = todoCount.ToString(CultureInfo.InvariantCulture);
+            float scheduleWidth = scheduleCount > 0 ? icon + gap + _markText.CalcSize(new GUIContent(scheduleText)).x : 0f;
+            float todoWidth = todoCount > 0 ? icon + gap + _markText.CalcSize(new GUIContent(todoText)).x : 0f;
+            float total = scheduleWidth + todoWidth + (scheduleWidth > 0f && todoWidth > 0f ? spacing : 0f);
+
+            float lineHeight = Mathf.Max(icon, _markText.lineHeight);
+            float y = cell.yMax - styles.Px(5f) - lineHeight;
+            float x = Mathf.Round(cell.center.x - total * 0.5f);
+            float iconY = Mathf.Round(y + (lineHeight - icon) * 0.5f);
+            if (scheduleCount > 0)
+            {
+                float dot = Mathf.Round(icon * 0.7f);
+                UiControls.DrawRounded(new Rect(x + (icon - dot) * 0.5f, iconY + (icon - dot) * 0.5f, dot, dot), UiTheme.Accent, dot * 0.5f);
+                GUI.Label(new Rect(x + icon + gap, y, scheduleWidth - icon - gap + 1f, lineHeight), scheduleText, _markText);
+                x += scheduleWidth + spacing;
+            }
+
             if (todoCount > 0)
             {
-                marks += (marks.Length > 0 ? " " : string.Empty) + "☐ " + todoCount;
+                GUI.DrawTexture(new Rect(x, iconY, icon, icon), UiTextures.Checkbox(false), ScaleMode.StretchToFill, true);
+                GUI.Label(new Rect(x + icon + gap, y, todoWidth - icon - gap + 1f, lineHeight), todoText, _markText);
             }
-
-            return text + "\n" + marks;
         }
 
         private void RefreshDayNames()
@@ -173,6 +201,7 @@ namespace DesktopSchedule.UI.Dashboard
             _cellOther.active.background = null;
             SetTextColor(_cellOther, UiTheme.WithAlpha(UiTheme.InkMuted, 0.45f));
             _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
+            _markText = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleLeft, wordWrap = false, margin = new RectOffset(), padding = new RectOffset(), clipping = TextClipping.Overflow };
         }
 
         private static GUIStyle Cell(GUIStyle source)

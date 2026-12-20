@@ -29,6 +29,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static readonly string[] KindKeys = { "search.kind.schedule", "search.kind.todo", "search.kind.memo" };
 
+        //== 끝낸 할 일 줄의 체크 상자 크기(UI 크기 1배 기준)
+        private const float CheckSize = 14f;
+
         #endregion
 
         #region Fields
@@ -45,6 +48,10 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isDirty = true;
         private bool _isFocusRequested;
         private Vector2 _scroll;
+
+        //== 끝낸 할 일 줄(왼쪽에 체크 상자 자리). 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _doneRowSource;
+        private GUIStyle _doneRow;
 
         #endregion
 
@@ -197,9 +204,19 @@ namespace DesktopSchedule.UI.Dashboard
                     continue;
                 }
 
-                if (UiControls.LayoutButton(FormatRow(hit), styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
+                //== 끝낸 할 일은 왼쪽에 체크 상자 그림을 그리고 그만큼 글을 민다
+                GUIStyle rowStyle = hit.IsDone ? DoneRow(styles) : styles.Row;
+                if (UiControls.LayoutButton(FormatRow(hit), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
                 {
                     _deferred.Add(() => Opened?.Invoke(hit));
+                }
+
+                if (hit.IsDone && Event.current.type == EventType.Repaint)
+                {
+                    Rect row = GUILayoutUtility.GetLastRect();
+                    float box = Mathf.Round(styles.Px(CheckSize));
+                    float top = row.y + rowStyle.padding.top + Mathf.Max(0f, (rowStyle.lineHeight - box) * 0.5f);
+                    GUI.DrawTexture(new Rect(Mathf.Round(row.x + styles.Px(8f)), Mathf.Round(top), box, box), UiTextures.Checkbox(true), ScaleMode.StretchToFill, true);
                 }
             }
         }
@@ -207,14 +224,21 @@ namespace DesktopSchedule.UI.Dashboard
         private static string FormatRow(SearchHit hit)
         {
             string title = string.IsNullOrWhiteSpace(hit.Title) ? Texts.Get(hit.Kind == SearchKind.Memo ? "memo.untitled" : "schedule.untitled") : hit.Title;
-            if (hit.IsDone)
-            {
-                title = "☑ " + title;
-            }
-
             string date = hit.Date.HasValue ? Texts.FormatDate(hit.Date.Value, "format.month_day") + "  " : string.Empty;
             string line = date + title;
             return string.IsNullOrEmpty(hit.Snippet) ? line : line + "\n" + hit.Snippet;
+        }
+
+        private GUIStyle DoneRow(UiStyles styles)
+        {
+            if (_doneRowSource != styles.Row)
+            {
+                _doneRowSource = styles.Row;
+                _doneRow = new GUIStyle(styles.Row);
+                _doneRow.padding = new RectOffset(styles.Row.padding.left + styles.PxInt(CheckSize + 6f), styles.Row.padding.right, styles.Row.padding.top, styles.Row.padding.bottom);
+            }
+
+            return _doneRow;
         }
 
         private void MarkDirty()
