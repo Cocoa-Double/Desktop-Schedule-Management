@@ -14,7 +14,7 @@ namespace DesktopSchedule.App
     /// <list type="bullet">
     /// <item>드래그 중(가장 우선): 매달려 있습니다. 클릭 반응은 버리고, 알람은 내려놓은 뒤 이어서 재생합니다.</item>
     /// <item>알람: 쉬는 중이어도 일어나 알리고, 끝나면 하던 상태(서 있기·졸기)로 돌아갑니다.</item>
-    /// <item>쉬는 중(집중 타이머 휴식 또는 자리 비움): 엎드려 좁니다. 클릭해도 깨지 않습니다.</item>
+    /// <item>쉬는 중(집중 타이머 휴식, 자리 비움, 휴식 모드): 엎드려 좁니다. 클릭해도 깨지 않습니다.</item>
     /// <item>메시지 알림(notify, notify_poke): 서 있을 때만 합니다. 쉬는 중·드래그 중·알람 중이면 하지 않고 말풍선만 뜹니다.</item>
     /// <item>일정 임박(imminent): 메시지 알림과 같은 규칙. 시트에 애니메이션이 없으면 아무것도 하지 않습니다.</item>
     /// <item>클릭 반응: 서 있을 때만 합니다.</item>
@@ -83,6 +83,7 @@ namespace DesktopSchedule.App
         private bool _isDragging;
         private bool _isFocusResting;
         private bool _isAway;
+        private bool _isModeResting;
         private bool _hasPendingAlarm;
 
         //== 마지막으로 보여 준 쉬는 상태. 바뀔 때만 일어나기·눕기 연출을 한다
@@ -92,10 +93,10 @@ namespace DesktopSchedule.App
 
         #region Properties
 
-        /// <summary>쉬는 중인지(집중 휴식 또는 자리 비움).</summary>
+        /// <summary>쉬는 중인지(집중 휴식, 자리 비움, 휴식 모드).</summary>
         public bool IsResting
         {
-            get { return _isFocusResting || _isAway; }
+            get { return _isFocusResting || _isAway || _isModeResting; }
         }
 
         public bool IsDragging
@@ -225,6 +226,18 @@ namespace DesktopSchedule.App
             }
 
             _isFocusResting = isResting;
+            RefreshRest();
+        }
+
+        /// <summary>휴식 모드(WorkModeController). 켜지면 눕고, 꺼지면 일어납니다.</summary>
+        public void SetModeResting(bool isResting)
+        {
+            if (_isModeResting == isResting)
+            {
+                return;
+            }
+
+            _isModeResting = isResting;
             RefreshRest();
         }
 

@@ -65,6 +65,7 @@ namespace DesktopSchedule.App
         private NotificationInbox _inbox;
 
         private bool _isEnabled = true;
+        private bool _isPaused;
         private bool _isSlackWatched = true;
         private bool _isKakaoTalkWatched = true;
         private bool _isEtcWatched;
@@ -120,6 +121,26 @@ namespace DesktopSchedule.App
                 }
 
                 _isEnabled = value;
+                _isCatchingUp = true;
+                _nextPollTime = 0f;
+                ResetPoke();
+            }
+        }
+
+        /// <summary>
+        /// 휴식 모드 동안 잠시 멈출지. 설정(IsEnabled)은 그대로 두고 수집과 재촉만 멈추며, 풀면 그 사이 온 것을 한 번에 알립니다.
+        /// </summary>
+        public bool IsPaused
+        {
+            get { return _isPaused; }
+            set
+            {
+                if (_isPaused == value)
+                {
+                    return;
+                }
+
+                _isPaused = value;
                 _isCatchingUp = true;
                 _nextPollTime = 0f;
                 ResetPoke();
@@ -233,7 +254,7 @@ namespace DesktopSchedule.App
                 SaveReadState();
             }
 
-            if (_isEnabled == false || _source.IsAvailable == false)
+            if (_isEnabled == false || _isPaused || _source.IsAvailable == false)
             {
                 return;
             }
@@ -436,7 +457,7 @@ namespace DesktopSchedule.App
 
         private void ResetPoke()
         {
-            _nextPokeTime = _isEnabled && _pokeMinutes > 0f && UnreadCount > 0 ? Time.unscaledTime + _pokeMinutes * 60f : float.MaxValue;
+            _nextPokeTime = _isEnabled && _isPaused == false && _pokeMinutes > 0f && UnreadCount > 0 ? Time.unscaledTime + _pokeMinutes * 60f : float.MaxValue;
         }
 
         private bool IsQuietNow()

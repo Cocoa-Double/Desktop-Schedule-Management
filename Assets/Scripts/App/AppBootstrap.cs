@@ -59,6 +59,9 @@ namespace DesktopSchedule.App
 
         private readonly List<ScheduleEntry> _dueEntries = new List<ScheduleEntry>();
 
+        //== 휴식 모드 동안 울리지 않고 모아 둔 알람. 깰 때 TakeHeldAlarms 로 한 번에 알린다
+        private readonly List<ScheduleEntry> _heldAlarms = new List<ScheduleEntry>();
+
         //== 처음 연동할 때 만든다
         private GoogleCalendarPusher _googlePusher;
 
@@ -105,6 +108,11 @@ namespace DesktopSchedule.App
         {
             get { return _backup; }
         }
+
+        /// <summary>
+        /// 켜 두면 알람 시각이 되어도 울리지 않고 모아 둡니다(휴식 모드). 끈 뒤 TakeHeldAlarms 로 모아 둔 것을 받습니다.
+        /// </summary>
+        public bool IsAlarmHeld { get; set; }
 
         /// <summary>구글 연동 중인지. 메뉴에서 다시 누르지 못하게 할 때 씁니다.</summary>
         public bool IsGooglePushing
@@ -187,6 +195,15 @@ namespace DesktopSchedule.App
         public void PushToGoogle()
         {
             PushToGoogleAsync().Forget();
+        }
+
+        /// <summary>휴식 모드 동안 모아 둔 알람을 results 에 옮기고 비웁니다. 옮긴 수.</summary>
+        public int TakeHeldAlarms(List<ScheduleEntry> results)
+        {
+            int count = _heldAlarms.Count;
+            results?.AddRange(_heldAlarms);
+            _heldAlarms.Clear();
+            return count;
         }
 
         /// <summary>울린 알람을 minutes 분 뒤에 한 번 더 울립니다(말풍선의 "5분 뒤"). 앱을 끄면 사라집니다.</summary>
@@ -279,6 +296,17 @@ namespace DesktopSchedule.App
 
         private void OnAlarmTriggered(ScheduleEntry entry)
         {
+            if (IsAlarmHeld)
+            {
+                Log.Info($"[App] 휴식 중이라 알람을 모아 둔다: {entry.Title} ({entry.StartAt:HH:mm})");
+                if (_heldAlarms.Contains(entry) == false)
+                {
+                    _heldAlarms.Add(entry);
+                }
+
+                return;
+            }
+
             Log.Info($"[App] 알람: {entry.Title} ({entry.StartAt:HH:mm})");
             AlarmTriggering?.Invoke(entry);
 
