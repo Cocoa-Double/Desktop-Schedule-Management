@@ -49,6 +49,9 @@ namespace DesktopSchedule.UI.Secret
         private Rect _rect;
         private UiStyles _styles;
 
+        //== 지난 그리기에서 잰 내용 높이. 창 높이가 모자라 아래가 잘리지 않게 한다
+        private float _contentHeight;
+
         #endregion
 
         #region Properties
@@ -198,6 +201,8 @@ namespace DesktopSchedule.UI.Secret
                 height += s.Px(8f + 28f);
             }
 
+            //== 글꼴·여백 때문에 어림이 모자라면 지난번 실제로 잰 높이를 쓴다
+            height = Mathf.Max(height, _contentHeight + padding * 2f);
             height = Mathf.Min(height, Screen.height);
             _rect = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
         }
@@ -213,6 +218,7 @@ namespace DesktopSchedule.UI.Secret
             float padding = s.Px(20f);
             Rect area = new Rect(_rect.x + padding, _rect.y + padding, _rect.width - padding * 2f, _rect.height - padding * 2f);
             GUILayout.BeginArea(area);
+            GUILayout.BeginVertical();
 
             GUILayout.Label(_request.Title, s.Title, GUILayout.Width(area.width));
             GUILayout.Space(s.Px(6f));
@@ -267,6 +273,16 @@ namespace DesktopSchedule.UI.Secret
             }
 
             GUI.enabled = wasEnabled;
+            GUILayout.EndVertical();
+            if (Event.current.type == EventType.Repaint)
+            {
+                float measured = GUILayoutUtility.GetLastRect().yMax;
+                if (Mathf.Abs(measured - _contentHeight) > 0.5f)
+                {
+                    _contentHeight = measured;
+                }
+            }
+
             GUILayout.EndArea();
 
             if (_isFocusRequested && Event.current.type == EventType.Repaint)
