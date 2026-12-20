@@ -32,6 +32,9 @@ namespace DesktopSchedule.App
         //== 시작할 때 캐릭터와 창을 숨기고 트레이 아이콘만 둔다
         public bool IsStartInTray;
 
+        //== 처음 트레이로 보낼 때의 안내(아이콘을 누르면 다시 나옴)를 봤는지
+        public bool HasSeenTrayHint;
+
         //== 켜면 놓았을 때 작업 표시줄 위로 떨어진다
         public bool IsTaskbarAttached = true;
 

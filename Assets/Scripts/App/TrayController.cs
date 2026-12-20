@@ -23,6 +23,10 @@ namespace DesktopSchedule.App
     /// 숨기면 되돌릴 길이 없으므로 트레이로 보내지 않습니다. 에디터에서는 DesktopWindow 인스펙터의 트레이 모의 메뉴로 되돌릴 수 있어 허용합니다.
     /// </para>
     /// <para>
+    /// 숨길 때 캐릭터가 작업 표시줄로 쏙 들어가고(CharacterVanishEffect), 꺼낼 때 쏙 올라옵니다. 처음 숨길 때는 다시 꺼내는 법(트레이 아이콘 한 번 클릭, 단축키)을
+    /// 안내 창(TrayHintView)으로 한 번 알리고, [숨기기] 를 눌러야 숨깁니다. 더블 클릭보다 한 번 클릭이 쉬우므로 아이콘은 한 번 누르면 나옵니다.
+    /// </para>
+    /// <para>
     /// 트레이 아이콘 툴팁: 앱 이름, 24시간 안의 다음 일정(오늘이면 시각만, 아니면 날짜와 시각), 안 읽은 알림 수, 숨긴 동안에는 꺼내는 방법을 보입니다.
     /// 몇 초마다 다시 만들어 바뀐 때만 트레이에 넣습니다. DesktopWindow 가 트레이를 다시 띄우며 툴팁을 기본값으로 돌려도 다음 확인 때 되돌립니다.
     /// </para>
@@ -60,6 +64,14 @@ namespace DesktopSchedule.App
         [SerializeField]
         private QuitPromptView _prompt;
 
+        [Tooltip("처음 트레이로 보낼 때 한 번 띄우는 안내 창. 비우면 안내 없이 숨깁니다.")]
+        [SerializeField]
+        private TrayHintView _hint;
+
+        [Tooltip("숨기기·꺼내기 연출. 비우면 바로 숨기고 꺼냅니다.")]
+        [SerializeField]
+        private CharacterVanishEffect _effect;
+
         [Tooltip("종료 설정(묻기·트레이·종료)을 읽고 저장할 곳.")]
         [SerializeField]
         private SettingsController _settings;
@@ -71,6 +83,10 @@ namespace DesktopSchedule.App
         [Tooltip("툴팁에 안 읽은 알림 수를 보일 때 읽을 곳. 비우면 보이지 않습니다.")]
         [SerializeField]
         private NotificationController _notifications;
+
+        [Tooltip("툴팁에 휴식 중임을 보일 때 읽을 곳. 비우면 보이지 않습니다.")]
+        [SerializeField]
+        private WorkModeController _workMode;
 
         [Tooltip("툴팁을 다시 만들 간격(초).")]
         [SerializeField]
@@ -84,6 +100,9 @@ namespace DesktopSchedule.App
         private float _startHideDeadline = -1f;
 
         private bool _isHidden;
+
+        //== 숨기는 연출이 도는 중(다시 눌러도 무시)
+        private bool _isHiding;
 
         //== 툴팁: 다음 확인 시각, 마지막으로 넣은 글, 다음 일정 찾기 버퍼
         private float _nextTooltipTime;
@@ -166,10 +185,10 @@ namespace DesktopSchedule.App
 
         #region Public API
 
-        /// <summary>캐릭터와 UI 를 숨깁니다. 트레이 아이콘이 없으면 하지 않습니다.</summary>
+        /// <summary>캐릭터와 UI 를 숨깁니다. 트레이 아이콘이 없으면 하지 않습니다. 처음이면 안내 창을 먼저 띄웁니다.</summary>
         public void HideToTray()
         {
-            if (_isHidden)
+            if (_isHidden || _isHiding)
             {
                 return;
             }
@@ -180,26 +199,47 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            //== 다음 실행에도 지금 자리로 복원되도록 숨기기 전에 저장
-            DesktopWindow window = DesktopWindow.Current;
-            if (window != null)
+            if (_hint != null && _hint.IsOpen)
             {
-                window.SaveNow();
+                return;
             }
 
-            SetHidden(true);
-            Log.Info("[Tray] 트레이로 보냄.");
+            if (_hint != null && _settings != null && _settings.Settings.HasSeenTrayHint == false)
+            {
+                _hint.Open(_settings.Settings.DashboardHotkey, OnHintChosen);
+                return;
+            }
+
+            Hide(true);
         }
 
         /// <summary>숨긴 캐릭터와 UI 를 다시 보입니다.</summary>
         public void Restore()
         {
+            //== 쏙 들어가는 중이면 숨기지 않고 바로 다시 올라온다
+            if (_isHiding)
+            {
+                _isHiding = false;
+                if (_effect != null)
+                {
+                    _effect.PlayShow();
+                }
+
+                return;
+            }
+
             if (_isHidden == false)
             {
                 return;
             }
 
+            _isHiding = false;
             SetHidden(false);
+            if (_effect != null)
+            {
+                _effect.PlayShow();
+            }
+
             Log.Info("[Tray] 트레이에서 꺼냄.");
         }
 
@@ -255,6 +295,50 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Private Helpers
+
+        //== 실제 숨기기. animate 면 쏙 들어간 뒤 숨긴다(시작할 때 트레이로는 연출 없이)
+        private void Hide(bool animate)
+        {
+            //== 다음 실행에도 지금 자리로 복원되도록 숨기기 전에 저장
+            DesktopWindow window = DesktopWindow.Current;
+            if (window != null)
+            {
+                window.SaveNow();
+            }
+
+            if (animate && _effect != null && _effect.isActiveAndEnabled)
+            {
+                _isHiding = true;
+                _effect.PlayHide(() =>
+                {
+                    if (_isHiding)
+                    {
+                        _isHiding = false;
+                        SetHidden(true);
+                        Log.Info("[Tray] 트레이로 보냄.");
+                    }
+                });
+                return;
+            }
+
+            SetHidden(true);
+            Log.Info("[Tray] 트레이로 보냄.");
+        }
+
+        private void OnHintChosen(bool isHide)
+        {
+            if (isHide == false)
+            {
+                return;
+            }
+
+            if (_settings != null)
+            {
+                _settings.MarkTrayHintSeen();
+            }
+
+            Hide(true);
+        }
 
         private void OnPromptChosen(QuitPromptView.Choice choice, bool remember)
         {
@@ -317,6 +401,11 @@ namespace DesktopSchedule.App
                 _tooltipLines.Add(Texts.Format("tray.tooltip.unread", unread));
             }
 
+            if (_workMode != null && _workMode.IsResting)
+            {
+                _tooltipLines.Add(Texts.Get("tray.tooltip.resting"));
+            }
+
             if (_isHidden)
             {
                 _tooltipLines.Add(Texts.Get("tray.tooltip.hidden"));
@@ -360,7 +449,7 @@ namespace DesktopSchedule.App
             if (CanHide)
             {
                 _startHideDeadline = -1f;
-                HideToTray();
+                Hide(false);
                 return;
             }
 
