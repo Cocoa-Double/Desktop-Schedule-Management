@@ -42,6 +42,17 @@ namespace DesktopSchedule.UI.Settings
 
         #region Public API
 
+        /// <summary>바로 앞에 더한 줄을 isVisible 이 true 일 때만 보입니다(고른 값에 따라 필요한 줄만 보일 때).</summary>
+        public SettingsPage When(Func<bool> isVisible)
+        {
+            if (_rows.Count > 0)
+            {
+                _rows[_rows.Count - 1].VisibleGetter = isVisible;
+            }
+
+            return this;
+        }
+
         /// <summary>바로 앞에 더한 줄의 이름 왼쪽에 배지를 붙입니다.</summary>
         public SettingsPage WithBadge(string text, int rgb)
         {
@@ -141,6 +152,14 @@ namespace DesktopSchedule.UI.Settings
         {
             get { return EnabledGetter == null || EnabledGetter(); }
         }
+
+        /// <summary>그릴지. 숨긴 줄은 자리도 차지하지 않습니다.</summary>
+        public bool IsVisible
+        {
+            get { return VisibleGetter == null || VisibleGetter(); }
+        }
+
+        internal Func<bool> VisibleGetter { get; set; }
 
         private Func<bool> EnabledGetter { get; }
 

@@ -6,6 +6,9 @@ namespace DesktopSchedule.Data.Ai
         None = 0,
         Claude = 1,
         OpenAI = 2,
-        Gemini = 3
+        Gemini = 3,
+
+        //== 이 PC 의 Claude Code(claude -p). 키 없이 사용자의 Claude 구독으로
+        ClaudeCode = 4
     }
 }

@@ -13,7 +13,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 할 일 AI 정리(Claude·OpenAI·Gemini 중 하나, 사용자 본인 API 키). 할 일 탭의 'AI 정리' 가 부르는 ITodoOrganizer 입니다. App 오브젝트에 붙입니다.
+    /// 할 일 AI 정리. 기본은 이 PC 의 Claude Code(사용자의 Claude 구독, 따로 결제 없음), 원하면 Claude·OpenAI·Gemini API 키. 할 일 탭의 'AI 정리' 가 부르는 ITodoOrganizer 입니다. App 오브젝트에 붙입니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -31,7 +31,10 @@ namespace DesktopSchedule.App
         #region Constants
 
         private const string SaveKey = "ai_settings";
-        private static readonly string[] ProviderKeys = { "ai.provider.none", "ai.provider.claude", "ai.provider.openai", "ai.provider.gemini" };
+        //== 드롭다운 순서. 저장 값은 AiProvider 숫자 그대로(순서를 바꿔도 예전 설정이 유지됨)
+        private static readonly AiProvider[] ProviderOrder = { AiProvider.None, AiProvider.ClaudeCode, AiProvider.Claude, AiProvider.OpenAI, AiProvider.Gemini };
+        private static readonly string[] ProviderKeys = { "ai.provider.none", "ai.provider.claude_code", "ai.provider.claude", "ai.provider.openai", "ai.provider.gemini" };
+        private const string ClaudeCodeGuideUrl = "https://code.claude.com/docs/en/quickstart";
 
         //== AI 마다 API 키를 만드는 곳
         private const string ClaudeKeyUrl = "https://console.anthropic.com/settings/keys";
@@ -59,6 +62,9 @@ namespace DesktopSchedule.App
         private AiProvider _cachedProvider = (AiProvider)(-1);
         private string _cachedKey = string.Empty;
 
+        //== 찾은 claude 실행 파일. AI 를 고를 때와 '확인' 때 다시 찾는다
+        private string _claudeCodePath;
+
         private readonly List<string> _providerOptions = new List<string>();
         private int _optionsVersion = -1;
 
@@ -68,7 +74,18 @@ namespace DesktopSchedule.App
 
         public bool IsReady
         {
-            get { return Provider != AiProvider.None && string.IsNullOrEmpty(GetKey()) == false; }
+            get
+            {
+                switch (Provider)
+                {
+                    case AiProvider.None:
+                        return false;
+                    case AiProvider.ClaudeCode:
+                        return _claudeCodePath != null;
+                    default:
+                        return string.IsNullOrEmpty(GetKey()) == false;
+                }
+            }
         }
 
         public bool IsBusy
@@ -78,7 +95,12 @@ namespace DesktopSchedule.App
 
         private AiProvider Provider
         {
-            get { return (AiProvider)Mathf.Clamp(_settings.Provider, 0, ProviderKeys.Length - 1); }
+            get { return Array.IndexOf(ProviderOrder, (AiProvider)_settings.Provider) >= 0 ? (AiProvider)_settings.Provider : AiProvider.None; }
+        }
+
+        private bool IsApiProvider
+        {
+            get { return Provider == AiProvider.Claude || Provider == AiProvider.OpenAI || Provider == AiProvider.Gemini; }
         }
 
         #endregion
@@ -91,6 +113,7 @@ namespace DesktopSchedule.App
             _keys = new AiKeyStore();
             LoadResult<AiSettings> loaded = SaveManager.Default.Load<AiSettings>(SaveKey);
             _settings = loaded.IsSuccess && loaded.Value != null ? loaded.Value : new AiSettings();
+            RefreshClaudeCode();
         }
 
         private void OnDestroy()
@@ -126,12 +149,17 @@ namespace DesktopSchedule.App
             return new SettingsPage("settings.tab.ai")
                 .Header("settings.section.ai")
                 .Note("ai.guide", "ai.guide.desc")
-                .Choice("ai.provider", "ai.provider.desc", GetProviderOptions, () => (int)Provider, SetProvider)
-                .Button("ai.get_key", "ai.get_key.desc", "ai.get_key.button", OpenKeyPage, IsProviderChosen)
-                .Text("ai.key", "ai.key.desc", GetKey, SetKey, true, IsProviderChosen)
-                .Text("ai.model", "ai.model.desc", GetModelSetting, SetModel, false, IsProviderChosen)
-                .Text("ai.style", "ai.style.desc", () => _settings.Style ?? string.Empty, value => Change(() => _settings.Style = value), false, IsProviderChosen)
-                .Button("ai.test", "ai.test.desc", "ai.test.button", RunTest, () => IsReady && _isBusy == false);
+                .Choice("ai.provider", "ai.provider.desc", GetProviderOptions, () => Array.IndexOf(ProviderOrder, Provider), SetProvider)
+                .Note("ai.cc.found", "ai.cc.found.desc").When(() => Provider == AiProvider.ClaudeCode && _claudeCodePath != null)
+                .Note("ai.cc.missing", "ai.cc.missing.desc").When(() => Provider == AiProvider.ClaudeCode && _claudeCodePath == null)
+                .Button("ai.cc.install", "ai.cc.install.desc", "ai.cc.install.button", () => Application.OpenURL(ClaudeCodeGuideUrl)).When(() => Provider == AiProvider.ClaudeCode)
+                .Button("ai.cc.recheck", null, "ai.cc.recheck.button", RefreshClaudeCode).When(() => Provider == AiProvider.ClaudeCode && _claudeCodePath == null)
+                .Note("ai.gemini.note", "ai.gemini.note.desc").When(() => Provider == AiProvider.Gemini)
+                .Button("ai.get_key", "ai.get_key.desc", "ai.get_key.button", OpenKeyPage).When(() => IsApiProvider)
+                .Text("ai.key", "ai.key.desc", GetKey, SetKey, true).When(() => IsApiProvider)
+                .Text("ai.model", "ai.model.desc", GetModelSetting, SetModel).When(() => IsApiProvider)
+                .Text("ai.style", "ai.style.desc", () => _settings.Style ?? string.Empty, value => Change(() => _settings.Style = value)).When(IsProviderChosen)
+                .Button("ai.test", "ai.test.desc", "ai.test.button", RunTest, () => IsReady && _isBusy == false).When(IsProviderChosen);
         }
 
         #endregion
@@ -164,7 +192,9 @@ namespace DesktopSchedule.App
             try
             {
                 string instruction = AiTodoFormat.BuildInstruction(DateTime.Now, _settings.Style);
-                string reply = await AiTodoClient.CompleteAsync(Provider, GetKey(), GetModel(), instruction, input, _lifetime.Token);
+                string reply = Provider == AiProvider.ClaudeCode
+                    ? await ClaudeCodeClient.CompleteAsync(instruction, input, _lifetime.Token)
+                    : await AiTodoClient.CompleteAsync(Provider, GetKey(), GetModel(), instruction, input, _lifetime.Token);
                 if (AiTodoFormat.TryParseLines(reply, lines) == false || lines.Count == 0)
                 {
                     errorKey = "ai.error.reply";
@@ -229,7 +259,18 @@ namespace DesktopSchedule.App
 
         private void SetProvider(int index)
         {
-            Change(() => _settings.Provider = Mathf.Clamp(index, 0, ProviderKeys.Length - 1));
+            Change(() => _settings.Provider = (int)ProviderOrder[Mathf.Clamp(index, 0, ProviderOrder.Length - 1)]);
+            RefreshClaudeCode();
+        }
+
+        //== claude 실행 파일을 다시 찾는다(설치한 뒤 '다시 찾기')
+        private void RefreshClaudeCode()
+        {
+            _claudeCodePath = ClaudeCodeClient.FindExecutable();
+            if (Provider == AiProvider.ClaudeCode)
+            {
+                Log.Info(_claudeCodePath != null ? "[Ai] Claude Code 를 찾았다." : "[Ai] Claude Code 를 찾지 못했다.");
+            }
         }
 
         private string GetKey()

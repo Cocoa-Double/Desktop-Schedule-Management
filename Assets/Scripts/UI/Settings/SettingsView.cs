@@ -330,6 +330,11 @@ namespace DesktopSchedule.UI.Settings
             for (int i = 0; i < page.Rows.Count; i++)
             {
                 SettingsRow row = page.Rows[i];
+                if (row.IsVisible == false)
+                {
+                    continue;
+                }
+
                 float height = MeasureRow(row, innerWidth);
                 Rect rect = new Rect(0f, y, innerWidth, height);
                 DrawRow(row, rect, content);
@@ -683,7 +688,10 @@ namespace DesktopSchedule.UI.Settings
             float height = 0f;
             for (int i = 0; i < page.Rows.Count; i++)
             {
-                height += MeasureRow(page.Rows[i], width) + _styles.Px(Gap);
+                if (page.Rows[i].IsVisible)
+                {
+                    height += MeasureRow(page.Rows[i], width) + _styles.Px(Gap);
+                }
             }
 
             return Mathf.Max(0f, height - _styles.Px(Gap));
