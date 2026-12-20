@@ -394,7 +394,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 TodoEntry todo = _dueTodos[i];
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutButton("☐", styles.SecondaryButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutCheckbox(false, rowHeight))
                 {
                     _deferred.Add(() =>
                     {

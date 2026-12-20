@@ -50,6 +50,34 @@ namespace DesktopSchedule.UI.Theme
             return true;
         }
 
+        /// <summary>
+        /// 체크 상자. size 크기 칸을 잡고 가운데에 그림(UiTextures.Checkbox)을 그립니다. 눌렸으면 true(값은 부른 쪽이 바꿈).
+        /// 마우스를 올리면 칸 바탕이 옅게 보입니다.
+        /// </summary>
+        public static bool LayoutCheckbox(bool isChecked, float size)
+        {
+            Rect rect = GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
+            if (Event.current.type == EventType.Repaint)
+            {
+                if (GUI.enabled && rect.Contains(Event.current.mousePosition))
+                {
+                    DrawRounded(rect, UiTheme.RowHover, size * 0.25f);
+                }
+
+                float box = Mathf.Round(size * 0.6f);
+                Rect boxRect = new Rect(Mathf.Round(rect.x + (rect.width - box) * 0.5f), Mathf.Round(rect.y + (rect.height - box) * 0.5f), box, box);
+                GUI.DrawTexture(boxRect, UiTextures.Checkbox(isChecked), ScaleMode.StretchToFill, true);
+            }
+
+            if (GUI.Button(rect, GUIContent.none, GUIStyle.none) == false)
+            {
+                return false;
+            }
+
+            RaiseClicked();
+            return true;
+        }
+
         /// <summary>앱 밖에서 직접 그린 컨트롤(말풍선 클릭 등)도 같은 소리를 내도록 부릅니다.</summary>
         public static void RaiseClicked()
         {
