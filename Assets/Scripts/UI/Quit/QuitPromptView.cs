@@ -67,6 +67,8 @@ namespace DesktopSchedule.UI.Quit
 
         private void OnGUI()
         {
+            //== 열기도 미뤄 두므로 닫혀 있을 때도 먼저 실행해야 열린다
+            _deferred.RunOnLayout();
             if (_isOpen == false)
             {
                 return;
@@ -75,11 +77,6 @@ namespace DesktopSchedule.UI.Quit
             GUI.depth = GuiDepth;
             _styles = UiStyles.Get(_fontSize);
             _styles.Begin();
-            _deferred.RunOnLayout();
-            if (_isOpen == false)
-            {
-                return;
-            }
 
             Event current = Event.current;
             if (current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
