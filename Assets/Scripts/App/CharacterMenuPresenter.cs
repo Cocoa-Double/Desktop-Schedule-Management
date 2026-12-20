@@ -71,6 +71,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private TrayController _tray;
 
+        [Tooltip("휴식하기·깨우기 메뉴. 비우면 나오지 않습니다.")]
+        [SerializeField]
+        private WorkModeController _workMode;
+
         private readonly List<ContextMenuItem> _items = new List<ContextMenuItem>();
         private readonly List<string> _clipNames = new List<string>();
 
@@ -135,6 +139,7 @@ namespace DesktopSchedule.App
             {
                 _items.Add(new ContextMenuItem(Texts.Get("menu.schedule_view"), _dashboard.OpenSchedule));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.schedule_add"), _dashboard.OpenNewSchedule));
+                _items.Add(new ContextMenuItem(Texts.Get("menu.todo_today_add"), _dashboard.OpenTodayTodo));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.todo_view"), _dashboard.OpenTodo));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.search"), _dashboard.OpenSearch));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.memo_view"), _dashboard.OpenMemo));
@@ -157,6 +162,12 @@ namespace DesktopSchedule.App
             if (_focus != null && _focus.Timer != null)
             {
                 AddFocusItems();
+                _items.Add(ContextMenuItem.CreateSeparator());
+            }
+
+            if (_workMode != null)
+            {
+                _items.Add(new ContextMenuItem(Texts.Get(_workMode.IsResting ? "menu.wake" : "menu.rest"), _workMode.ToggleRest));
                 _items.Add(ContextMenuItem.CreateSeparator());
             }
 

@@ -142,6 +142,8 @@ GameObject:
   - component: {fileID: 121847135}
   - component: {fileID: 121847136}
   - component: {fileID: 121847137}
+  - component: {fileID: 121847138}
+  - component: {fileID: 121847139}
   m_Layer: 0
   m_Name: UI
   m_TagString: Untagged
@@ -172,6 +174,7 @@ MonoBehaviour:
   _settings: {fileID: 525448417}
   _showAnimationItems: 1
   _tray: {fileID: 525448424}
+  _workMode: {fileID: 525448425}
 --- !u!114 &121847124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -190,6 +193,7 @@ MonoBehaviour:
   _notifications: {fileID: 525448419}
   _audio: {fileID: 525448418}
   _bubbles: {fileID: 121847133}
+  _ai: {fileID: 525448426}
 --- !u!114 &121847125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -529,6 +533,9 @@ GameObject:
   - component: {fileID: 525448422}
   - component: {fileID: 525448423}
   - component: {fileID: 525448424}
+  - component: {fileID: 525448425}
+  - component: {fileID: 525448426}
+  - component: {fileID: 525448427}
   m_Layer: 0
   m_Name: App
   m_TagString: Untagged
@@ -598,6 +605,9 @@ MonoBehaviour:
   _onboarding: {fileID: 121847136}
   _backup: {fileID: 525448420}
   _tray: {fileID: 525448424}
+  _workMode: {fileID: 525448425}
+  _ai: {fileID: 525448426}
+  _secret: {fileID: 525448427}
 --- !u!114 &525448418
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -716,9 +726,12 @@ MonoBehaviour:
   - {fileID: 121847135}
   - {fileID: 121847136}
   _prompt: {fileID: 121847137}
+  _hint: {fileID: 121847138}
+  _effect: {fileID: 1886963852}
   _settings: {fileID: 525448417}
   _app: {fileID: 525448413}
   _notifications: {fileID: 525448419}
+  _workMode: {fileID: 525448425}
   _tooltipRefreshSeconds: 5
   _startInTrayWaitSeconds: 10
 --- !u!4 &525448415
@@ -839,6 +852,7 @@ GameObject:
   - component: {fileID: 1886963847}
   - component: {fileID: 1886963850}
   - component: {fileID: 1886963851}
+  - component: {fileID: 1886963852}
   m_Layer: 0
   m_Name: Neko_parts
   m_TagString: Untagged
@@ -1225,10 +1239,178 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &121847138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd65f3e5f7e44ba09726f1cba7cb0bfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quit.TrayHintView
+  _fontSize: 14
+  _width: 440
+--- !u!114 &121847139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44885fe2e980479984f016593635c074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Secret.SecretPasswordView
+  _fontSize: 14
+  _width: 420
+--- !u!114 &525448425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 864b7ee0ac1b4ceba1458ea94f3dd37e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.WorkModeController
+  _app: {fileID: 525448413}
+  _director: {fileID: 1886963845}
+  _notifications: {fileID: 525448419}
+  _bubbles: {fileID: 121847133}
+  _dashboard: {fileID: 121847124}
+--- !u!114 &525448426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13110164be7f4a7092e7cb4c042e75b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AiController
+  _bubbles: {fileID: 121847133}
+--- !u!114 &525448427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d9a4be4091a432bb85d450735e8d97a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.SecretModeController
+  _app: {fileID: 525448413}
+  _view: {fileID: 121847139}
+  _bubbles: {fileID: 121847133}
+--- !u!114 &1886963852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886963840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4944c06d11e8421691832a272ddd8147, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterVanishEffect
+  _crouchSeconds: 0.08
+  _sinkSeconds: 0.22
+  _riseSeconds: 0.28
+  _crouchScale: {x: 1.12, y: 0.86}
+  _overshoot: 0.08
+--- !u!1 &2000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2000000002}
+  - component: {fileID: 2000000003}
+  - component: {fileID: 2000000004}
+  - component: {fileID: 2000000005}
+  m_Layer: 0
+  m_Name: SecretGate
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17cdbff1c98e46968d873e4a238eee1b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.SecretGate
+  _lockedRoots:
+  - {fileID: 525448412}
+  - {fileID: 121847122}
+  - {fileID: 1886963840}
+  _view: {fileID: 2000000004}
+--- !u!114 &2000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44885fe2e980479984f016593635c074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Secret.SecretPasswordView
+  _fontSize: 14
+  _width: 420
+--- !u!114 &2000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519e6da6aaa2491b8583847c90a2e168, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.ScreenPanelHitTester
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
+  - {fileID: 2000000002}
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 1886963843}

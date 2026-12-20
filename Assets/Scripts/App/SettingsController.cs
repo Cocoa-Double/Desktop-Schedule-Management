@@ -101,6 +101,18 @@ namespace DesktopSchedule.App
         [SerializeField]
         private TrayController _tray;
 
+        [Tooltip("업무 모드·휴식 모드. 비우면 업무 탭과 트레이의 휴식하기를 숨깁니다.")]
+        [SerializeField]
+        private WorkModeController _workMode;
+
+        [Tooltip("할 일 AI 정리. 비우면 AI 탭을 숨깁니다.")]
+        [SerializeField]
+        private AiController _ai;
+
+        [Tooltip("비밀 모드(시작 비밀번호와 데이터 암호화). 비우면 보안 탭을 숨깁니다.")]
+        [SerializeField]
+        private SecretModeController _secret;
+
         private AppSettings _settings;
         private DesktopWindow _window;
 
@@ -127,6 +139,18 @@ namespace DesktopSchedule.App
         public AppSettings Settings
         {
             get { return _settings; }
+        }
+
+        /// <summary>처음 트레이로 보낼 때의 안내를 봤다고 기록하고 저장합니다.</summary>
+        public void MarkTrayHintSeen()
+        {
+            if (_settings.HasSeenTrayHint)
+            {
+                return;
+            }
+
+            _settings.HasSeenTrayHint = true;
+            Save();
         }
 
         /// <summary>종료를 눌렀을 때 할 일(TrayController.QuitAction 숫자). 바꾸면 저장합니다.</summary>
@@ -301,7 +325,25 @@ namespace DesktopSchedule.App
                 .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null)
                 .Button("settings.hotkey.reset", null, "settings.hotkey.reset.button", ResetHotkeys, () => _hotkeys != null);
 
-            return new[] { general, character, notification, sound, display, hotkey, backup };
+            List<SettingsPage> pages = new List<SettingsPage> { general };
+            if (_workMode != null)
+            {
+                pages.Add(_workMode.BuildSettingsPage());
+            }
+
+            pages.AddRange(new[] { character, notification, sound, display, hotkey });
+            if (_ai != null)
+            {
+                pages.Add(_ai.BuildSettingsPage());
+            }
+
+            if (_secret != null)
+            {
+                pages.Add(_secret.BuildSettingsPage());
+            }
+
+            pages.Add(backup);
+            return pages;
         }
 
         #endregion
@@ -937,6 +979,11 @@ namespace DesktopSchedule.App
             if (_tray != null)
             {
                 DesktopTray.AddItem(Texts.Get("tray.show_character"), _tray.ToggleHidden, () => _tray.IsHidden == false);
+            }
+
+            if (_workMode != null)
+            {
+                DesktopTray.AddItem(Texts.Get("menu.rest"), _workMode.ToggleRest, () => _workMode.IsResting);
             }
 
             DesktopTray.AddItem(Texts.Get("menu.settings"), Open);
