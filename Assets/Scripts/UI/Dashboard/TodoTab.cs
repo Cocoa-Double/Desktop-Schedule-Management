@@ -41,6 +41,10 @@ namespace DesktopSchedule.UI.Dashboard
         private const string MemoControlName = "TodoMemo";
         private const int PreviewMaxItems = 4;
 
+        //== 입력 칸 높이(4줄쯤)와 아래 단추 너비(UI 크기 1배 기준)
+        private const float InputHeight = 84f;
+        private const float ButtonWidth = 84f;
+
         #endregion
 
         #region Fields
@@ -230,29 +234,29 @@ namespace DesktopSchedule.UI.Dashboard
         {
             HandleEnter();
 
-            GUILayout.BeginHorizontal();
+            //== 입력 칸은 탭 너비를 꽉 채운 고정 크기. 글 길이에 따라 커지지 않고, 넘치면 칸 안에서 줄이 넘어간다
+            GUIStyle inputStyle = InputStyle(styles);
+            Rect inputRect = GUILayoutUtility.GetRect(GUIContent.none, inputStyle, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(InputHeight)));
             GUI.SetNextControlName(InputControlName);
-            _text = GUILayout.TextArea(_text ?? string.Empty, InputStyle(styles), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f)));
+            _text = GUI.TextArea(inputRect, _text ?? string.Empty, inputStyle);
+            GUILayout.Space(styles.Px(4f));
 
-            //== 기한: 눌러서 달력과 시각을 고른다
-            GUILayout.BeginVertical(GUILayout.ExpandWidth(false));
-            if (UiControls.LayoutButton(FormatDueButton(), DueButton(styles), GUILayout.Width(styles.Px(150f)), GUILayout.Height(styles.Px(30f))))
+            //== [기한 ▾ (남은 너비)] [추가] [취소] [AI 정리]
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutButton(FormatDueButton(), DueButton(styles), GUILayout.ExpandWidth(true), GUILayout.MinWidth(styles.Px(120f)), GUILayout.Height(styles.Px(30f))))
             {
                 DateTime today = _clock.Now.Date;
                 _startPicker.Close();
                 _duePicker.Toggle(_dueDate ?? today, _dueTime, true, true);
             }
 
-            GUILayout.EndVertical();
-
-            GUILayout.BeginVertical(GUILayout.ExpandWidth(false));
             string addLabel = Texts.Get(_editingId != 0 ? "common.save" : "todo.add");
-            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
             {
                 _deferred.Add(Submit);
             }
 
-            if (_editingId != 0 && UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
+            if (_editingId != 0 && UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
             {
                 _deferred.Add(ClearInput);
             }
@@ -262,7 +266,7 @@ namespace DesktopSchedule.UI.Dashboard
                 bool isBusy = Organizer.IsBusy;
                 bool wasEnabled = GUI.enabled;
                 GUI.enabled = wasEnabled && isBusy == false;
-                if (UiControls.LayoutButton(Texts.Get(isBusy ? "todo.ai.busy" : "todo.ai"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(30f))))
+                if (UiControls.LayoutButton(Texts.Get(isBusy ? "todo.ai.busy" : "todo.ai"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
                 {
                     _deferred.Add(RequestOrganize);
                 }
@@ -270,7 +274,6 @@ namespace DesktopSchedule.UI.Dashboard
                 GUI.enabled = wasEnabled;
             }
 
-            GUILayout.EndVertical();
             GUILayout.EndHorizontal();
 
             if (_editingId != 0)
@@ -496,7 +499,7 @@ namespace DesktopSchedule.UI.Dashboard
             if (_inputSource != styles.TextField)
             {
                 _inputSource = styles.TextField;
-                _input = new GUIStyle(styles.TextField) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+                _input = new GUIStyle(styles.TextField) { wordWrap = true, alignment = TextAnchor.UpperLeft, clipping = TextClipping.Clip, stretchWidth = true };
             }
 
             return _input;
