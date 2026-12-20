@@ -49,6 +49,7 @@ namespace DesktopSchedule.UI.Settings
         private const float SwitchWidth = 64f;
         private const float SwitchHeight = 28f;
         private const float DropdownWidth = 210f;
+        private const float TextWidth = 260f;
         private const float ControlHeight = 32f;
         private const float SliderWidth = 160f;
         private const float SliderValueWidth = 52f;
@@ -380,6 +381,9 @@ namespace DesktopSchedule.UI.Settings
                 case SettingsHotkeyRow hotkey:
                     DrawHotkey(hotkey, control);
                     break;
+                case SettingsTextRow text:
+                    DrawText(text, control);
+                    break;
             }
 
             GUI.enabled = wasEnabled;
@@ -442,6 +446,18 @@ namespace DesktopSchedule.UI.Settings
             if (UiControls.Button(rect, Texts.Get(row.ButtonKey), s.Button))
             {
                 row.OnClick();
+            }
+        }
+
+        private void DrawText(SettingsTextRow row, Rect control)
+        {
+            UiStyles s = _styles;
+            Rect rect = Center(control, control.width, s.Px(ControlHeight));
+            string value = row.Get() ?? string.Empty;
+            string next = row.IsSecret ? GUI.PasswordField(rect, value, '●', s.TextField) : GUI.TextField(rect, value, s.TextField);
+            if (next != value)
+            {
+                row.Set(next);
             }
         }
 
@@ -697,6 +713,8 @@ namespace DesktopSchedule.UI.Settings
                     return Mathf.Max(s.Px(96f), s.Button.CalcSize(new GUIContent(Texts.Get(button.ButtonKey))).x + s.Px(8f));
                 case SettingsHotkeyRow _:
                     return s.Px(DropdownWidth);
+                case SettingsTextRow _:
+                    return s.Px(TextWidth);
                 default:
                     return 0f;
             }

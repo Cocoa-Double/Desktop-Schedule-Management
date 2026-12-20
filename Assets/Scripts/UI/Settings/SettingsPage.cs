@@ -86,6 +86,13 @@ namespace DesktopSchedule.UI.Settings
             return this;
         }
 
+        /// <summary>글 입력 칸. 바뀔 때마다 set 을 부릅니다. isSecret 이면 ● 로 가려 보입니다(API 키 등).</summary>
+        public SettingsPage Text(string labelKey, string descriptionKey, Func<string> get, Action<string> set, bool isSecret = false, Func<bool> isEnabled = null)
+        {
+            _rows.Add(new SettingsTextRow(labelKey, descriptionKey, get, set, isSecret, isEnabled));
+            return this;
+        }
+
         /// <summary>단축키 입력. set 은 받아들이지 못하면 이유 글 키를, 받아들였으면 null 을 돌려줍니다.</summary>
         public SettingsPage Hotkey(string labelKey, string descriptionKey, Func<HotkeyBinding> get, Func<HotkeyBinding, string> set, Func<bool> isEnabled = null)
         {
@@ -203,6 +210,22 @@ namespace DesktopSchedule.UI.Settings
         public string ButtonKey { get; }
 
         public Action OnClick { get; }
+    }
+
+    public sealed class SettingsTextRow : SettingsRow
+    {
+        public SettingsTextRow(string labelKey, string descriptionKey, Func<string> get, Action<string> set, bool isSecret, Func<bool> isEnabled) : base(labelKey, descriptionKey, isEnabled)
+        {
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Set = set ?? throw new ArgumentNullException(nameof(set));
+            IsSecret = isSecret;
+        }
+
+        public Func<string> Get { get; }
+
+        public Action<string> Set { get; }
+
+        public bool IsSecret { get; }
     }
 
     public sealed class SettingsHotkeyRow : SettingsRow
