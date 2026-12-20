@@ -91,6 +91,18 @@ namespace DesktopSchedule.Core.Todo
             return true;
         }
 
+        /// <summary>기한을 입력 칸 앞머리 꼴로: 12/24 또는 12/24 15:00. 빠른 입력 규칙이 다시 읽는 꼴입니다.</summary>
+        public static string FormatDue(DateTime date, TimeSpan? time)
+        {
+            string text = date.Month.ToString(CultureInfo.InvariantCulture) + "/" + date.Day.ToString(CultureInfo.InvariantCulture);
+            if (time.HasValue)
+            {
+                text += " " + time.Value.Hours.ToString("00", CultureInfo.InvariantCulture) + ":" + time.Value.Minutes.ToString("00", CultureInfo.InvariantCulture);
+            }
+
+            return text;
+        }
+
         #endregion
 
         #region Private Helpers
@@ -103,25 +115,28 @@ namespace DesktopSchedule.Core.Todo
                 return string.Empty;
             }
 
-            string text = date.Month.ToString(CultureInfo.InvariantCulture) + "/" + date.Day.ToString(CultureInfo.InvariantCulture);
-            if (string.IsNullOrEmpty(time) == false && TimeSpan.TryParseExact(time.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out TimeSpan clock))
+            TimeSpan? clock = null;
+            if (string.IsNullOrEmpty(time) == false && TimeSpan.TryParseExact(time.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out TimeSpan parsed))
             {
-                text += " " + clock.Hours.ToString("00", CultureInfo.InvariantCulture) + ":" + clock.Minutes.ToString("00", CultureInfo.InvariantCulture);
+                clock = parsed;
             }
 
-            return text;
+            return FormatDue(date, clock);
         }
 
         #endregion
     }
 
     /// <summary>
-    /// 할 일 정리기(AI). UI 는 이것만 알고, 어느 AI 를 어떻게 부르는지는 앱이 정합니다.
+    /// 할 일 정리기(기본 정리 또는 AI). UI 는 이것만 알고, 어느 AI 를 어떻게 부르는지는 앱이 정합니다.
     /// </summary>
     public interface ITodoOrganizer
     {
-        /// <summary>쓸 준비가 됐는지(AI 를 고르고 키를 넣었는지).</summary>
+        /// <summary>쓸 준비가 됐는지. 기본 정리는 늘 준비돼 있고, AI 는 고른 것이 설치·로그인·키까지 갖춰졌을 때.</summary>
         bool IsReady { get; }
+
+        /// <summary>바깥·로컬 AI 로 정리하는지. false 면 AI 없는 기본 정리(단추 글이 'AI 정리' 대신 '정리').</summary>
+        bool UsesAi { get; }
 
         /// <summary>정리 중인지.</summary>
         bool IsBusy { get; }

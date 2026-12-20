@@ -22,8 +22,8 @@ namespace DesktopSchedule.UI.Dashboard
     /// </para>
     /// <para>
     /// 시작: 따로 정하지 않으면 등록한 시각이다. 할 일을 눌러 고치기로 열면 '시작 날짜 정하기' 로 바꾸고 '등록 시각으로' 로 되돌린다.
-    /// AI 정리: Organizer(앱의 AI 설정)가 준비돼 있으면 'AI 정리' 단추가 보인다. 누르면 입력 칸의 글을 AI 가 할 일 한 줄씩으로 다듬어 입력 칸에 다시 넣고,
-    /// 사용자가 확인·수정한 뒤 Enter 로 넣는다(AI 결과를 바로 저장하지 않음). 정리하는 동안 단추는 '정리 중…' 으로 바뀐다.
+    /// 정리: Organizer(앱의 AI 설정)가 있으면 '정리'(기본 정리, 무료·이 PC 안에서) 또는 'AI 정리' 단추가 보인다. 누르면 입력 칸의 글을 할 일 한 줄씩으로 다듬어 입력 칸에 다시 넣고,
+    /// 사용자가 확인·수정한 뒤 Enter 로 넣는다(결과를 바로 저장하지 않음). 정리하는 동안 단추는 '정리 중…' 으로 바뀐다. AI 가 실패하면 기본 정리로 나눈 결과와 이유를 함께 보인다.
     /// </para>
     /// <para>
     /// 완료와 메모: 네모를 눌러 끝내면 그 줄 아래에 메모 칸이 열린다(비워 둬도 됨). 끝낸 할 일을 누르면 메모를 고친다.
@@ -235,8 +235,9 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.FlexibleSpace();
-            bool isAiReady = Organizer != null && Organizer.IsReady;
-            GUILayout.Label(Texts.Get(isAiReady ? "todo.input_hint_ai" : "todo.input_hint"), styles.SmallLabel, GUILayout.ExpandWidth(false));
+            bool isTidyReady = Organizer != null && Organizer.IsReady;
+            string hintKey = isTidyReady == false ? "todo.input_hint" : Organizer.UsesAi ? "todo.input_hint_ai" : "todo.input_hint_tidy";
+            GUILayout.Label(Texts.Get(hintKey), styles.SmallLabel, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
         }
 
@@ -277,7 +278,8 @@ namespace DesktopSchedule.UI.Dashboard
                 bool isBusy = Organizer.IsBusy;
                 bool wasEnabled = GUI.enabled;
                 GUI.enabled = wasEnabled && isBusy == false;
-                if (UiControls.LayoutButton(Texts.Get(isBusy ? "todo.ai.busy" : "todo.ai"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
+                string organizeKey = isBusy ? "todo.ai.busy" : Organizer.UsesAi ? "todo.ai" : "todo.tidy";
+                if (UiControls.LayoutButton(Texts.Get(organizeKey), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
                 {
                     _deferred.Add(RequestOrganize);
                 }
@@ -317,7 +319,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        //== AI 정리를 아직 쓸 수 없을 때의 안내와 설정 열기
+        //== 정리를 아직 쓸 수 없을 때의 안내와 설정 열기
         private void DrawAiGuide(UiStyles styles)
         {
             GUILayout.BeginVertical(styles.SettingRow);
@@ -729,7 +731,7 @@ namespace DesktopSchedule.UI.Dashboard
             return isAllSaved && entries.Count > 0;
         }
 
-        //== AI 로 다듬어 입력 칸에 다시 넣는다. 사용자가 확인한 뒤 Enter 로 넣는다
+        //== 기본 정리나 AI 로 다듬어 입력 칸에 다시 넣는다. 사용자가 확인한 뒤 Enter 로 넣는다
         private void RequestOrganize()
         {
             if (Organizer == null || Organizer.IsBusy)
@@ -737,7 +739,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            //== 아직 AI 를 고르지 않았거나 키가 없으면 안내를 펼친다
+            //== 정리를 꺼 두었거나 고른 AI 가 아직 준비되지 않았으면(설치·키) 안내를 펼친다
             if (Organizer.IsReady == false)
             {
                 _isAiGuideOpen = true;
@@ -756,14 +758,24 @@ namespace DesktopSchedule.UI.Dashboard
             _infoText = null;
             Organizer.Organize(_text, (lines, errorKey) => _deferred.Add(() =>
             {
-                if (errorKey != null)
+                //== 실패했는데 나눈 줄도 없으면 이유만 보인다
+                if (errorKey != null && lines.Count == 0)
                 {
                     _errorKey = errorKey;
                     return;
                 }
 
                 _text = string.Join("\n", lines);
-                _infoText = Texts.Format("todo.ai.done", lines.Count);
+                if (errorKey != null)
+                {
+                    //== AI 가 안 돼서 기본 정리로 나눈 경우
+                    _infoText = Texts.Format("todo.ai.fallback", Texts.Get(errorKey));
+                }
+                else
+                {
+                    _infoText = Texts.Format(Organizer.UsesAi ? "todo.ai.done" : "todo.tidy.done", lines.Count);
+                }
+
                 _isFocusRequested = true;
             }));
         }
