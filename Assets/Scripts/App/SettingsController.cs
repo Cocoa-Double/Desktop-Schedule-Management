@@ -236,6 +236,7 @@ namespace DesktopSchedule.App
                 .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
                 .Choice("settings.quit_action", "settings.quit_action.desc", GetQuitActionOptions, () => QuitAction, index => QuitAction = index, () => _tray != null)
+                .Toggle("settings.start_in_tray", "settings.start_in_tray.desc", () => _settings.IsStartInTray, SetStartInTray, () => _tray != null)
                 .Header("settings.section.window")
                 .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
                 .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
@@ -415,6 +416,12 @@ namespace DesktopSchedule.App
         {
             RefreshOptions();
             return _uiScaleOptions;
+        }
+
+        private void SetStartInTray(bool value)
+        {
+            _settings.IsStartInTray = value;
+            Save();
         }
 
         private IReadOnlyList<string> GetQuitActionOptions()

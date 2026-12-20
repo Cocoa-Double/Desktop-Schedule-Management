@@ -29,6 +29,9 @@ namespace DesktopSchedule.App
         //== 종료를 눌렀을 때 0 묻기, 1 트레이로 보내기, 2 종료(TrayController.QuitAction)
         public int QuitAction;
 
+        //== 시작할 때 캐릭터와 창을 숨기고 트레이 아이콘만 둔다
+        public bool IsStartInTray;
+
         //== 켜면 놓았을 때 작업 표시줄 위로 떨어진다
         public bool IsTaskbarAttached = true;
 

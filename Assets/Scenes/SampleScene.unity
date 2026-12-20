@@ -718,6 +718,9 @@ MonoBehaviour:
   _prompt: {fileID: 121847137}
   _settings: {fileID: 525448417}
   _app: {fileID: 525448413}
+  _notifications: {fileID: 525448419}
+  _tooltipRefreshSeconds: 5
+  _startInTrayWaitSeconds: 10
 --- !u!4 &525448415
 Transform:
   m_ObjectHideFlags: 0

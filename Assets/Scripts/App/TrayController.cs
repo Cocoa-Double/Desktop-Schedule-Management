@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using Cocoa.Lib.Desktop;
 using Cocoa.Lib.Util;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Quit;
 using UnityEngine;
@@ -19,6 +21,14 @@ namespace DesktopSchedule.App
     /// <para>
     /// 종료를 누르면 설정(Quit Action)에 따라 묻거나(QuitPromptView), 바로 트레이로 보내거나, 바로 끕니다. 트레이 아이콘이 없으면(등록 실패, 꺼짐)
     /// 숨기면 되돌릴 길이 없으므로 트레이로 보내지 않습니다. 에디터에서는 DesktopWindow 인스펙터의 트레이 모의 메뉴로 되돌릴 수 있어 허용합니다.
+    /// </para>
+    /// <para>
+    /// 트레이 아이콘 툴팁: 앱 이름, 24시간 안의 다음 일정(오늘이면 시각만, 아니면 날짜와 시각), 안 읽은 알림 수, 숨긴 동안에는 꺼내는 방법을 보입니다.
+    /// 몇 초마다 다시 만들어 바뀐 때만 트레이에 넣습니다. DesktopWindow 가 트레이를 다시 띄우며 툴팁을 기본값으로 돌려도 다음 확인 때 되돌립니다.
+    /// </para>
+    /// <para>
+    /// 설정 '시작할 때 트레이로'(AppSettings.IsStartInTray)가 켜져 있으면 트레이 아이콘이 뜨는 대로 숨깁니다. 아이콘이 끝내 뜨지 않으면(Start In Tray Wait Seconds)
+    /// 숨기지 않고 그대로 보입니다(되돌릴 길이 없으므로).
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -54,11 +64,32 @@ namespace DesktopSchedule.App
         [SerializeField]
         private SettingsController _settings;
 
-        [Tooltip("일정 알람이 울리면 다시 나타나도록 알람을 받을 곳.")]
+        [Tooltip("일정 알람이 울리면 다시 나타나도록 알람을 받을 곳. 툴팁의 다음 일정도 여기서 읽습니다.")]
         [SerializeField]
         private AppBootstrap _app;
 
+        [Tooltip("툴팁에 안 읽은 알림 수를 보일 때 읽을 곳. 비우면 보이지 않습니다.")]
+        [SerializeField]
+        private NotificationController _notifications;
+
+        [Tooltip("툴팁을 다시 만들 간격(초).")]
+        [SerializeField]
+        private float _tooltipRefreshSeconds = 5f;
+
+        [Tooltip("'시작할 때 트레이로' 일 때 트레이 아이콘이 뜨기를 기다릴 최대 시간(초). 넘으면 숨기지 않습니다.")]
+        [SerializeField]
+        private float _startInTrayWaitSeconds = 10f;
+
+        //== 시작할 때 트레이로 보낼 차례를 기다리는 중이면 마감 시각(unscaled), 아니면 음수
+        private float _startHideDeadline = -1f;
+
         private bool _isHidden;
+
+        //== 툴팁: 다음 확인 시각, 마지막으로 넣은 글, 다음 일정 찾기 버퍼
+        private float _nextTooltipTime;
+        private string _tooltip;
+        private readonly List<ScheduleOccurrence> _occurrenceBuffer = new List<ScheduleOccurrence>();
+        private readonly List<string> _tooltipLines = new List<string>(4);
 
         #endregion
 
@@ -98,11 +129,28 @@ namespace DesktopSchedule.App
 
         private void Start()
         {
+            if (_settings != null && _settings.Settings.IsStartInTray)
+            {
+                _startHideDeadline = Time.unscaledTime + Mathf.Max(0f, _startInTrayWaitSeconds);
+            }
+
             DesktopTray.LeftClicked += OnTrayLeftClicked;
             if (_app != null)
             {
                 _app.AlarmTriggering += OnAlarmTriggering;
             }
+        }
+
+        private void Update()
+        {
+            UpdateStartInTray();
+            if (Time.unscaledTime < _nextTooltipTime)
+            {
+                return;
+            }
+
+            _nextTooltipTime = Time.unscaledTime + Mathf.Max(1f, _tooltipRefreshSeconds);
+            RefreshTooltip();
         }
 
         private void OnDestroy()
@@ -248,6 +296,79 @@ namespace DesktopSchedule.App
             }
 
             HiddenChanged?.Invoke(hidden);
+            _nextTooltipTime = 0f;
+        }
+
+        //== 앱 이름 / 다음 일정 / 안 읽은 알림 / (숨김) 꺼내는 방법. 바뀌었거나 다른 곳이 툴팁을 바꿨을 때만 넣는다
+        private void RefreshTooltip()
+        {
+            if (DesktopTray.IsVisible == false)
+            {
+                return;
+            }
+
+            DateTime now = SystemClock.Default.Now;
+            _tooltipLines.Clear();
+            _tooltipLines.Add(Application.productName);
+            _tooltipLines.Add(FormatNextSchedule(now));
+            int unread = _notifications != null && _notifications.IsEnabled ? _notifications.UnreadCount : 0;
+            if (unread > 0)
+            {
+                _tooltipLines.Add(Texts.Format("tray.tooltip.unread", unread));
+            }
+
+            if (_isHidden)
+            {
+                _tooltipLines.Add(Texts.Get("tray.tooltip.hidden"));
+            }
+
+            string tooltip = TrayTooltip.Compose(_tooltipLines);
+            if (tooltip == _tooltip && DesktopTray.Tooltip == tooltip)
+            {
+                return;
+            }
+
+            _tooltip = tooltip;
+            DesktopTray.Show(tooltip, DesktopTray.IconPath);
+        }
+
+        private string FormatNextSchedule(DateTime now)
+        {
+            if (_app == null || _app.Schedules == null)
+            {
+                return null;
+            }
+
+            if (UpcomingSchedule.TryFindNext(_app.Schedules.GetAll(), now, TimeSpan.FromHours(24), _occurrenceBuffer, out ScheduleOccurrence next) == false)
+            {
+                return Texts.Get("tray.tooltip.next_none");
+            }
+
+            string time = DateTimeInput.FormatTime(next.StartAt);
+            string when = next.StartAt.Date == now.Date ? time : Texts.FormatDate(next.StartAt, "format.month_day") + " " + time;
+            return Texts.Format("tray.tooltip.next", when, next.Entry.Title);
+        }
+
+        //== 시작할 때 트레이로: 아이콘이 떠서 되돌릴 길이 생기면 숨긴다. 마감까지 안 뜨면 그만둔다
+        private void UpdateStartInTray()
+        {
+            if (_startHideDeadline < 0f)
+            {
+                return;
+            }
+
+            if (CanHide)
+            {
+                _startHideDeadline = -1f;
+                HideToTray();
+                return;
+            }
+
+            if (Time.unscaledTime >= _startHideDeadline)
+            {
+                _startHideDeadline = -1f;
+                Log.Warning("[Tray] 트레이 아이콘이 뜨지 않아 시작할 때 트레이로 보내지 않는다.");
+            }
         }
 
         private void OnTrayLeftClicked()
