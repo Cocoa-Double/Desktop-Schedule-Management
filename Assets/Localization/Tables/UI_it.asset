@@ -1865,8 +1865,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "Solo premendo \xABRiordina con IA\xBB il testo del campo viene
-      inviato all'IA scelta. Verifica prima se puoi inviare informazioni di lavoro."
+    m_Localized: "'Gratis' non costa nulla; il riordino base e Ollama non inviano
+      testo fuori da questo PC. 'Abbonamento' usa un piano che gi\xE0 paghi; 'A consumo'
+      \xE8 fatturato dall'azienda IA in base all'uso. Il testo va a un'IA online
+      solo quando premi il pulsante di riordino."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1874,15 +1876,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Chiave API Claude (a pagamento)
+    m_Localized: "A consumo \xB7 Chiave API Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: Chiave API GPT (a pagamento)
+    m_Localized: "A consumo \xB7 Chiave API GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Chiave API Gemini (livello gratuito)
+    m_Localized: "Gratis \xB7 Chiave API Gemini (livello gratuito)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1937,8 +1939,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Scegli un'IA in Impostazioni \u203A IA. Con un piano Claude consigliamo
-      \xABAbbonamento Claude (Claude Code)\xBB."
+    m_Localized: "L'IA scelta non \xE8 ancora pronta. Controlla Impostazioni \u203A
+      IA o scegli 'Gratis \xB7 Riordino base'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2077,10 +2079,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "\xABRiordina con IA\xBB trasforma il testo disordinato incollato
-      qui (verbali, messaggi, appunti) in un'attivit\xE0 per riga con scadenza e
-      lo rimette nel campo. Controlla e premi Invio. Prima scegli un'IA nelle impostazioni.
-      Con un piano Claude puoi usare Claude Code senza chiave API."
+    m_Localized: "Il riordino trasforma testo disordinato in un'attivit\xE0 per riga
+      con scadenza e lo rimette nel campo. Ora \xE8 spento, o l'IA scelta non \xE8
+      pronta (installazione, accesso o chiave). Scegli 'Gratis \xB7 Riordino base'
+      nelle impostazioni per usarlo subito."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2092,11 +2094,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Consigliato: scegli \xABAbbonamento Claude (Claude Code)\xBB per
-      riordinare con il tuo piano Claude (Pro/Max), senza chiave API. Installa Claude
-      Code su questo PC ed effettua l'accesso una volta. Poi incolla il testo in
-      Attivit\xE0 e premi \xABRiordina con IA\xBB. Le opzioni con chiave API si pagano
-      a parte."
+    m_Localized: "Incolla verbali, messaggi o appunti nel campo Attivit\xE0 e premi
+      il pulsante di riordino: tornano come un'attivit\xE0 per riga con scadenza.
+      Controlla e premi Invio. 'Gratis \xB7 Riordino base' funziona subito. Per una
+      riscrittura migliore scegli Ollama gratuito, il tuo piano Claude o ChatGPT,
+      o una chiave API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2112,7 +2114,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Abbonamento Claude (Claude Code \xB7 consigliato)"
+    m_Localized: "Abbonamento \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2176,6 +2178,144 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 887435499134979
     m_Localized: "L'IA ci ha messo troppo ed \xE8 stata fermata. Riprova pi\xF9 tardi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Gratis \xB7 Riordino base (senza IA n\xE9 installazioni)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Gratis \xB7 IA su questo PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Abbonamento \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: Riordino base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "Riordina su questo PC senza IA: toglie nomi, orari, saluti e doppioni
+      della chat, separa le attivit\xE0 e mette davanti scadenze come 'domani alle
+      15'. Non riscrive il testo; per questo scegli un'altra opzione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Verifica di Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: "Ollama \xE8 pronto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: 'IA gratuita che gira solo su questo PC. Il testo non esce mai:
+      sicura anche per il lavoro. Richiede da pochi secondi a un minuto secondo il
+      PC.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Scarica un modello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "Ollama \xE8 attivo ma non ha modelli. Esegui una volta ollama pull
+      gemma3 nel terminale, poi premi \xABCerca di nuovo\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "Ollama non \xE8 attivo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "Ollama non trovato su questo PC. Installalo gratis, tienilo attivo,
+      scarica un modello (ollama pull gemma3) e premi \xABCerca di nuovo\xBB. Consigliati
+      almeno 8 GB di RAM."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Modello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: Scegli tra i modelli scaricati su questo PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Scarica Ollama (gratis)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: Apre nel browser la pagina di download di Ollama.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: Apri pagina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex trovato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: Riordina con Codex su questo PC, nell'uso del tuo piano ChatGPT
+      e senza chiave API. Se non hai ancora effettuato l'accesso, esegui codex una
+      volta nel terminale e accedi con l'account ChatGPT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: Codex non trovato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "Codex non trovato su questo PC. Installa Codex CLI con \xABCome
+      installare\xBB, accedi una volta con l'account ChatGPT e premi \xABCerca di
+      nuovo\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: Apre nel browser la guida di installazione e accesso a Codex CLI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Esempio di riordino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex non trovato. Vedi \xABCome installare\xBB in Impostazioni
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: Codex non ha effettuato l'accesso. Esegui codex nel terminale, accedi
+      con l'account ChatGPT e riprova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: Impossibile raggiungere Ollama. Controlla che sia attivo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "Il modello scelto non \xE8 in Ollama. Sceglilo di nuovo in Impostazioni
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Riordina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: "Diviso in {0} attivit\xE0. Controlla e premi Invio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: 'IA non disponibile: usato il riordino base. {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Pi\xF9 voci: a capo o 3+ virgole \xB7 testo disordinato: Riordina"
     m_Metadata:
       m_Items: []
   references:

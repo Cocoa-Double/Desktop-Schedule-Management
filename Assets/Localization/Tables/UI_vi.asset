@@ -1932,10 +1932,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "Ch\u1EC9 khi b\u1EA5m 'AI s\u1EAFp x\u1EBFp' \u1EDF tab Vi\u1EC7c
-      c\u1EA7n l\xE0m, ch\u1EEF trong \xF4 nh\u1EADp m\u1EDBi \u0111\u01B0\u1EE3c
-      g\u1EEDi t\u1EDBi AI \u0111\xE3 ch\u1ECDn. H\xE3y ki\u1EC3m tra tr\u01B0\u1EDBc
-      xem c\xF3 \u0111\u01B0\u1EE3c g\u1EEDi th\xF4ng tin c\xF4ng vi\u1EC7c kh\xF4ng."
+    m_Localized: "'Mi\u1EC5n ph\xED' kh\xF4ng t\u1ED1n ti\u1EC1n; s\u1EAFp x\u1EBFp
+      c\u01A1 b\u1EA3n v\xE0 Ollama kh\xF4ng g\u1EEDi v\u0103n b\u1EA3n ra kh\u1ECFi
+      m\xE1y. 'G\xF3i tr\u1EA3 ph\xED' d\xF9ng trong g\xF3i b\u1EA1n \u0111\xE3 tr\u1EA3;
+      'Tr\u1EA3 theo d\xF9ng' do c\xF4ng ty AI t\xEDnh ri\xEAng theo l\u01B0\u1EE3ng
+      d\xF9ng. V\u0103n b\u1EA3n ch\u1EC9 g\u1EEDi t\u1EDBi AI tr\u1EF1c tuy\u1EBFn
+      khi b\u1EA1n b\u1EA5m n\xFAt s\u1EAFp x\u1EBFp."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1943,15 +1945,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: "Kh\xF3a API Claude (t\xEDnh ph\xED ri\xEAng)"
+    m_Localized: "Tr\u1EA3 theo d\xF9ng \xB7 Kh\xF3a API Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: "Kh\xF3a API GPT (t\xEDnh ph\xED ri\xEAng)"
+    m_Localized: "Tr\u1EA3 theo d\xF9ng \xB7 Kh\xF3a API GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: "Kh\xF3a API Gemini (c\xF3 h\u1EA1n m\u1EE9c mi\u1EC5n ph\xED)"
+    m_Localized: "Mi\u1EC5n ph\xED \xB7 Kh\xF3a API Gemini (h\u1EA1n m\u1EE9c mi\u1EC5n
+      ph\xED)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -2010,8 +2013,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Ch\u1ECDn AI trong C\xE0i \u0111\u1EB7t \u203A AI. C\xF3 g\xF3i
-      Claude th\xEC n\xEAn ch\u1ECDn 'G\xF3i Claude (Claude Code)'."
+    m_Localized: "AI \u0111\xE3 ch\u1ECDn ch\u01B0a s\u1EB5n s\xE0ng. Ki\u1EC3m tra
+      C\xE0i \u0111\u1EB7t \u203A AI ho\u1EB7c ch\u1ECDn 'Mi\u1EC5n ph\xED \xB7 S\u1EAFp
+      x\u1EBFp c\u01A1 b\u1EA3n'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2163,12 +2167,12 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "AI s\u1EAFp x\u1EBFp bi\u1EBFn \u0111o\u1EA1n v\u0103n r\u1ED1i
-      d\xE1n v\xE0o \u0111\xE2y (bi\xEAn b\u1EA3n, tin nh\u1EAFn, ghi ch\xFA) th\xE0nh
+    m_Localized: "S\u1EAFp x\u1EBFp bi\u1EBFn v\u0103n b\u1EA3n r\u1ED1i th\xE0nh
       m\u1ED7i d\xF2ng m\u1ED9t vi\u1EC7c k\xE8m h\u1EA1n r\u1ED3i \u0111\u1EB7t
-      l\u1EA1i v\xE0o \xF4. Ki\u1EC3m tra r\u1ED3i Enter \u0111\u1EC3 th\xEAm. Tr\u01B0\u1EDBc
-      ti\xEAn ch\u1ECDn AI trong c\xE0i \u0111\u1EB7t. C\xF3 g\xF3i Claude th\xEC
-      d\xF9ng Claude Code kh\xF4ng c\u1EA7n kh\xF3a API."
+      l\u1EA1i v\xE0o \xF4. Hi\u1EC7n t\xEDnh n\u0103ng \u0111ang t\u1EAFt, ho\u1EB7c
+      AI \u0111\xE3 ch\u1ECDn ch\u01B0a s\u1EB5n s\xE0ng (c\xE0i \u0111\u1EB7t, \u0111\u0103ng
+      nh\u1EADp ho\u1EB7c kh\xF3a). Ch\u1ECDn 'Mi\u1EC5n ph\xED \xB7 S\u1EAFp x\u1EBFp
+      c\u01A1 b\u1EA3n' trong c\xE0i \u0111\u1EB7t \u0111\u1EC3 d\xF9ng ngay."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2180,12 +2184,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Khuy\xEAn d\xF9ng: ch\u1ECDn 'G\xF3i Claude (Claude Code)' \u0111\u1EC3
-      s\u1EAFp x\u1EBFp b\u1EB1ng g\xF3i Claude (Pro/Max) c\u1EE7a b\u1EA1n, kh\xF4ng
-      c\u1EA7n kh\xF3a API. C\xE0i Claude Code tr\xEAn m\xE1y n\xE0y v\xE0 \u0111\u0103ng
-      nh\u1EADp m\u1ED9t l\u1EA7n. Sau \u0111\xF3 d\xE1n v\u0103n b\u1EA3n v\xE0o
-      \xF4 Vi\u1EC7c c\u1EA7n l\xE0m v\xE0 b\u1EA5m 'AI s\u1EAFp x\u1EBFp'. C\xE1ch
-      d\xF9ng kh\xF3a API ph\u1EA3i tr\u1EA3 ph\xED ri\xEAng."
+    m_Localized: "D\xE1n bi\xEAn b\u1EA3n, tin nh\u1EAFn hay ghi ch\xFA v\xE0o \xF4
+      Vi\u1EC7c c\u1EA7n l\xE0m r\u1ED3i b\u1EA5m n\xFAt s\u1EAFp x\u1EBFp: ch\xFAng
+      tr\u1EDF l\u1EA1i th\xE0nh m\u1ED7i d\xF2ng m\u1ED9t vi\u1EC7c k\xE8m h\u1EA1n.
+      Ki\u1EC3m tra r\u1ED3i Enter. 'Mi\u1EC5n ph\xED \xB7 S\u1EAFp x\u1EBFp c\u01A1
+      b\u1EA3n' d\xF9ng \u0111\u01B0\u1EE3c ngay. Mu\u1ED1n vi\u1EBFt g\u1ECDn h\u01A1n
+      th\xEC ch\u1ECDn Ollama mi\u1EC5n ph\xED, g\xF3i Claude hay ChatGPT b\u1EA1n
+      c\xF3, ho\u1EB7c kh\xF3a API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2202,7 +2207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "G\xF3i Claude (Claude Code \xB7 khuy\xEAn d\xF9ng)"
+    m_Localized: "G\xF3i tr\u1EA3 ph\xED \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2272,6 +2277,157 @@ MonoBehaviour:
   - m_Id: 887435499134979
     m_Localized: "AI ph\u1EA3n h\u1ED3i qu\xE1 l\xE2u n\xEAn \u0111\xE3 d\u1EEBng.
       Th\u1EED l\u1EA1i sau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Mi\u1EC5n ph\xED \xB7 S\u1EAFp x\u1EBFp c\u01A1 b\u1EA3n (kh\xF4ng
+      AI, kh\xF4ng c\xE0i \u0111\u1EB7t)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Mi\u1EC5n ph\xED \xB7 AI tr\xEAn m\xE1y n\xE0y (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "G\xF3i tr\u1EA3 ph\xED \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: "S\u1EAFp x\u1EBFp c\u01A1 b\u1EA3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "S\u1EAFp x\u1EBFp tr\xEAn m\xE1y n\xE0y kh\xF4ng c\u1EA7n AI: b\u1ECF
+      t\xEAn, gi\u1EDD, l\u1EDDi ch\xE0o v\xE0 m\u1EE5c tr\xF9ng trong tin nh\u1EAFn,
+      t\xE1ch c\xE1c vi\u1EC7c v\xE0 \u0111\u1EB7t h\u1EA1n nh\u01B0 'mai 3 gi\u1EDD'
+      l\xEAn \u0111\u1EA7u. Kh\xF4ng vi\u1EBFt l\u1EA1i c\xE2u; mu\u1ED1n v\u1EADy
+      h\xE3y ch\u1ECDn c\xE1ch kh\xE1c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "\u0110ang ki\u1EC3m tra Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: "Ollama \u0111\xE3 s\u1EB5n s\xE0ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: "AI mi\u1EC5n ph\xED ch\u1EC9 ch\u1EA1y tr\xEAn m\xE1y n\xE0y. V\u0103n
+      b\u1EA3n kh\xF4ng ra ngo\xE0i n\xEAn y\xEAn t\xE2m v\u1EDBi n\u1ED9i dung c\xF4ng
+      vi\u1EC7c. M\u1EA5t v\xE0i gi\xE2y \u0111\u1EBFn c\u1EA3 ph\xFAt t\xF9y m\xE1y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: "H\xE3y t\u1EA3i m\u1ED9t m\xF4 h\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "Ollama \u0111ang ch\u1EA1y nh\u01B0ng ch\u01B0a c\xF3 m\xF4 h\xECnh.
+      Ch\u1EA1y ollama pull gemma3 m\u1ED9t l\u1EA7n trong terminal r\u1ED3i b\u1EA5m
+      'T\xECm l\u1EA1i'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "Ollama ch\u01B0a ch\u1EA1y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "Kh\xF4ng t\xECm th\u1EA5y Ollama tr\xEAn m\xE1y n\xE0y. C\xE0i
+      mi\u1EC5n ph\xED, \u0111\u1EC3 n\xF3 ch\u1EA1y, t\u1EA3i m\u1ED9t m\xF4 h\xECnh
+      (ollama pull gemma3) r\u1ED3i b\u1EA5m 'T\xECm l\u1EA1i'. N\xEAn d\xF9ng m\xE1y
+      c\xF3 RAM 8 GB tr\u1EDF l\xEAn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: "M\xF4 h\xECnh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: "Ch\u1ECDn trong c\xE1c m\xF4 h\xECnh \u0111\xE3 t\u1EA3i v\u1EC1
+      m\xE1y n\xE0y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: "T\u1EA3i Ollama (mi\u1EC5n ph\xED)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: "M\u1EDF trang t\u1EA3i Ollama trong tr\xECnh duy\u1EC7t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: "M\u1EDF trang"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: "\u0110\xE3 t\xECm th\u1EA5y Codex"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: "S\u1EAFp x\u1EBFp b\u1EB1ng Codex tr\xEAn m\xE1y n\xE0y, trong
+      h\u1EA1n m\u1EE9c g\xF3i ChatGPT, kh\xF4ng c\u1EA7n kh\xF3a API. N\u1EBFu ch\u01B0a
+      \u0111\u0103ng nh\u1EADp, ch\u1EA1y codex m\u1ED9t l\u1EA7n trong terminal
+      v\xE0 \u0111\u0103ng nh\u1EADp b\u1EB1ng t\xE0i kho\u1EA3n ChatGPT."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: "Kh\xF4ng t\xECm th\u1EA5y Codex"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "Kh\xF4ng t\xECm th\u1EA5y Codex tr\xEAn m\xE1y n\xE0y. C\xE0i Codex
+      CLI theo 'C\xE1ch c\xE0i', \u0111\u0103ng nh\u1EADp m\u1ED9t l\u1EA7n b\u1EB1ng
+      t\xE0i kho\u1EA3n ChatGPT r\u1ED3i b\u1EA5m 'T\xECm l\u1EA1i'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: "M\u1EDF h\u01B0\u1EDBng d\u1EABn c\xE0i \u0111\u1EB7t v\xE0 \u0111\u0103ng
+      nh\u1EADp Codex CLI trong tr\xECnh duy\u1EC7t."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: "V\xED d\u1EE5 s\u1EAFp x\u1EBFp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Kh\xF4ng t\xECm th\u1EA5y Codex. Xem 'C\xE1ch c\xE0i' trong C\xE0i
+      \u0111\u1EB7t \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: "Codex ch\u01B0a \u0111\u0103ng nh\u1EADp. Ch\u1EA1y codex trong
+      terminal, \u0111\u0103ng nh\u1EADp b\u1EB1ng t\xE0i kho\u1EA3n ChatGPT r\u1ED3i
+      th\u1EED l\u1EA1i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: "Kh\xF4ng k\u1EBFt n\u1ED1i \u0111\u01B0\u1EE3c Ollama. Ki\u1EC3m
+      tra xem n\xF3 \u0111ang ch\u1EA1y ch\u01B0a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "Ollama kh\xF4ng c\xF3 m\xF4 h\xECnh \u0111\xE3 ch\u1ECDn. Ch\u1ECDn
+      l\u1EA1i trong C\xE0i \u0111\u1EB7t \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: "S\u1EAFp x\u1EBFp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: "\u0110\xE3 t\xE1ch th\xE0nh {0} vi\u1EC7c. Ki\u1EC3m tra r\u1ED3i
+      Enter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: "Kh\xF4ng d\xF9ng \u0111\u01B0\u1EE3c AI n\xEAn \u0111\xE3 s\u1EAFp
+      x\u1EBFp c\u01A1 b\u1EA3n. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Nhi\u1EC1u m\u1EE5c: xu\u1ED1ng d\xF2ng ho\u1EB7c 3+ d\u1EA5u ph\u1EA9y
+      \xB7 v\u0103n b\u1EA3n r\u1ED1i: S\u1EAFp x\u1EBFp"
     m_Metadata:
       m_Items: []
   references:

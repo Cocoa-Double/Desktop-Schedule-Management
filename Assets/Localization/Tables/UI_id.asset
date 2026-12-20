@@ -1863,8 +1863,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: Teks di kotak input hanya dikirim ke AI terpilih saat kamu menekan
-      'Rapikan AI'. Pastikan dulu apakah informasi kantor boleh dikirim.
+    m_Localized: '''Gratis'' tanpa biaya; rapikan dasar dan Ollama tidak mengirim
+      teks keluar dari PC ini. ''Langganan'' memakai paket yang sudah kamu bayar;
+      ''Bayar sesuai pakai'' ditagih perusahaan AI per pemakaian. Teks dikirim ke
+      AI online hanya saat kamu menekan tombol rapikan.'
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1872,15 +1874,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Kunci API Claude (bayar terpisah)
+    m_Localized: "Bayar sesuai pakai \xB7 Kunci API Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: Kunci API GPT (bayar terpisah)
+    m_Localized: "Bayar sesuai pakai \xB7 Kunci API GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Kunci API Gemini (ada tingkat gratis)
+    m_Localized: "Gratis \xB7 Kunci API Gemini (tingkat gratis)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1934,8 +1936,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Pilih AI di Pengaturan \u203A AI. Dengan paket Claude, disarankan
-      'Langganan Claude (Claude Code)'."
+    m_Localized: "AI yang dipilih belum siap. Periksa Pengaturan \u203A AI atau pilih
+      'Gratis \xB7 Rapikan dasar'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2076,10 +2078,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: Rapikan AI mengubah teks acak yang kamu tempel (notulen, pesan,
-      catatan) jadi satu tugas per baris lengkap dengan tenggat, lalu menaruhnya
-      kembali di kotak. Periksa lalu tekan Enter. Pertama pilih AI di pengaturan.
-      Dengan paket Claude kamu bisa memakai Claude Code tanpa kunci API.
+    m_Localized: "Rapikan mengubah teks acak jadi satu tugas per baris lengkap dengan
+      tenggat lalu menaruhnya kembali di kotak. Saat ini fitur dimatikan, atau AI
+      yang dipilih belum siap (instalasi, login, atau kunci). Pilih 'Gratis \xB7
+      Rapikan dasar' di pengaturan agar langsung bisa dipakai."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2091,10 +2093,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: 'Disarankan: pilih ''Langganan Claude (Claude Code)'' untuk merapikan
-      dengan paket Claude (Pro/Max) tanpa kunci API. Pasang Claude Code di PC ini
-      dan login sekali. Lalu tempel teks di kotak Tugas dan tekan ''Rapikan AI''.
-      Opsi kunci API dibayar terpisah.'
+    m_Localized: "Tempel notulen, pesan, atau catatan di kotak Tugas lalu tekan tombol
+      rapikan: hasilnya satu tugas per baris lengkap dengan tenggat. Periksa lalu
+      tekan Enter. 'Gratis \xB7 Rapikan dasar' langsung bisa dipakai. Untuk kalimat
+      yang lebih rapi, pilih Ollama gratis, paket Claude atau ChatGPT yang kamu punya,
+      atau kunci API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2110,7 +2113,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Langganan Claude (Claude Code \xB7 disarankan)"
+    m_Localized: "Langganan \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2174,6 +2177,142 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 887435499134979
     m_Localized: AI terlalu lama merespons dan dihentikan. Coba lagi nanti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Gratis \xB7 Rapikan dasar (tanpa AI, tanpa instalasi)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Gratis \xB7 AI di PC ini (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Langganan \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: Rapikan dasar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: 'Merapikan di PC ini tanpa AI: membuang nama, jam, salam, dan duplikat
+      dari chat, memisahkan tugas, dan menaruh tenggat seperti ''besok jam 3'' di
+      depan. Tidak menulis ulang kalimat; untuk itu pilih opsi lain.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Memeriksa Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: Ollama siap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: AI gratis yang hanya berjalan di PC ini. Teks tidak keluar sehingga
+      aman untuk isi kantor. Butuh beberapa detik hingga semenit tergantung PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Unduh sebuah model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: Ollama berjalan tetapi belum ada model. Jalankan ollama pull gemma3
+      sekali di terminal, lalu tekan 'Cari lagi'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: Ollama tidak berjalan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: Ollama tidak ditemukan di PC ini. Pasang gratis, biarkan berjalan,
+      unduh model (ollama pull gemma3), lalu tekan 'Cari lagi'. Disarankan RAM 8
+      GB atau lebih.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: Pilih dari model yang sudah diunduh di PC ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Unduh Ollama (gratis)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: Membuka halaman unduhan Ollama di browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: Buka halaman
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex ditemukan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: Merapikan dengan Codex di PC ini, dalam kuota paket ChatGPT dan
+      tanpa kunci API. Jika belum login, jalankan codex sekali di terminal dan masuk
+      dengan akun ChatGPT.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: Codex tidak ditemukan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: Codex tidak ditemukan di PC ini. Pasang Codex CLI lewat 'Cara memasang',
+      login sekali dengan akun ChatGPT, lalu tekan 'Cari lagi'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: Membuka panduan pemasangan dan login Codex CLI di browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Contoh rapikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex tidak ditemukan. Lihat 'Cara memasang' di Pengaturan \u203A
+      AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: Codex belum login. Jalankan codex di terminal, masuk dengan akun
+      ChatGPT, lalu coba lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: Tidak bisa terhubung ke Ollama. Pastikan sedang berjalan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "Model yang dipilih tidak ada di Ollama. Pilih ulang di Pengaturan
+      \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Rapikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: Dipisah jadi {0} tugas. Periksa lalu tekan Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: AI tidak bisa dipakai, jadi memakai rapikan dasar. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Banyak: baris baru atau 3+ koma \xB7 teks acak: Rapikan"
     m_Metadata:
       m_Items: []
   references:

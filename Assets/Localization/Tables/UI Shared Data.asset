@@ -2119,6 +2119,130 @@ MonoBehaviour:
     m_Key: ai.error.timeout
     m_Metadata:
       m_Items: []
+  - m_Id: 897092951203840
+    m_Key: ai.provider.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Key: ai.provider.ollama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Key: ai.provider.codex
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Key: ai.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Key: ai.basic.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Key: ai.ollama.checking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Key: ai.ollama.ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Key: ai.ollama.ready.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Key: ai.ollama.no_model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Key: ai.ollama.no_model.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Key: ai.ollama.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Key: ai.ollama.off.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Key: ai.ollama.model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Key: ai.ollama.model.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Key: ai.ollama.install
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Key: ai.ollama.install.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Key: ai.ollama.install.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Key: ai.codex.found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Key: ai.codex.found.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Key: ai.codex.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Key: ai.codex.missing.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Key: ai.codex.install.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Key: ai.test.basic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Key: ai.error.codex_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Key: ai.error.codex_login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Key: ai.error.ollama_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Key: ai.error.ollama_model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Key: todo.tidy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Key: todo.tidy.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Key: todo.ai.fallback
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Key: todo.input_hint_tidy
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

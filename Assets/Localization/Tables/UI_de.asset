@@ -1868,9 +1868,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "Nur beim Klick auf \u201EKI ordnen\u201C im Aufgaben-Tab wird der
-      Text im Eingabefeld an die gew\xE4hlte KI gesendet. Pr\xFCfe vorher, ob du
-      Firmendaten senden darfst."
+    m_Localized: "\u201EKostenlos\u201C kostet nichts; einfaches Ordnen und Ollama
+      senden nichts vom PC weg. \u201EAbo\u201C nutzt einen Plan, den du schon bezahlst;
+      \u201ENutzungsbasiert\u201C rechnet der KI-Anbieter pro Nutzung ab. Text geht
+      nur beim Dr\xFCcken der Ordnen-Taste an eine Online-KI."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1878,15 +1879,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: "Claude-API-Schl\xFCssel (separat bezahlt)"
+    m_Localized: "Nutzungsbasiert \xB7 Claude-API-Schl\xFCssel"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: "GPT-API-Schl\xFCssel (separat bezahlt)"
+    m_Localized: "Nutzungsbasiert \xB7 GPT-API-Schl\xFCssel"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: "Gemini-API-Schl\xFCssel (kostenlose Stufe)"
+    m_Localized: "Kostenlos \xB7 Gemini-API-Schl\xFCssel (Gratisstufe)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1941,8 +1942,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "W\xE4hle in Einstellungen \u203A KI eine KI. Mit Claude-Plan empfehlen
-      wir \u201EClaude-Abo (Claude Code)\u201C."
+    m_Localized: "Die gew\xE4hlte KI ist noch nicht bereit. Pr\xFCfe Einstellungen
+      \u203A KI oder w\xE4hle \u201EKostenlos \xB7 Einfaches Ordnen\u201C."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2082,10 +2083,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "\u201EKI ordnen\u201C macht aus eingef\xFCgtem Text (Protokolle,
-      Nachrichten, Notizen) eine Aufgabe pro Zeile mit Termin und setzt sie ins Feld
-      zur\xFCck. Pr\xFCfen und Enter dr\xFCcken. Zuerst in den Einstellungen eine
-      KI w\xE4hlen. Mit einem Claude-Plan geht Claude Code ohne API-Schl\xFCssel."
+    m_Localized: "Ordnen macht aus wirrem Text eine Aufgabe pro Zeile mit Termin
+      und setzt sie ins Feld zur\xFCck. Gerade ist es aus, oder die gew\xE4hlte KI
+      ist noch nicht bereit (Installation, Anmeldung oder Schl\xFCssel). W\xE4hle
+      in den Einstellungen \u201EKostenlos \xB7 Einfaches Ordnen\u201C, um sofort
+      loszulegen."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2097,10 +2099,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Empfohlen: \u201EClaude-Abo (Claude Code)\u201C w\xE4hlen und mit
-      deinem Claude-Plan (Pro/Max) ordnen, ohne API-Schl\xFCssel. Claude Code auf
-      diesem PC installieren und einmal anmelden. Dann Text ins Aufgabenfeld einf\xFCgen
-      und \u201EKI ordnen\u201C dr\xFCcken. API-Schl\xFCssel-Optionen kosten separat."
+    m_Localized: "Protokolle, Chatnachrichten oder Notizen ins Aufgabenfeld einf\xFCgen
+      und Ordnen dr\xFCcken: Sie kommen als eine Aufgabe pro Zeile mit Termin zur\xFCck.
+      Pr\xFCfen und Enter dr\xFCcken. \u201EKostenlos \xB7 Einfaches Ordnen\u201C
+      geht sofort. F\xFCr bessere Formulierungen: kostenloses Ollama, dein Claude-
+      oder ChatGPT-Abo oder ein API-Schl\xFCssel."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2116,7 +2119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Claude-Abo (Claude Code \xB7 empfohlen)"
+    m_Localized: "Abo \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2182,6 +2185,145 @@ MonoBehaviour:
   - m_Id: 887435499134979
     m_Localized: "Die KI hat zu lange gebraucht und wurde gestoppt. Sp\xE4ter erneut
       versuchen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Kostenlos \xB7 Einfaches Ordnen (ohne KI, ohne Installation)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Kostenlos \xB7 KI auf diesem PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Abo \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: Einfaches Ordnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "Ordnet auf diesem PC ohne KI: entfernt Chat-Namen, Uhrzeiten, Gr\xFC\xDFe
+      und Doppeltes, trennt die Aufgaben und stellt Termine wie \u201Emorgen 15 Uhr\u201C
+      voran. Formuliert nicht um; daf\xFCr eine andere Option w\xE4hlen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Ollama wird gepr\xFCft\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: Ollama ist bereit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: "Kostenlose KI, die nur auf diesem PC l\xE4uft. Der Text verl\xE4sst
+      ihn nie \u2013 sicher f\xFCr Firmeninhalte. Dauert je nach PC Sekunden bis
+      eine Minute."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Lade ein Modell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "Ollama l\xE4uft, hat aber kein Modell. Einmal ollama pull gemma3
+      im Terminal ausf\xFChren, dann \u201EErneut suchen\u201C dr\xFCcken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "Ollama l\xE4uft nicht"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "Ollama wurde nicht gefunden. Kostenlos installieren, laufen lassen,
+      ein Modell laden (ollama pull gemma3) und \u201EErneut suchen\u201C dr\xFCcken.
+      Empfohlen: 8 GB RAM oder mehr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Modell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: "W\xE4hle aus den auf diesem PC geladenen Modellen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Ollama holen (kostenlos)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: "\xD6ffnet die Ollama-Downloadseite im Browser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: "Seite \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex gefunden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: "Ordnet mit Codex auf diesem PC, im Rahmen deines ChatGPT-Abos und
+      ohne API-Schl\xFCssel. Falls noch nicht angemeldet, codex einmal im Terminal
+      starten und mit dem ChatGPT-Konto anmelden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: Codex nicht gefunden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "Codex wurde nicht gefunden. Codex CLI \xFCber \u201EInstallation\u201C
+      installieren, einmal mit dem ChatGPT-Konto anmelden und \u201EErneut suchen\u201C
+      dr\xFCcken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: "\xD6ffnet die Installations- und Anmeldeanleitung von Codex CLI
+      im Browser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Beispiel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex nicht gefunden. Siehe \u201EInstallation\u201C unter Einstellungen
+      \u203A KI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: Codex ist nicht angemeldet. codex im Terminal starten, mit dem ChatGPT-Konto
+      anmelden und erneut versuchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: "Ollama nicht erreichbar. Pr\xFCfe, ob es l\xE4uft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "Das gew\xE4hlte Modell fehlt in Ollama. W\xE4hle es in Einstellungen
+      \u203A KI neu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Ordnen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: "In {0} Aufgaben geteilt. Pr\xFCfen und Enter dr\xFCcken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: KI nicht nutzbar, einfaches Ordnen verwendet. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Mehrere: Zeilenumbr\xFCche oder 3+ Kommas \xB7 Durcheinander: Ordnen"
     m_Metadata:
       m_Items: []
   references:

@@ -1871,8 +1871,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "S\xF3 ao clicar em 'Organizar com IA' o texto da caixa \xE9 enviado
-      \xE0 IA escolhida. Confirme antes se pode enviar informa\xE7\xF5es do trabalho."
+    m_Localized: "'Gr\xE1tis' n\xE3o custa nada; a organiza\xE7\xE3o b\xE1sica e
+      o Ollama n\xE3o enviam texto para fora deste PC. 'Assinatura' usa um plano
+      que voc\xEA j\xE1 paga; 'Pago por uso' \xE9 cobrado pela empresa de IA conforme
+      o uso. O texto s\xF3 vai para uma IA online quando voc\xEA clica no bot\xE3o
+      de organizar."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1880,15 +1883,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: "Chave de API Claude (cobran\xE7a \xE0 parte)"
+    m_Localized: "Pago por uso \xB7 Chave de API Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: "Chave de API GPT (cobran\xE7a \xE0 parte)"
+    m_Localized: "Pago por uso \xB7 Chave de API GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: "Chave de API Gemini (n\xEDvel gratuito)"
+    m_Localized: "Gr\xE1tis \xB7 Chave de API Gemini (n\xEDvel gratuito)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1943,8 +1946,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Escolha uma IA em Configura\xE7\xF5es \u203A IA. Com plano Claude,
-      recomendamos 'Assinatura Claude (Claude Code)'."
+    m_Localized: "A IA escolhida ainda n\xE3o est\xE1 pronta. Veja Configura\xE7\xF5es
+      \u203A IA ou escolha 'Gr\xE1tis \xB7 Organiza\xE7\xE3o b\xE1sica'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2087,10 +2090,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "'Organizar com IA' transforma o texto bagun\xE7ado colado aqui
-      (atas, mensagens, notas) em uma tarefa por linha com prazo e devolve \xE0 caixa.
-      Confira e tecle Enter. Primeiro escolha uma IA nas configura\xE7\xF5es. Com
-      um plano Claude, use o Claude Code sem chave de API."
+    m_Localized: "Organizar transforma texto bagun\xE7ado em uma tarefa por linha
+      com prazo e devolve \xE0 caixa. Agora est\xE1 desligado, ou a IA escolhida
+      ainda n\xE3o est\xE1 pronta (instala\xE7\xE3o, login ou chave). Escolha 'Gr\xE1tis
+      \xB7 Organiza\xE7\xE3o b\xE1sica' nas configura\xE7\xF5es para usar j\xE1."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2102,10 +2105,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Recomendado: escolha 'Assinatura Claude (Claude Code)' para organizar
-      com seu plano Claude (Pro/Max), sem chave de API. Instale o Claude Code neste
-      PC e fa\xE7a login uma vez. Depois cole o texto em Tarefas e clique em 'Organizar
-      com IA'. As op\xE7\xF5es com chave de API s\xE3o cobradas \xE0 parte."
+    m_Localized: "Cole atas, mensagens ou notas na caixa de Tarefas e clique no bot\xE3o
+      de organizar: voltam como uma tarefa por linha com prazo. Confira e tecle Enter.
+      'Gr\xE1tis \xB7 Organiza\xE7\xE3o b\xE1sica' funciona na hora. Para reescrever
+      melhor, escolha o Ollama gratuito, seu plano Claude ou ChatGPT, ou uma chave
+      de API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2121,7 +2125,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Assinatura Claude (Claude Code \xB7 recomendado)"
+    m_Localized: "Assinatura \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2186,6 +2190,145 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 887435499134979
     m_Localized: A IA demorou demais e foi interrompida. Tente mais tarde.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Gr\xE1tis \xB7 Organiza\xE7\xE3o b\xE1sica (sem IA, sem instalar)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Gr\xE1tis \xB7 IA neste PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Assinatura \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: "Organiza\xE7\xE3o b\xE1sica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "Organiza neste PC sem IA: tira nomes, hor\xE1rios, cumprimentos
+      e repeti\xE7\xF5es do chat, separa as tarefas e p\xF5e na frente prazos como
+      'amanh\xE3 \xE0s 15h'. N\xE3o reescreve o texto; para isso escolha outra op\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Verificando o Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: Ollama pronto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: "IA gratuita que roda s\xF3 neste PC. O texto n\xE3o sai dele, ent\xE3o
+      \xE9 seguro para o trabalho. Leva de segundos a um minuto conforme o PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Baixe um modelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "O Ollama est\xE1 rodando, mas sem modelos. Rode ollama pull gemma3
+      uma vez no terminal e clique em 'Procurar de novo'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "O Ollama n\xE3o est\xE1 rodando"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "O Ollama n\xE3o foi encontrado. Instale gr\xE1tis, deixe rodando,
+      baixe um modelo (ollama pull gemma3) e clique em 'Procurar de novo'. Recomenda-se
+      8 GB de RAM ou mais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Modelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: Escolha entre os modelos baixados neste PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: "Baixar Ollama (gr\xE1tis)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: "Abre no navegador a p\xE1gina de download do Ollama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: "Abrir p\xE1gina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex encontrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: "Organiza com o Codex neste PC, dentro do uso do seu plano ChatGPT
+      e sem chave de API. Se ainda n\xE3o fez login, rode codex uma vez no terminal
+      e entre com sua conta ChatGPT."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: "Codex n\xE3o encontrado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "O Codex n\xE3o foi encontrado. Instale o Codex CLI em 'Como instalar',
+      entre uma vez com sua conta ChatGPT e clique em 'Procurar de novo'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: "Abre no navegador o guia de instala\xE7\xE3o e login do Codex CLI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: "Exemplo de organiza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex n\xE3o encontrado. Veja 'Como instalar' em Configura\xE7\xF5es
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: "O Codex n\xE3o est\xE1 logado. Rode codex no terminal, entre com
+      sua conta ChatGPT e tente de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: "N\xE3o foi poss\xEDvel conectar ao Ollama. Verifique se est\xE1
+      rodando."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "O modelo escolhido n\xE3o est\xE1 no Ollama. Escolha outro em Configura\xE7\xF5es
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Organizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: Separado em {0} tarefas. Confira e tecle Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: "N\xE3o deu para usar a IA; usei a organiza\xE7\xE3o b\xE1sica.
+      {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "V\xE1rias: quebras de linha ou 3+ v\xEDrgulas \xB7 texto bagun\xE7ado:
+      Organizar"
     m_Metadata:
       m_Items: []
   references:

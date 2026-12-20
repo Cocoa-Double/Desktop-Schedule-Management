@@ -1867,9 +1867,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "Solo al pulsar 'Ordenar con IA' en Tareas se env\xEDa el texto
-      del cuadro a la IA elegida. Comprueba antes si puedes enviar informaci\xF3n
-      de trabajo."
+    m_Localized: "'Gratis' no cuesta nada; el orden b\xE1sico y Ollama nunca env\xEDan
+      texto fuera de este PC. 'Suscripci\xF3n' usa un plan que ya pagas; 'Pago por
+      uso' lo cobra la empresa de IA seg\xFAn el uso. El texto solo va a una IA en
+      l\xEDnea al pulsar el bot\xF3n de ordenar."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1877,15 +1878,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Clave API de Claude (pago aparte)
+    m_Localized: "Pago por uso \xB7 Clave API de Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: Clave API de GPT (pago aparte)
+    m_Localized: "Pago por uso \xB7 Clave API de GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Clave API de Gemini (con nivel gratuito)
+    m_Localized: "Gratis \xB7 Clave API de Gemini (nivel gratuito)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1940,8 +1941,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Elige una IA en Ajustes \u203A IA. Con plan Claude, recomendamos
-      'Suscripci\xF3n Claude (Claude Code)'."
+    m_Localized: "La IA elegida a\xFAn no est\xE1 lista. Revisa Ajustes \u203A IA
+      o elige 'Gratis \xB7 Orden b\xE1sico'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2081,10 +2082,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "Ordenar con IA convierte el texto desordenado que pegues (actas,
-      mensajes, notas) en una tarea por l\xEDnea con fecha y lo devuelve al cuadro.
-      Rev\xEDsalo y pulsa Enter. Primero elige una IA en ajustes. Con un plan Claude
-      puedes usar Claude Code sin clave API."
+    m_Localized: "Ordenar convierte texto desordenado en una tarea por l\xEDnea con
+      fecha y lo devuelve al cuadro. Ahora est\xE1 desactivado o la IA elegida a\xFAn
+      no est\xE1 lista (instalaci\xF3n, sesi\xF3n o clave). Elige 'Gratis \xB7 Orden
+      b\xE1sico' en ajustes para usarlo ya."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2096,10 +2097,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Recomendado: elige 'Suscripci\xF3n Claude (Claude Code)' para ordenar
-      con tu plan Claude (Pro/Max), sin clave API. Instala Claude Code en este PC
-      e inicia sesi\xF3n una vez. Luego pega el texto en Tareas y pulsa 'Ordenar
-      con IA'. Las opciones con clave API se pagan aparte."
+    m_Localized: "Pega actas, mensajes o notas en el cuadro de Tareas y pulsa el
+      bot\xF3n de ordenar: vuelven como una tarea por l\xEDnea con fecha. Rev\xEDsalas
+      y pulsa Enter. 'Gratis \xB7 Orden b\xE1sico' funciona desde ya. Para redactar
+      mejor, elige Ollama gratis, tu plan de Claude o ChatGPT, o una clave API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2115,7 +2116,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Suscripci\xF3n Claude (Claude Code \xB7 recomendado)"
+    m_Localized: "Suscripci\xF3n \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2180,6 +2181,145 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 887435499134979
     m_Localized: "La IA tard\xF3 demasiado y se detuvo. Int\xE9ntalo m\xE1s tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Gratis \xB7 Orden b\xE1sico (sin IA ni instalaci\xF3n)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Gratis \xB7 IA en este PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Suscripci\xF3n \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: "Orden b\xE1sico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "Ordena en este PC sin IA: quita nombres, horas, saludos y duplicados
+      del chat, separa las tareas y pone delante fechas como 'ma\xF1ana a las 3'.
+      No reescribe el texto; para eso elige otra opci\xF3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Comprobando Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: "Ollama est\xE1 listo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: "IA gratuita que solo funciona en este PC. El texto no sale de \xE9l,
+      as\xED que es seguro para el trabajo. Tarda de segundos a un minuto seg\xFAn
+      el PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Descarga un modelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "Ollama est\xE1 en marcha pero no tiene modelos. Ejecuta una vez
+      ollama pull gemma3 en una terminal y pulsa 'Buscar de nuevo'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "Ollama no est\xE1 en marcha"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "No se encontr\xF3 Ollama en este PC. Inst\xE1lalo gratis, d\xE9jalo
+      abierto, descarga un modelo (ollama pull gemma3) y pulsa 'Buscar de nuevo'.
+      Se recomiendan 8 GB de RAM o m\xE1s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Modelo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: Elige entre los modelos descargados en este PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Obtener Ollama (gratis)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: "Abre en el navegador la p\xE1gina de descarga de Ollama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: "Abrir p\xE1gina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex encontrado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: "Ordena con Codex en este PC, dentro del uso de tu plan de ChatGPT
+      y sin clave API. Si a\xFAn no iniciaste sesi\xF3n, ejecuta codex una vez en
+      una terminal y entra con tu cuenta de ChatGPT."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: "No se encontr\xF3 Codex"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "No se encontr\xF3 Codex en este PC. Instala Codex CLI con 'C\xF3mo
+      instalar', inicia sesi\xF3n una vez con tu cuenta de ChatGPT y pulsa 'Buscar
+      de nuevo'."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: "Abre en el navegador la gu\xEDa de instalaci\xF3n e inicio de sesi\xF3n
+      de Codex CLI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Ejemplo de orden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "No se encontr\xF3 Codex. Mira 'C\xF3mo instalar' en Ajustes \u203A
+      IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: "Codex no tiene sesi\xF3n iniciada. Ejecuta codex en una terminal,
+      entra con tu cuenta de ChatGPT y vuelve a intentarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: "No se pudo conectar con Ollama. Comprueba que est\xE9 en marcha."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "El modelo elegido no est\xE1 en Ollama. Elige otro en Ajustes \u203A
+      IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Ordenar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: "Separado en {0} tareas. Rev\xEDsalas y pulsa Enter."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: "No se pudo usar la IA; se us\xF3 el orden b\xE1sico. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Varias: saltos de l\xEDnea o 3+ comas \xB7 texto desordenado: Ordenar"
     m_Metadata:
       m_Items: []
   references:

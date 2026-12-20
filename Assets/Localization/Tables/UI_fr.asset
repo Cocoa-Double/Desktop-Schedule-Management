@@ -1881,9 +1881,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: "Le texte de la zone n'est envoy\xE9 \xE0 l'IA choisie que lorsque
-      vous cliquez sur \xAB Ranger avec l'IA \xBB. V\xE9rifiez d'abord que vous pouvez
-      partager des infos professionnelles."
+    m_Localized: "\xAB Gratuit \xBB ne co\xFBte rien ; le rangement de base et Ollama
+      n'envoient rien hors de ce PC. \xAB Abonnement \xBB utilise un forfait d\xE9j\xE0
+      pay\xE9 ; \xAB Paiement \xE0 l'usage \xBB est factur\xE9 par l'\xE9diteur de
+      l'IA. Le texte n'est envoy\xE9 \xE0 une IA en ligne que lorsque vous cliquez
+      sur le bouton de rangement."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1891,15 +1893,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: "Cl\xE9 API Claude (factur\xE9e \xE0 part)"
+    m_Localized: "Paiement \xE0 l'usage \xB7 Cl\xE9 API Claude"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: "Cl\xE9 API GPT (factur\xE9e \xE0 part)"
+    m_Localized: "Paiement \xE0 l'usage \xB7 Cl\xE9 API GPT"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: "Cl\xE9 API Gemini (niveau gratuit)"
+    m_Localized: "Gratuit \xB7 Cl\xE9 API Gemini (niveau gratuit)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1954,8 +1956,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Choisissez une IA dans R\xE9glages \u203A IA. Avec un forfait Claude,
-      \xAB Abonnement Claude (Claude Code) \xBB est conseill\xE9."
+    m_Localized: "L'IA choisie n'est pas pr\xEAte. V\xE9rifiez R\xE9glages \u203A
+      IA ou choisissez \xAB Gratuit \xB7 Rangement de base \xBB."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2097,11 +2099,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: "\xAB Ranger avec l'IA \xBB transforme le texte en vrac coll\xE9
-      ici (compte rendu, messages, notes) en une t\xE2che par ligne avec \xE9ch\xE9ance,
-      puis le remet dans la zone. V\xE9rifiez et appuyez sur Entr\xE9e. Choisissez
-      d'abord une IA dans les r\xE9glages. Avec un forfait Claude, Claude Code fonctionne
-      sans cl\xE9 API."
+    m_Localized: "Le rangement transforme du texte en vrac en une t\xE2che par ligne
+      avec \xE9ch\xE9ance et le remet dans la zone. Il est d\xE9sactiv\xE9, ou l'IA
+      choisie n'est pas pr\xEAte (installation, connexion ou cl\xE9). Choisissez
+      \xAB Gratuit \xB7 Rangement de base \xBB dans les r\xE9glages pour l'utiliser
+      tout de suite."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2113,11 +2115,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: "Conseill\xE9 : choisissez \xAB Abonnement Claude (Claude Code)
-      \xBB pour ranger avec votre forfait Claude (Pro/Max), sans cl\xE9 API. Installez
-      Claude Code sur ce PC et connectez-vous une fois. Collez ensuite le texte dans
-      T\xE2ches et cliquez sur \xAB Ranger avec l'IA \xBB. Les options par cl\xE9
-      API sont factur\xE9es \xE0 part."
+    m_Localized: "Collez comptes rendus, messages ou notes dans la zone T\xE2ches
+      et cliquez sur le bouton de rangement : ils reviennent en une t\xE2che par
+      ligne avec \xE9ch\xE9ance. V\xE9rifiez et appuyez sur Entr\xE9e. \xAB Gratuit
+      \xB7 Rangement de base \xBB marche tout de suite. Pour mieux reformuler, choisissez
+      Ollama (gratuit), votre forfait Claude ou ChatGPT, ou une cl\xE9 API."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2133,7 +2135,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Abonnement Claude (Claude Code \xB7 conseill\xE9)"
+    m_Localized: "Abonnement \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2199,6 +2201,146 @@ MonoBehaviour:
   - m_Id: 887435499134979
     m_Localized: "L'IA a mis trop de temps et a \xE9t\xE9 arr\xEAt\xE9e. R\xE9essayez
       plus tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Gratuit \xB7 Rangement de base (sans IA ni installation)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Gratuit \xB7 IA sur ce PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Abonnement \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: Rangement de base
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: "Range sur ce PC sans IA : retire noms, heures, salutations et doublons
+      du chat, s\xE9pare les t\xE2ches et place devant les \xE9ch\xE9ances comme
+      \xAB demain 15 h \xBB. Ne reformule pas ; choisissez une autre option pour
+      cela."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "V\xE9rification d'Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: "Ollama est pr\xEAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: "IA gratuite qui tourne uniquement sur ce PC. Le texte n'en sort
+      pas : id\xE9al pour le travail. Quelques secondes \xE0 une minute selon le
+      PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: "T\xE9l\xE9chargez un mod\xE8le"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: "Ollama tourne mais n'a aucun mod\xE8le. Lancez une fois ollama
+      pull gemma3 dans un terminal, puis cliquez sur \xAB Rechercher \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: "Ollama n'est pas lanc\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: "Ollama est introuvable sur ce PC. Installez-le gratuitement, laissez-le
+      tourner, t\xE9l\xE9chargez un mod\xE8le (ollama pull gemma3) puis cliquez sur
+      \xAB Rechercher \xBB. 8 Go de RAM ou plus conseill\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: "Mod\xE8le"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: "Choisissez parmi les mod\xE8les t\xE9l\xE9charg\xE9s sur ce PC."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Obtenir Ollama (gratuit)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: "Ouvre la page de t\xE9l\xE9chargement d'Ollama."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: Ouvrir la page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: "Codex trouv\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: "Range avec Codex sur ce PC, dans l'usage de votre forfait ChatGPT
+      et sans cl\xE9 API. Si vous n'\xEAtes pas connect\xE9, lancez codex une fois
+      dans un terminal et connectez-vous avec votre compte ChatGPT."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: Codex introuvable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: "Codex est introuvable sur ce PC. Installez Codex CLI via \xAB Installation
+      \xBB, connectez-vous une fois avec votre compte ChatGPT puis cliquez sur \xAB
+      Rechercher \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: Ouvre le guide d'installation et de connexion de Codex CLI.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Exemple de rangement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex introuvable. Voir \xAB Installation \xBB dans R\xE9glages
+      \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: "Codex n'est pas connect\xE9. Lancez codex dans un terminal, connectez-vous
+      avec votre compte ChatGPT puis r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: "Impossible de joindre Ollama. V\xE9rifiez qu'il est lanc\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "Le mod\xE8le choisi n'est pas dans Ollama. Choisissez-en un autre
+      dans R\xE9glages \u203A IA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Ranger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: "S\xE9par\xE9 en {0} t\xE2ches. V\xE9rifiez et appuyez sur Entr\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: "IA indisponible : rangement de base utilis\xE9. {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Plusieurs : retours \xE0 la ligne ou 3+ virgules \xB7 texte en
+      vrac : Ranger"
     m_Metadata:
       m_Items: []
   references:

@@ -1863,8 +1863,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288661
-    m_Localized: Only when you press 'AI tidy' in the To-do tab, the text in the
-      input box is sent to the chosen AI. Check first whether you may send work information.
+    m_Localized: '''Free'' costs nothing; Basic tidy and Ollama never send text off
+      this PC. ''Subscription'' runs inside a plan you already pay for; ''Pay-as-you-go''
+      is billed by the AI company per use. Text goes to an online AI only when you
+      press the tidy button.'
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288662
@@ -1872,15 +1874,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288663
-    m_Localized: Claude API key (billed separately)
+    m_Localized: "Pay-as-you-go \xB7 Claude API key"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288664
-    m_Localized: GPT API key (billed separately)
+    m_Localized: "Pay-as-you-go \xB7 GPT API key"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288665
-    m_Localized: Gemini API key (free tier available)
+    m_Localized: "Free \xB7 Gemini API key (free tier)"
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288666
@@ -1934,8 +1936,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288678
-    m_Localized: "Choose an AI in Settings \u203A AI. With a Claude plan, 'Claude
-      subscription (Claude Code)' is recommended."
+    m_Localized: "The chosen AI isn't ready yet. Check Settings \u203A AI, or choose
+      'Free \xB7 Basic tidy'."
     m_Metadata:
       m_Items: []
   - m_Id: 870865234288679
@@ -2074,10 +2076,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
-    m_Localized: AI tidy turns messy text you paste here (meeting notes, chat messages,
-      memos) into one to-do per line, with due dates, and puts it back in the box.
-      Check it and press Enter to add. First choose an AI in settings. With a Claude
-      plan you can use Claude Code with no API key.
+    m_Localized: "Tidy turns messy text into one to-do per line, with due dates,
+      and puts it back in the box. Right now tidy is off, or the chosen AI isn't
+      ready yet (install, login or key). Choose 'Free \xB7 Basic tidy' in settings
+      to use it right away."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143361
@@ -2089,10 +2091,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143363
-    m_Localized: 'Recommended: choose ''Claude subscription (Claude Code)'' to tidy
-      with your Claude plan (Pro/Max), no API key. Install Claude Code on this PC
-      and log in once. Then paste messy text into the To-do input and press ''AI
-      tidy''. The API key options are billed separately by the provider.'
+    m_Localized: "Paste meeting notes, chat messages or memos into the To-do input
+      and press the tidy button: they come back as one to-do per line, with due dates.
+      Check them and press Enter. 'Free \xB7 Basic tidy' works right away. For smarter
+      wording, pick free Ollama, a Claude or ChatGPT plan you already have, or an
+      API key."
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143364
@@ -2108,7 +2111,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 887435423637504
-    m_Localized: "Claude subscription (Claude Code \xB7 recommended)"
+    m_Localized: "Subscription \xB7 Claude Pro/Max (Claude Code)"
     m_Metadata:
       m_Items: []
   - m_Id: 887435494940672
@@ -2171,6 +2174,142 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 887435499134979
     m_Localized: The AI took too long and was stopped. Try again later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092951203840
+    m_Localized: "Free \xB7 Basic tidy (no AI, nothing to install)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398144
+    m_Localized: "Free \xB7 AI on this PC (Ollama)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398145
+    m_Localized: "Subscription \xB7 ChatGPT (Codex)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398146
+    m_Localized: Basic tidy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398147
+    m_Localized: 'Tidies on this PC without AI: removes chat names, times, greetings
+      and duplicates, splits the to-dos and puts due dates like ''tomorrow 3pm''
+      in front. It doesn''t rewrite text; pick another option for smarter wording.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398148
+    m_Localized: "Checking Ollama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398149
+    m_Localized: Ollama is ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398150
+    m_Localized: A free AI that runs only on this PC. Text never leaves it, so it's
+      safe for work content. Takes a few seconds to a minute depending on your PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398151
+    m_Localized: Download a model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398152
+    m_Localized: Ollama is running but has no models. Run ollama pull gemma3 once
+      in a terminal, then press 'Search again'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398153
+    m_Localized: Ollama isn't running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398154
+    m_Localized: Ollama wasn't found on this PC. Install it for free, keep it running,
+      download a model (ollama pull gemma3), then press 'Search again'. A PC with
+      8 GB of RAM or more is recommended.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398155
+    m_Localized: Model
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398156
+    m_Localized: Choose from the models downloaded on this PC.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398157
+    m_Localized: Get Ollama (free)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398158
+    m_Localized: Opens the Ollama download page in your browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398159
+    m_Localized: Open page
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398160
+    m_Localized: Codex found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398161
+    m_Localized: Tidies with Codex on this PC, within your ChatGPT plan's usage and
+      with no API key. If you haven't logged in yet, run codex once in a terminal
+      and sign in with your ChatGPT account.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398162
+    m_Localized: Codex not found
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398163
+    m_Localized: Codex wasn't found on this PC. Install the Codex CLI with 'How to
+      install' below, sign in once with your ChatGPT account, then press 'Search
+      again'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398164
+    m_Localized: Opens the Codex CLI install and sign-in guide in your browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398165
+    m_Localized: Tidy example
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398166
+    m_Localized: "Codex wasn't found. See 'How to install' in Settings \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398167
+    m_Localized: Codex isn't signed in. Run codex in a terminal, sign in with your
+      ChatGPT account, then try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398168
+    m_Localized: Couldn't reach Ollama. Make sure it's running.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398169
+    m_Localized: "The chosen model isn't in Ollama. Pick a model again in Settings
+      \u203A AI."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398170
+    m_Localized: Tidy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398171
+    m_Localized: Split into {0} items. Check them and press Enter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398172
+    m_Localized: Couldn't use the AI, so basic tidy was used. {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 897092955398173
+    m_Localized: "Many: new lines or 3+ commas \xB7 messy notes: Tidy"
     m_Metadata:
       m_Items: []
   references:
