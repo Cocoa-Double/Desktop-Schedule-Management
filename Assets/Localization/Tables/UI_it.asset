@@ -2071,6 +2071,43 @@ MonoBehaviour:
     m_Localized: Alcuni file non sono stati convertiti. Controlla il log.
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Pi\xF9 voci: a capo o 3+ virgole \xB7 appunti: Riordina con IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: "\xABRiordina con IA\xBB trasforma il testo disordinato incollato
+      qui (verbali, messaggi, appunti) in un'attivit\xE0 per riga con scadenza e
+      lo rimette nel campo. Controlla e premi Invio. Prima scegli un'IA e inserisci
+      la tua chiave API."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: Apri impostazioni IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: Come funziona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: "1) Scegli un'IA qui sotto, 2) crea una chiave con \xABOttieni chiave\xBB,
+      3) incollala. Poi incolla il testo in Attivit\xE0 e premi \xABRiordina con
+      IA\xBB. Il fornitore pu\xF2 addebitare l'uso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: Ottieni chiave API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: Apre nel browser la pagina delle chiavi dell'IA scelta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: Ottieni chiave
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

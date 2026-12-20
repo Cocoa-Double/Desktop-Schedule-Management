@@ -2092,6 +2092,43 @@ MonoBehaviour:
       journal."
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Plusieurs : retours ou 3+ virgules \xB7 notes en vrac : IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: "\xAB Ranger avec l'IA \xBB transforme le texte en vrac coll\xE9
+      ici (compte rendu, messages, notes) en une t\xE2che par ligne avec \xE9ch\xE9ance,
+      puis le remet dans la zone. V\xE9rifiez et appuyez sur Entr\xE9e. Choisissez
+      d'abord une IA et saisissez votre cl\xE9 API."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: "Ouvrir les r\xE9glages IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: Fonctionnement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: "1) Choisissez une IA ci-dessous, 2) cr\xE9ez une cl\xE9 avec \xAB
+      Obtenir une cl\xE9 \xBB, 3) collez-la. Collez ensuite votre texte dans T\xE2ches
+      et cliquez sur \xAB Ranger avec l'IA \xBB. Le fournisseur peut facturer l'usage."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: "Obtenir une cl\xE9 API"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: "Ouvre la page des cl\xE9s de l'IA choisie dans le navigateur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: "Obtenir une cl\xE9"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

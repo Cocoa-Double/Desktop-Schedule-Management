@@ -2075,6 +2075,43 @@ MonoBehaviour:
     m_Localized: Algunos archivos no se pudieron convertir. Revisa el registro.
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Varias: saltos o 3+ comas \xB7 notas sueltas: Ordenar con IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: "Ordenar con IA convierte el texto desordenado que pegues (actas,
+      mensajes, notas) en una tarea por l\xEDnea con fecha y lo devuelve al cuadro.
+      Rev\xEDsalo y pulsa Enter. Para usarlo, elige una IA y pon tu propia clave
+      API."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: Abrir ajustes de IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: "C\xF3mo funciona"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: "1) Elige una IA abajo, 2) crea una clave con 'Obtener clave', 3)
+      p\xE9gala en su campo. Luego pega texto en Tareas y pulsa 'Ordenar con IA'.
+      El proveedor puede cobrar por uso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: Obtener clave API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: "Abre en el navegador la p\xE1gina de claves de la IA elegida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: Obtener clave
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2027,6 +2027,38 @@ MonoBehaviour:
     m_Key: secret.done.partial
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Key: todo.input_hint_ai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Key: todo.ai.guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Key: todo.ai.setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Key: ai.guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Key: ai.guide.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Key: ai.get_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Key: ai.get_key.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Key: ai.get_key.button
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

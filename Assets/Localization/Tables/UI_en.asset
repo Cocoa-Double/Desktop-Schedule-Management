@@ -2068,6 +2068,43 @@ MonoBehaviour:
     m_Localized: Some files couldn't be converted. Please check the log.
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Many: new lines or 3+ commas \xB7 messy notes: AI tidy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: AI tidy turns messy text you paste here (meeting notes, chat messages,
+      memos) into one to-do per line, with due dates, and puts it back in the box.
+      Check it and press Enter to add. To use it, first choose an AI and enter your
+      own API key.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: Open AI settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: How it works
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: 1) Choose an AI below, 2) create an API key with 'Get key', 3) paste
+      it in the key box. Then paste messy text into the To-do input and press 'AI
+      tidy' to get a to-do list. The AI provider may charge for usage.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: Get an API key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: Opens the chosen AI's key page in your browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: Get key
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

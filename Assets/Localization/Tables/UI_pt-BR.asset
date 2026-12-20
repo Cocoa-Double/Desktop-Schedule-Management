@@ -2082,6 +2082,42 @@ MonoBehaviour:
     m_Localized: "Alguns arquivos n\xE3o foram convertidos. Verifique o log."
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "V\xE1rias: quebras ou 3+ v\xEDrgulas \xB7 notas soltas: IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: "'Organizar com IA' transforma o texto bagun\xE7ado colado aqui
+      (atas, mensagens, notas) em uma tarefa por linha com prazo e devolve \xE0 caixa.
+      Confira e tecle Enter. Para usar, escolha uma IA e informe sua chave de API."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: "Abrir configura\xE7\xF5es de IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: Como funciona
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: 1) Escolha uma IA abaixo, 2) crie uma chave em 'Obter chave', 3)
+      cole no campo. Depois cole o texto em Tarefas e clique em 'Organizar com IA'.
+      O provedor pode cobrar pelo uso.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: Obter chave de API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: "Abre no navegador a p\xE1gina de chaves da IA escolhida."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: Obter chave
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

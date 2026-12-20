@@ -2077,6 +2077,44 @@ MonoBehaviour:
     m_Localized: "Einige Dateien konnten nicht umgewandelt werden. Bitte Log pr\xFCfen."
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Mehrere: Umbr\xFCche oder 3+ Kommas \xB7 Notizen: KI ordnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: "\u201EKI ordnen\u201C macht aus eingef\xFCgtem Text (Protokolle,
+      Nachrichten, Notizen) eine Aufgabe pro Zeile mit Termin und setzt sie ins Feld
+      zur\xFCck. Pr\xFCfen und Enter dr\xFCcken. Zuerst eine KI w\xE4hlen und deinen
+      API-Schl\xFCssel eintragen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: "KI-Einstellungen \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: So funktioniert's
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: "1) Unten eine KI w\xE4hlen, 2) mit \u201ESchl\xFCssel holen\u201C
+      einen API-Schl\xFCssel erstellen, 3) einf\xFCgen. Dann Text im Aufgaben-Feld
+      einf\xFCgen und \u201EKI ordnen\u201C dr\xFCcken. Der Anbieter kann Kosten
+      berechnen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: "API-Schl\xFCssel holen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: "\xD6ffnet die Schl\xFCsselseite der gew\xE4hlten KI im Browser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: "Schl\xFCssel holen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

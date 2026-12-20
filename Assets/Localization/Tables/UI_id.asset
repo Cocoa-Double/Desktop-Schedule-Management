@@ -2070,6 +2070,43 @@ MonoBehaviour:
     m_Localized: Beberapa file gagal dikonversi. Periksa log.
     m_Metadata:
       m_Items: []
+  - m_Id: 876900498006016
+    m_Localized: "Banyak: baris baru atau 3+ koma \xB7 catatan acak: AI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143360
+    m_Localized: Rapikan AI mengubah teks acak yang kamu tempel (notulen, pesan,
+      catatan) jadi satu tugas per baris lengkap dengan tenggat, lalu menaruhnya
+      kembali di kotak. Periksa lalu tekan Enter. Untuk memakai, pilih AI dan isi
+      kunci API milikmu dulu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143361
+    m_Localized: Buka pengaturan AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143362
+    m_Localized: Cara kerja
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143363
+    m_Localized: 1) Pilih AI di bawah, 2) buat kunci dengan 'Dapatkan kunci', 3)
+      tempel di kolom kunci. Lalu tempel teks di kotak Tugas dan tekan 'Rapikan AI'.
+      Penyedia bisa mengenakan biaya sesuai pemakaian.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143364
+    m_Localized: Dapatkan kunci API
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143365
+    m_Localized: Membuka halaman kunci AI yang dipilih di browser.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 876900544143366
+    m_Localized: Dapatkan kunci
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
