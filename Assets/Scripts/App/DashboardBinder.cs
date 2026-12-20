@@ -46,6 +46,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private BubblePresenter _bubbles;
 
+        [Tooltip("할 일 탭의 AI 정리. 비우면 단추가 나오지 않습니다.")]
+        [SerializeField]
+        private AiController _ai;
+
         #endregion
 
         #region Properties
@@ -92,6 +96,11 @@ namespace DesktopSchedule.App
             if (_notifications != null)
             {
                 _view.SetNotificationDiagnosis(_notifications.Diagnose);
+            }
+
+            if (_ai != null)
+            {
+                _view.SetTodoOrganizer(_ai);
             }
         }
 
@@ -149,6 +158,18 @@ namespace DesktopSchedule.App
             }
 
             _view.OpenSearch();
+            FocusDesktopWindow();
+        }
+
+        /// <summary>할 일 탭의 오늘 목록을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다. 여러 줄을 붙여 넣으면 나눠서 넣습니다.</summary>
+        public void OpenTodayTodo()
+        {
+            if (_view == null)
+            {
+                return;
+            }
+
+            _view.OpenTodayTodoInput();
             FocusDesktopWindow();
         }
 
