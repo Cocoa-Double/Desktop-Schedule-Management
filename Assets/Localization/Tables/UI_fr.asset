@@ -135,15 +135,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383513
-    m_Localized: "\xC0 l'heure"
+    m_Localized: "Au d\xE9but"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383514
-    m_Localized: '{0} min avant'
+    m_Localized: "{0} min avant le d\xE9but"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383515
-    m_Localized: '{0} h avant'
+    m_Localized: "{0} h avant le d\xE9but"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383516
@@ -2351,6 +2351,38 @@ MonoBehaviour:
   - m_Id: 1406224305217536
     m_Localized: "\xC9v\xE9nement r\xE9p\xE9t\xE9 : toutes les occurrences seront
       supprim\xE9es. Supprimer ?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473485062144
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Localized: '{0} j'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Localized: "Sonnera {0} {1} \xB7 dans {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Localized: "{0} {1} : d\xE9j\xE0 pass\xE9, pas de sonnerie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Localized: rappel dans {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Localized: "\xC9v\xE9nement non enregistr\xE9 : {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Localized: Reprendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Localized: Abandonner
     m_Metadata:
       m_Items: []
   references:

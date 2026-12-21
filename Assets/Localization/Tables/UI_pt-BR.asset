@@ -135,15 +135,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383513
-    m_Localized: Na hora
+    m_Localized: "No in\xEDcio"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383514
-    m_Localized: '{0} min antes'
+    m_Localized: "{0} min antes do in\xEDcio"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383515
-    m_Localized: '{0} h antes'
+    m_Localized: "{0} h antes do in\xEDcio"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383516
@@ -2338,6 +2338,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1406224305217536
     m_Localized: "Este evento se repete; todas as datas ser\xE3o exclu\xEDdas. Excluir?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473485062144
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Localized: '{0} d'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Localized: "Toca {0} {1} \xB7 em {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Localized: "{0} {1}: j\xE1 passou, n\xE3o vai tocar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Localized: aviso em {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Localized: "Evento n\xE3o salvo: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Localized: Continuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Localized: Descartar
     m_Metadata:
       m_Items: []
   references:

@@ -135,15 +135,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383513
-    m_Localized: On time
+    m_Localized: At start
     m_Metadata:
       m_Items: []
   - m_Id: 2200383514
-    m_Localized: '{0} min before'
+    m_Localized: '{0} min before start'
     m_Metadata:
       m_Items: []
   - m_Id: 2200383515
-    m_Localized: '{0} h before'
+    m_Localized: '{0} h before start'
     m_Metadata:
       m_Items: []
   - m_Id: 2200383516
@@ -2319,6 +2319,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1406224305217536
     m_Localized: This repeats, so every occurrence will be deleted. Delete?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473485062144
+    m_Localized: '{0} h {1} min'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Localized: '{0} d'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Localized: "Rings {0} {1} \xB7 in {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Localized: "{0} {1} \u2014 already passed, it won't ring"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Localized: alarm in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Localized: 'Unsaved event: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Localized: Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Localized: Discard
     m_Metadata:
       m_Items: []
   references:

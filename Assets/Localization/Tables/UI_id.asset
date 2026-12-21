@@ -135,15 +135,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383513
-    m_Localized: Tepat waktu
+    m_Localized: Saat mulai
     m_Metadata:
       m_Items: []
   - m_Id: 2200383514
-    m_Localized: '{0} menit sebelum'
+    m_Localized: '{0} mnt sebelum mulai'
     m_Metadata:
       m_Items: []
   - m_Id: 2200383515
-    m_Localized: '{0} jam sebelum'
+    m_Localized: '{0} jam sebelum mulai'
     m_Metadata:
       m_Items: []
   - m_Id: 2200383516
@@ -2322,6 +2322,38 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1406224305217536
     m_Localized: Jadwal berulang, semua tanggalnya akan terhapus. Hapus?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473485062144
+    m_Localized: '{0} jam {1} mnt'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Localized: '{0} hari'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Localized: "Berbunyi {0} {1} \xB7 {2} lagi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Localized: "{0} {1} \u2014 sudah lewat, tidak akan berbunyi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Localized: pengingat {0} lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Localized: 'Jadwal belum disimpan: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Localized: Lanjutkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Localized: Buang
     m_Metadata:
       m_Items: []
   references:

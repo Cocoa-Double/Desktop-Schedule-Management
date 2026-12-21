@@ -2251,6 +2251,38 @@ MonoBehaviour:
     m_Key: schedule.delete_confirm_series
     m_Metadata:
       m_Items: []
+  - m_Id: 1411473485062144
+    m_Key: duration.hours_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Key: duration.days
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Key: schedule.alarm_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Key: schedule.alarm_at_past
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Key: schedule.row.alarm_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Key: schedule.draft
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Key: schedule.draft.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Key: schedule.draft.discard
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

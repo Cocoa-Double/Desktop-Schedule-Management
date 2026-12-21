@@ -136,15 +136,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383513
-    m_Localized: "\u0110\xFAng gi\u1EDD"
+    m_Localized: "L\xFAc b\u1EAFt \u0111\u1EA7u"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383514
-    m_Localized: "Tr\u01B0\u1EDBc {0} ph\xFAt"
+    m_Localized: "{0} ph\xFAt tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383515
-    m_Localized: "Tr\u01B0\u1EDBc {0} gi\u1EDD"
+    m_Localized: "{0} gi\u1EDD tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u"
     m_Metadata:
       m_Items: []
   - m_Id: 2200383516
@@ -2437,6 +2437,38 @@ MonoBehaviour:
   - m_Id: 1406224305217536
     m_Localized: "L\u1ECBch l\u1EB7p l\u1EA1i n\xEAn m\u1ECDi ng\xE0y s\u1EBD b\u1ECB
       x\xF3a. X\xF3a?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473485062144
+    m_Localized: "{0} gi\u1EDD {1} ph\xFAt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005184
+    m_Localized: "{0} ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005185
+    m_Localized: "Reo l\xFAc {1} {0} \xB7 sau {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005186
+    m_Localized: "{1} {0} \u2014 \u0111\xE3 qua, s\u1EBD kh\xF4ng reo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005187
+    m_Localized: "nh\u1EAFc sau {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005188
+    m_Localized: "L\u1ECBch ch\u01B0a l\u01B0u: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005189
+    m_Localized: "Vi\u1EBFt ti\u1EBFp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1411473527005190
+    m_Localized: "B\u1ECF"
     m_Metadata:
       m_Items: []
   references:
