@@ -4,8 +4,8 @@ PixelLab 에서 뽑은 Idle(south-west, 92x92, 8프레임) GIF 를 받아 꼬리
 CocoaLib 타임라인에서 합성할 부품 시트를 애니메이션 묶음(RESOURCES)마다 Neko_<묶음>.png/json(Aseprite JSON Array)으로 만든다.
 Unity 의 Neko_parts.asset 이 Neko_idle.json 을 첫 원본, 나머지를 추가 원본으로 한 시트에 합친다.
 
-사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>] [--yawn <YawnStand GIF>] [--eye-rub <EyeRub GIF>] [--nod-off <NodOff GIF>] [--hair-fix <HairFix GIF>]
-예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif --hair-fix PixelLab/HairFix_south-west.gif
+사용법:  python build_neko_idle.py <Idle GIF> <부품 시트 출력 폴더> [<미리보기 폴더>] [--walk <Walk GIF>] [--hang <Hang GIF>] [--alarm <Alarm GIF>] [--touch-head <TouchHead GIF>] [--touch-body <TouchBody GIF>] [--touch-tail <TouchTail GIF>] [--doze <Doze GIF>] [--stretch <Stretch GIF>] [--notify <Notify GIF>] [--notify-poke <NotifyPoke GIF>] [--groom-paw <GroomPaw GIF>] [--ear-flick <EarFlick GIF>] [--yawn <YawnStand GIF>] [--eye-rub <EyeRub GIF>] [--nod-off <NodOff GIF>] [--hair-fix <HairFix GIF>] [--hang-sleep <HangSleep GIF>]
+예:      python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif --hair-fix PixelLab/HairFix_south-west.gif --hang-sleep PixelLab/HangSleep_south-west.gif
 필요:    pip install pillow numpy
 
 부품 시트 내용:
@@ -46,6 +46,10 @@ Unity 의 Neko_parts.asset 이 Neko_idle.json 을 첫 원본, 나머지를 추�
   shock            화들짝 깰 때 머리 앞쪽 위 움찔 선 세 개(남회색). alignSocket=eyes
   hair_fix_body_00~39 딴짓 머리 넘기기(원본 2~41번째 프레임, 200ms, 합계 8000ms): 오른손을 볼로 올려 얼굴 옆 머리를 귀 뒤로 넘기고 내린 뒤 은근히 만족한 표정.
                    머리카락 자글거림만 고정(stabilize_hair), 박자·몸·꼬리는 원본 그대로
+  hang_sleep_body_00~13 잠든 채 허리를 잡혀 들림(원본 9~22번째 프레임, 200ms, 합계 2800ms, 태그 반복): 허리에서 반으로 접혀 머리·팔·다리가 축 늘어진 채 살짝 흔들린다.
+                   원본 40프레임 중 서 있다 접히는 앞뒤 구간을 빼고, 흔들림 한 바퀴(끝 다음 칸이 첫 칸과 거의 같음)만 쓴다. 머리카락 자글거림은 접힌 머리 높이로 고정.
+                   grab 은 목덜미가 아니라 허리(HANG_SLEEP_GRAB), eyes 기준점은 쓰지 않는다
+  hang_zzz_1~3     잠든 채 들림의 Zzz(z 하나 → 둘 → 셋). 늘어진 머리 위에서 왼쪽 위로 올라간다. 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   tick_a, tick_b   종이를 내밀 때 종이 왼쪽에 뜨는 짧은 선 세 줄(재촉 표시). 번갈아 쓴다
   zzz_1~3          잠자기 머리 위 Zzz 오버레이(z 하나 → 둘 → 셋). 위치가 그림에 들어 있어 기준점 맞춤 없이 겹친다
   blush_1, blush_2 볼 터치 오버레이(연함, 조금 진함). 눈 오버레이처럼 eyes 기준점으로 맞춰 겹친다
@@ -202,6 +206,15 @@ HAIR_FIX_SRC = pop_option("--hair-fix")
 #== 머리 넘기기(딴짓): 원본 1~40, 200ms. 합계 8000ms. 0 은 기본 자세라 뺀다. 머리카락 자글거림만 고치고 박자는 원본 그대로
 HAIR_FIX = range(1, 41)
 HAIR_FIX_MS = 200
+HANG_SLEEP_SRC = pop_option("--hang-sleep")
+#== 잠든 채 허리를 잡혀 들림(반복): 원본 0~6 은 서 있다 접히고 33~39 는 다시 서는 구간이라 뺀다. 8~21 이 흔들림 한 바퀴(22 가 8 과 거의 같아 이어진다)
+HANG_SLEEP = range(8, 22)
+HANG_SLEEP_MS = 200
+#== 허리를 잡는 점(132x136 시트 기준). 접힌 등 위쪽, 원본 (50, 44)
+HANG_SLEEP_GRAB = (76, 64)
+#== 머리카락 자글거림 고정 범위(원본 행): 접힌 머리의 정수리 실루엣 행과 머리카락을 고칠 아래 끝
+HANG_SLEEP_CROWN = (38, 50)
+HANG_SLEEP_HEAD_Y1 = 64
 #== 매달림 원본에서 쓸 프레임(0 부터). 0~2 는 서 있는 그림이라 뺀다
 HANG_LIFT = range(2, 7)
 HANG_SWING = range(7, 16)
@@ -418,26 +431,28 @@ def shift(a, dx, dy):
     return out
 
 
-def crown_offset(frame, ref, search=3):
-    """정수리 실루엣(알파)이 ref 와 가장 잘 맞는 이동. 색은 프레임마다 다시 그려져 믿을 수 없어 모양만 본다."""
+def crown_offset(frame, ref, search=3, crown=None):
+    """정수리 실루엣(알파)이 ref 와 가장 잘 맞는 이동. 색은 프레임마다 다시 그려져 믿을 수 없어 모양만 본다. crown 은 볼 행 범위(기본 서 있는 머리)"""
+    y0, y1 = crown or (CROWN_Y0, CROWN_Y1)
     ra, fa = opaque(ref), opaque(frame)
     best = None
     for dy in range(-search, search + 1):
         for dx in range(-search, search + 1):
-            err = int((shift(ra, dx, dy)[CROWN_Y0:CROWN_Y1] ^ fa[CROWN_Y0:CROWN_Y1]).sum())
+            err = int((shift(ra, dx, dy)[y0:y1] ^ fa[y0:y1]).sum())
             if best is None or err < best[0] or (err == best[0] and abs(dx) + abs(dy) < abs(best[1]) + abs(best[2])):
                 best = (err, dx, dy)
     return best[1], best[2]
 
 
-def stabilize_hair(frames):
+def stabilize_hair(frames, crown=None, head_y1=HEAD_Y1):
     """머리카락 자글거림 줄이기: 0번 프레임 머리카락을 프레임마다 머리 이동만큼 옮겨, 지금 픽셀과 옮긴 픽셀이 둘 다 머리카락 색인 곳만 바꾼다.
-    외곽선·피부·손·소매·얼굴은 원본 그대로라 실루엣과 동작은 유지된다. 끝으로 앞뒤 프레임은 같은데 가운데만 다른 한 프레임짜리 반짝임을 앞뒤 색으로 맞춘다."""
+    외곽선·피부·손·소매·얼굴은 원본 그대로라 실루엣과 동작은 유지된다. 끝으로 앞뒤 프레임은 같은데 가운데만 다른 한 프레임짜리 반짝임을 앞뒤 색으로 맞춘다.
+    crown(정수리 행 범위)·head_y1(고칠 아래 끝 행)은 기본이 서 있는 머리. 머리 높이가 다른 그림(접힌 몸 등)은 넘겨 준다."""
     ref = frames[0]
     out = [f.copy() for f in frames]
     offs, guards = [(0, 0)], [np.zeros(ref.shape[:2], bool)]
     for i in range(1, len(frames)):
-        dx, dy = crown_offset(frames[i], ref)
+        dx, dy = crown_offset(frames[i], ref, crown=crown)
         moved = shift(ref, dx, dy)
         arm = (color_mask(frames[i], SKIN_COLORS) ^ color_mask(moved, SKIN_COLORS)) | color_mask(frames[i], SLEEVE_COLORS) | color_mask(moved, SLEEVE_COLORS)
         guard = arm.copy()
@@ -445,7 +460,7 @@ def stabilize_hair(frames):
             for gx in range(-HAIR_GUARD, HAIR_GUARD + 1):
                 guard |= shift(arm, gx, gy)
         m = color_mask(frames[i], HAIR_COLORS) & color_mask(moved, HAIR_COLORS) & ~guard
-        m[HEAD_Y1:] = False
+        m[head_y1:] = False
         out[i][m] = moved[m]
         offs.append((dx, dy))
         guards.append(guard)
@@ -455,7 +470,7 @@ def stabilize_hair(frames):
         nxt = shift(out[i + 1], offs[i][0] - offs[i + 1][0], offs[i][1] - offs[i + 1][1])
         blip = (prev == nxt).all(axis=2) & opaque(prev) & (out[i] != prev).any(axis=2)
         blip &= color_mask(out[i], stable) & color_mask(prev, stable) & ~guards[i]
-        blip[HEAD_Y1:] = False
+        blip[head_y1:] = False
         out[i][blip] = prev[blip]
     return out
 
@@ -565,11 +580,13 @@ def scribble(rows, dx=0, dy=0):
 Z_SMALL = ["####", "..#.", ".#..", "####"]
 Z_BIG = ["#####", "...#.", "..#..", ".#...", "#####"]
 ZZZ_POS = [(Z_SMALL, 40, 44), (Z_SMALL, 50, 32), (Z_BIG, 60, 16)]
+#== 잠든 채 들림: 늘어진 머리(132 시트 기준 x 30~52, y 54~) 위에서 왼쪽 위로 올라간다. 오른쪽 위는 허리를 잡은 손 자리라 비운다
+HANG_ZZZ_POS = [(Z_SMALL, 20, 44), (Z_SMALL, 10, 32), (Z_BIG, 0, 18)]
 
 
-def zzz(count):
+def zzz(count, pos=ZZZ_POS):
     ov = np.zeros((FRAME_H, FRAME_W, 4), np.uint8)
-    for rows, x0, y0 in ZZZ_POS[:count]:
+    for rows, x0, y0 in pos[:count]:
         for r, line in enumerate(rows):
             for c, ch in enumerate(line):
                 if ch == "#":
@@ -678,6 +695,7 @@ RESOURCES = [
     ("eye_rub", ["eye_rub_body_"]),
     ("nod_off", ["nod_off_body_", "bubble_", "wake_bubble", "wake_pop", "shock"]),
     ("hair_fix", ["hair_fix_body_"]),
+    ("hang_sleep", ["hang_sleep_body_", "hang_zzz_"]),
 ]
 #== 리소스 한 장의 한 줄 칸 수
 RESOURCE_COLS = 8
@@ -685,7 +703,8 @@ RESOURCE_COLS = 8
 ANIM_TAGS = [("idle_breath", True), ("walk_base", True), ("hang_lift", False), ("hang_swing", True), ("alarm_body", False), ("touch_head_body", False),
              ("touch_body_body", False), ("touch_tail_body", False), ("doze_start_body", False), ("doze_body", True), ("stretch_body", False),
              ("notify_body", False), ("notify_poke_body", False), ("groom_paw_body", False), ("ear_flick_body", False), ("yawn_small_body", False),
-             ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True), ("hair_fix_body", False)]
+             ("eye_rub_body", False), ("nod_off_body", False), ("bubble", True), ("hair_fix_body", False),
+             ("hang_sleep_body", True)]
 REVERSE_TAGS = {"hang_lift": "hang_drop", "doze_start_body": "doze_rise"}
 
 
@@ -699,7 +718,7 @@ def resource_of(name):
 
 def is_single_overlay(n):
     return n.startswith("mark") or n.startswith("eye_half") or n.startswith("eye_closed") or n.startswith("blush_") or n.startswith("scribble_") \
-        or n.startswith("zzz_") or n.startswith("tick_") or n in ("tear", "wake_bubble", "wake_pop", "shock")
+        or n.startswith("zzz_") or n.startswith("hang_zzz_") or n.startswith("tick_") or n in ("tear", "wake_bubble", "wake_pop", "shock")
 
 
 def write_resource(group, items, feet_cx):
@@ -742,7 +761,7 @@ def write_resource(group, items, feet_cx):
                                           "layers": [], "slices": slices}}, fp, ensure_ascii=False, indent=1)
 
 
-def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None, yawn=None, eye_rub=None, nod_off=None, hair_fix=None):
+def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_head=None, touch_body=None, touch_tail=None, doze=None, stretch=None, notify=None, notify_poke=None, groom_paw=None, ear_flick=None, yawn=None, eye_rub=None, nod_off=None, hair_fix=None, hang_sleep=None):
     """블렌딩(타임라인) 도구용 부품 시트: 깜빡임 없는 숨쉬기 + 눈 오버레이 + (걷기) + 프레임별 눈 기준점."""
     os.makedirs(PARTS_OUT, exist_ok=True)
     base = to128(fixed[1])
@@ -837,6 +856,13 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("shock", fx_draw(SHOCK), 100, 0, 0))
     if hair_fix:
         add("hair_fix_body", [hair_fix[i] for i in HAIR_FIX], mouth=False, durations=[HAIR_FIX_MS] * len(HAIR_FIX))
+    if hang_sleep:
+        #== 접힌 몸이라 얼굴로 머리 위치를 찾지 않는다. grab 이 허리(HANG_SLEEP_GRAB)에 오도록 모든 칸에 같은 이동을 준다(eyes 도 같이 옮겨지지만 쓰지 않음)
+        gdx, gdy = HANG_SLEEP_GRAB[0] - GRAB_ANCHOR[0], HANG_SLEEP_GRAB[1] - GRAB_ANCHOR[1]
+        for i, f in enumerate(hang_sleep):
+            parts.append(("hang_sleep_body_%02d" % i, to128(f), HANG_SLEEP_MS, gdx, gdy))
+        for k in (1, 2, 3):
+            parts.append(("hang_zzz_%d" % k, zzz(k, HANG_ZZZ_POS), 100, 0, 0))
     for group, prefixes in RESOURCES:
         items = [part for part in parts if resource_of(part[0]) == group]
         if items:
@@ -864,7 +890,7 @@ def write_preview(base, overlays, blink_starts, length_ms, path, extra=()):
         for s0, e0, name in blinks:
             if s0 <= t0 < e0:
                 #== 느낌표는 기준점 맞춤 없이 그대로, 나머지는 eyes 기준점만큼 옮긴다
-                ov = overlays[name] if name.startswith(("mark", "scribble_", "zzz_", "tick_")) else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
+                ov = overlays[name] if name.startswith(("mark", "scribble_", "zzz_", "hang_zzz_", "tick_")) else np.roll(np.roll(overlays[name], dy, axis=0), dx, axis=1)
                 m = ov[:, :, 3] > 0
                 a[m] = ov[m]
         bg = Image.new("RGBA", (FRAME_W, FRAME_H), (150, 145, 155, 255))
@@ -918,9 +944,13 @@ if __name__ == "__main__":
     if hair_fix:
         #== 머리카락 자글거림만 고정. 손이 머리를 넘기는 곳 주변은 HAIR_GUARD 로 원본 그대로 남는다
         hair_fix = stabilize_hair(hair_fix)
-    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw, ear_flick, yawn, eye_rub, nod_off, hair_fix)
+    hang_sleep = load(HANG_SLEEP_SRC)
+    if hang_sleep:
+        #== 흔들림 한 바퀴만 골라 머리카락 자글거림 고정(접힌 머리 높이 기준). 몸·팔·꼬리는 원본 그대로
+        hang_sleep = stabilize_hair([hang_sleep[i] for i in HANG_SLEEP], crown=HANG_SLEEP_CROWN, head_y1=HANG_SLEEP_HEAD_Y1)
+    parts = write_parts(fixed, to128, feet_cx, walk, hang, alarm, touch_head, touch_body, touch_tail, doze, stretch, notify, notify_poke, groom_paw, ear_flick, yawn, eye_rub, nod_off, hair_fix, hang_sleep)
     if PREVIEW_DIR:
-        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("tick_") or n.startswith("bubble_") or n in ("tear", "shock", "wake_bubble", "wake_pop")}
+        overlays = {n: a for n, a, ms, dx, dy in parts if n.startswith("eye_") or n.startswith("mark") or n.startswith("blush_") or n.startswith("scribble_") or n.startswith("zzz_") or n.startswith("hang_zzz_") or n.startswith("tick_") or n.startswith("bubble_") or n in ("tear", "shock", "wake_bubble", "wake_pop")}
         pick = lambda prefix: [(a, dx, dy, ms) for n, a, ms, dx, dy in parts if n.startswith(prefix)]
         write_preview(pick("idle_breath_"), overlays, IDLE_BLINKS, 4800, os.path.join(PREVIEW_DIR, "Neko_idle_preview.gif"))
         if walk:
@@ -988,5 +1018,10 @@ if __name__ == "__main__":
         if hair_fix:
             write_preview(pick("hair_fix_body_") + pick("idle_breath_")[:5], overlays, [], HAIR_FIX_MS * len(HAIR_FIX) + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_hair_fix_preview.gif"))
+        if hang_sleep:
+            #== 흔들림 두 바퀴, Zzz 는 바퀴마다 (타임라인 hang_sleep 과 같은 박자)
+            loop_ms = HANG_SLEEP_MS * len(HANG_SLEEP)
+            fx = [(k * loop_ms + a, k * loop_ms + b, "hang_" + n) for k in range(2) for a, b, n in DOZE_ZZZ]
+            write_preview(pick("hang_sleep_body_") * 2, overlays, [], loop_ms * 2, os.path.join(PREVIEW_DIR, "Neko_hang_sleep_preview.gif"), fx)
         print("head offsets:", [(n, dx, dy) for n, a, ms, dx, dy in parts if dx or dy])
     print("parts:", PARTS_OUT, ", ".join("Neko_%s" % g for g, p in RESOURCES), "pivot:", feet_cx, PIVOT_Y)
