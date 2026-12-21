@@ -9,9 +9,11 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정 탭. 하루 단위 목록과 월간 달력을 오가며 일정을 보고, 추가·수정·삭제합니다.
+    /// 일정 탭. 처음에는 월간 달력(칸 안에 일정 이름 막대)을 보이고, 날을 누르면 그날 목록, 막대를 누르면 그 일정 고치기로 갑니다.
     /// </summary>
     /// <remarks>
+    /// 머리줄: 달력이면 [◀] 2026년 12월 [▶] [오늘], 하루 목록이면 [◀] 12월 24일 (목) [▶] [오늘] [달력]. '오늘' 단추는 이미 오늘(이번 달)을 보고 있으면 숨깁니다.
+    /// 일정을 고치는 동안에는 머리줄을 숨깁니다(날짜는 편집 칸에서 고름). 저장·취소하면 보던 화면(달력·하루)으로 돌아갑니다.
     /// 날짜·시각 칸은 너그럽게 받습니다(예: 내일, 12/24, 9, 930, 오후 3시). 규칙은 DateTimeInput 참고.
     /// 목록은 저장소가 바뀌거나 날짜를 옮길 때만 다시 읽습니다. 반복 일정은 그날의 발생으로 펼쳐 보여 주고 ↻ 를 붙입니다.
     /// 반복 일정을 고치거나 지우면 반복 전체에 적용됩니다(날짜 칸은 반복이 시작하는 날).
@@ -53,8 +55,8 @@ namespace DesktopSchedule.UI.Dashboard
         private float _contentWidth;
         private long _confirmDeleteId;
 
-        //== 월간 달력으로 보는 중인지. 달력에서 날을 누르면 그날 목록으로 간다
-        private bool _isMonthView;
+        //== 월간 달력으로 보는 중인지(기본). 달력에서 날을 누르면 그날 목록으로 간다
+        private bool _isMonthView = true;
         private readonly ScheduleMonthView _monthView;
 
         //== 편집 칸. 편집 중이 아니면 _isEditing 이 false
@@ -86,10 +88,9 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _pickerSource;
         private GUIStyle _pickerButton;
 
-        //== 머리줄 제목·오늘 표시. 원본이 바뀌면(배율) 다시 만든다
+        //== 머리줄 제목. 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _headerSource;
         private GUIStyle _headerTitle;
-        private GUIStyle _headerMuted;
 
         //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
         private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
@@ -147,7 +148,6 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 _day = day.Date;
                 _isDirty = true;
-                _isMonthView = false;
                 BeginEdit(null);
                 _title = title ?? string.Empty;
                 _isAllDay = time.HasValue == false;
@@ -174,19 +174,18 @@ namespace DesktopSchedule.UI.Dashboard
                 _isDirty = false;
             }
 
-            DrawDayHeader(styles);
-            GUILayout.Space(6f);
-
             if (_isEditing)
             {
                 DrawEditor(styles);
                 return;
             }
 
+            DrawDayHeader(styles);
+            GUILayout.Space(6f);
+
             if (_isMonthView)
             {
-                _monthView.Draw(styles, _day, _day, _clock.Now.Date, PickDay);
-                GUILayout.FlexibleSpace();
+                _monthView.Draw(styles, _day, _day, _clock.Now.Date, PickDay, PickEntry, PickTodo);
             }
             else
             {
@@ -228,7 +227,6 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 _day = _clock.Now.Date;
                 _isDirty = true;
-                _isMonthView = false;
                 BeginEdit(null);
             });
         }
@@ -237,14 +235,15 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
-        //== [◀] 제목 [▶] [오늘] [달력/하루] — 단추 자리는 늘 같은 곳. 오늘이거나 편집 중이라 단추가 없어도 자리는 비워 둔다
+        //== 달력: [◀] 2026년 12월 [▶] ··· [오늘]  /  하루: [◀] 12월 24일 (목) [▶] ··· [오늘] [달력]
+        //== '오늘' 단추는 이미 오늘(이번 달)이면 그리지 않지만 자리는 비워 둔다(제목이 움직이지 않게)
         private void DrawDayHeader(UiStyles styles)
         {
             float height = styles.Px(32f);
             float arrow = styles.Px(40f);
             float gap = styles.Px(4f);
             float todayWidth = ButtonWidth(styles, Texts.Get("common.today"));
-            float toggleWidth = Mathf.Max(ButtonWidth(styles, Texts.Get("schedule.view.day")), ButtonWidth(styles, Texts.Get("schedule.view.month")));
+            float backWidth = _isMonthView ? 0f : ButtonWidth(styles, Texts.Get("schedule.view.month"));
             Rect line = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
 
             float x = line.x;
@@ -254,17 +253,16 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             float right = line.xMax;
-            Rect toggleRect = new Rect(right - toggleWidth, line.y, toggleWidth, height);
-            right = toggleRect.x - gap;
+            Rect backRect = new Rect(right - backWidth, line.y, backWidth, height);
+            right = backWidth > 0f ? backRect.x - gap : right;
             Rect todayRect = new Rect(right - todayWidth, line.y, todayWidth, height);
             right = todayRect.x - gap;
             Rect nextRect = new Rect(right - arrow, line.y, arrow, height);
             Rect titleRect = new Rect(x + arrow, line.y, nextRect.x - x - arrow, height);
 
-            bool isMonth = _isMonthView && _isEditing == false;
             DateTime today = _clock.Now.Date;
-            bool isToday = isMonth ? _day.Year == today.Year && _day.Month == today.Month : _day == today;
-            string title = isMonth ? Texts.FormatDate(_day, "format.month_title") : Texts.FormatDate(_day, "format.day_title");
+            bool isToday = _isMonthView ? _day.Year == today.Year && _day.Month == today.Month : _day == today;
+            string title = _isMonthView ? Texts.FormatDate(_day, "format.month_title") : Texts.FormatDate(_day, "format.day_title");
             GUI.Label(titleRect, title, HeaderTitle(styles));
 
             if (UiControls.Button(nextRect, "▶", styles.SecondaryButton))
@@ -272,32 +270,24 @@ namespace DesktopSchedule.UI.Dashboard
                 MoveDay(1);
             }
 
-            //== 오늘이면 '오늘' 단추 대신 같은 자리에 표시만
-            if (isToday)
-            {
-                GUI.Label(todayRect, Texts.Get("common.today"), HeaderMuted(styles));
-            }
-            else if (UiControls.Button(todayRect, Texts.Get("common.today"), styles.SecondaryButton))
+            if (isToday == false && UiControls.Button(todayRect, Texts.Get("common.today"), styles.SecondaryButton))
             {
                 _deferred.Add(() =>
                 {
                     _day = _clock.Now.Date;
                     _isDirty = true;
+                    _confirmDeleteId = 0;
                 });
             }
 
-            if (_isEditing == false)
+            if (_isMonthView == false && UiControls.Button(backRect, Texts.Get("schedule.view.month"), styles.SecondaryButton))
             {
-                string toggle = Texts.Get(_isMonthView ? "schedule.view.day" : "schedule.view.month");
-                if (UiControls.Button(toggleRect, toggle, styles.SecondaryButton))
+                _deferred.Add(() =>
                 {
-                    _deferred.Add(() =>
-                    {
-                        _isMonthView = _isMonthView == false;
-                        _confirmDeleteId = 0;
-                        _isDirty = true;
-                    });
-                }
+                    _isMonthView = true;
+                    _confirmDeleteId = 0;
+                    _isDirty = true;
+                });
             }
         }
 
@@ -312,12 +302,6 @@ namespace DesktopSchedule.UI.Dashboard
             return _headerTitle;
         }
 
-        private GUIStyle HeaderMuted(UiStyles styles)
-        {
-            EnsureHeaderStyles(styles);
-            return _headerMuted;
-        }
-
         private void EnsureHeaderStyles(UiStyles styles)
         {
             if (_headerSource == styles.Title)
@@ -327,7 +311,6 @@ namespace DesktopSchedule.UI.Dashboard
 
             _headerSource = styles.Title;
             _headerTitle = new GUIStyle(styles.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
-            _headerMuted = new GUIStyle(styles.MutedLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
         }
 
         private void DrawList(UiStyles styles)
@@ -845,7 +828,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _deferred.Add(() =>
             {
-                _day = _isMonthView && _isEditing == false ? _day.AddMonths(delta) : _day.AddDays(delta);
+                _day = _isMonthView ? _day.AddMonths(delta) : _day.AddDays(delta);
                 _isDirty = true;
                 _confirmDeleteId = 0;
             });
@@ -859,6 +842,26 @@ namespace DesktopSchedule.UI.Dashboard
                 _isMonthView = false;
                 _isDirty = true;
             });
+        }
+
+        //== 달력의 일정 막대: 그 일정 고치기(저장·취소하면 달력으로 돌아옴)
+        private void PickEntry(ScheduleEntry entry, DateTime day)
+        {
+            _deferred.Add(() =>
+            {
+                _day = day.Date;
+                _isDirty = true;
+                if (entry != null && _repository.TryGet(entry.Id, out ScheduleEntry stored))
+                {
+                    BeginEdit(stored);
+                }
+            });
+        }
+
+        //== 달력의 할 일 막대: 할 일 탭에서 연다
+        private void PickTodo(long id)
+        {
+            _deferred.Add(() => TodoOpened?.Invoke(id));
         }
 
         private void MarkDirty()
