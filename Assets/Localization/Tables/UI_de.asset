@@ -2079,7 +2079,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Mehrere: Umbr\xFCche oder 3+ Kommas \xB7 Notizen: KI ordnen"
+    m_Localized: "Mehrere: Umbruch (Umschalt+Enter) oder 3+ Kommas \xB7 Durcheinander:
+      KI ordnen"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2323,7 +2324,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Mehrere: Zeilenumbr\xFCche oder 3+ Kommas \xB7 Durcheinander: Ordnen"
+    m_Localized: "Mehrere: Umbruch (Umschalt+Enter) oder 3+ Kommas \xB7 Durcheinander:
+      Ordnen"
     m_Metadata:
       m_Items: []
   references:

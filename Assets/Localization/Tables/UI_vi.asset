@@ -2162,8 +2162,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Nhi\u1EC1u m\u1EE5c: xu\u1ED1ng d\xF2ng ho\u1EB7c 3+ d\u1EA5u ph\u1EA9y
-      \xB7 ghi ch\xFA r\u1ED1i: AI"
+    m_Localized: "Nhi\u1EC1u m\u1EE5c: xu\u1ED1ng d\xF2ng (Shift+Enter) ho\u1EB7c
+      3+ d\u1EA5u ph\u1EA9y \xB7 v\u0103n b\u1EA3n r\u1ED1i: AI s\u1EAFp x\u1EBFp"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2426,8 +2426,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Nhi\u1EC1u m\u1EE5c: xu\u1ED1ng d\xF2ng ho\u1EB7c 3+ d\u1EA5u ph\u1EA9y
-      \xB7 v\u0103n b\u1EA3n r\u1ED1i: S\u1EAFp x\u1EBFp"
+    m_Localized: "Nhi\u1EC1u m\u1EE5c: xu\u1ED1ng d\xF2ng (Shift+Enter) ho\u1EB7c
+      3+ d\u1EA5u ph\u1EA9y \xB7 v\u0103n b\u1EA3n r\u1ED1i: S\u1EAFp x\u1EBFp"
     m_Metadata:
       m_Items: []
   references:

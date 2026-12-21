@@ -2086,7 +2086,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "V\xE1rias: quebras ou 3+ v\xEDrgulas \xB7 notas soltas: IA"
+    m_Localized: "V\xE1rias: quebras (Shift+Enter) ou 3+ v\xEDrgulas \xB7 texto bagun\xE7ado:
+      Organizar com IA"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2327,7 +2328,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "V\xE1rias: quebras de linha ou 3+ v\xEDrgulas \xB7 texto bagun\xE7ado:
+    m_Localized: "V\xE1rias: quebras (Shift+Enter) ou 3+ v\xEDrgulas \xB7 texto bagun\xE7ado:
       Organizar"
     m_Metadata:
       m_Items: []

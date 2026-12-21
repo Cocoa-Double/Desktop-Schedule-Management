@@ -2075,7 +2075,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Pi\xF9 voci: a capo o 3+ virgole \xB7 appunti: Riordina con IA"
+    m_Localized: "Pi\xF9 voci: a capo (Maiusc+Invio) o 3+ virgole \xB7 testo disordinato:
+      Riordina con IA"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2315,7 +2316,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Pi\xF9 voci: a capo o 3+ virgole \xB7 testo disordinato: Riordina"
+    m_Localized: "Pi\xF9 voci: a capo (Maiusc+Invio) o 3+ virgole \xB7 testo disordinato:
+      Riordina"
     m_Metadata:
       m_Items: []
   references:

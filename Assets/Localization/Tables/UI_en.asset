@@ -2072,7 +2072,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Many: new lines or 3+ commas \xB7 messy notes: AI tidy"
+    m_Localized: "Many: new lines (Shift+Enter) or 3+ commas \xB7 messy notes: AI
+      tidy"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2309,7 +2310,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Many: new lines or 3+ commas \xB7 messy notes: Tidy"
+    m_Localized: "Many: new lines (Shift+Enter) or 3+ commas \xB7 messy notes: Tidy"
     m_Metadata:
       m_Items: []
   references:

@@ -2095,7 +2095,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Plusieurs : retours ou 3+ virgules \xB7 notes en vrac : IA"
+    m_Localized: "Plusieurs : retours (Maj+Entr\xE9e) ou 3+ virgules \xB7 texte en
+      vrac : Ranger avec l'IA"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2339,7 +2340,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Plusieurs : retours \xE0 la ligne ou 3+ virgules \xB7 texte en
+    m_Localized: "Plusieurs : retours (Maj+Entr\xE9e) ou 3+ virgules \xB7 texte en
       vrac : Ranger"
     m_Metadata:
       m_Items: []

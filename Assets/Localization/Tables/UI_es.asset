@@ -2078,7 +2078,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 876900498006016
-    m_Localized: "Varias: saltos o 3+ comas \xB7 notas sueltas: Ordenar con IA"
+    m_Localized: "Varias: saltos (Shift+Enter) o 3+ comas \xB7 texto desordenado:
+      Ordenar con IA"
     m_Metadata:
       m_Items: []
   - m_Id: 876900544143360
@@ -2319,7 +2320,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 897092955398173
-    m_Localized: "Varias: saltos de l\xEDnea o 3+ comas \xB7 texto desordenado: Ordenar"
+    m_Localized: "Varias: saltos (Shift+Enter) o 3+ comas \xB7 texto desordenado:
+      Ordenar"
     m_Metadata:
       m_Items: []
   references:
