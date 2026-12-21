@@ -2276,6 +2276,14 @@ MonoBehaviour:
       \xB7 \u6563\u3089\u304B\u3063\u305F\u6587\u306F\u6574\u7406"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "\u3053\u306E\u4E88\u5B9A\u3092\u524A\u9664\u3057\u307E\u3059\u304B?\u5143\u306B\u623B\u305B\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: "\u7E70\u308A\u8FD4\u3057\u306E\u4E88\u5B9A\u306A\u306E\u3067\u3001\u3059\u3079\u3066\u306E\u65E5\u306E\u4E88\u5B9A\u304C\u524A\u9664\u3055\u308C\u307E\u3059\u3002\u524A\u9664\u3057\u307E\u3059\u304B?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

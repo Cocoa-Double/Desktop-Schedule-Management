@@ -2328,6 +2328,15 @@ MonoBehaviour:
       Ordnen"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "Diesen Termin l\xF6schen? Das l\xE4sst sich nicht r\xFCckg\xE4ngig
+      machen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: "Wiederholter Termin: Alle Vorkommen werden gel\xF6scht. L\xF6schen?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2313,6 +2313,14 @@ MonoBehaviour:
     m_Localized: "Many: new lines (Shift+Enter) or 3+ commas \xB7 messy notes: Tidy"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: Delete this event? This can't be undone.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: This repeats, so every occurrence will be deleted. Delete?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

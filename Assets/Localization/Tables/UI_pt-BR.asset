@@ -2332,6 +2332,14 @@ MonoBehaviour:
       Organizar"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "Excluir este evento? N\xE3o d\xE1 para desfazer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: "Este evento se repete; todas as datas ser\xE3o exclu\xEDdas. Excluir?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

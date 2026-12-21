@@ -2316,6 +2316,14 @@ MonoBehaviour:
     m_Localized: "Banyak: baris baru (Shift+Enter) atau 3+ koma \xB7 teks acak: Rapikan"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: Hapus jadwal ini? Tidak bisa dibatalkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: Jadwal berulang, semua tanggalnya akan terhapus. Hapus?
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

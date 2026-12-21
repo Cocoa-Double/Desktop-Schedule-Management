@@ -2320,6 +2320,14 @@ MonoBehaviour:
       Riordina"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "Eliminare questo evento? Non si pu\xF2 annullare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: 'Si ripete: verranno eliminate tutte le occorrenze. Eliminare?'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

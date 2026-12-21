@@ -2324,6 +2324,14 @@ MonoBehaviour:
       Ordenar"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "\xBFEliminar este evento? No se puede deshacer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: "Se repite, as\xED que se eliminar\xE1n todas las fechas. \xBFEliminar?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

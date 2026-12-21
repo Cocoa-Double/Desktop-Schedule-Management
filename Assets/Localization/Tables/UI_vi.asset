@@ -2430,6 +2430,15 @@ MonoBehaviour:
       3+ d\u1EA5u ph\u1EA9y \xB7 v\u0103n b\u1EA3n r\u1ED1i: S\u1EAFp x\u1EBFp"
     m_Metadata:
       m_Items: []
+  - m_Id: 1406224267468800
+    m_Localized: "X\xF3a l\u1ECBch n\xE0y? Kh\xF4ng th\u1EC3 ho\xE0n t\xE1c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1406224305217536
+    m_Localized: "L\u1ECBch l\u1EB7p l\u1EA1i n\xEAn m\u1ECDi ng\xE0y s\u1EBD b\u1ECB
+      x\xF3a. X\xF3a?"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
