@@ -13,7 +13,8 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <list type="bullet">
     /// <item>드래그 중(가장 우선): 매달려 있습니다. 클릭 반응은 버리고, 알람은 내려놓은 뒤 이어서 재생합니다.</item>
-    /// <item>자는 중에 들면: 깨지 않고 잠든 채 들려 갑니다. 시트에 Sleep Hang Clip 이 있으면 그것을, 없으면 졸기 그림을 그대로 둡니다. 내려놓아도 그대로 잡니다.</item>
+    /// <item>자는 중에 들면: 깨지 않고 잠든 채 들려 갑니다. 시트에 Sleep Hang Clip 이 있으면 그것을, 없으면 졸기 그림을 그대로 둡니다. 내려놓아도 그대로 잡니다.
+    /// 작업 표시줄에 붙이기가 켜져 있으면 떨어지는 동안은 잠든 채 매달린 그림 그대로 두고, 바닥에 닿은 뒤 졸기 그림으로 바꿉니다.</item>
     /// <item>알람: 쉬는 중이어도 일어나 알리고(doze_end → 알람), 끝나면 하던 상태로 돌아갑니다. 쉬는 중이었으면 doze_start 를 거쳐 다시 눕습니다.</item>
     /// <item>쉬는 중(집중 타이머 휴식, 자리 비움, 휴식 모드): 엎드려 좁니다. 클릭해도 깨지 않습니다. 눕고 일어날 때는 늘 doze_start·doze_end 를 거쳐 그림이 툭 바뀌지 않게 합니다.</item>
     /// <item>메시지 알림(notify, notify_poke): 서 있을 때만 합니다. 쉬는 중·드래그 중·알람 중이면 하지 않고 말풍선만 뜹니다.</item>
@@ -82,6 +83,7 @@ namespace DesktopSchedule.App
         private float _awayMinutes = 5f;
 
         private CharacterAnimator _character;
+        private CharacterPlacement _placement;
         private IUserActivity _activity;
         private float _nextAwayCheckTime;
 
@@ -96,6 +98,9 @@ namespace DesktopSchedule.App
 
         //== 잠든 채 들고 있는지(깨어 있는 매달림을 쓰지 않음)
         private bool _isCarriedAsleep;
+
+        //== 잠든 채 놓아 작업 표시줄로 떨어지는 중인지. 바닥에 닿으면 졸기 그림으로 바꾼다
+        private bool _isLandingAsleep;
 
         #endregion
 
@@ -124,6 +129,7 @@ namespace DesktopSchedule.App
         private void Awake()
         {
             _character = GetComponent<CharacterAnimator>();
+            _placement = GetComponent<CharacterPlacement>();
             _activity = new WindowsUserActivity();
         }
 
@@ -152,6 +158,23 @@ namespace DesktopSchedule.App
             }
         }
 
+        //== 떨어지기는 CharacterPlacement 가 같은 놓기 이벤트에서 시작하므로, 순서와 상관없이 프레임 끝에 바닥에 닿았는지 본다
+        private void LateUpdate()
+        {
+            if (_isLandingAsleep == false || _isDragging || (_placement != null && _placement.IsFalling))
+            {
+                return;
+            }
+
+            _isLandingAsleep = false;
+
+            //== 떨어지는 사이 알람·일어나기 등으로 다른 그림이 되었으면 그대로 둔다
+            if (_character.CurrentClipName == _sleepHangClip)
+            {
+                _character.Play(CharacterMotion.Doze);
+            }
+        }
+
         #endregion
 
         #region Public API
@@ -159,6 +182,7 @@ namespace DesktopSchedule.App
         public void BeginDrag()
         {
             _isDragging = true;
+            _isLandingAsleep = false;
 
             //== 들어 올리면 사용자가 돌아온 것이므로 자리 비움은 끝낸다. 집중 휴식은 내려놓은 뒤 다시 눕는다
             _isAway = false;
@@ -320,8 +344,16 @@ namespace DesktopSchedule.App
             }
             else if (isHangingAsleep)
             {
-                //== 잠든 채 매달린 그림에서 내려놓으면 잠든 그림으로
-                _character.Play(CharacterMotion.Doze);
+                if (_placement != null && _placement.IsTaskbarAttached)
+                {
+                    //== 작업 표시줄로 떨어지는 동안은 매달린 그림 그대로, 바닥에 닿으면 LateUpdate 에서 잠든 그림으로
+                    _isLandingAsleep = true;
+                }
+                else
+                {
+                    //== 놓은 자리가 바닥이면 바로 잠든 그림으로
+                    _character.Play(CharacterMotion.Doze);
+                }
             }
         }
 
