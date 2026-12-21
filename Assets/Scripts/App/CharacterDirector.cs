@@ -13,8 +13,9 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <list type="bullet">
     /// <item>드래그 중(가장 우선): 매달려 있습니다. 클릭 반응은 버리고, 알람은 내려놓은 뒤 이어서 재생합니다.</item>
-    /// <item>알람: 쉬는 중이어도 일어나 알리고, 끝나면 하던 상태(서 있기·졸기)로 돌아갑니다.</item>
-    /// <item>쉬는 중(집중 타이머 휴식, 자리 비움, 휴식 모드): 엎드려 좁니다. 클릭해도 깨지 않습니다.</item>
+    /// <item>자는 중에 들면: 깨지 않고 잠든 채 들려 갑니다. 시트에 Sleep Hang Clip 이 있으면 그것을, 없으면 졸기 그림을 그대로 둡니다. 내려놓아도 그대로 잡니다.</item>
+    /// <item>알람: 쉬는 중이어도 일어나 알리고(doze_end → 알람), 끝나면 하던 상태로 돌아갑니다. 쉬는 중이었으면 doze_start 를 거쳐 다시 눕습니다.</item>
+    /// <item>쉬는 중(집중 타이머 휴식, 자리 비움, 휴식 모드): 엎드려 좁니다. 클릭해도 깨지 않습니다. 눕고 일어날 때는 늘 doze_start·doze_end 를 거쳐 그림이 툭 바뀌지 않게 합니다.</item>
     /// <item>메시지 알림(notify, notify_poke): 서 있을 때만 합니다. 쉬는 중·드래그 중·알람 중이면 하지 않고 말풍선만 뜹니다.</item>
     /// <item>일정 임박(imminent): 메시지 알림과 같은 규칙. 시트에 애니메이션이 없으면 아무것도 하지 않습니다.</item>
     /// <item>클릭 반응: 서 있을 때만 합니다.</item>
@@ -60,6 +61,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private string _wakeClip = "doze_end";
 
+        [Tooltip("자는 중에 들어 올렸을 때 반복할 애니메이션(잠든 채 매달림). 시트에 없으면 졸기 그림을 그대로 둡니다.")]
+        [SerializeField]
+        private string _sleepHangClip = "hang_sleep";
+
         [Tooltip("메시지 알림이 왔을 때 한 번 재생할 애니메이션.")]
         [SerializeField]
         private string _notifyClip = "notify";
@@ -88,6 +93,9 @@ namespace DesktopSchedule.App
 
         //== 마지막으로 보여 준 쉬는 상태. 바뀔 때만 일어나기·눕기 연출을 한다
         private bool _isShowingRest;
+
+        //== 잠든 채 들고 있는지(깨어 있는 매달림을 쓰지 않음)
+        private bool _isCarriedAsleep;
 
         #endregion
 
@@ -154,26 +162,58 @@ namespace DesktopSchedule.App
 
             //== 들어 올리면 사용자가 돌아온 것이므로 자리 비움은 끝낸다. 집중 휴식은 내려놓은 뒤 다시 눕는다
             _isAway = false;
+
+            //== 휴식 모드·집중 휴식으로 누워 자는 중이면 깨우지 않고 잠든 채 든다
+            _isCarriedAsleep = IsResting && _isShowingRest;
+            if (_isCarriedAsleep)
+            {
+                if (_character.HasClip(_sleepHangClip))
+                {
+                    _character.PlayClip(_sleepHangClip);
+                }
+                else if (IsLyingClip(_character.CurrentClipName) == false)
+                {
+                    //== 잠든 그림이 아니면(알람 뒤 등) 잠든 그림으로. 눕는 중이면 그대로 둔다
+                    _character.Play(CharacterMotion.Doze);
+                }
+
+                return;
+            }
+
             _character.PlayClipThen(_hangStartClip, CharacterMotion.Hang);
         }
 
         public void EndDrag()
         {
             _isDragging = false;
-            _isShowingRest = IsResting;
-            _character.RestMotion = IsResting ? CharacterMotion.Doze : CharacterMotion.Idle;
+            bool wasCarriedAsleep = _isCarriedAsleep;
+            _isCarriedAsleep = false;
+            bool isResting = IsResting;
+            bool hasAlarm = _hasPendingAlarm;
+            _hasPendingAlarm = false;
+            _character.RestMotion = isResting ? CharacterMotion.Doze : CharacterMotion.Idle;
+            _isShowingRest = isResting;
 
-            CharacterMotion next = IsResting ? CharacterMotion.Doze : CharacterMotion.Idle;
-            if (_hasPendingAlarm)
+            if (wasCarriedAsleep)
             {
-                _hasPendingAlarm = false;
-                next = CharacterMotion.Alarm;
+                EndSleepingDrag(isResting, hasAlarm);
+                return;
             }
 
             //== 놓은 순간 보이던 매달림 프레임과 이어지는 칸부터 내려놓는다(왼쪽으로 흔들렸으면 왼쪽용)
             HangDrop drop = HangDropPlanner.Choose(GetHangPhase(), _character.CurrentClipTime, _character.HasClip(_hangEndLeftClip));
             string clip = drop.IsLeft ? _hangEndLeftClip : _hangEndClip;
-            _character.PlayClipThen(clip, next, drop.StartSeconds);
+            string lieDown = isResting ? _sleepStartClip : null;
+            if (hasAlarm)
+            {
+                //== 알람 뒤 쉬는 중이면 doze_start 를 거쳐 눕는다
+                _character.PlaySequence(_character.RestMotion, drop.StartSeconds, clip, AlarmClip, lieDown);
+            }
+            else
+            {
+                //== 들려 있는 동안 쉬기 시작했으면 내려놓은 뒤 doze_start 를 거쳐 눕는다
+                _character.PlaySequence(_character.RestMotion, drop.StartSeconds, clip, lieDown);
+            }
         }
 
         /// <summary>클릭 반응. 서 있을 때만 재생합니다. 재생했으면 true.</summary>
@@ -214,6 +254,13 @@ namespace DesktopSchedule.App
                 return;
             }
 
+            //== 자고 있으면 doze_end 로 일어나 알리고, 끝나면 doze_start 로 다시 눕는다
+            if (_isShowingRest)
+            {
+                _character.PlaySequence(CharacterMotion.Doze, 0f, _wakeClip, AlarmClip, _sleepStartClip);
+                return;
+            }
+
             _character.Play(CharacterMotion.Alarm);
         }
 
@@ -244,6 +291,39 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Private Helpers
+
+        private string AlarmClip
+        {
+            get { return _character.GetMotionClip(CharacterMotion.Alarm); }
+        }
+
+        //== 누워 있거나 눕는 중인 그림인지(잠든 채 들 때 그대로 둘지)
+        private bool IsLyingClip(string clip)
+        {
+            return string.IsNullOrEmpty(clip) == false
+                && (clip == _character.GetMotionClip(CharacterMotion.Doze) || clip == _sleepStartClip || clip == _sleepHangClip);
+        }
+
+        //== 잠든 채 들었다 놓을 때. 계속 쉬면 잠든 그림 그대로, 그사이 쉬기가 끝났으면 doze_end 로 일어난다
+        private void EndSleepingDrag(bool isResting, bool hasAlarm)
+        {
+            string current = _character.CurrentClipName;
+            bool isHangingAsleep = string.IsNullOrEmpty(current) == false && current == _sleepHangClip;
+
+            if (hasAlarm)
+            {
+                _character.PlaySequence(_character.RestMotion, 0f, _wakeClip, AlarmClip, isResting ? _sleepStartClip : null);
+            }
+            else if (isResting == false)
+            {
+                _character.PlayClipThen(_wakeClip, CharacterMotion.Idle);
+            }
+            else if (isHangingAsleep)
+            {
+                //== 잠든 채 매달린 그림에서 내려놓으면 잠든 그림으로
+                _character.Play(CharacterMotion.Doze);
+            }
+        }
 
         private HangPhase GetHangPhase()
         {

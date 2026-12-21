@@ -13,6 +13,7 @@ namespace DesktopSchedule.Character
     /// 동작마다 재생할 애니메이션과 반복 여부를 인스펙터에서 연결합니다. 애니메이션 이름은 같은 오브젝트의 시트에서 드롭다운으로 고릅니다.
     /// 반복하지 않는 동작(클릭 반응 등)은 끝까지 재생되면 RestMotion(기본 Idle, 쉬는 중이면 Doze)으로 돌아갑니다. 다른 재생에 끊긴 경우에는 돌아가지 않습니다.
     /// 시작·끝 연출이 따로 있는 동작(매달림의 hang_start → hang 등)은 PlayClipThen 으로 한 번 재생할 애니메이션 뒤에 이어 갈 동작을 정합니다.
+    /// 여러 연출을 잇달아 재생할 때(doze_end → alarm → doze_start → Doze 등)는 PlaySequence 를 씁니다. 중간에 다른 재생이 끼면 남은 순서는 버립니다.
     /// </remarks>
     [RequireComponent(typeof(SpriteSheetAnimator))]
     [DisallowMultipleComponent]
@@ -91,6 +92,9 @@ namespace DesktopSchedule.Character
 
         //== 한 번 재생하는 동작이 끝나면 돌아갈 기본 동작
         private CharacterMotion _restMotion = CharacterMotion.Idle;
+
+        //== PlaySequence 로 지금 것 뒤에 이어 재생할 애니메이션들. 다른 재생이 끼면 비운다
+        private readonly Queue<string> _queuedClips = new Queue<string>();
 
         #endregion
 
@@ -292,6 +296,43 @@ namespace DesktopSchedule.Character
             return true;
         }
 
+        /// <summary>
+        /// 애니메이션들을 차례로 한 번씩 재생하고, 모두 끝나면 next 동작으로 넘어갑니다. 첫 애니메이션은 startSeconds 지점부터 시작합니다.
+        /// 시트에 없는 애니메이션은 건너뜁니다. 중간에 다른 재생에 끊기면 남은 순서는 버립니다.
+        /// </summary>
+        /// <returns>애니메이션이나 next 중 하나라도 재생했으면 true.</returns>
+        public bool PlaySequence(CharacterMotion next, float startSeconds, params string[] clipNames)
+        {
+            int first = 0;
+            while (first < clipNames.Length && FindSheetClip(clipNames[first]) == null)
+            {
+                first++;
+            }
+
+            if (first >= clipNames.Length)
+            {
+                _queuedClips.Clear();
+                return Play(next);
+            }
+
+            //== 첫 애니메이션이 없어 건너뛰었으면 시작 지점은 쓰지 않는다(다른 애니메이션의 시간이므로)
+            if (PlayClipThen(clipNames[first], next, first == 0 ? startSeconds : 0f) == false)
+            {
+                return false;
+            }
+
+            //== PlayClipThen 이 비운 뒤에 남은 것을 채운다
+            for (int i = first + 1; i < clipNames.Length; i++)
+            {
+                if (string.IsNullOrEmpty(clipNames[i]) == false)
+                {
+                    _queuedClips.Enqueue(clipNames[i]);
+                }
+            }
+
+            return true;
+        }
+
         /// <summary>시트에 그 이름의 애니메이션이 있는지.</summary>
         public bool HasClip(string clipName)
         {
@@ -345,6 +386,8 @@ namespace DesktopSchedule.Character
                 return false;
             }
 
+            //== 새 재생은 이어 가던 순서를 끊는다(순서를 이어 갈 때는 OnOneShotCompleted 가 꺼낸 뒤 부름)
+            _queuedClips.Clear();
             SpriteAnimHandle handle = SpriteAnimator.Play(clipName, isLoop);
             if (isLoop == false)
             {
@@ -364,6 +407,26 @@ namespace DesktopSchedule.Character
         private void OnOneShotCompleted()
         {
             CharacterMotion next = _nextMotion;
+
+            //== PlaySequence 의 다음 애니메이션. 남은 순서는 다시 채운다(PlayInternal 이 비우므로)
+            while (_queuedClips.Count > 0)
+            {
+                string clip = _queuedClips.Dequeue();
+                if (FindSheetClip(clip) == null)
+                {
+                    continue;
+                }
+
+                string[] rest = _queuedClips.ToArray();
+                PlayInternal(clip, false, next);
+                for (int i = 0; i < rest.Length; i++)
+                {
+                    _queuedClips.Enqueue(rest[i]);
+                }
+
+                return;
+            }
+
             _nextMotion = _restMotion;
             if (HasMotion(next))
             {
