@@ -292,6 +292,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             _isOpen = false;
+            _scheduleTab?.LeaveEditor();
             GUIUtility.keyboardControl = 0;
             UiIme.Disable();
             SavePosition();
@@ -357,12 +358,26 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.BeginArea(new Rect(s.Px(14f), titleRect.yMax + s.Px(10f), _rect.width - s.Px(28f), _rect.height - titleRect.yMax - s.Px(22f)));
+            bool isMouseDown = Event.current.type == EventType.MouseDown;
+            Vector2 mouse = Event.current.mousePosition;
             int selected = GUILayout.Toolbar((int)_tab, GetTabLabels(), s.Tab, GUILayout.Height(s.Px(32f)));
             if (selected != (int)_tab)
             {
                 UiControls.RaiseClicked();
                 Tab next = (Tab)selected;
+
+                //== 일정 페이지를 떠나면 쓰던 일정은 임시 저장하고 편집을 닫는다
+                if (_tab == Tab.Schedule)
+                {
+                    _scheduleTab?.LeaveEditor();
+                }
+
                 _deferred.Add(() => _tab = next);
+            }
+            else if (_tab == Tab.Schedule && isMouseDown && Event.current.type == EventType.Used && GUILayoutUtility.GetLastRect().Contains(mouse))
+            {
+                //== 일정 탭을 다시 눌러도 편집을 닫고 보던 화면(달력·하루)으로
+                _scheduleTab?.LeaveEditor();
             }
 
             GUILayout.Space(s.Px(8f));
