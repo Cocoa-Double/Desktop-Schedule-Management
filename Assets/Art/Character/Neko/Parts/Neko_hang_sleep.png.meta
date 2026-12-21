@@ -1,0 +1,663 @@
+fileFormatVersion: 2
+guid: 2ad33a6c546580b459d1682ccf9c4c14
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7438758363996633992
+    second: Neko_hang_sleep_0
+  - first:
+      213: 1954518320783641396
+    second: Neko_hang_sleep_1
+  - first:
+      213: -3715787460125014916
+    second: Neko_hang_sleep_2
+  - first:
+      213: 7563358391500367152
+    second: Neko_hang_sleep_3
+  - first:
+      213: -4280975921221368564
+    second: Neko_hang_sleep_4
+  - first:
+      213: -4330628670009062896
+    second: Neko_hang_sleep_5
+  - first:
+      213: 6917167637626341062
+    second: Neko_hang_sleep_6
+  - first:
+      213: -6448203707981489954
+    second: Neko_hang_sleep_7
+  - first:
+      213: -8329193653521756430
+    second: Neko_hang_sleep_8
+  - first:
+      213: 6578416009598905049
+    second: Neko_hang_sleep_9
+  - first:
+      213: 8399273375206197792
+    second: Neko_hang_sleep_10
+  - first:
+      213: -1588680301994649865
+    second: Neko_hang_sleep_11
+  - first:
+      213: -263431526283507839
+    second: Neko_hang_sleep_12
+  - first:
+      213: 6672142878988001224
+    second: Neko_hang_sleep_13
+  - first:
+      213: 7001477259121381197
+    second: Neko_hang_sleep_14
+  - first:
+      213: 5063483139348523103
+    second: Neko_hang_sleep_15
+  - first:
+      213: 2705147624647417631
+    second: Neko_hang_sleep_16
+  - first:
+      213: 8082137603244693957
+    second: Neko_hang_sleep_17
+  - first:
+      213: 2838017747417635731
+    second: Neko_hang_sleep_18
+  - first:
+      213: 8571352775053770530
+    second: Neko_hang_sleep_19
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Neko_hang_sleep_0
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88b3cffd157cb3760800000000000000
+      internalID: 7438758363996633992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_1
+      rect:
+        serializedVersion: 2
+        x: 149
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43b4d49ae08df1b10800000000000000
+      internalID: 1954518320783641396
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_2
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 284
+        width: 84
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c74c56afdfede6cc0800000000000000
+      internalID: -3715787460125014916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_3
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 035695a726276f860800000000000000
+      internalID: 7563358391500367152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_4
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c05899bc41be694c0800000000000000
+      internalID: -4280975921221368564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_5
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01accf55b2486e3c0800000000000000
+      internalID: -4330628670009062896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_6
+      rect:
+        serializedVersion: 2
+        x: 818
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c6cb845157beff50800000000000000
+      internalID: 6917167637626341062
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_7
+      rect:
+        serializedVersion: 2
+        x: 951
+        y: 284
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed8186244e06386a0800000000000000
+      internalID: -6448203707981489954
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_8
+      rect:
+        serializedVersion: 2
+        x: 945
+        y: 233
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fec5688082c86c80800000000000000
+      internalID: -8329193653521756430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_9
+      rect:
+        serializedVersion: 2
+        x: 18
+        y: 147
+        width: 88
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9daa2ecb18a3b4b50800000000000000
+      internalID: 6578416009598905049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_10
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 147
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 02acf8c22a6309470800000000000000
+      internalID: 8399273375206197792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_11
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 147
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f6d2f9beafd3f9e0800000000000000
+      internalID: -1588680301994649865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_12
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 147
+        width: 84
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1878b3d2c6a185cf0800000000000000
+      internalID: -263431526283507839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_13
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 147
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cf5bb01996389c50800000000000000
+      internalID: 6672142878988001224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_14
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 147
+        width: 86
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4fc7e4c87e3a2160800000000000000
+      internalID: 7001477259121381197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_15
+      rect:
+        serializedVersion: 2
+        x: 822
+        y: 221
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f586c07761b154640800000000000000
+      internalID: 5063483139348523103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_16
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 221
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1fd910ae6d9a8520800000000000000
+      internalID: 2705147624647417631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_17
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 108
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c91a334455892070800000000000000
+      internalID: 8082137603244693957
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_18
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 96
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39b1515da1aa26720800000000000000
+      internalID: 2838017747417635731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Neko_hang_sleep_19
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 84
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22f73a99fef83f670800000000000000
+      internalID: 8571352775053770530
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Neko_hang_sleep_0: 7438758363996633992
+      Neko_hang_sleep_1: 1954518320783641396
+      Neko_hang_sleep_10: 8399273375206197792
+      Neko_hang_sleep_11: -1588680301994649865
+      Neko_hang_sleep_12: -263431526283507839
+      Neko_hang_sleep_13: 6672142878988001224
+      Neko_hang_sleep_14: 7001477259121381197
+      Neko_hang_sleep_15: 5063483139348523103
+      Neko_hang_sleep_16: 2705147624647417631
+      Neko_hang_sleep_17: 8082137603244693957
+      Neko_hang_sleep_18: 2838017747417635731
+      Neko_hang_sleep_19: 8571352775053770530
+      Neko_hang_sleep_2: -3715787460125014916
+      Neko_hang_sleep_3: 7563358391500367152
+      Neko_hang_sleep_4: -4280975921221368564
+      Neko_hang_sleep_5: -4330628670009062896
+      Neko_hang_sleep_6: 6917167637626341062
+      Neko_hang_sleep_7: -6448203707981489954
+      Neko_hang_sleep_8: -8329193653521756430
+      Neko_hang_sleep_9: 6578416009598905049
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
