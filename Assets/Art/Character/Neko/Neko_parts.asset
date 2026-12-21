@@ -46293,6 +46293,19 @@ MonoBehaviour:
       importedClips:
       - hair_fix_body
       relatedJsons: []
+    - sourceFolder: 
+      includeSubfolders: 0
+      sourceFiles: []
+      images: []
+      slicedTexture: 
+      importSource: Assets/Art/Character/Neko/Parts/Neko_hang_sleep.json
+      generatedClips: []
+      importedClips:
+      - hang_sleep_body
+      - hang_zzz_1
+      - hang_zzz_2
+      - hang_zzz_3
+      relatedJsons: []
     generatedClips: []
     importedClips:
     - idle_breath

@@ -11379,6 +11379,48 @@ MonoBehaviour:
         loopMode: 2
         offset: {x: 0, y: 0}
         alignSocket: 
+  - name: hang_sleep
+    loop: 1
+    lengthMs: 2800
+    layers:
+    - name: body
+      muted: 0
+      blocks:
+      - kind: 0
+        source: hang_sleep_body
+        startMs: 0
+        durationMs: 2800
+        clipOffsetMs: 0
+        loopMode: 1
+        offset: {x: 0, y: 0}
+        alignSocket: 
+    - name: zzz
+      muted: 0
+      blocks:
+      - kind: 1
+        source: hang_zzz_1
+        startMs: 0
+        durationMs: 500
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_zzz_2
+        startMs: 500
+        durationMs: 500
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
+      - kind: 1
+        source: hang_zzz_3
+        startMs: 1000
+        durationMs: 800
+        clipOffsetMs: 0
+        loopMode: 0
+        offset: {x: 0, y: 0}
+        alignSocket: 
   - name: alarm
     loop: 0
     lengthMs: 3270
