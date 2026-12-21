@@ -13,7 +13,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 여러 개 한 번에: 입력 칸은 여러 줄을 받는다(Shift+Enter 로 줄바꿈, 붙여 넣기 그대로). 넣을 때 TodoSplitter 규칙(줄바꿈·세미콜론·글머리표·번호, 세 조각 이상의 쉼표)으로 나누고,
+    /// 여러 개 한 번에: 입력 칸은 여러 줄을 받는다(Shift+Enter·Alt+Enter 로 줄바꿈, 붙여 넣기 그대로. Enter 는 넣기). 넣을 때 TodoSplitter 규칙(줄바꿈·세미콜론·글머리표·번호, 세 조각 이상의 쉼표)으로 나누고,
     /// 조각마다 "내일", "금요일까지", "3시" 같은 말을 기한으로 읽는다(TodoInput). 둘 이상으로 나뉘면 입력 칸 아래에 어떻게 나뉘는지 미리 보여 준다.
     /// </para>
     /// <para>
@@ -91,6 +91,9 @@ namespace DesktopSchedule.UI.Dashboard
         //== AI 를 아직 설정하지 않았을 때 'AI 정리' 를 누르면 펼치는 안내
         private bool _isAiGuideOpen;
         private bool _isFocusRequested;
+
+        //== Enter 키 이벤트를 처리했고 같은 Enter 의 글자 이벤트('\n')를 삼킬 차례인지
+        private bool _isEnterCharPending;
 
         //== 기한 색을 넣으려고 행 모양을 서식 허용으로 복사해 둔다. 원본이 바뀌면(배율, 언어) 다시 만든다
         private GUIStyle _richRowSource;
@@ -646,12 +649,26 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Edit
 
-        //== Enter 로 추가(메모 칸이면 메모 저장). Shift+Enter 는 줄바꿈. IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
+        //== Enter 로 추가(메모 칸이면 메모 저장). Shift+Enter·Alt+Enter 는 입력 칸에 줄바꿈. IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
+        //== 한 번의 Enter 는 키 이벤트(Return)와 글자 이벤트('\n') 둘로 온다. 글자 이벤트까지 삼켜야 TextArea 가 줄바꿈을 넣지 않는다(저장 뒤 빈 줄이 남던 문제)
         private void HandleEnter()
         {
             Event current = Event.current;
-            if (current.type != EventType.KeyDown || (current.keyCode != KeyCode.Return && current.keyCode != KeyCode.KeypadEnter))
+            if (current.type != EventType.KeyDown)
             {
+                return;
+            }
+
+            bool isEnterKey = current.keyCode == KeyCode.Return || current.keyCode == KeyCode.KeypadEnter;
+            bool isEnterChar = current.keyCode == KeyCode.None && (current.character == '\n' || current.character == '\r');
+            if (isEnterKey == false && isEnterChar == false)
+            {
+                //== 다른 키가 오면 삼킬 글자 이벤트는 오지 않는 것으로 본다
+                if (current.keyCode != KeyCode.None)
+                {
+                    _isEnterCharPending = false;
+                }
+
                 return;
             }
 
@@ -663,20 +680,44 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            if (isInput && current.shift)
+            //== 방금 처리한 Enter 의 글자 이벤트
+            if (isEnterChar && _isEnterCharPending)
             {
+                _isEnterCharPending = false;
+                current.Use();
                 return;
             }
 
 #if ENABLE_LEGACY_INPUT_MANAGER
-            if (string.IsNullOrEmpty(Input.compositionString) == false)
+            if (isEnterKey && string.IsNullOrEmpty(Input.compositionString) == false)
             {
                 return;
             }
 #endif
 
+            _isEnterCharPending = isEnterKey;
             current.Use();
+            if (isInput && (current.shift || current.alt))
+            {
+                InsertNewLine();
+                return;
+            }
+
             _deferred.Add(isMemo ? new Action(SaveMemo) : Submit);
+        }
+
+        //== 입력 칸의 커서 자리에 줄바꿈을 넣는다(고른 글이 있으면 바꿈)
+        private void InsertNewLine()
+        {
+            string text = _text ?? string.Empty;
+            if (GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) is TextEditor editor && editor.text == text)
+            {
+                editor.ReplaceSelection("\n");
+                _text = editor.text;
+                return;
+            }
+
+            _text = text + "\n";
         }
 
         private void Submit()
