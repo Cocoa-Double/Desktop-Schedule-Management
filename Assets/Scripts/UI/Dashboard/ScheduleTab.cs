@@ -83,6 +83,13 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DatePickerPanel _untilPicker = new DatePickerPanel();
         private readonly TimePickerPanel _startPicker = new TimePickerPanel();
         private readonly TimePickerPanel _endPicker = new TimePickerPanel();
+        private readonly ChoicePickerPanel _alarmPicker = new ChoicePickerPanel();
+        private readonly ChoicePickerPanel _repeatPicker = new ChoicePickerPanel();
+
+        //== 지우기 단추 모양. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _dangerSource;
+        private GUIStyle _dangerButton;
+        private GUIStyle _dangerSecondary;
 
         //== 입력 칸처럼 보이는 단추(왼쪽 정렬). 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _pickerSource;
@@ -387,7 +394,7 @@ namespace DesktopSchedule.UI.Dashboard
                     });
                 }
 
-                if (UiControls.LayoutButton(todo.Text, styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(todo.OneLineText, styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     long id = todo.Id;
                     _deferred.Add(() => TodoOpened?.Invoke(id));
@@ -463,12 +470,19 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
-            GUILayout.Label(Texts.Get("schedule.field.alarm"), styles.Label);
-            int alarmIndex = GUILayout.SelectionGrid(_alarmIndex, GetAlarmLabels(), 3, styles.Tab);
-            if (alarmIndex != _alarmIndex)
+            //== 알람: 드롭다운(칸 아래에 목록을 펼침)
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Texts.Get("schedule.field.alarm"), styles.Label, GUILayout.Width(labelWidth));
+            if (_alarmPicker.DrawField(PickerButton(styles), GetAlarmLabels(), _alarmIndex, GUILayout.ExpandWidth(true)))
             {
-                UiControls.RaiseClicked();
-                _alarmIndex = alarmIndex;
+                _repeatPicker.Close();
+            }
+
+            GUILayout.EndHorizontal();
+            if (_alarmPicker.Draw(styles, GetAlarmLabels()))
+            {
+                int alarmIndex = _alarmPicker.Selected;
+                _deferred.Add(() => _alarmIndex = alarmIndex);
             }
 
             //== 알람이 있을 때만: ◀ 소리 이름 ▶ 와 미리 듣기
@@ -496,11 +510,18 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.EndHorizontal();
             }
 
-            GUILayout.Label(Texts.Get("schedule.field.repeat"), styles.Label);
-            int repeatIndex = GUILayout.SelectionGrid(_repeatIndex, GetRepeatLabels(), 3, styles.Tab);
-            if (repeatIndex != _repeatIndex)
+            //== 반복: 드롭다운
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Texts.Get("schedule.field.repeat"), styles.Label, GUILayout.Width(labelWidth));
+            if (_repeatPicker.DrawField(PickerButton(styles), GetRepeatLabels(), _repeatIndex, GUILayout.ExpandWidth(true)))
             {
-                UiControls.RaiseClicked();
+                _alarmPicker.Close();
+            }
+
+            GUILayout.EndHorizontal();
+            if (_repeatPicker.Draw(styles, GetRepeatLabels()))
+            {
+                int repeatIndex = _repeatPicker.Selected;
                 _deferred.Add(() => _repeatIndex = repeatIndex);
             }
 
@@ -548,13 +569,42 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.Space(styles.Px(6f));
+            float buttonHeight = styles.Px(36f);
+            ScheduleEntry editing = _editing;
+            bool isConfirmingDelete = editing != null && _confirmDeleteId == editing.Id;
+            if (isConfirmingDelete)
+            {
+                //== 지우기 확인: [지우기] [그만두기]. 반복 일정이면 반복 전체가 지워진다고 알린다
+                GUILayout.Label(Texts.Get(editing.IsRepeating ? "schedule.delete_confirm_series" : "schedule.delete_confirm"), styles.ErrorLabel);
+                GUILayout.BeginHorizontal();
+                if (UiControls.LayoutButton(Texts.Get(editing.IsRepeating ? "schedule.delete_series" : "common.delete"), DangerButton(styles), GUILayout.Height(buttonHeight)))
+                {
+                    _deferred.Add(() =>
+                    {
+                        _repository.Remove(editing.Id);
+                        _confirmDeleteId = 0;
+                        _isEditing = false;
+                        _errorKey = null;
+                    });
+                }
+
+                if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(buttonHeight)))
+                {
+                    _deferred.Add(() => _confirmDeleteId = 0);
+                }
+
+                GUILayout.EndHorizontal();
+                return;
+            }
+
+            //== [저장] [취소] (+ 있던 일정이면 [삭제])
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(styles.Px(36f))))
+            if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(Save);
             }
 
-            if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(styles.Px(36f))))
+            if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(() =>
                 {
@@ -563,7 +613,48 @@ namespace DesktopSchedule.UI.Dashboard
                 });
             }
 
+            if (editing != null && UiControls.LayoutButton(Texts.Get("common.delete"), DangerSecondaryButton(styles), GUILayout.Width(styles.Px(72f)), GUILayout.Height(buttonHeight)))
+            {
+                _deferred.Add(() => _confirmDeleteId = editing.Id);
+            }
+
             GUILayout.EndHorizontal();
+        }
+
+        //== 빨간 바탕 단추(지우기 확인)
+        private GUIStyle DangerButton(UiStyles styles)
+        {
+            EnsureDangerStyles(styles);
+            return _dangerButton;
+        }
+
+        //== 빨간 글씨의 옅은 단추(지우기)
+        private GUIStyle DangerSecondaryButton(UiStyles styles)
+        {
+            EnsureDangerStyles(styles);
+            return _dangerSecondary;
+        }
+
+        private void EnsureDangerStyles(UiStyles styles)
+        {
+            if (_dangerSource == styles.Button)
+            {
+                return;
+            }
+
+            _dangerSource = styles.Button;
+            _dangerSecondary = new GUIStyle(styles.SecondaryButton);
+            _dangerSecondary.normal.textColor = UiTheme.Error;
+            _dangerSecondary.hover.textColor = UiTheme.Error;
+            _dangerSecondary.active.textColor = UiTheme.Error;
+            _dangerButton = new GUIStyle(styles.Button);
+            int radius = Mathf.Max(0, styles.Button.border.left - 1);
+            Color hover = Color.Lerp(UiTheme.Error, Color.white, 0.12f);
+            Color pressed = Color.Lerp(UiTheme.Error, Color.black, 0.12f);
+            _dangerButton.normal.background = UiTextures.Rounded(UiTheme.Error, UiTheme.Error, radius, 0);
+            _dangerButton.focused.background = _dangerButton.normal.background;
+            _dangerButton.hover.background = UiTextures.Rounded(hover, hover, radius, 0);
+            _dangerButton.active.background = UiTextures.Rounded(pressed, pressed, radius, 0);
         }
 
         private static TimeSpan ParseTimeOr(string text, int fallbackHour)
@@ -620,6 +711,8 @@ namespace DesktopSchedule.UI.Dashboard
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.date"))).x);
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.start"))).x);
             width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.repeat_until"))).x);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.alarm"))).x);
+            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.repeat"))).x);
             return width + styles.Px(4f);
         }
 
@@ -705,6 +798,8 @@ namespace DesktopSchedule.UI.Dashboard
             _untilPicker.Close();
             _startPicker.Close();
             _endPicker.Close();
+            _alarmPicker.Close();
+            _repeatPicker.Close();
 
             if (entry == null)
             {

@@ -59,6 +59,41 @@ namespace DesktopSchedule.Core.Todo
             get { return DueTicks > 0 && HasDueTime ? new DateTime(DueTicks).TimeOfDay : (TimeSpan?)null; }
         }
 
+        /// <summary>목록·달력·찾기처럼 한 줄에 보일 글. 여러 줄(고치기에서 Shift·Alt+Enter 로 넣은 줄바꿈)은 " · " 로 잇습니다.</summary>
+        public string OneLineText
+        {
+            get { return ToOneLine(Text); }
+        }
+
+        /// <summary>여러 줄 글을 한 줄로: 빈 줄은 빼고 줄마다 앞뒤 공백을 지운 뒤 " · " 로 잇습니다.</summary>
+        public static string ToOneLine(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOf('\n') < 0 && text.IndexOf('\r') < 0)
+            {
+                return text ?? string.Empty;
+            }
+
+            string[] lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            System.Text.StringBuilder builder = new System.Text.StringBuilder(text.Length + 8);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                if (line.Length == 0)
+                {
+                    continue;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append(" · ");
+                }
+
+                builder.Append(line);
+            }
+
+            return builder.ToString();
+        }
+
         /// <summary>기한 날짜와 (있으면) 시각을 함께 넣는다. date 가 null 이면 기한 없음.</summary>
         public void SetDue(DateTime? date, TimeSpan? time)
         {

@@ -549,7 +549,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static string FormatRow(TodoEntry entry, DateTime now)
         {
-            string text = string.IsNullOrEmpty(entry.Text) ? "-" : entry.Text;
+            string text = string.IsNullOrEmpty(entry.Text) ? "-" : entry.OneLineText;
             if (entry.IsDone)
             {
                 string done = entry.DoneTicks > 0 ? "  · " + Texts.Format("todo.done_at", FormatStamp(new DateTime(entry.DoneTicks), now)) : string.Empty;
@@ -649,7 +649,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Edit
 
-        //== Enter 로 추가(메모 칸이면 메모 저장). Shift+Enter·Alt+Enter 는 입력 칸에 줄바꿈. IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
+        //== Enter 로 추가(메모 칸이면 메모 저장). Shift+Enter·Alt+Enter 는 입력 칸에 줄바꿈(새로 넣을 때는 줄마다 할 일 하나, 고칠 때는 그 할 일 안의 줄바꿈). IME 조합 중의 Enter 는 조합 확정이므로 넘긴다
         //== 한 번의 Enter 는 키 이벤트(Return)와 글자 이벤트('\n') 둘로 온다. 글자 이벤트까지 삼켜야 TextArea 가 줄바꿈을 넣지 않는다(저장 뒤 빈 줄이 남던 문제)
         private void HandleEnter()
         {
@@ -696,28 +696,45 @@ namespace DesktopSchedule.UI.Dashboard
 #endif
 
             _isEnterCharPending = isEnterKey;
-            current.Use();
             if (isInput && (current.shift || current.alt))
             {
-                InsertNewLine();
+                //== 줄바꿈은 입력 칸이 직접 넣게 둔다. 이 이벤트를 줄바꿈 글자 이벤트로 바꿔 넘기면 커서·스크롤이 입력 칸의 보통 타자와 똑같이 움직인다
+                //== (직접 글을 끼워 넣으면 한 프레임 동안 커서 위치가 맞지 않아 글이 튀었다). 뒤따르는 진짜 글자 이벤트는 위에서 삼킨다
+                current.keyCode = KeyCode.None;
+                current.character = '\n';
+                current.modifiers = EventModifiers.None;
                 return;
             }
 
+            current.Use();
             _deferred.Add(isMemo ? new Action(SaveMemo) : Submit);
         }
 
-        //== 입력 칸의 커서 자리에 줄바꿈을 넣는다(고른 글이 있으면 바꿈)
-        private void InsertNewLine()
+        //== 고친 글의 줄바꿈 정리: \r\n → \n, 줄 끝 공백과 앞뒤 빈 줄을 지우고, 빈 줄이 여럿 이어지면 하나만
+        private static string NormalizeLines(string text)
         {
-            string text = _text ?? string.Empty;
-            if (GUIUtility.GetStateObject(typeof(TextEditor), GUIUtility.keyboardControl) is TextEditor editor && editor.text == text)
+            string[] lines = (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
+            System.Text.StringBuilder builder = new System.Text.StringBuilder(text?.Length ?? 0);
+            bool isBlankPending = false;
+            for (int i = 0; i < lines.Length; i++)
             {
-                editor.ReplaceSelection("\n");
-                _text = editor.text;
-                return;
+                string line = lines[i].TrimEnd();
+                if (line.Trim().Length == 0)
+                {
+                    isBlankPending = builder.Length > 0;
+                    continue;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append(isBlankPending ? "\n\n" : "\n");
+                }
+
+                builder.Append(line);
+                isBlankPending = false;
             }
 
-            _text = text + "\n";
+            return builder.ToString().Trim();
         }
 
         private void Submit()
@@ -731,7 +748,8 @@ namespace DesktopSchedule.UI.Dashboard
             if (_editingId != 0 && _repository.TryGet(_editingId, out TodoEntry stored))
             {
                 TodoEntry entry = stored.Clone();
-                entry.Text = _text.Trim().Replace('\n', ' ');
+                //== 고칠 때는 한 할 일 안의 줄바꿈을 지킨다(새로 넣을 때만 줄마다 나눔)
+                entry.Text = NormalizeLines(_text);
                 entry.SetDue(_dueDate, _dueTime);
                 entry.SetStartDate(_startDate);
                 if (_repository.Upsert(entry) <= 0)

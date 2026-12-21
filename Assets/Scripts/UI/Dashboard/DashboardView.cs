@@ -321,7 +321,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void OpenScheduleFromTodo(TodoEntry todo)
         {
-            _scheduleTab.BeginNewFrom(todo.Text, todo.Due ?? SystemClock.Default.Now.Date, todo.DueTime);
+            _scheduleTab.BeginNewFrom(todo.OneLineText, todo.Due ?? SystemClock.Default.Now.Date, todo.DueTime);
             Open(Tab.Schedule);
         }
 

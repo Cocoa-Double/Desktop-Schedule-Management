@@ -369,7 +369,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static string Title(ItemSource source)
         {
-            string title = source.Todo != null ? source.Todo.Text : source.Occurrence.Entry?.Title;
+            string title = source.Todo != null ? source.Todo.OneLineText : source.Occurrence.Entry?.Title;
             return string.IsNullOrWhiteSpace(title) ? Texts.Get("schedule.untitled") : title.Trim();
         }
 

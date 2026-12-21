@@ -173,7 +173,7 @@ namespace DesktopSchedule.Core.Search
                     continue;
                 }
 
-                results.Add(new SearchHit(SearchKind.Todo, entry.Id, entry.Text, string.Empty, entry.Due, entry.IsDone));
+                results.Add(new SearchHit(SearchKind.Todo, entry.Id, entry.OneLineText, string.Empty, entry.Due, entry.IsDone));
                 count++;
             }
         }
