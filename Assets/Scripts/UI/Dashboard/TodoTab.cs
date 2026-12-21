@@ -257,7 +257,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== [기한 ▾ (남은 너비)] [추가] [취소] [AI 정리]
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(FormatDueButton(), DueButton(styles), GUILayout.ExpandWidth(true), GUILayout.MinWidth(styles.Px(120f)), GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutDropdownButton(FormatDueButton(), DueButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.MinWidth(styles.Px(120f)), GUILayout.Height(styles.Px(30f))))
             {
                 DateTime today = _clock.Now.Date;
                 _startPicker.Close();
@@ -611,7 +611,7 @@ namespace DesktopSchedule.UI.Dashboard
                 text = Texts.Get("todo.field.due_none");
             }
 
-            return text + "  ▾";
+            return text;
         }
 
         private string FormatPreview()

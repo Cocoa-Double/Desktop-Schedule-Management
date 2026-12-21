@@ -17,6 +17,14 @@ namespace DesktopSchedule.UI.Theme
 
         private static readonly int SliderHash = "DesktopSchedule.UiSlider".GetHashCode();
 
+        //== 드롭다운 단추의 ▾ 자리(UI 크기 1배 기준)
+        private const float DropdownArrowWidth = 16f;
+
+        //== 원본 모양마다 오른쪽 여백을 넓힌 복사본. 원본이 바뀌면(배율) 새로 만든다
+        private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> _dropdownPadded = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+        private static GUIStyle _dropdownArrowSource;
+        private static GUIStyle _dropdownArrow;
+
         #endregion
 
         #region Events
@@ -31,6 +39,29 @@ namespace DesktopSchedule.UI.Theme
         public static bool Button(Rect rect, string text, GUIStyle style)
         {
             if (GUI.Button(rect, text, style) == false)
+            {
+                return false;
+            }
+
+            RaiseClicked();
+            return true;
+        }
+
+        /// <summary>
+        /// 드롭다운처럼 보이는 단추: 글은 style 대로, ▾ 는 단추 오른쪽 끝에 붙입니다. 글이 ▾ 와 겹치지 않게 오른쪽 여백을 넓힌 모양을 씁니다.
+        /// </summary>
+        public static bool LayoutDropdownButton(string text, GUIStyle style, UiStyles styles, params GUILayoutOption[] options)
+        {
+            GUIStyle padded = DropdownPadded(style, styles);
+            bool isClicked = GUILayout.Button(text, padded, options);
+            Rect rect = GUILayoutUtility.GetLastRect();
+            if (Event.current.type == EventType.Repaint)
+            {
+                float arrowWidth = styles.Px(DropdownArrowWidth);
+                GUI.Label(new Rect(rect.xMax - arrowWidth - styles.Px(6f), rect.y, arrowWidth, rect.height), "▾", DropdownArrow(styles));
+            }
+
+            if (isClicked == false)
             {
                 return false;
             }
@@ -256,6 +287,32 @@ namespace DesktopSchedule.UI.Theme
         #endregion
 
         #region Private Helpers
+
+        private static GUIStyle DropdownPadded(GUIStyle style, UiStyles styles)
+        {
+            if (_dropdownPadded.TryGetValue(style, out GUIStyle padded))
+            {
+                return padded;
+            }
+
+            padded = new GUIStyle(style);
+            padded.padding = new RectOffset(style.padding.left, style.padding.right + styles.PxInt(DropdownArrowWidth + 6f), style.padding.top, style.padding.bottom);
+            padded.clipping = TextClipping.Clip;
+            _dropdownPadded[style] = padded;
+            return padded;
+        }
+
+        private static GUIStyle DropdownArrow(UiStyles styles)
+        {
+            if (_dropdownArrowSource != styles.Label)
+            {
+                _dropdownArrowSource = styles.Label;
+                _dropdownArrow = new GUIStyle(styles.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
+                _dropdownArrow.normal.textColor = UiTheme.InkMuted;
+            }
+
+            return _dropdownArrow;
+        }
 
         private static void DrawSwitch(Rect rect, bool value, UiStyles styles, bool isEnabled)
         {

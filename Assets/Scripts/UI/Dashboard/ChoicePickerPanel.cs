@@ -41,10 +41,10 @@ namespace DesktopSchedule.UI.Dashboard
         #region Public API
 
         /// <summary>드롭다운 칸을 그린다(fieldStyle 은 날짜 칸과 같은 모양을 넘김). 누르면 목록을 열거나 닫는다. 눌렸으면 true(다른 고르기를 닫을 때 씀).</summary>
-        public bool DrawField(GUIStyle fieldStyle, string[] options, int current, params GUILayoutOption[] layout)
+        public bool DrawField(UiStyles styles, GUIStyle fieldStyle, string[] options, int current, params GUILayoutOption[] layout)
         {
             string text = options != null && current >= 0 && current < options.Length ? options[current] : string.Empty;
-            if (UiControls.LayoutButton(text + "   ▾", fieldStyle, layout) == false)
+            if (UiControls.LayoutDropdownButton(text, fieldStyle, styles, layout) == false)
             {
                 return false;
             }
