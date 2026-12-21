@@ -10,6 +10,7 @@
   - `hang_start`: 들려 올라가기 1000ms, 한 번 (마지막 프레임 유지)
   - `hang`: 대롱대롱 2바퀴 3600ms 반복, 2500ms 에 눈 깜빡임
   - `hang_end`: 내려놓기 1000ms, 한 번 (`hang_start` 역재생, 서 있는 자세로 끝남)
+  - `hang_sleep`: 잠든 채 허리를 잡혀 들림 2800ms, 반복. 허리에서 반으로 접혀 머리·팔·다리·꼬리가 축 늘어진 채 살짝 흔들리고, 늘어진 머리 위로 Zzz 가 왼쪽 위로 올라간다. 자는 중(휴식 모드·집중 휴식)에 들면 깨어 있는 매달림 대신 이걸 쓰고(`CharacterDirector` 인스펙터 `Sleep Hang Clip`), doze 와 시작·끝 연출 없이 바로 바뀐다. 잡는 점(`grab`)은 목덜미가 아니라 허리
   - `hang_end_left`: 왼쪽으로 흔들린 채 내려놓기 950ms, 한 번. 흔들림 `hang_swing_04 → 06 → 07`(가운데로 돌아옴) → 들림 `hang_lift_02 → 01 → 00`(서 있는 자세). 새 그림 없이 기존 프레임을 이어 붙였고, 흔들림 칸 3장·들림 칸 2장은 150ms, 마지막은 200ms. `swing_05` 는 몸이 가장 왼쪽이라 넣으면 한 번 더 왼쪽으로 갔다 와서 뺐다. 흔들림 칸 3~5 에서 놓으면 코드(`HangDropPlanner`)가 이 클립을 쓴다
   - `alarm`: 알림 반응 3270ms, 한 번. 깜짝 놀라 꼬리털이 부풂 → 좌우로 둘러봄 → 안심하고 몸을 정돈. 100~900ms 에 느낌표가 톡 튀어나왔다 사라짐
   - `touch_head`: 머리 쓰다듬기 반응 3200ms, 한 번. 수줍지만 티 안 내는 표정, 600~2800ms 에 볼 터치 (연함 → 조금 진함 → 연함)
@@ -49,9 +50,10 @@
 | `PixelLab/EyeRub_south-west.gif` | PixelLab 딴짓 눈 비비기 원본 (92x92, 41프레임, 200ms, Custom 모드). 0~3 기본 자세, 4~7 손을 눈으로, 8~31 손을 댄 채 거의 멈춤, 32~34 손을 내림, 35~40 졸린 눈. 빌드 때 골라 2.5초로 줄이고, 멈춘 구간은 한 장 걸러 넘겨 비비적거리게 한다 |
 | `PixelLab/NodOff_south-west.gif` | PixelLab 딴짓 서서 졸기 원본 (92x92, 41프레임, 200ms, Custom 모드). 0~3 기본 자세, 4~6 눈이 감김, 7~21 꾸벅꾸벅(9 부터 꼬리가 처짐), 22 머리가 툭, 23~24 화들짝(귀가 서고 꼬리가 솟음), 25~29 꼬리가 부푼 채 정색, 30~33 꼬리가 가라앉음, 34~40 기본 자세. 꼬리 처짐·부풂은 프롬프트로 그리게 했다. 빌드 때 골라 4.6초로 줄인다 |
 | `PixelLab/HairFix_south-west.gif` | PixelLab 딴짓 머리 넘기기 원본 (92x92, 41프레임, 200ms, Custom 모드). 0~7 기본 자세, 8~10 오른손을 볼로, 11~26 머리를 귀 뒤로 넘김, 27~29 손을 내림, 30~33 눈을 반쯤 감은 만족한 표정, 34~40 기본 자세. 머리카락 자글거림만 고친다 |
+| `PixelLab/HangSleep_south-west.gif` | PixelLab 잠든 채 허리를 잡혀 들림 원본 (92x92, 40프레임, 200ms, Custom 모드, Keep first frame 끔). 0~7 서 있다 허리에서 접힘, 8~32 접혀 늘어진 채 살짝 흔들림, 33~39 다시 섬. 빌드 때 흔들림 한 바퀴(8~21, 22 가 8 과 거의 같아 이어짐)만 쓴다 |
 | `PixelLab/WakeLowStretch_south-west.gif` | 쓰지 않는 보관본. 식빵 자세에서 시작하는 깨어나기를 뽑으려다 서 있는 자세에서 시작해 버린 결과. 6~10번째의 바닥에 손을 뻗는 고양이 기지개는 나중에 쓸 수 있다 |
-| `Parts/Neko_<묶음>.png` / `.json` | 부품 시트 원본, 애니메이션 묶음별 15쌍 (Assets 의 `Parts/` 와 같은 파일) |
-| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif`, `Neko_groom_paw_preview.gif`, `Neko_ear_flick_preview.gif`, `Neko_yawn_small_preview.gif`, `Neko_eye_rub_preview.gif`, `Neko_nod_off_preview.gif`, `Neko_hair_fix_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle`, `groom_paw`→`idle`, `idle`→`ear_flick`→`idle`, `idle`→`yawn_small`→`idle`, `idle`→`eye_rub`→`idle`, `idle`→`nod_off`→`idle`, `hair_fix`→`idle` 결과 미리보기 |
+| `Parts/Neko_<묶음>.png` / `.json` | 부품 시트 원본, 애니메이션 묶음별 16쌍 (Assets 의 `Parts/` 와 같은 파일) |
+| `Neko_idle_preview.gif`, `Neko_walk_preview.gif`, `Neko_hang_preview.gif`, `Neko_alarm_preview.gif`, `Neko_touch_head_preview.gif`, `Neko_touch_body_preview.gif`, `Neko_touch_tail_preview.gif`, `Neko_doze_preview.gif`, `Neko_doze_end_preview.gif`, `Neko_notify_preview.gif`, `Neko_notify_poke_preview.gif`, `Neko_groom_paw_preview.gif`, `Neko_ear_flick_preview.gif`, `Neko_yawn_small_preview.gif`, `Neko_eye_rub_preview.gif`, `Neko_nod_off_preview.gif`, `Neko_hair_fix_preview.gif`, `Neko_hang_sleep_preview.gif` | 타임라인 `idle`, `walk`, `hang_start`→`hang`→`hang_end`, `alarm`→`idle`, `touch_head`→`idle`, `touch_body`→`idle`, `touch_tail`→`idle`, `idle`→`doze_start`→`doze`×2, `doze`→`doze_end`→`idle`, `notify`→`idle`, `notify_poke`→`idle`, `groom_paw`→`idle`, `idle`→`ear_flick`→`idle`, `idle`→`yawn_small`→`idle`, `idle`→`eye_rub`→`idle`, `idle`→`nod_off`→`idle`, `hair_fix`→`idle`, `hang_sleep`×2 결과 미리보기 |
 | `build_neko_idle.py` | 꼬리 정리 + 딴짓 원본 후처리 + 부품 시트 생성 + 미리보기 |
 | `gif_to_sheet.py` | 아무 GIF 나 시트 PNG + Aseprite JSON 으로 변환 (PixelLab 결과물을 툴에 넣을 때) |
 
@@ -60,7 +62,7 @@
 ```
 pip install pillow numpy
 cd ArtSource/Character/Neko
-python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif --hair-fix PixelLab/HairFix_south-west.gif
+python build_neko_idle.py PixelLab/Idle_v3_idle_breathing_south-west.gif ../../../Assets/Art/Character/Neko/Parts . --walk PixelLab/Idle_v3_walking_south-west.gif --hang PixelLab/Hang_south-west.gif --alarm PixelLab/Alarm_south-west.gif --touch-head PixelLab/TouchHead_south-west.gif --touch-body PixelLab/TouchBody_south-west.gif --touch-tail PixelLab/TouchTail_south-west.gif --doze PixelLab/Doze_south-west.gif --stretch PixelLab/Stretch_south-west.gif --notify PixelLab/Notify_south-west.gif --notify-poke PixelLab/NotifyPoke_south-west.gif --groom-paw PixelLab/GroomPaw_south-west.gif --ear-flick PixelLab/EarFlick_south-west.gif --yawn PixelLab/YawnStand_south-west.gif --eye-rub PixelLab/EyeRub_south-west.gif --nod-off PixelLab/NodOff_south-west.gif --hair-fix PixelLab/HairFix_south-west.gif --hang-sleep PixelLab/HangSleep_south-west.gif
 cp ../../../Assets/Art/Character/Neko/Parts/Neko_*.png ../../../Assets/Art/Character/Neko/Parts/Neko_*.json Parts/
 ```
 
@@ -78,6 +80,7 @@ cp ../../../Assets/Art/Character/Neko/Parts/Neko_*.png ../../../Assets/Art/Chara
 4-4. 딴짓(`eye_rub`) 원본 후처리: 머리카락 고정 → 원본 41프레임에서 `EYE_RUB` 대로 골라 줄임. 원본은 손을 눈에 댄 채 5초 가까이 멈춰 있어, 그 구간의 미세하게 다른 프레임을 한 장 걸러 130ms 로 넘겨 비비적거리게 했다. 몸·꼬리는 원본 그대로, 마지막은 idle 0번 프레임
 4-5. 딴짓(`nod_off`) 원본 후처리: 머리카락 고정 → 입이 빠진 6, 22 에 입 보강(`NOD_OFF_MOUTH`, 22 는 머리가 내려간 만큼 졸 때 입을 내림) → `NOD_OFF` 대로 골라 줄임. 몸·꼬리는 원본 그대로. 연출 오버레이(졸음 방울 7장, 큰 방울, 팡, 움찔 선)는 스크립트가 그리고 `NOD_OFF_BUBBLE_MS`, `NOD_OFF_FX` 구간에 `eyes` 기준점으로 겹친다
 4-6. 딴짓(`hair_fix`) 원본 후처리: 머리카락 자글거림만 고정. 손이 머리를 넘기는 곳은 손·소매 주변 보호(`HAIR_GUARD`)로 원본 그대로 남는다. 박자·몸·꼬리는 원본 그대로
+4-7. 잠든 채 들림(`hang_sleep`) 원본 후처리: 서 있다 접히고 다시 서는 앞뒤 구간을 빼고 흔들림 한 바퀴(`HANG_SLEEP`, 원본 8~21)만 고른 뒤 머리카락 자글거림 고정. 머리가 접혀 아래에 있어 정수리·머리카락 범위를 `HANG_SLEEP_CROWN`, `HANG_SLEEP_HEAD_Y1` 로 넘긴다. 얼굴로 머리 위치를 찾지 않고, `grab` 이 허리(`HANG_SLEEP_GRAB`, 132x136 기준 (76, 64))에 오도록 모든 칸에 같은 이동을 준다. Zzz(`hang_zzz_1~3`)는 늘어진 머리 위에서 왼쪽 위로 올라가게 스크립트가 그린다(오른쪽 위는 허리를 잡은 손 자리)
 5. 묶음마다 Aseprite JSON(Array) 작성: 태그, 프레임 길이, `pivot`(발 밑 x=57, y=130), `eyes`, `grab` 기준점. 태그·기준점의 프레임 번호는 그 묶음 안의 번호
 6. 미리보기 GIF: 타임라인 `idle`, `walk`, `hang_start`→`hang` 결과를 흉내 낸다 (깜빡임 시각은 스크립트의 `IDLE_BLINKS`, `WALK_BLINKS`, `HANG_BLINKS`)
 
@@ -144,6 +147,8 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `nod_off` | `Neko_timeline` 굽기 | X | 서 있는 동안 딴짓으로 한 번(밤에 가중치 증가). 끝나면 Idle |
 | `hair_fix_body` | JSON 태그 | X | 딴짓 머리 넘기기 몸 동작 (재료) |
 | `hair_fix` | `Neko_timeline` 굽기 | X | 서 있는 동안 딴짓으로 한 번. 끝나면 Idle |
+| `hang_sleep_body` | JSON 태그 | O | 잠든 채 들림 몸 동작 (재료) |
+| `hang_sleep` | `Neko_timeline` 굽기 | O | 자는 중에 들려 있는 동안 반복 |
 
 ## 부품 시트 (Parts/Neko_<묶음>)
 
@@ -166,6 +171,7 @@ python gif_to_sheet.py PixelLab/Rotations_8dir.gif rotations --names rot_s,rot_s
 | `Neko_eye_rub` | `eye_rub_body_00~19` | `eye_rub` |
 | `Neko_nod_off` | `nod_off_body_00~34`, `bubble_00~06`, `wake_bubble`, `wake_pop`, `shock` | `nod_off` |
 | `Neko_hair_fix` | `hair_fix_body_00~39` | `hair_fix` |
+| `Neko_hang_sleep` | `hang_sleep_body_00~13`, `hang_zzz_1~3` | `hang_sleep` |
 
 재료 태그 이름은 타임라인 이름과 겹치면 안 된다 (굽기가 겹치는 이름의 애니메이션을 덮어쓰지 않고 실패한다). 그래서 재료에는 `_base`, `_body` 같은 꼬리말을 붙인다.
 
@@ -200,16 +206,18 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 | `wake_bubble`, `wake_pop` | 머리가 툭 떨어질 때 입 앞에서 부푸는 큰 방울(7칸), 깰 때 그 방울이 여덟 방향으로 터진 점 |
 | `shock` | 화들짝 깰 때 머리 앞쪽 위 움찔 선 세 개(골뱅이와 같은 남회색). 방울·움찔 선 모두 머리 높이 0 기준이라 alignSocket=eyes 로 겹친다 |
 | `hair_fix_body_00~39` | 딴짓 머리 넘기기 (원본 2~41번째 프레임, 200ms, 합계 8000ms). 머리카락 자글거림만 고정 (위 4-6) |
+| `hang_sleep_body_00~13` | 잠든 채 허리를 잡혀 들림 (원본 9~22번째 프레임, 200ms, 합계 2800ms, 반복). 흔들림 한 바퀴, 머리카락 고정 (위 4-7). `grab` 은 허리 (76, 64), `eyes` 는 쓰지 않음 |
+| `hang_zzz_1~3` | 잠든 채 들림의 Zzz(z 하나 → 둘 → 셋). 늘어진 머리 위에서 왼쪽 위로. 위치가 그림에 들어 있어 alignSocket 없이 겹친다 |
 | `tear` | 눈물 한 방울 오버레이. 가까운 쪽 눈 아래 바깥 모서리(원본 43, 41~42)에 밝은 빛 + 물방울 2칸. 머리 높이 0 기준이라 타임라인에서 alignSocket=eyes 로 겹친다 |
 | `mark_in`, `mark_up`, `mark` | 느낌표 오버레이: 작게 → 길게 튀어 오름 → 자리 잡음. 얼굴 앞쪽 위 (x 8~18, y 18~44). 위치가 그림에 들어 있어 alignSocket 없이 겹친다 |
 
 - 프레임 크기 132x136. 피벗은 위에서 130 번째 줄(발 밑)이다. 처음에는 128x136 이었고, 누워 자는 자세 때문에 왼쪽으로 4px 넓혔다(그림, 피벗, 기준점이 모두 4px 오른쪽으로 옮겨져 화면에서는 달라지지 않음).
 - 슬라이스 `eyes`: 프레임마다 눈 기준점. 기본 (54, 50)이고 머리가 움직인 만큼 옮겨진다 (숨쉬기 3~5번째는 2px 위, 매달림은 좌우로 -2~+4px). 오버레이 프레임은 (54, 50).
-- 슬라이스 `grab`: 목덜미 옷깃 뒤. 기본 (76, 74)이고 `eyes` 와 같은 만큼 옮겨진다. 드래그할 때 커서를 붙일 점.
+- 슬라이스 `grab`: 목덜미 옷깃 뒤. 기본 (76, 74)이고 `eyes` 와 같은 만큼 옮겨진다. 드래그할 때 커서를 붙일 점. `hang_sleep_body` 만 허리 (76, 64).
 - 타임라인에서 눈 블록의 alignSocket 을 `eyes` 로 두면 아래 레이어(숨쉬기) 프레임의 기준점에 맞춰 자동으로 옮겨진다 (3~5번째에서는 위로 2px).
 - 0번째 프레임은 PixelLab 이 눈 주변을 조금 다르게 그려서 오버레이 가장자리가 1px 정도 어긋날 수 있다. 깜빡임은 0번째 프레임 구간(바퀴마다 0~200ms)만 피하면 된다.
 - 피벗: 발 밑 (x=57, y=130).
-- 리소스 크기: 묶음마다 가로 1065(한 줄 8칸, `RESOURCE_COLS`), 세로는 프레임 수에 따라 138~823. 모두 합쳐 360프레임, 15쌍. 한 장으로 합쳐 4096 한계에 가까워지던 것을 묶음별로 나눠, 시트 에셋이 JSON 마다 텍스처 한 장을 페이지로 쓴다. 나누면서 프레임 이름·그림·길이·기준점·태그는 한 장일 때와 같다.
+- 리소스 크기: 묶음마다 가로 1065(한 줄 8칸, `RESOURCE_COLS`), 세로는 프레임 수에 따라 138~823. 모두 합쳐 377프레임, 16쌍. 한 장으로 합쳐 4096 한계에 가까워지던 것을 묶음별로 나눠, 시트 에셋이 JSON 마다 텍스처 한 장을 페이지로 쓴다. 나누면서 프레임 이름·그림·길이·기준점·태그는 한 장일 때와 같다.
 
 ## Unity 가져오기
 
@@ -241,7 +249,9 @@ CocoaLib 타임라인에서 아이들과 눈 깜빡임을 합성할 때 쓰는 �
 22. 타임라인 `nod_off`: 반복 끔, 4600ms. 레이어 body 에 `nod_off_body` (마지막 프레임 유지), 레이어 bubble 에 애니메이션 `bubble` 910~2710ms (반복, alignSocket `eyes`), 레이어 wake 에 프레임 `wake_bubble` 2710~2860ms·`wake_pop` 2860~3010ms, 레이어 shock 에 프레임 `shock` 2860~3190ms (모두 alignSocket `eyes`)
 23. 타임라인 `hair_fix`: 반복 끔, 8000ms, 레이어 body 에 `hair_fix_body` (마지막 프레임 유지)
 24. 타임라인 `hang_end_left`: 반복 끔, 950ms, 레이어 body 에 프레임 `hang_swing_04` 0~150ms, `hang_swing_06` 150~300ms, `hang_swing_07` 300~450ms, `hang_lift_02` 450~600ms, `hang_lift_01` 600~750ms, `hang_lift_00` 750~950ms (마지막 칸 유지)
-25. 굽기
+25. 시트 `Neko_parts.asset` Bake Settings 추가 원본에 `Parts/Neko_hang_sleep.json` 을 더하고 다시 굽기
+26. 타임라인 `hang_sleep`: 반복 켬, 2800ms, 레이어 body 에 `hang_sleep_body`(반복), 레이어 zzz 에 프레임 `hang_zzz_1` 0~500ms, `hang_zzz_2` 500~1000ms, `hang_zzz_3` 1000~1800ms
+27. 굽기
 
 ## PixelLab 설정 (같은 캐릭터로 동작을 더 뽑을 때)
 
