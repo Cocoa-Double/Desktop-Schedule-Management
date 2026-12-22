@@ -53,6 +53,8 @@ namespace DesktopSchedule.UI.Onboarding
         //== 설정 줄 모양에 안쪽 여백·줄 간격을 더한 복사본. 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _rowSource;
         private GUIStyle _rowStyle;
+        private GUIStyle _arrowButton;
+        private GUIStyle _choiceValue;
 
         #endregion
 
@@ -148,23 +150,25 @@ namespace DesktopSchedule.UI.Onboarding
             Rect area = new Rect(_rect.x + padding, _rect.y + padding, _rect.width - padding * 2f, _rect.height - padding * 2f);
             GUILayout.BeginArea(area);
 
-            GUILayout.Label(Texts.Format("onboarding.progress", _index + 1, _steps.Count), s.SmallLabel);
-            GUILayout.Label(Texts.Get(step.TitleKey), s.Title);
+            //== 줄바꿈 글은 가로 묶음 안에서 높이를 잘못 재므로 너비를 직접 준다. 스크롤 안팎 모두 같은 너비(세로 스크롤바 자리 뺌)로 맞춰
+            //== 제목 가운데·설정 줄 오른쪽 끝·아래 단추 줄 오른쪽 끝이 한 줄에 서게 한다
+            float contentWidth = UiControls.ListWidth(area.width, s);
+            float textWidth = contentWidth - s.Label.margin.horizontal;
+            GUILayout.Label(Texts.Format("onboarding.progress", _index + 1, _steps.Count), s.SmallLabel, GUILayout.Width(textWidth));
+            GUILayout.Label(Texts.Get(step.TitleKey), s.Title, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(6f));
 
-            //== 줄바꿈 글은 가로 묶음 안에서 높이를 잘못 재므로 너비를 직접 준다(세로 스크롤바 자리는 뺀다)
-            float contentWidth = area.width - s.Px(18f);
-            _scroll = GUILayout.BeginScrollView(_scroll, false, false, GUIStyle.none, GUI.skin.verticalScrollbar, GUILayout.ExpandHeight(true));
-            GUILayout.Label(Texts.Get(step.BodyKey), s.Label, GUILayout.Width(contentWidth));
+            _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.Label(Texts.Get(step.BodyKey), s.Label, GUILayout.Width(textWidth));
             if (step.Page != null)
             {
                 GUILayout.Space(s.Px(12f));
-                DrawRows(step.Page, contentWidth);
+                DrawRows(step.Page, textWidth);
             }
 
             GUILayout.EndScrollView();
             GUILayout.Space(s.Px(8f));
-            DrawFooter();
+            DrawFooter(contentWidth);
             GUILayout.EndArea();
         }
 
@@ -197,14 +201,18 @@ namespace DesktopSchedule.UI.Onboarding
                     GUILayout.Space(s.Px(8f));
                 }
 
+                //== 이름·설명은 조작 칸처럼 줄 높이 가운데에 둔다(조작이 더 높으면 글만 위에 붙지 않게). 글 너비는 바깥 여백을 빼고 준다
+                float labelWidth = textWidth - s.StrongLabel.margin.horizontal;
                 GUILayout.BeginVertical(GUILayout.Width(textWidth));
-                GUILayout.Label(Texts.Get(row.LabelKey), s.StrongLabel, GUILayout.Width(textWidth));
+                GUILayout.FlexibleSpace();
+                GUILayout.Label(Texts.Get(row.LabelKey), s.StrongLabel, GUILayout.Width(labelWidth));
                 if (string.IsNullOrEmpty(row.DescriptionKey) == false)
                 {
                     GUILayout.Space(s.Px(2f));
-                    GUILayout.Label(Texts.Get(row.DescriptionKey), s.SmallLabel, GUILayout.Width(textWidth));
+                    GUILayout.Label(Texts.Get(row.DescriptionKey), s.SmallLabel, GUILayout.Width(labelWidth));
                 }
 
+                GUILayout.FlexibleSpace();
                 GUILayout.EndVertical();
                 GUILayout.FlexibleSpace();
                 GUILayout.BeginVertical(GUILayout.Width(controlWidth));
@@ -227,10 +235,23 @@ namespace DesktopSchedule.UI.Onboarding
             }
 
             _rowSource = s.SettingRow;
+            //== 줄 상자의 왼쪽·오른쪽 끝을 위 설명 글(Label 바깥 여백)과 아래 단추 줄 끝에 맞춘다
             _rowStyle = new GUIStyle(s.SettingRow)
             {
                 padding = new RectOffset(s.PxInt(14f), s.PxInt(14f), s.PxInt(10f), s.PxInt(10f)),
-                margin = new RectOffset(0, 0, 0, s.PxInt(8f))
+                margin = new RectOffset(s.Label.margin.left, s.Label.margin.right, 0, s.PxInt(8f))
+            };
+
+            //== ◀ 값 ▶: 화살표는 정사각형, 값 글은 같은 높이·바깥 여백으로 가운데 정렬
+            RectOffset buttonMargin = s.SecondaryButton.margin;
+            _arrowButton = new GUIStyle(s.SecondaryButton) { padding = new RectOffset() };
+            _choiceValue = new GUIStyle(s.StrongLabel)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
+                margin = new RectOffset(buttonMargin.left, buttonMargin.right, buttonMargin.top, buttonMargin.bottom),
+                padding = new RectOffset()
             };
         }
 
@@ -241,7 +262,8 @@ namespace DesktopSchedule.UI.Onboarding
             {
                 case SettingsToggleRow toggle:
                 {
-                    Rect rect = GUILayoutUtility.GetRect(s.Px(64f), s.Px(28f), GUILayout.ExpandWidth(false));
+                    //== 다른 조작(단추·글)과 같은 오른쪽 바깥 여백을 두어 오른쪽 끝을 맞춘다
+                    Rect rect = GUILayoutUtility.GetRect(GUIContent.none, s.TextField, GUILayout.Width(s.Px(64f)), GUILayout.Height(s.Px(28f)));
                     bool value = toggle.Get();
                     bool next = UiControls.Switch(rect, value, s);
                     if (next != value)
@@ -257,14 +279,17 @@ namespace DesktopSchedule.UI.Onboarding
                     IReadOnlyList<string> options = choice.Options();
                     int count = options != null ? options.Count : 0;
                     int index = choice.Get();
-                    if (UiControls.LayoutButton("◀", s.SecondaryButton, GUILayout.ExpandWidth(false)) && count > 0)
+                    //== [◀] 값 [▶]: 모두 같은 높이. 값 칸 너비를 고정해 값 길이가 바뀌어도 화살표가 움직이지 않는다
+                    float h = s.Px(30f);
+                    float valueWidth = Mathf.Max(s.Px(60f), s.Px(ControlWidth) - (h + _arrowButton.margin.horizontal) * 2f - _choiceValue.margin.horizontal);
+                    if (UiControls.LayoutButton("◀", _arrowButton, GUILayout.Width(h), GUILayout.Height(h)) && count > 0)
                     {
                         _deferred.Add(() => choice.Set((index - 1 + count) % count));
                     }
 
                     string text = index >= 0 && index < count ? options[index] : "-";
-                    GUILayout.Label(text, s.StrongLabel, GUILayout.MinWidth(s.Px(110f)), GUILayout.ExpandWidth(false));
-                    if (UiControls.LayoutButton("▶", s.SecondaryButton, GUILayout.ExpandWidth(false)) && count > 0)
+                    GUILayout.Label(text, _choiceValue, GUILayout.Width(valueWidth), GUILayout.Height(h));
+                    if (UiControls.LayoutButton("▶", _arrowButton, GUILayout.Width(h), GUILayout.Height(h)) && count > 0)
                     {
                         _deferred.Add(() => choice.Set((index + 1) % count));
                     }
@@ -289,11 +314,12 @@ namespace DesktopSchedule.UI.Onboarding
             }
         }
 
-        private void DrawFooter()
+        //== 단추 줄은 스크롤 안 내용과 같은 너비로 그려 오른쪽 끝을 설정 줄과 맞춘다
+        private void DrawFooter(float width)
         {
             UiStyles s = _styles;
             bool isLast = _index >= _steps.Count - 1;
-            GUILayout.BeginHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(width));
             if (isLast == false && UiControls.LayoutButton(Texts.Get("onboarding.skip"), s.SecondaryButton, GUILayout.ExpandWidth(false)))
             {
                 _deferred.Add(Finish);

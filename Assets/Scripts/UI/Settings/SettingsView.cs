@@ -92,6 +92,13 @@ namespace DesktopSchedule.UI.Settings
         private SettingsHotkeyRow _hotkeyErrorRow;
         private string _hotkeyErrorKey;
 
+        //== 줄 글 모양(바깥 여백 없음)과 드롭다운 ▾. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _rowStyleSource;
+        private GUIStyle _rowLabel;
+        private GUIStyle _rowDescription;
+        private GUIStyle _sliderValue;
+        private GUIStyle _dropdownArrow;
+
         #endregion
 
         #region Events
@@ -122,6 +129,7 @@ namespace DesktopSchedule.UI.Settings
             GUI.depth = GuiDepth;
             _styles = UiStyles.Get(_fontSize);
             _styles.Begin();
+            EnsureRowStyles(_styles);
             EnsureRect();
 
             Event current = Event.current;
@@ -372,15 +380,15 @@ namespace DesktopSchedule.UI.Settings
             if (badge > 0f)
             {
                 float size = s.Px(BadgeSize);
-                UiBadge.Draw(new Rect(rect.x + padding, rect.y + (rect.height - size) * 0.5f, size, size), row.BadgeText, row.BadgeColor, s);
+                UiBadge.Draw(new Rect(rect.x + padding, Mathf.Round(rect.y + (rect.height - size) * 0.5f), size, size), row.BadgeText, row.BadgeColor, s);
             }
 
-            GUIStyle label = new GUIStyle(s.StrongLabel) { margin = new RectOffset() };
-            GUI.Label(new Rect(textLeft, textTop, textWidth, labelHeight), Texts.Get(row.LabelKey), label);
+            //== 소수 좌표면 글이 흐려지고 줄마다 반 픽셀씩 어긋나 보이므로 정수로 맞춘다
+            textTop = Mathf.Round(textTop);
+            GUI.Label(new Rect(textLeft, textTop, textWidth, labelHeight), Texts.Get(row.LabelKey), _rowLabel);
             if (descHeight > 0f)
             {
-                GUIStyle small = new GUIStyle(s.SmallLabel) { margin = new RectOffset(), wordWrap = true };
-                GUI.Label(new Rect(textLeft, textTop + labelHeight, textWidth, descHeight), description, small);
+                GUI.Label(new Rect(textLeft, textTop + labelHeight, textWidth, descHeight), description, _rowDescription);
             }
 
             Rect control = new Rect(rect.xMax - padding - controlWidth, rect.y, controlWidth, rect.height);
@@ -438,7 +446,12 @@ namespace DesktopSchedule.UI.Settings
                 OpenPopup(row, anchor, options, index);
             }
 
-            GUI.Label(new Rect(rect.xMax - s.Px(26f), rect.y, s.Px(20f), rect.height), "▾", s.SectionHeader);
+            //== ▾ 는 다른 화면의 드롭다운(UiControls.LayoutDropdownButton)과 같은 자리·색: 오른쪽 끝에서 6px 안, 16px 칸 가운데
+            if (Event.current.type == EventType.Repaint)
+            {
+                float arrowWidth = s.Px(16f);
+                GUI.Label(new Rect(rect.xMax - arrowWidth - s.Px(6f), rect.y, arrowWidth, rect.height), "▾", _dropdownArrow);
+            }
         }
 
         private void DrawSlider(SettingsSliderRow row, Rect control)
@@ -456,8 +469,7 @@ namespace DesktopSchedule.UI.Settings
 
             if (row.Format != null)
             {
-                GUIStyle valueStyle = new GUIStyle(s.StrongLabel) { alignment = TextAnchor.MiddleRight, wordWrap = false, margin = new RectOffset() };
-                GUI.Label(new Rect(control.xMax - valueWidth, control.y, valueWidth, control.height), row.Format(value), valueStyle);
+                GUI.Label(new Rect(control.xMax - valueWidth, control.y, valueWidth, control.height), row.Format(value), _sliderValue);
             }
         }
 
@@ -761,9 +773,26 @@ namespace DesktopSchedule.UI.Settings
             return string.IsNullOrEmpty(row.DescriptionKey) ? null : Texts.Get(row.DescriptionKey);
         }
 
+        //== 정수 좌표로 맞춰 글·테두리가 흐려지지 않게 한다
         private static Rect Center(Rect area, float width, float height)
         {
-            return new Rect(area.x + (area.width - width) * 0.5f, area.y + (area.height - height) * 0.5f, width, height);
+            return new Rect(Mathf.Round(area.x + (area.width - width) * 0.5f), Mathf.Round(area.y + (area.height - height) * 0.5f), width, height);
+        }
+
+        private void EnsureRowStyles(UiStyles s)
+        {
+            if (_rowStyleSource == s.StrongLabel)
+            {
+                return;
+            }
+
+            _rowStyleSource = s.StrongLabel;
+            _rowLabel = new GUIStyle(s.StrongLabel) { margin = new RectOffset(), padding = new RectOffset() };
+            _rowDescription = new GUIStyle(s.SmallLabel) { margin = new RectOffset(), padding = new RectOffset(), wordWrap = true };
+            _sliderValue = new GUIStyle(s.StrongLabel) { alignment = TextAnchor.MiddleRight, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
+            _dropdownArrow = new GUIStyle(s.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
+            _dropdownArrow.normal.textColor = UiTheme.InkMuted;
+            _dropdownArrow.hover.textColor = UiTheme.InkMuted;
         }
 
         //== 처음 열 때 저장된 위치, 없으면 화면 가운데. 배율이 바뀌면 크기만 바꾼다

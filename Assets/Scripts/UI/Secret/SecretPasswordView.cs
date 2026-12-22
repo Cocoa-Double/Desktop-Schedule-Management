@@ -220,11 +220,13 @@ namespace DesktopSchedule.UI.Secret
             GUILayout.BeginArea(area);
             GUILayout.BeginVertical();
 
-            GUILayout.Label(_request.Title, s.Title, GUILayout.Width(area.width));
+            //== 글은 바깥 여백(좌우 4)을 뺀 너비로 준다. area 너비 그대로 주면 오른쪽으로 여백만큼 넘쳐 가운데 제목이 칸·단추보다 오른쪽으로 밀린다
+            float textWidth = area.width - s.Label.margin.horizontal;
+            GUILayout.Label(_request.Title, s.Title, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(6f));
             if (string.IsNullOrEmpty(_request.Body) == false)
             {
-                GUILayout.Label(_request.Body, s.Label, GUILayout.Width(area.width));
+                GUILayout.Label(_request.Body, s.Label, GUILayout.Width(textWidth));
                 GUILayout.Space(s.Px(10f));
             }
 
@@ -241,11 +243,11 @@ namespace DesktopSchedule.UI.Secret
 
             if (_busyText != null)
             {
-                GUILayout.Label(_busyText, s.SmallLabel, GUILayout.Width(area.width));
+                GUILayout.Label(_busyText, s.SmallLabel, GUILayout.Width(textWidth));
             }
             else if (_error != null)
             {
-                GUILayout.Label(_error, s.ErrorLabel, GUILayout.Width(area.width));
+                GUILayout.Label(_error, s.ErrorLabel, GUILayout.Width(textWidth));
             }
 
             GUILayout.Space(s.Px(10f));

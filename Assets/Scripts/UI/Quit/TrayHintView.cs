@@ -141,9 +141,11 @@ namespace DesktopSchedule.UI.Quit
             GUILayout.BeginArea(area);
             GUILayout.BeginVertical();
 
-            GUILayout.Label(Texts.Get("tray_hint.title"), s.Title, GUILayout.Width(area.width));
+            //== 글은 바깥 여백(좌우 4)을 뺀 너비로 준다. area 너비 그대로 주면 오른쪽으로 여백만큼 넘쳐 가운데 제목이 단추 줄보다 오른쪽으로 밀린다
+            float textWidth = area.width - s.Label.margin.horizontal;
+            GUILayout.Label(Texts.Get("tray_hint.title"), s.Title, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(6f));
-            GUILayout.Label(_body, s.Label, GUILayout.Width(area.width));
+            GUILayout.Label(_body, s.Label, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(14f));
 
             //== [숨기기] [취소]

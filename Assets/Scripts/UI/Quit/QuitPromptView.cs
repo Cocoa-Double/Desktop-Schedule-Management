@@ -152,19 +152,27 @@ namespace DesktopSchedule.UI.Quit
             GUILayout.BeginArea(area);
             GUILayout.BeginVertical();
 
-            GUILayout.Label(Texts.Get("quit.title"), s.Title, GUILayout.Width(area.width));
+            //== 글은 바깥 여백(좌우 4)을 뺀 너비로 준다. area 너비 그대로 주면 오른쪽으로 여백만큼 넘쳐 가운데 제목이 단추 줄보다 오른쪽으로 밀린다
+            float textWidth = area.width - s.Label.margin.horizontal;
+            GUILayout.Label(Texts.Get("quit.title"), s.Title, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(6f));
-            GUILayout.Label(Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray"), s.Label, GUILayout.Width(area.width));
+            GUILayout.Label(Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray"), s.Label, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(12f));
 
-            GUILayout.BeginHorizontal(GUILayout.Height(s.Px(28f)));
-            bool remember = UiControls.LayoutSwitch(Texts.Get("quit.remember"), _isRemember, s);
+            //== [다음부터 묻지 않기 ······ (스위치)]. 글과 스위치 칸을 같은 높이로 그려 글이 스위치 가운데 높이에 선다
+            float rowHeight = s.Px(28f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Texts.Get("quit.remember"), s.Label, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight));
+            float switchWidth = s.Px(64f);
+            Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, s.TextField, GUILayout.Width(switchWidth), GUILayout.Height(rowHeight));
+            float switchHeight = s.Px(26f);
+            Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
+            bool remember = UiControls.Switch(switchRect, _isRemember, s);
             if (remember != _isRemember)
             {
                 _isRemember = remember;
             }
 
-            GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
             GUILayout.Space(s.Px(12f));
 

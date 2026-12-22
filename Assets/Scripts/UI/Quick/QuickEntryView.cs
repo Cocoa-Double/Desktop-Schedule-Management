@@ -47,6 +47,8 @@ namespace DesktopSchedule.UI.Quick
 
         private UiStyles _styles;
         private GUIStyle _fieldStyle;
+        private GUIStyle _previewStyle;
+        private GUIStyle _helpStyle;
 
         #endregion
 
@@ -85,8 +87,13 @@ namespace DesktopSchedule.UI.Quick
             float padding = _styles.Px(Padding);
             float lineHeight = _styles.Label.lineHeight + _styles.Px(6f);
             float fieldHeight = _fieldStyle.lineHeight + _styles.Px(16f);
-            float height = padding * 2f + fieldHeight + lineHeight * 2f + _styles.Px(4f);
             float width = Mathf.Min(_styles.Px(Width), Screen.width - 20f);
+
+            //== 도움말은 길어서 줄바꿈될 수 있다. 입력 칸 글 너비로 재어 창 높이에 넣는다(재지 않으면 창 아래로 넘친다)
+            float textWidth = width - padding * 2f - _fieldStyle.padding.horizontal;
+            string help = Texts.Get("quick.help");
+            float helpHeight = Mathf.Max(lineHeight, _helpStyle.CalcHeight(new GUIContent(help), textWidth) + _styles.Px(6f));
+            float height = padding * 2f + fieldHeight + lineHeight + helpHeight + _styles.Px(4f);
             _rect = new Rect((Screen.width - width) * 0.5f, Screen.height * 0.18f, width, height);
             _hasRect = true;
 
@@ -118,10 +125,12 @@ namespace DesktopSchedule.UI.Quick
             _text = GUI.TextField(new Rect(x, y, inner, fieldHeight), _text ?? string.Empty, 300, _fieldStyle);
             y += fieldHeight + _styles.Px(4f);
 
+            //== 미리보기·도움말은 입력 칸 안 글 시작점(칸 안쪽 왼쪽 여백)에 맞춘다
+            float textX = x + _fieldStyle.padding.left;
             string preview = Preview != null && string.IsNullOrWhiteSpace(_text) == false ? Preview(_text) : string.Empty;
-            GUI.Label(new Rect(x, y, inner, lineHeight), preview, _styles.StrongLabel);
+            GUI.Label(new Rect(textX, y, textWidth, lineHeight), preview, _previewStyle);
             y += lineHeight;
-            GUI.Label(new Rect(x, y, inner, lineHeight), Texts.Get("quick.help"), _styles.SmallLabel);
+            GUI.Label(new Rect(textX, y, textWidth, helpHeight), help, _helpStyle);
 
             if (_needsFocus && current.type == EventType.Repaint)
             {
@@ -197,6 +206,10 @@ namespace DesktopSchedule.UI.Quick
 
             _styles = styles;
             _fieldStyle = new GUIStyle(styles.TextField) { fontSize = styles.FontSize + styles.PxInt(2f), padding = new RectOffset(styles.PxInt(12f), styles.PxInt(12f), styles.PxInt(7f), styles.PxInt(7f)) };
+
+            //== 미리보기는 한 줄 칸에 그리므로 줄바꿈하지 않고 자른다(줄바꿈되면 칸 위아래로 넘쳐 도움말과 겹친다). 도움말은 잰 높이만큼 줄바꿈
+            _previewStyle = new GUIStyle(styles.StrongLabel) { wordWrap = false, clipping = TextClipping.Clip, margin = new RectOffset(), padding = new RectOffset() };
+            _helpStyle = new GUIStyle(styles.SmallLabel) { wordWrap = true, margin = new RectOffset(), padding = new RectOffset() };
         }
 
         #endregion
