@@ -162,7 +162,7 @@ namespace DesktopSchedule.UI.Bubble
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
-                GUI.Label(new Rect(x, y, width, _hintStyle.lineHeight + _styles.Px(4f)), _current.ClickHint, _hintStyle);
+                GUI.Label(new Rect(x, y, width, HintHeight(width)), _current.ClickHint, _hintStyle);
             }
 
             for (int i = 0; i < _actionRects.Count; i++)
@@ -266,6 +266,11 @@ namespace DesktopSchedule.UI.Bubble
             return -1;
         }
 
+        private float HintHeight(float width)
+        {
+            return _hintStyle.CalcHeight(new GUIContent(_current.ClickHint), width) + _styles.Px(4f);
+        }
+
         private float ActionRowHeight()
         {
             return _styles.Px(26f);
@@ -306,7 +311,7 @@ namespace DesktopSchedule.UI.Bubble
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
-                height += _hintStyle.lineHeight + _styles.Px(4f);
+                height += HintHeight(inner);
             }
 
             if (HasActions())
@@ -376,7 +381,8 @@ namespace DesktopSchedule.UI.Bubble
             _bubbleStyle = styles.Bubble;
             _titleStyle = new GUIStyle(styles.BubbleTitle) { wordWrap = true };
             _bodyStyle = new GUIStyle(styles.BubbleBody) { wordWrap = true };
-            _hintStyle = styles.BubbleHint;
+            //== 안내 줄도 말풍선 너비에서 줄바꿈한다(넘치면 말풍선 밖으로 글이 나갔다)
+            _hintStyle = new GUIStyle(styles.BubbleHint) { wordWrap = true };
             _tailStyle = new GUIStyle(styles.Label) { alignment = TextAnchor.MiddleCenter, wordWrap = false, fontSize = styles.PxInt(16f), margin = new RectOffset(), padding = new RectOffset() };
             _tailStyle.normal.textColor = UiTheme.Frame;
             _actionStyle = new GUIStyle(styles.SmallButton) { margin = new RectOffset(), alignment = TextAnchor.MiddleCenter };

@@ -23,6 +23,9 @@ namespace DesktopSchedule.UI
         private const float ItemHeight = 30f;
         private const float SeparatorHeight = 11f;
         private const float MinWidth = 160f;
+
+        //== 글이 길어도 이 너비를 넘지 않는다(넘는 글은 잘림)
+        private const float MaxWidth = 320f;
         private const float ItemTextPadding = 28f;
 
         //== 체크 상자 크기와 글과의 간격, 단축키 열과 글 사이 간격(1배 기준)
@@ -276,8 +279,8 @@ namespace DesktopSchedule.UI
             _styleSource = _styles;
             UiStyles s = _styles;
             RectOffset basePadding = s.MenuItem.padding;
-            _checkItem = new GUIStyle(s.MenuItem) { padding = new RectOffset(basePadding.left + s.PxInt(CheckSize + CheckGap), basePadding.right, basePadding.top, basePadding.bottom) };
-            _headerItem = new GUIStyle(s.MenuItemChecked) { fontStyle = FontStyle.Bold };
+            _checkItem = new GUIStyle(s.MenuItem) { clipping = TextClipping.Clip, padding = new RectOffset(basePadding.left + s.PxInt(CheckSize + CheckGap), basePadding.right, basePadding.top, basePadding.bottom) };
+            _headerItem = new GUIStyle(s.MenuItemChecked) { fontStyle = FontStyle.Bold, clipping = TextClipping.Clip };
             _shortcutLabel = new GUIStyle(s.SmallLabel) { alignment = TextAnchor.MiddleRight, wordWrap = false, clipping = TextClipping.Overflow, margin = new RectOffset(), padding = new RectOffset() };
             _shortcutLabel.normal.textColor = UiTheme.InkMuted;
         }
@@ -308,6 +311,7 @@ namespace DesktopSchedule.UI
                 height += s.Px(ItemHeight);
             }
 
+            width = Mathf.Min(width, s.Px(MaxWidth));
             float x = Mathf.Clamp(_anchor.x, 0f, Mathf.Max(0f, Screen.width - width));
             float y = Mathf.Clamp(_anchor.y, 0f, Mathf.Max(0f, Screen.height - height));
             _rect = new Rect(x, y, width, height);

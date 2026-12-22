@@ -15,7 +15,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 고양이를 누르는 일을 정합니다. 한 번 누르면 '지금·다음' 요약 말풍선, 머리를 두 번 누르면 메뉴, 몸을 두 번 누르면 일정 창, 우클릭하면 메뉴입니다.
+    /// 고양이를 누르는 일을 정합니다. 한 번 누르면 '지금·다음' 요약 말풍선, 머리를 두 번 누르거나 우클릭하면 메뉴입니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -37,6 +37,9 @@ namespace DesktopSchedule.App
 
         //== 메뉴에 보일 할 일 수
         private const int MenuTodoCount = 3;
+
+        //== 일정 제목·할 일 글을 이 글자 수에서 자른다(메뉴가 옆으로 길어지지 않게)
+        private const int MenuTextLength = 16;
 
         //== 메뉴 맨 위 다음 일정을 찾는 범위(지금부터)
         private static readonly TimeSpan NextLookahead = TimeSpan.FromHours(24);
@@ -196,16 +199,13 @@ namespace DesktopSchedule.App
             _bubbles.SayGlance();
         }
 
-        //== 두 번: 머리면 메뉴, 그 밖은 일정 창(창을 쓸 수 없으면 메뉴)
+        //== 두 번: 머리일 때만 메뉴. 다른 부위는 한 번 클릭 반응만 하고 아무것도 열지 않는다
         private void OnDoubleClicked(CharacterPart part, Vector2 screenPosition)
         {
-            if (part == CharacterPart.Head || _dashboard == null || _dashboard.IsReady == false)
+            if (part == CharacterPart.Head)
             {
                 OpenMenu(screenPosition);
-                return;
             }
-
-            _dashboard.OpenSchedule();
         }
 
         #endregion
@@ -310,7 +310,7 @@ namespace DesktopSchedule.App
             ScheduleEntry entry = next.Entry;
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             string when = next.StartAt.Date == now.Date ? DateTimeInput.FormatTime(next.StartAt) : Texts.FormatDate(next.StartAt, "format.month_day") + " " + DateTimeInput.FormatTime(next.StartAt);
-            string label = Texts.Format("menu.next_schedule", when + " " + title, FormatRemaining(next.StartAt - now));
+            string label = Texts.Format("menu.next_schedule", when + " " + Shorten(title), FormatRemaining(next.StartAt - now));
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenSchedule) : null;
             _items.Add(ContextMenuItem.CreateHeader(label, open));
             return true;
@@ -335,7 +335,7 @@ namespace DesktopSchedule.App
                 }
 
                 long id = todo.Id;
-                _items.Add(ContextMenuItem.CreateCheck(todo.OneLineText, false, () => CompleteTodo(id)));
+                _items.Add(ContextMenuItem.CreateCheck(Shorten(todo.OneLineText), false, () => CompleteTodo(id)));
                 added++;
             }
 
@@ -402,6 +402,17 @@ namespace DesktopSchedule.App
             {
                 _items.Add(new ContextMenuItem(Texts.Get("menu.no_animation"), null));
             }
+        }
+
+        //== 길면 잘라 '…' 를 붙인다
+        private static string Shorten(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.Length <= MenuTextLength)
+            {
+                return text ?? string.Empty;
+            }
+
+            return text.Substring(0, MenuTextLength).TrimEnd() + "…";
         }
 
         private string GetHotkey(HotkeyController.Command command)
