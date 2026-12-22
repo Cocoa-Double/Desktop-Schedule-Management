@@ -94,44 +94,9 @@ def bent(note, start, sec, decay, bend=0.018, body=0.12, knock=0.12, seed=70):
     return attack(x, 0.003)
 
 
-# ---------- 고양이 목소리 ----------
-def resonate(x, freq, bw):
-    """울림 자리(포먼트)가 시간에 따라 움직이는 공명 필터"""
-    out = np.zeros(len(x))
-    y1 = y2 = 0.0
-    r = np.exp(-np.pi * bw / SR)
-    c = 2 * r * np.cos(2 * np.pi * freq / SR)
-    g = (1 - r) * np.sqrt(1 - 2 * r * np.cos(4 * np.pi * freq / SR) + r * r)
-    for i in range(len(x)):
-        y = g[i] * x[i] + c[i] * y1 - r * r * y2
-        y2, y1 = y1, y
-        out[i] = y
-    return out
-
-
-def voice(sec, pitch, env, f1, f2, trill=0.0, breath=0.05, seed=60):
-    """pitch, env, f1, f2: [(시각 0~1, 값)]. 성대 소리를 두 울림으로 거른다"""
-    t = T(sec)
-    u = t / sec
-    curve = lambda pts: np.interp(u, *zip(*pts))
-    wobble = 1 + 0.006 * np.sin(2 * np.pi * 7 * t)
-    f = low(np.concatenate([np.full(2000, pitch[0][1]), curve(pitch)]), 30, 1)[2000:] * wobble
-    p = phase(f)
-    src = sum(np.where(f * k < 9000, np.sin(k * p) / k ** 1.25, 0) for k in range(1, 22))
-    src = src + breath * noise(len(t), seed)
-    if trill:  # == '므르르' 하는 앞부분의 떨림. 뒤로 갈수록 사라진다
-        src = src * (1 - trill * np.clip(1 - u / 0.6, 0, 1) * (0.5 + 0.5 * np.cos(2 * np.pi * 27 * t)))
-    y = resonate(src, curve(f1), 160) + 0.55 * resonate(src, curve(f2), 260) + 0.03 * src
-    return y * low(np.concatenate([np.zeros(500), curve(env)]), 60, 1)[500:]
-
-
 # ---------- 소리 목록 ----------
 def sounds():
     """파일 이름: (체감 크기 dBFS, 길이 상한 초, 소리)"""
-    chirp = voice(0.38, [(0, 330), (.45, 400), (.8, 640), (1, 700)], [(0, 0), (.08, .7), (.5, .8), (.75, 1), (1, 0)],
-                  [(0, 450), (.5, 600), (1, 950)], [(0, 1300), (.5, 1700), (1, 2300)], trill=0.85, seed=61)
-    meow = voice(0.55, [(0, 480), (.25, 690), (.55, 640), (1, 420)], [(0, 0), (.12, .6), (.35, 1), (.7, .7), (1, 0)],
-                 [(0, 380), (.4, 1000), (.7, 850), (1, 420)], [(0, 2300), (.4, 1750), (1, 1000)], breath=0.07, seed=62)
     return {
         # == 물방울
         "ui_click": (-30, 0.08, drop(560, 820, 0.08, 0.016, 0.012)),
@@ -146,9 +111,6 @@ def sounds():
         "focus_end": (-27, 1.60, mix(1.0, (0, 0.8 * bent(72, -0.6, 0.8, 0.18, 0.012, 0.05, 0.03, 78)), (0.24, bent(79, -0.6, 0.76, 0.22, 0.012, 0.04, 0.03, 79)))),
         # == 나무 건반
         "ui_error": (-26, 0.20, mix(0.20, (0, wood(69, 0.1, 0.030, 0.5, 36)), (0.090, wood(68, 0.11, 0.040, 0.5, 37)))),
-        # == 고양이
-        "cat_chirp": (-25, 0.40, chirp),
-        "cat_meow": (-25, 0.60, meow),
     }
 
 

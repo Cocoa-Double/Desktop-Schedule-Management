@@ -648,21 +648,115 @@ MonoBehaviour:
   _character: {fileID: 1886963844}
   _characterSounds:
   - Clip: touch_head
-    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
-    Volume: 0.6
-    Delay: 0
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: d04531d85c0f300187b1de55c11c072f, type: 3}
+      Volume: 0.6
+      Delay: 0.12
   - Clip: touch_body
-    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
-    Volume: 0.6
-    Delay: 0
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 1977a4fb4df43027aefbe7295fa67692, type: 3}
+      Volume: 0.6
+      Delay: 0.0
   - Clip: touch_tail
-    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
-    Volume: 0.6
-    Delay: 0
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 8f27839a1c0bbb1a41baa7b18bf52418, type: 3}
+      Volume: 0.6
+      Delay: 0.05
+  - Clip: hang_start
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 9589b6d051a20df7b5bbe765ce0b4be6, type: 3}
+      Volume: 0.6
+      Delay: 0.15
+  - Clip: hang
+    Chance: 0.5
+    RepeatSeconds: 3.6
+    Variants:
+    - Sound: {fileID: 8300000, guid: 460606b4d0975073ab41f759158a8929, type: 3}
+      Volume: 0.6
+      Delay: 0.1
+  - Clip: notify
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 84dd027bae7ab8a0c03a4256e47ff06e, type: 3}
+      Volume: 0.6
+      Delay: 0.73
+    - Sound: {fileID: 8300000, guid: 39a64c460422dbc98da9292ed6e15fb2, type: 3}
+      Volume: 0.6
+      Delay: 0.74
   - Clip: notify_poke
-    Sound: {fileID: 8300000, guid: 52577cf6ea9123c17af2b2adbfb62599, type: 3}
-    Volume: 0.6
-    Delay: 0.9
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 2637dff5ad079cb7714fc15b3808a0f9, type: 3}
+      Volume: 0.6
+      Delay: 0.9
+    - Sound: {fileID: 8300000, guid: fc8de5d83231743628000b05e8ee0e00, type: 3}
+      Volume: 0.6
+      Delay: 0.9
+  - Clip: alarm
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 383b5e5e7b8d9e36cfe48867cc8cd789, type: 3}
+      Volume: 0.6
+      Delay: 0.1
+    - Sound: {fileID: 8300000, guid: 39851a3e8ce9e3e6bf13213d226a5b16, type: 3}
+      Volume: 0.6
+      Delay: 0.1
+  - Clip: groom_paw
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: c35a8464d25699ed2fa36045fa0db34a, type: 3}
+      Volume: 0.6
+      Delay: 1.2
+  - Clip: ear_flick
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: bd7d6bc34183e703c062b23d794a12a6, type: 3}
+      Volume: 0.6
+      Delay: 0.06
+  - Clip: eye_rub
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: bb9b2ddc5ddebda8d607b8a1ca9cd76e, type: 3}
+      Volume: 0.6
+      Delay: 0.58
+  - Clip: walk
+    Chance: 1
+    RepeatSeconds: 4.8
+    Variants:
+    - Sound: {fileID: 8300000, guid: d846339ca99972ea90f98b442f0e4856, type: 3}
+      Volume: 0.6
+      Delay: 0.75
+  - Clip: hang_sleep
+    Chance: 0.25
+    RepeatSeconds: 2.8
+    Variants:
+    - Sound: {fileID: 8300000, guid: 4336a0d4b9dcd599eabf4db7f15687a6, type: 3}
+      Volume: 0.6
+      Delay: 0.0
+    - Sound: {fileID: 8300000, guid: 8098ec6d9b9851c74ea928606bdc1298, type: 3}
+      Volume: 0.6
+      Delay: 0.1
+  - Clip: nod_off
+    Chance: 1
+    RepeatSeconds: 0
+    Variants:
+    - Sound: {fileID: 8300000, guid: 2a1d6ec4558ec1ab187d353f33f2764d, type: 3}
+      Volume: 0.6
+      Delay: 2.86
   _focus: {fileID: 525448414}
   _notifySound: {fileID: 8300000, guid: 7c156607b2317171f592c72fffc0a368, type: 3}
   _notifyVolume: 0.6
