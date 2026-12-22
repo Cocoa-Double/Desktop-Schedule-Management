@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data.Google;
 using DesktopSchedule.UI.Bubble;
 using UnityEngine;
@@ -28,6 +29,11 @@ namespace DesktopSchedule.App
 
         private const float AlarmSeconds = 30f;
         private const float NormalSeconds = 7f;
+        private const float GlanceSeconds = 6f;
+
+        //== 고양이를 눌렀을 때 '머리를 두 번 누르면 메뉴' 안내를 붙일 횟수. 횟수만 남기고(사용 기록 아님) 다 채우면 더 붙이지 않는다
+        private const string GlanceHintKey = "hint.glance_menu";
+        private const int GlanceHintTimes = 3;
 
         //== 알람 말풍선의 다시 알림 버튼(분)
         private static readonly int[] SnoozeMinutes = { 5, 10 };
@@ -146,7 +152,78 @@ namespace DesktopSchedule.App
 
         #endregion
 
+        #region Properties
+
+        /// <summary>말풍선이 떠 있는지.</summary>
+        public bool IsShowing
+        {
+            get { return _bubble != null && _bubble.IsOpen; }
+        }
+
+        #endregion
+
         #region Public API
+
+        /// <summary>
+        /// 고양이를 한 번 눌렀을 때의 '지금·다음' 요약: 오늘 다음 일정과 남은 시간, 오늘 남은 일정 수와 할 일 수. 누르면 일정 창이 열립니다.
+        /// 이미 말풍선이 떠 있으면 새로 띄우지 않습니다.
+        /// </summary>
+        public void SayGlance()
+        {
+            if (_bubble == null || _bubble.IsOpen || _app == null || _app.Schedules == null)
+            {
+                return;
+            }
+
+            DateTime now = DateTime.Now;
+            ScheduleRecurrence.Collect(_app.Schedules.GetAll(), now.Date, now.Date.AddDays(1), _briefOccurrences);
+            int remaining = 0;
+            ScheduleOccurrence? next = null;
+            for (int i = 0; i < _briefOccurrences.Count; i++)
+            {
+                ScheduleOccurrence occurrence = _briefOccurrences[i];
+                if (occurrence.Entry.IsAllDay == false && occurrence.StartAt < now)
+                {
+                    continue;
+                }
+
+                remaining++;
+                if (next.HasValue == false && occurrence.Entry.IsAllDay == false)
+                {
+                    next = occurrence;
+                }
+            }
+
+            string line;
+            if (next.HasValue)
+            {
+                ScheduleEntry entry = next.Value.Entry;
+                string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+                line = Texts.Format("bubble.glance.next", DateTimeInput.FormatTime(next.Value.StartAt) + " " + title, FormatRemaining(next.Value.StartAt - now));
+            }
+            else
+            {
+                line = Texts.Get("bubble.glance.no_next");
+            }
+
+            int todoCount = _app.Todos != null ? _app.Todos.RemainingCount : 0;
+            string body = line + "\n" + Texts.Format("bubble.glance.counts", remaining, todoCount);
+
+            BubbleMessage message = BubbleMessage.Create(null, body, GlanceSeconds);
+            Action open = OpenSchedule();
+            int hintShown = PlayerPrefs.GetInt(GlanceHintKey, 0);
+            if (hintShown < GlanceHintTimes)
+            {
+                PlayerPrefs.SetInt(GlanceHintKey, hintShown + 1);
+                message.WithClick(open, Texts.Get("bubble.glance.hint"));
+            }
+            else
+            {
+                message.WithClick(open, open != null ? Texts.Get("bubble.hint.schedule") : null);
+            }
+
+            Say(message);
+        }
 
         /// <summary>말풍선을 띄웁니다. 다른 말풍선이 있으면 차례를 기다립니다.</summary>
         public void Say(BubbleMessage message)
@@ -175,6 +252,12 @@ namespace DesktopSchedule.App
 
         private void OnAlarm(ScheduleEntry entry)
         {
+            if (TodoAlarms.IsTodoAlarm(entry))
+            {
+                OnTodoAlarm(entry);
+                return;
+            }
+
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             DateTime now = DateTime.Now;
             string body;
@@ -219,6 +302,39 @@ namespace DesktopSchedule.App
                     int minutes = SnoozeMinutes[i];
                     message.WithAction(Texts.Format("bubble.alarm.snooze", minutes), () => SnoozeAlarm(entry, minutes));
                 }
+            }
+
+            Say(message);
+        }
+
+        //== 시각까지 정한 할 일의 기한. 누르면 할 일 탭, [끝냈어] 로 바로 끝낼 수 있다
+        private void OnTodoAlarm(ScheduleEntry entry)
+        {
+            bool isRepeating = _ringer != null && _ringer.IsRepeatUntilConfirmed && entry.IsAlarmSilent == false;
+            string title = Texts.Get("bubble.alarm.todo_title");
+            BubbleMessage message = BubbleMessage.Create(title, Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt)), isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
+            Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenTodo) : null;
+            message.WithClick(() =>
+            {
+                StopRinging();
+                open?.Invoke();
+            }, open != null ? Texts.Get("bubble.hint.todo") : null);
+
+            long todoId = TodoAlarms.GetTodoId(entry);
+            if (_app != null && _app.Todos != null)
+            {
+                message.WithAction(Texts.Get("bubble.alarm.todo_done"), () =>
+                {
+                    StopRinging();
+                    if (_app.Todos.TryGet(todoId, out TodoEntry todo) && todo.IsDone == false)
+                    {
+                        TodoEntry copy = todo.Clone();
+                        copy.IsDone = true;
+                        _app.Todos.Upsert(copy);
+                    }
+                });
+
+                message.WithAction(Texts.Format("bubble.alarm.snooze", SnoozeMinutes[0]), () => SnoozeAlarm(entry, SnoozeMinutes[0]));
             }
 
             Say(message);
@@ -367,6 +483,20 @@ namespace DesktopSchedule.App
         private Action OpenFocus()
         {
             return _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenFocus) : null;
+        }
+
+        //== 남은 시간: 1시간 안이면 'n분', 넘으면 'n시간 m분'
+        private static string FormatRemaining(TimeSpan span)
+        {
+            int minutes = Mathf.Max(1, (int)Math.Ceiling(span.TotalMinutes));
+            if (minutes < 60)
+            {
+                return Texts.Format("duration.minutes", minutes);
+            }
+
+            int hours = minutes / 60;
+            int rest = minutes % 60;
+            return rest == 0 ? Texts.Format("duration.hours", hours) : Texts.Format("duration.hours_minutes", hours, rest);
         }
 
         private static string FormatMinutes(int minutes)
