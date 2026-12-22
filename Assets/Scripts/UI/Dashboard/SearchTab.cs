@@ -53,6 +53,10 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _doneRowSource;
         private GUIStyle _doneRow;
 
+        //== 지우기(×) 정사각 단추. 안쪽 여백을 없애 × 가 가운데에 선다
+        private GUIStyle _squareSource;
+        private GUIStyle _square;
+
         #endregion
 
         #region Events
@@ -126,11 +130,13 @@ namespace DesktopSchedule.UI.Dashboard
                 _isDirty = false;
             }
 
-            DrawInput(styles);
+            //== 입력 줄도 결과 목록과 같은 너비(스크롤 막대 자리 뺌)로 그려 오른쪽 끝을 맞춘다
+            float listWidth = UiControls.ListWidth(contentWidth, styles);
+            DrawInput(styles, listWidth);
             GUILayout.Space(styles.Px(6f));
 
             _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(contentWidth, styles)));
+            GUILayout.BeginVertical(GUILayout.Width(listWidth));
             if (string.IsNullOrWhiteSpace(_appliedQuery))
             {
                 GUILayout.Label(Texts.Get("search.hint"), styles.MutedLabel);
@@ -155,12 +161,14 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers
 
-        private void DrawInput(UiStyles styles)
+        private void DrawInput(UiStyles styles, float listWidth)
         {
-            GUILayout.BeginHorizontal();
+            float h = styles.Px(30f);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUI.SetNextControlName(InputControlName);
-            _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(30f)));
-            if (string.IsNullOrEmpty(_query) == false && UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.Width(styles.Px(30f)), GUILayout.Height(styles.Px(30f))))
+            _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            //== 글자를 치는 이벤트 안에서 × 가 생기면 Layout 때와 컨트롤 수가 달라지므로, Layout 때 반영한 검색어로 판단한다
+            if (string.IsNullOrEmpty(_appliedQuery) == false && UiControls.LayoutButton("×", SquareButton(styles), GUILayout.Width(h), GUILayout.Height(h)))
             {
                 _deferred.Add(() =>
                 {
@@ -213,10 +221,14 @@ namespace DesktopSchedule.UI.Dashboard
 
                 if (hit.IsDone && Event.current.type == EventType.Repaint)
                 {
+                    //== 글 묶음은 줄 안에서 세로 가운데(MiddleLeft)에 서므로, 줄이 최소 높이로 늘어난 만큼 내려 첫 줄 글 높이에 맞춘다.
+                    //== 가로는 다른 줄의 글 시작점(Row 안쪽 왼쪽 여백)에 둔다
                     Rect row = GUILayoutUtility.GetLastRect();
                     float box = Mathf.Round(styles.Px(CheckSize));
-                    float top = row.y + rowStyle.padding.top + Mathf.Max(0f, (rowStyle.lineHeight - box) * 0.5f);
-                    GUI.DrawTexture(new Rect(Mathf.Round(row.x + styles.Px(8f)), Mathf.Round(top), box, box), UiTextures.Checkbox(true), ScaleMode.StretchToFill, true);
+                    float textHeight = rowStyle.CalcHeight(new GUIContent(FormatRow(hit)), row.width) - rowStyle.padding.vertical;
+                    float textTop = row.y + rowStyle.padding.top + Mathf.Max(0f, (row.height - rowStyle.padding.vertical - textHeight) * 0.5f);
+                    float top = textTop + Mathf.Max(0f, (rowStyle.lineHeight - box) * 0.5f);
+                    GUI.DrawTexture(new Rect(Mathf.Round(row.x + styles.Row.padding.left), Mathf.Round(top), box, box), UiTextures.Checkbox(true), ScaleMode.StretchToFill, true);
                 }
             }
         }
@@ -239,6 +251,17 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             return _doneRow;
+        }
+
+        private GUIStyle SquareButton(UiStyles styles)
+        {
+            if (_squareSource != styles.SecondaryButton)
+            {
+                _squareSource = styles.SecondaryButton;
+                _square = new GUIStyle(styles.SecondaryButton) { padding = new RectOffset() };
+            }
+
+            return _square;
         }
 
         private void MarkDirty()

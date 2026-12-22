@@ -25,6 +25,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         private const int MaxTagButtons = 12;
 
+        //== 입력 줄 높이와 작은 단추 줄 높이(UI 크기 1배 기준). 한 줄의 글·칸·단추가 모두 같은 높이
+        private const float FieldHeight = 30f;
+        private const float SmallRowHeight = 26f;
+
         #endregion
 
         #region Fields
@@ -51,6 +55,12 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isEdited;
         private bool _isConfirmingDelete;
         private string _errorKey;
+
+        //== 양식 글 모양: 이름 글(입력 칸과 같은 바깥 여백), 작은 안내 글, 제목. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _formSource;
+        private GUIStyle _formLabel;
+        private GUIStyle _smallText;
+        private GUIStyle _formHeader;
 
         #endregion
 
@@ -110,26 +120,32 @@ namespace DesktopSchedule.UI.Dashboard
                 _isDirty = false;
             }
 
-            DrawSearch(styles);
-            DrawTagButtons(styles, contentWidth);
-            DrawExport(styles);
+            //== 모든 줄을 목록과 같은 너비(스크롤 막대 자리 뺌)로 그려 오른쪽 끝을 맞추고,
+            //== 이름 열(검색·태그)은 가장 긴 이름에 맞춘 한 너비로 두어 칸 시작점을 맞춘다
+            EnsureFormStyles(styles);
+            float listWidth = UiControls.ListWidth(contentWidth, styles);
+            float labelWidth = LabelWidth();
+            DrawSearch(styles, listWidth, labelWidth);
+            DrawTagButtons(styles, listWidth);
+            DrawExport(styles, listWidth);
             GUILayout.Space(styles.Px(4f));
             DrawList(styles);
             GUILayout.Space(styles.Px(6f));
-            DrawEditor(styles);
+            DrawEditor(styles, listWidth, labelWidth);
         }
 
         #endregion
 
         #region Private Helpers - Draw
 
-        private void DrawSearch(UiStyles styles)
+        private void DrawSearch(UiStyles styles, float listWidth, float labelWidth)
         {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("memo.search"), styles.Label, GUILayout.ExpandWidth(false));
-            _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true));
+            float h = styles.Px(FieldHeight);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            GUILayout.Label(Texts.Get("memo.search"), _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(h));
+            _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
             //== 글자를 치는 이벤트 안에서 버튼이 생기지 않도록 Layout 때 반영한 검색어로 판단한다
-            if (string.IsNullOrEmpty(_appliedQuery) == false && UiControls.LayoutButton(Texts.Get("memo.clear"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            if (string.IsNullOrEmpty(_appliedQuery) == false && UiControls.LayoutButton(Texts.Get("memo.clear"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
             {
                 _deferred.Add(() => _query = string.Empty);
             }
@@ -138,23 +154,25 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         //== 지금 목록(검색·태그로 거른 것)을 파일로. 목록이 비면 숨긴다
-        private void DrawExport(UiStyles styles)
+        private void DrawExport(UiStyles styles, float listWidth)
         {
             if (_results.Count == 0)
             {
                 return;
             }
 
-            GUILayout.BeginHorizontal();
+            //== 안내 글과 작은 단추를 같은 높이로 그려 글이 단추 글과 한 줄에 선다
+            float h = styles.Px(SmallRowHeight);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(Texts.Format("memo.export", _results.Count), styles.SmallLabel, GUILayout.ExpandWidth(false));
-            if (UiControls.LayoutButton("MD", styles.SmallButton, GUILayout.ExpandWidth(false)))
+            GUILayout.Label(Texts.Format("memo.export", _results.Count), _smallText, GUILayout.ExpandWidth(false), GUILayout.Height(h));
+            if (UiControls.LayoutButton("MD", styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
             {
                 IReadOnlyList<MemoEntry> memos = _results;
                 _deferred.Add(() => ExportRequested?.Invoke(memos, MemoExportFormat.Markdown));
             }
 
-            if (UiControls.LayoutButton("TXT", styles.SmallButton, GUILayout.ExpandWidth(false)))
+            if (UiControls.LayoutButton("TXT", styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
             {
                 IReadOnlyList<MemoEntry> memos = _results;
                 _deferred.Add(() => ExportRequested?.Invoke(memos, MemoExportFormat.PlainText));
@@ -164,7 +182,7 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         //== 많이 쓴 태그 몇 개를 버튼으로. 한 줄에 넘치면 다음 줄로
-        private void DrawTagButtons(UiStyles styles, float contentWidth)
+        private void DrawTagButtons(UiStyles styles, float listWidth)
         {
             if (_tagCounts.Count == 0)
             {
@@ -173,7 +191,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             MemoQuery query = MemoQuery.Parse(_appliedQuery);
             int count = Math.Min(MaxTagButtons, _tagCounts.Count);
-            float maxWidth = Mathf.Max(styles.Px(120f), contentWidth);
+            float maxWidth = Mathf.Max(styles.Px(120f), listWidth);
             float lineWidth = 0f;
 
             GUILayout.BeginHorizontal();
@@ -231,29 +249,37 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndScrollView();
         }
 
-        private void DrawEditor(UiStyles styles)
+        private void DrawEditor(UiStyles styles, float listWidth, float labelWidth)
         {
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get(_selectedId == 0 ? "memo.edit.new" : "memo.edit.existing"), styles.SectionHeader, GUILayout.ExpandWidth(false));
+            //== [새 메모 / 메모 고치기] ··· 저장 안 됨 [새 메모] — 제목·안내·단추를 같은 높이로
+            float smallHeight = styles.Px(SmallRowHeight);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            GUILayout.Label(Texts.Get(_selectedId == 0 ? "memo.edit.new" : "memo.edit.existing"), _formHeader, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
             GUILayout.FlexibleSpace();
-            GUILayout.Label(_isEdited ? Texts.Get("memo.unsaved") : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(false));
-            if (UiControls.LayoutButton(Texts.Get("memo.new_button"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            GUILayout.Label(_isEdited ? Texts.Get("memo.unsaved") : string.Empty, _smallText, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
+            if (UiControls.LayoutButton(Texts.Get("memo.new_button"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _deferred.Add(() => Select(null));
             }
 
             GUILayout.EndHorizontal();
 
+            //== 글 칸도 목록처럼 스크롤 막대 자리를 늘 비워 두어, 막대가 생겨도 칸 너비·오른쪽 끝이 바뀌지 않게 한다
             _textScroll = UiControls.BeginVerticalScroll(_textScroll, GUILayout.Height(styles.Px(110f)));
-            string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.ExpandHeight(true));
+            string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.Width(listWidth - styles.TextArea.margin.horizontal), GUILayout.ExpandHeight(true));
             GUILayout.EndScrollView();
 
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("memo.field.tags"), styles.Label, GUILayout.ExpandWidth(false));
-            string tags = GUILayout.TextField(_tags, styles.TextField, GUILayout.ExpandWidth(true));
+            //== 태그 [칸] 고정 (스위치): 모두 같은 높이. 스위치는 칸 가운데 높이에
+            float h = styles.Px(FieldHeight);
+            float switchWidth = styles.Px(64f);
+            float switchHeight = styles.Px(26f);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            GUILayout.Label(Texts.Get("memo.field.tags"), _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(h));
+            string tags = GUILayout.TextField(_tags, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
             GUILayout.Space(styles.Px(8f));
-            GUILayout.Label(Texts.Get("memo.field.pin"), styles.Label, GUILayout.ExpandWidth(false));
-            Rect pinRect = GUILayoutUtility.GetRect(styles.Px(64f), styles.Px(26f), GUILayout.Width(styles.Px(64f)), GUILayout.Height(styles.Px(26f)));
+            GUILayout.Label(Texts.Get("memo.field.pin"), _formLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
+            Rect pinCell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(switchWidth), GUILayout.Height(h));
+            Rect pinRect = new Rect(pinCell.x, Mathf.Round(pinCell.y + (pinCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
             bool isPinned = UiControls.Switch(pinRect, _isPinned, styles);
             GUILayout.EndHorizontal();
 
@@ -265,9 +291,9 @@ namespace DesktopSchedule.UI.Dashboard
                 _isEdited = true;
             }
 
-            GUILayout.Label(_errorKey != null ? Texts.Get(_errorKey) : Texts.Get("memo.hashtag_hint"), _errorKey != null ? styles.ErrorLabel : styles.SmallLabel);
+            GUILayout.Label(_errorKey != null ? Texts.Get(_errorKey) : Texts.Get("memo.hashtag_hint"), _errorKey != null ? styles.ErrorLabel : styles.SmallLabel, GUILayout.Width(listWidth - styles.SmallLabel.margin.horizontal));
 
-            GUILayout.BeginHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             float buttonHeight = styles.Px(36f);
             if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(buttonHeight)))
             {
@@ -295,6 +321,47 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.EndHorizontal();
+        }
+
+        private void EnsureFormStyles(UiStyles styles)
+        {
+            if (_formSource == styles.TextField)
+            {
+                return;
+            }
+
+            _formSource = styles.TextField;
+            RectOffset fieldMargin = styles.TextField.margin;
+            _formLabel = new GUIStyle(styles.Label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+            _smallText = new GUIStyle(styles.SmallLabel)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+            _formHeader = new GUIStyle(styles.SectionHeader)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+        }
+
+        //== 언어마다 낱말 길이가 달라 검색·태그 중 긴 이름에 맞춘다
+        private float LabelWidth()
+        {
+            float search = _formLabel.CalcSize(new GUIContent(Texts.Get("memo.search"))).x;
+            float tags = _formLabel.CalcSize(new GUIContent(Texts.Get("memo.field.tags"))).x;
+            return Mathf.Ceil(Mathf.Max(search, tags));
         }
 
         #endregion

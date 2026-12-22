@@ -54,6 +54,14 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _detailTitle;
         private GUIStyle _detailBody;
 
+        //== 줄 모양: 배지 칸(목록 줄과 같은 바깥 여백), 아래 안내 글, 진단 상자·글. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _layoutSource;
+        private GUIStyle _badgeCell;
+        private GUIStyle _footerHint;
+        private GUIStyle _diagnosisBox;
+        private GUIStyle _diagnosisText;
+        private GUIStyle _squareButton;
+
         //== 진단: 누르면 결과 글을 목록 위에 보인다. 저장하지 않는다
         private Func<string> _diagnose;
         private string _diagnosis;
@@ -113,11 +121,19 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
+            //== 스크롤 밖 줄(진단·필터·아래 단추)도 목록과 같은 너비로 그려 오른쪽 끝을 맞춘다
+            EnsureLayoutStyles(styles);
+            float listWidth = UiControls.ListWidth(contentWidth, styles);
+            float controlHeight = styles.Px(34f);
             if (_diagnosis != null)
             {
-                GUILayout.BeginHorizontal(styles.SettingRow);
-                GUILayout.Label(_diagnosis, styles.Label, GUILayout.ExpandWidth(true));
-                if (UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                //== [진단 글(줄바꿈) | ×]. 한 줄이면 글이 × 가운데 높이에, 여러 줄이면 × 는 첫 줄 옆에 선다
+                float closeSize = styles.Px(30f);
+                float textWidth = Mathf.Max(styles.Px(80f), listWidth - _diagnosisBox.padding.horizontal - _diagnosisBox.margin.horizontal - closeSize - _squareButton.margin.horizontal - _diagnosisText.margin.horizontal);
+                GUILayout.BeginHorizontal(_diagnosisBox, GUILayout.Width(listWidth - _diagnosisBox.margin.horizontal));
+                GUILayout.Label(_diagnosis, _diagnosisText, GUILayout.Width(textWidth), GUILayout.MinHeight(closeSize));
+                GUILayout.FlexibleSpace();
+                if (UiControls.LayoutButton("×", _squareButton, GUILayout.Width(closeSize), GUILayout.Height(closeSize)))
                 {
                     _deferred.Add(() => _diagnosis = null);
                 }
@@ -131,7 +147,7 @@ namespace DesktopSchedule.UI.Dashboard
                 RebuildFilters();
             }
 
-            GUILayout.BeginHorizontal();
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             int current = Mathf.Max(0, _filterApps.IndexOf(_filterApp));
             int filter = GUILayout.Toolbar(current, _filterLabels, styles.Tab, GUILayout.Height(styles.Px(30f)));
             if (filter != current && filter >= 0 && filter < _filterApps.Count)
@@ -149,7 +165,6 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
             GUILayout.Space(styles.Px(6f));
 
-            float listWidth = UiControls.ListWidth(contentWidth, styles);
             bool isRepaint = Event.current.type == EventType.Repaint;
             NotificationItem hovered = null;
             Rect hoveredRect = default;
@@ -167,7 +182,8 @@ namespace DesktopSchedule.UI.Dashboard
                 NotificationItem item = _items[i];
                 NotificationApps.Info info = NotificationApps.Get(item.App);
                 GUILayout.BeginHorizontal();
-                GUILayout.BeginVertical(GUILayout.Width(badgeSize), GUILayout.Height(rowHeight));
+                //== 배지 칸은 목록 줄 단추와 같은 바깥 여백(위 3)을 두어 배지 가운데가 줄 글 가운데와 같은 높이에 선다
+                GUILayout.BeginVertical(_badgeCell, GUILayout.Width(badgeSize), GUILayout.Height(rowHeight));
                 GUILayout.FlexibleSpace();
                 UiBadge.Layout(badgeSize, info.Initial, info.BadgeColor, styles);
                 GUILayout.FlexibleSpace();
@@ -204,14 +220,15 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.Space(styles.Px(6f));
 
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("notification.hint"), styles.SmallLabel, GUILayout.ExpandWidth(true));
-            if (_diagnose != null && UiControls.LayoutButton(Texts.Get("notification.diagnose"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(34f))))
+            //== 안내 글을 단추와 같은 높이로 그려 단추 글과 한 줄에 선다
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            GUILayout.Label(Texts.Get("notification.hint"), _footerHint, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(controlHeight));
+            if (_diagnose != null && UiControls.LayoutButton(Texts.Get("notification.diagnose"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
             {
                 _deferred.Add(() => _diagnosis = _diagnose());
             }
 
-            if (UiControls.LayoutButton(Texts.Get("notification.mark_all_read"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(34f))))
+            if (UiControls.LayoutButton(Texts.Get("notification.mark_all_read"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
             {
                 _deferred.Add(MarkFilteredRead);
             }
@@ -393,6 +410,41 @@ namespace DesktopSchedule.UI.Dashboard
             _detailSmall = new GUIStyle(styles.SmallLabel) { wordWrap = true, margin = new RectOffset(), padding = new RectOffset() };
             _detailTitle = new GUIStyle(styles.StrongLabel) { wordWrap = true, margin = new RectOffset(), padding = new RectOffset() };
             _detailBody = new GUIStyle(styles.Label) { wordWrap = true, alignment = TextAnchor.UpperLeft, margin = new RectOffset(), padding = new RectOffset() };
+        }
+
+        private void EnsureLayoutStyles(UiStyles styles)
+        {
+            if (_layoutSource == styles.Row)
+            {
+                return;
+            }
+
+            _layoutSource = styles.Row;
+            RectOffset rowMargin = styles.Row.margin;
+            _badgeCell = new GUIStyle { margin = new RectOffset(0, 0, rowMargin.top, rowMargin.bottom) };
+            RectOffset buttonMargin = styles.SecondaryButton.margin;
+            _footerHint = new GUIStyle(styles.SmallLabel)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = true,
+                margin = new RectOffset(buttonMargin.left, buttonMargin.right, buttonMargin.top, buttonMargin.bottom),
+                padding = new RectOffset()
+            };
+
+            //== 진단 상자: 아래 목록 줄과 같은 좌우 바깥 여백, 안쪽 여백을 두어 글이 테두리에 붙지 않게
+            _diagnosisBox = new GUIStyle(styles.SettingRow)
+            {
+                margin = new RectOffset(rowMargin.left, rowMargin.right, rowMargin.top, rowMargin.bottom),
+                padding = new RectOffset(styles.PxInt(6f), styles.PxInt(4f), styles.PxInt(4f), styles.PxInt(4f))
+            };
+            _diagnosisText = new GUIStyle(styles.Label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = true,
+                margin = new RectOffset(buttonMargin.left, buttonMargin.right, buttonMargin.top, buttonMargin.bottom),
+                padding = new RectOffset()
+            };
+            _squareButton = new GUIStyle(styles.SecondaryButton) { padding = new RectOffset() };
         }
 
         private static string FormatRow(NotificationItem item)

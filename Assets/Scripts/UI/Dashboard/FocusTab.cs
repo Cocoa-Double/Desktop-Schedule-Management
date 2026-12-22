@@ -16,6 +16,13 @@ namespace DesktopSchedule.UI.Dashboard
     /// </remarks>
     public sealed class FocusTab
     {
+        #region Constants
+
+        //== 설정 줄 높이(UI 크기 1배 기준). 이름·숫자 칸·스위치 칸이 같은 높이
+        private const float FieldHeight = 30f;
+
+        #endregion
+
         #region Fields
 
         private readonly FocusTimer _timer;
@@ -31,6 +38,12 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _autoStartBreak;
         private bool _autoStartFocus;
         private string _messageKey;
+
+        //== 설정 줄 모양: 이름 글·작은 안내·진행 막대 칸. 바깥 여백은 입력 칸(TextField)과 같게 둔다. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _formSource;
+        private GUIStyle _formLabel;
+        private GUIStyle _formMessage;
+        private GUIStyle _barCell;
 
         #endregion
 
@@ -53,6 +66,7 @@ namespace DesktopSchedule.UI.Dashboard
         public void Draw(UiStyles styles)
         {
             _deferred.RunOnLayout();
+            EnsureFormStyles(styles);
 
             FocusPhase phase = _timer.Phase;
             string phaseLabel = phase == FocusPhase.Idle
@@ -63,7 +77,8 @@ namespace DesktopSchedule.UI.Dashboard
             TimeSpan shown = phase == FocusPhase.Idle ? _timer.Settings.GetDuration(_timer.NextPhase) : _timer.Remaining;
             GUILayout.Label(FocusText.FormatRemaining(shown), styles.BigLabel, GUILayout.Height(styles.BigLabel.fontSize * 1.6f));
 
-            Rect bar = GUILayoutUtility.GetRect(styles.Px(10f), styles.Px(10f), GUILayout.ExpandWidth(true));
+            //== 막대 좌우 끝을 아래 단추들의 바깥 끝(좌우 여백 4)에 맞춘다
+            Rect bar = GUILayoutUtility.GetRect(GUIContent.none, _barCell, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(10f)));
             UiControls.Progress(bar, _timer.Progress);
             GUILayout.Space(styles.Px(10f));
 
@@ -136,24 +151,28 @@ namespace DesktopSchedule.UI.Dashboard
             _shortBreakMinutes = NumberField(styles, Texts.Get("focus.setting.short_break_minutes"), _shortBreakMinutes);
             _longBreakMinutes = NumberField(styles, Texts.Get("focus.setting.long_break_minutes"), _longBreakMinutes);
             _longBreakEvery = NumberField(styles, Texts.Get("focus.setting.long_break_every"), _longBreakEvery);
-            _autoStartBreak = UiControls.LayoutSwitch(Texts.Get("focus.setting.auto_start_break"), _autoStartBreak, styles);
-            _autoStartFocus = UiControls.LayoutSwitch(Texts.Get("focus.setting.auto_start_focus"), _autoStartFocus, styles);
+            _autoStartBreak = SwitchField(styles, Texts.Get("focus.setting.auto_start_break"), _autoStartBreak);
+            _autoStartFocus = SwitchField(styles, Texts.Get("focus.setting.auto_start_focus"), _autoStartFocus);
 
+            //== [설정 저장] 저장했어요… — 안내 글을 단추와 같은 높이로 그려 단추 글과 한 줄에 선다
+            float buttonHeight = styles.Px(34f);
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(Texts.Get("focus.settings_save"), styles.Button, GUILayout.ExpandWidth(false)))
+            if (UiControls.LayoutButton(Texts.Get("focus.settings_save"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(SaveSettings);
             }
 
-            GUILayout.Label(_messageKey != null ? Texts.Get(_messageKey) : string.Empty, styles.SmallLabel);
+            GUILayout.Label(_messageKey != null ? Texts.Get(_messageKey) : string.Empty, _formMessage, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(buttonHeight));
             GUILayout.EndHorizontal();
         }
 
-        private static string NumberField(UiStyles styles, string label, string value)
+        //== 이름 ······ [숫자 칸]. 이름과 칸을 같은 높이·바깥 여백으로 그려 이름 글이 칸 글과 한 줄에 선다
+        private string NumberField(UiStyles styles, string label, string value)
         {
+            float h = styles.Px(FieldHeight);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true));
-            string text = GUILayout.TextField(value ?? string.Empty, 3, styles.TextField, GUILayout.Width(styles.Px(64f)));
+            GUILayout.Label(label, _formLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            string text = GUILayout.TextField(value ?? string.Empty, 3, styles.TextField, GUILayout.Width(styles.Px(64f)), GUILayout.Height(h));
             GUILayout.EndHorizontal();
 
             //== 숫자만 남긴다
@@ -167,6 +186,48 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             return digits.ToString();
+        }
+
+        //== 이름 ······ (스위치). 숫자 칸 줄과 같은 높이로, 스위치 칸 오른쪽 끝을 숫자 칸 오른쪽 끝에 맞춘다
+        private bool SwitchField(UiStyles styles, string label, bool value)
+        {
+            float h = styles.Px(FieldHeight);
+            float switchWidth = styles.Px(64f);
+            float switchHeight = styles.Px(26f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(label, _formLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            Rect cell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(switchWidth), GUILayout.Height(h));
+            Rect rect = new Rect(cell.x, Mathf.Round(cell.y + (cell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
+            bool result = UiControls.Switch(rect, value, styles);
+            GUILayout.EndHorizontal();
+            return result;
+        }
+
+        private void EnsureFormStyles(UiStyles styles)
+        {
+            if (_formSource == styles.TextField)
+            {
+                return;
+            }
+
+            _formSource = styles.TextField;
+            RectOffset fieldMargin = styles.TextField.margin;
+            _formLabel = new GUIStyle(styles.Label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+            _formMessage = new GUIStyle(styles.SmallLabel)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = true,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+            _barCell = new GUIStyle { margin = new RectOffset(fieldMargin.left, fieldMargin.right, 0, 0) };
         }
 
         #endregion
