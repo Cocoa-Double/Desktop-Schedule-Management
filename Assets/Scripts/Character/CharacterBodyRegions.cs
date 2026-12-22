@@ -17,6 +17,10 @@ namespace DesktopSchedule.Character
     /// 불투명 픽셀 판정은 창의 PixelAlphaHitTester 가 이미 하므로 여기서는 사각형만 봅니다.
     /// SpriteRenderer.flipX 와 오브젝트 크기·회전을 반영합니다. 선택하면 씬 뷰에 부위 사각형을 그립니다.
     /// </para>
+    /// <para>
+    /// 타임라인으로 구운 애니메이션(idle, touch_head 등)은 투명한 가장자리를 잘라 내(trim) 프레임마다 크기가 다르지만, 피벗은 원래 프레임의 피벗 자리에 맞춰 굽습니다.
+    /// 그래서 스프라이트 크기 대신 원래 프레임 크기(Frame Size)와 피벗(Frame Pivot)으로 좌표를 바꿉니다. 자르지 않은 프레임을 만나면 그 피벗을 씁니다.
+    /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class CharacterBodyRegions : MonoBehaviour
@@ -61,6 +65,14 @@ namespace DesktopSchedule.Character
         [Tooltip("판정에 쓸 렌더러. 비우면 같은 오브젝트의 SpriteRenderer.")]
         [SerializeField]
         private SpriteRenderer _renderer;
+
+        [Tooltip("원래(자르기 전) 프레임 크기(픽셀).")]
+        [SerializeField]
+        private Vector2Int _frameSize = new Vector2Int(132, 136);
+
+        [Tooltip("원래 프레임의 피벗(픽셀, 왼쪽 아래 원점). 잘라 낸 프레임도 이 자리에 맞춰 놓입니다. 자르지 않은 프레임을 만나면 그 값으로 바꿔 씁니다.")]
+        [SerializeField]
+        private Vector2 _framePivot = new Vector2(57f, 6f);
 
         [Tooltip("부위 사각형. 위에 있을수록 먼저 판정합니다.")]
         [SerializeField]
@@ -117,10 +129,11 @@ namespace DesktopSchedule.Character
             {
                 RectInt rect = _regions[i].PixelRect;
                 Gizmos.color = GetGizmoColor(_regions[i].Part);
-                Vector3 a = FramePixelToWorld(target, new Vector2(rect.xMin, rect.yMin));
-                Vector3 b = FramePixelToWorld(target, new Vector2(rect.xMax, rect.yMin));
-                Vector3 c = FramePixelToWorld(target, new Vector2(rect.xMax, rect.yMax));
-                Vector3 d = FramePixelToWorld(target, new Vector2(rect.xMin, rect.yMax));
+                Vector2 pivot = GetFramePivot(target.sprite);
+                Vector3 a = FramePixelToWorld(target, new Vector2(rect.xMin, rect.yMin), pivot, _frameSize.y);
+                Vector3 b = FramePixelToWorld(target, new Vector2(rect.xMax, rect.yMin), pivot, _frameSize.y);
+                Vector3 c = FramePixelToWorld(target, new Vector2(rect.xMax, rect.yMax), pivot, _frameSize.y);
+                Vector3 d = FramePixelToWorld(target, new Vector2(rect.xMin, rect.yMax), pivot, _frameSize.y);
                 Gizmos.DrawLine(a, b);
                 Gizmos.DrawLine(b, c);
                 Gizmos.DrawLine(c, d);
@@ -154,7 +167,7 @@ namespace DesktopSchedule.Character
                 return CharacterPart.None;
             }
 
-            Vector2 framePixel = WorldToFramePixel(target, world);
+            Vector2 framePixel = WorldToFramePixel(target, world, GetFramePivot(target.sprite), _frameSize.y);
             for (int i = 0; i < _regions.Count; i++)
             {
                 RectInt rect = _regions[i].PixelRect;
@@ -182,8 +195,20 @@ namespace DesktopSchedule.Character
             };
         }
 
-        //== 월드 → 스프라이트 로컬 → 스프라이트 픽셀(왼쪽 아래 원점) → 프레임 픽셀(왼쪽 위 원점)
-        private static Vector2 WorldToFramePixel(SpriteRenderer target, Vector3 world)
+        //== 자르지 않은 프레임이면 그 피벗을 기억해 두고, 잘라 낸 프레임이면 기억한(또는 넣어 둔) 원래 프레임 피벗을 쓴다
+        private Vector2 GetFramePivot(Sprite sprite)
+        {
+            Rect rect = sprite.rect;
+            if (Mathf.RoundToInt(rect.width) == _frameSize.x && Mathf.RoundToInt(rect.height) == _frameSize.y)
+            {
+                _framePivot = sprite.pivot;
+            }
+
+            return _framePivot;
+        }
+
+        //== 월드 → 스프라이트 로컬 → 원래 프레임 픽셀(왼쪽 아래 원점, 피벗 기준) → 프레임 픽셀(왼쪽 위 원점)
+        private static Vector2 WorldToFramePixel(SpriteRenderer target, Vector3 world, Vector2 framePivot, float frameHeight)
         {
             Sprite sprite = target.sprite;
             Vector3 local = target.transform.InverseTransformPoint(world);
@@ -197,15 +222,15 @@ namespace DesktopSchedule.Character
                 local.y = -local.y;
             }
 
-            Vector2 spritePixel = new Vector2(local.x, local.y) * sprite.pixelsPerUnit + sprite.pivot;
-            return new Vector2(spritePixel.x, sprite.rect.height - spritePixel.y);
+            Vector2 spritePixel = new Vector2(local.x, local.y) * sprite.pixelsPerUnit + framePivot;
+            return new Vector2(spritePixel.x, frameHeight - spritePixel.y);
         }
 
-        private static Vector3 FramePixelToWorld(SpriteRenderer target, Vector2 framePixel)
+        private static Vector3 FramePixelToWorld(SpriteRenderer target, Vector2 framePixel, Vector2 framePivot, float frameHeight)
         {
             Sprite sprite = target.sprite;
-            Vector2 spritePixel = new Vector2(framePixel.x, sprite.rect.height - framePixel.y);
-            Vector2 local = (spritePixel - sprite.pivot) / sprite.pixelsPerUnit;
+            Vector2 spritePixel = new Vector2(framePixel.x, frameHeight - framePixel.y);
+            Vector2 local = (spritePixel - framePivot) / sprite.pixelsPerUnit;
             if (target.flipX)
             {
                 local.x = -local.x;

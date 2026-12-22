@@ -264,8 +264,11 @@ namespace DesktopSchedule.App
             _pendingPart = standingPart != CharacterPart.None ? standingPart : GetPartByHeight(screen);
             _pendingScreen = screen;
 
-            //== 애니메이션이 없거나 부위 밖이면 디렉터가 Interact 로 대신한다. 쉬는 중·드래그 중이면 반응하지 않는다
-            _director.PlayTouch(GetTouchClip(standingPart));
+            //== 서 있는데 부위 사각형 사이(발 등)를 눌렀으면 높이로 고른 부위의 터치를 한다. 서 있지 않으면(눕기 등) 디렉터가 Interact 로 대신한다
+            CharacterPart touchPart = standingPart != CharacterPart.None || IsStanding() == false ? standingPart : _pendingPart;
+
+            //== 쉬는 중·드래그 중이면 반응하지 않는다. 다른 터치가 재생 중이어도 새로 누른 부위의 터치로 바꾼다
+            _director.PlayTouch(GetTouchClip(touchPart));
         }
 
         //== 두 번 클릭 시간이 지났으면 한 번 클릭으로 알린다. 끄는 중이면 버린다
@@ -318,6 +321,13 @@ namespace DesktopSchedule.App
             return fromTop <= _headFraction ? CharacterPart.Head : CharacterPart.Body;
         }
 
+        //== 서 있는 자세(Idle, Walk). 터치·몸짓 애니메이션은 동작을 바꾸지 않으므로 재생 중에도 서 있는 것으로 본다
+        private bool IsStanding()
+        {
+            CharacterMotion motion = _character.CurrentMotion;
+            return motion == CharacterMotion.Idle || motion == CharacterMotion.Walk;
+        }
+
         //== 부위 사각형은 서 있는 자세 기준이라 Idle, Walk 일 때만 판정한다
         private CharacterPart GetClickedPart()
         {
@@ -326,8 +336,7 @@ namespace DesktopSchedule.App
                 return CharacterPart.None;
             }
 
-            CharacterMotion motion = _character.CurrentMotion;
-            if (motion != CharacterMotion.Idle && motion != CharacterMotion.Walk)
+            if (IsStanding() == false)
             {
                 return CharacterPart.None;
             }
