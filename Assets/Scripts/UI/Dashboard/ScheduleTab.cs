@@ -92,6 +92,9 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly List<string> _chipKeys = new List<string>();
         private string _errorKey;
 
+        //== 그날 할 일을 끝냈다고 저장하지 못한 날. 그 날을 보는 동안만 오류 글을 보인다
+        private DateTime? _dueTodoErrorDay;
+
         //== 편집 칸은 길어서 스크롤하고, 저장·취소는 아래에 고정한다
         private Vector2 _editorScroll;
         private readonly DatePickerPanel _datePicker = new DatePickerPanel();
@@ -425,7 +428,7 @@ namespace DesktopSchedule.UI.Dashboard
                     {
                         _deferred.Add(() =>
                         {
-                            _repository.Remove(entry.Id);
+                            RemoveEntry(entry.Id);
                             _confirmDeleteId = 0;
                         });
                     }
@@ -458,6 +461,11 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.Space(styles.Px(6f));
             GUILayout.Label(Texts.Format("schedule.due_todos", _dueTodos.Count), styles.SectionHeader);
+            if (_dueTodoErrorDay == _day.Date)
+            {
+                GUILayout.Label(Texts.Get("todo.error.save"), styles.ErrorLabel);
+            }
+
             for (int i = 0; i < _dueTodos.Count; i++)
             {
                 TodoEntry todo = _dueTodos[i];
@@ -468,7 +476,15 @@ namespace DesktopSchedule.UI.Dashboard
                     {
                         TodoEntry copy = todo.Clone();
                         copy.IsDone = true;
-                        _todos.Upsert(copy);
+                        if (_todos.Upsert(copy) <= 0)
+                        {
+                            _dueTodoErrorDay = _day.Date;
+                            UiControls.Play(UiSound.Error);
+                            return;
+                        }
+
+                        _dueTodoErrorDay = null;
+                        UiControls.Play(UiSound.Done);
                     });
                 }
 
@@ -734,7 +750,7 @@ namespace DesktopSchedule.UI.Dashboard
                 {
                     _deferred.Add(() =>
                     {
-                        _repository.Remove(editing.Id);
+                        RemoveEntry(editing.Id);
                         if (_draft != null && _draft.EntryId == editing.Id)
                         {
                             _draft = null;
@@ -1753,18 +1769,33 @@ namespace DesktopSchedule.UI.Dashboard
             _showLink = string.IsNullOrWhiteSpace(entry.Link) == false;
         }
 
+        //== 오류 글을 보이고 오류 소리를 낸다. 지울 때는 _errorKey 에 바로 null 을 넣는다
+        private void SetError(string errorKey)
+        {
+            _errorKey = errorKey;
+            UiControls.Play(UiSound.Error);
+        }
+
+        private void RemoveEntry(long id)
+        {
+            if (_repository.Remove(id))
+            {
+                UiControls.Play(UiSound.Delete);
+            }
+        }
+
         private void Save()
         {
             if (string.IsNullOrWhiteSpace(_title))
             {
-                _errorKey = "schedule.error.title";
+                SetError("schedule.error.title");
                 return;
             }
 
             DateTime now = _clock.Now;
             if (DateTimeInput.TryParseDate(_date, now, out DateTime date) == false || DateTimeInput.TryParseDate(_endDate, now, out _) == false)
             {
-                _errorKey = "schedule.error.date";
+                SetError("schedule.error.date");
                 return;
             }
 
@@ -1772,13 +1803,13 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 if (DateTimeInput.TryParseTime(_start, out _) == false)
                 {
-                    _errorKey = "schedule.error.start";
+                    SetError("schedule.error.start");
                     return;
                 }
 
                 if (DateTimeInput.TryParseTime(_end, out _) == false)
                 {
-                    _errorKey = "schedule.error.end";
+                    SetError("schedule.error.end");
                     return;
                 }
             }
@@ -1786,13 +1817,13 @@ namespace DesktopSchedule.UI.Dashboard
             //== 끝은 다른 날이어도 되지만 시작보다 앞일 수는 없다(같으면 그 시각 하나)
             if (TryGetEditRange(out DateTime startAt, out DateTime endAt) == false || endAt < startAt)
             {
-                _errorKey = "schedule.error.end_before_start";
+                SetError("schedule.error.end_before_start");
                 return;
             }
 
             if (_isLunar && LunarCalendar.TryToLunar(startAt, out _) == false)
             {
-                _errorKey = "schedule.error.lunar_range";
+                SetError("schedule.error.lunar_range");
                 return;
             }
 
@@ -1802,7 +1833,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 if (DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime until) == false || until.Date < date.Date)
                 {
-                    _errorKey = "schedule.error.repeat_until";
+                    SetError("schedule.error.repeat_until");
                     return;
                 }
 
@@ -1827,7 +1858,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             if (_repository.Upsert(entry) <= 0)
             {
-                _errorKey = "schedule.error.save";
+                SetError("schedule.error.save");
                 return;
             }
 

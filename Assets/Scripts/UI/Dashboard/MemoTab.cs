@@ -381,11 +381,18 @@ namespace DesktopSchedule.UI.Dashboard
             GUIUtility.keyboardControl = 0;
         }
 
+        //== 오류 글을 보이고 오류 소리를 낸다. 지울 때는 _errorKey 에 바로 null 을 넣는다
+        private void SetError(string errorKey)
+        {
+            _errorKey = errorKey;
+            UiControls.Play(UiSound.Error);
+        }
+
         private void Save()
         {
             if (string.IsNullOrWhiteSpace(_text))
             {
-                _errorKey = "memo.error.empty";
+                SetError("memo.error.empty");
                 return;
             }
 
@@ -406,7 +413,7 @@ namespace DesktopSchedule.UI.Dashboard
             long id = _repository.Upsert(entry);
             if (id <= 0)
             {
-                _errorKey = "memo.error.save";
+                SetError("memo.error.save");
                 return;
             }
 
@@ -418,9 +425,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void Delete()
         {
-            if (_selectedId != 0)
+            if (_selectedId != 0 && _repository.Remove(_selectedId))
             {
-                _repository.Remove(_selectedId);
+                UiControls.Play(UiSound.Delete);
             }
 
             Select(null);
