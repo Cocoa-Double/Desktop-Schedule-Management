@@ -57,6 +57,11 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _cellToday;
         private GUIStyle _cellOther;
         private GUIStyle _dayName;
+        private GUIStyle _cellSunday;
+        private GUIStyle _cellSaturday;
+
+        private static readonly Color SundayColor = new Color(0.85f, 0.29f, 0.27f);
+        private static readonly Color SaturdayColor = new Color(0.17f, 0.46f, 0.80f);
         private GUIStyle _box;
         private GUIStyle _monthTitle;
 
@@ -211,6 +216,8 @@ namespace DesktopSchedule.UI.Dashboard
             float width = names.width / 7f;
             for (int i = 0; i < 7; i++)
             {
+                DayOfWeek dayOfWeek = (DayOfWeek)(((int)_firstDayOfWeek + i) % 7);
+                _dayName.normal.textColor = dayOfWeek == DayOfWeek.Sunday ? SundayColor : dayOfWeek == DayOfWeek.Saturday ? SaturdayColor : UiTheme.InkMuted;
                 GUI.Label(new Rect(names.x + width * i, names.y, width, nameHeight), _dayNames[i], _dayName);
             }
 
@@ -233,7 +240,11 @@ namespace DesktopSchedule.UI.Dashboard
                         continue;
                     }
 
-                    GUIStyle style = day == _selected ? _cellSelected : day == today.Date ? _cellToday : _cell;
+                    GUIStyle style = day == _selected ? _cellSelected
+                        : day == today.Date ? _cellToday
+                        : day.DayOfWeek == DayOfWeek.Sunday ? _cellSunday
+                        : day.DayOfWeek == DayOfWeek.Saturday ? _cellSaturday
+                        : _cell;
                     if (UiControls.Button(cell, label, style) == false)
                     {
                         continue;
@@ -270,7 +281,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.FlexibleSpace();
             if (_hasTime)
             {
-                GUILayout.Label(TimeGrid.Format(_hour, _minute), _monthTitle, GUILayout.ExpandWidth(false));
+                GUILayout.Label(TimeGrid.Format(_hour, _minute), _monthTitle, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(26f)));
             }
 
             GUILayout.EndHorizontal();
@@ -337,11 +348,18 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
+            //== 흰 상자 위에 날짜는 바탕 없이 숫자만(마우스를 올리면 옅게), 고른 날만 칠한다. 일요일 빨강·토요일 파랑(월간 달력과 같게)
             _source = styles.Row;
             _cell = Cell(styles.Row);
+            _cell.normal.background = null;
+            _cellSunday = new GUIStyle(_cell);
+            SetTextColor(_cellSunday, SundayColor);
+            _cellSaturday = new GUIStyle(_cell);
+            SetTextColor(_cellSaturday, SaturdayColor);
             _cellSelected = Cell(styles.SelectedRow);
             _cellToday = Cell(styles.Row);
             _cellToday.fontStyle = FontStyle.Bold;
+            _cellToday.normal.background = null;
             SetTextColor(_cellToday, UiTheme.Accent);
             _cellOther = Cell(styles.Row);
             _cellOther.normal.background = null;
@@ -350,10 +368,10 @@ namespace DesktopSchedule.UI.Dashboard
             SetTextColor(_cellOther, UiTheme.WithAlpha(UiTheme.InkMuted, 0.45f));
             _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
             _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            _box = new GUIStyle(styles.SettingRow)
+            _box = new GUIStyle(styles.PickerPanel)
             {
                 padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f)),
-                margin = new RectOffset(0, 0, styles.PxInt(4f), styles.PxInt(6f))
+                margin = new RectOffset(styles.TextField.margin.left, styles.TextField.margin.right, styles.PxInt(4f), styles.PxInt(6f))
             };
         }
 

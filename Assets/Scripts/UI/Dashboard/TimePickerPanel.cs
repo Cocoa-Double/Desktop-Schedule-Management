@@ -93,16 +93,17 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void EnsureStyles(UiStyles styles)
         {
-            if (_source == styles.SettingRow)
+            if (_source == styles.PickerPanel)
             {
                 return;
             }
 
-            _source = styles.SettingRow;
-            _box = new GUIStyle(styles.SettingRow)
+            //== 흰 상자(시·분 칸이 바탕과 섞이지 않게), 좌우는 입력 칸과 같은 여백으로 칸 가장자리에 맞춘다
+            _source = styles.PickerPanel;
+            _box = new GUIStyle(styles.PickerPanel)
             {
                 padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(6f), styles.PxInt(8f)),
-                margin = new RectOffset(0, 0, styles.PxInt(4f), styles.PxInt(6f))
+                margin = new RectOffset(styles.TextField.margin.left, styles.TextField.margin.right, styles.PxInt(4f), styles.PxInt(6f))
             };
         }
 

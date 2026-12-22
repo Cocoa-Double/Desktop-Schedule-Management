@@ -45,6 +45,9 @@ namespace DesktopSchedule.UI.Dashboard
         private const float InputHeight = 84f;
         private const float ButtonWidth = 84f;
 
+        //== 작은 글과 작은 단추가 함께 서는 줄의 높이(시작 줄, 아래 남은 수 줄)
+        private const float SmallRowHeight = 24f;
+
         #endregion
 
         #region Fields
@@ -94,6 +97,13 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== Enter 키 이벤트를 처리했고 같은 Enter 의 글자 이벤트('\n')를 삼킬 차례인지
         private bool _isEnterCharPending;
+
+        //== 입력 칸 안내 글·아래 한 줄 글 모양. 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _placeholderSource;
+        private GUIStyle _placeholder;
+        private GUIStyle _lineSource;
+        private GUIStyle _line;
+        private GUIStyle _errorLine;
 
         //== 기한 색을 넣으려고 행 모양을 서식 허용으로 복사해 둔다. 원본이 바뀌면(배율, 언어) 다시 만든다
         private GUIStyle _richRowSource;
@@ -238,9 +248,6 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.FlexibleSpace();
-            bool isTidyReady = Organizer != null && Organizer.IsReady;
-            string hintKey = isTidyReady == false ? "todo.input_hint" : Organizer.UsesAi ? "todo.input_hint_ai" : "todo.input_hint_tidy";
-            GUILayout.Label(Texts.Get(hintKey), styles.SmallLabel, GUILayout.ExpandWidth(false));
             GUILayout.EndHorizontal();
         }
 
@@ -253,6 +260,7 @@ namespace DesktopSchedule.UI.Dashboard
             Rect inputRect = GUILayoutUtility.GetRect(GUIContent.none, inputStyle, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(InputHeight)));
             GUI.SetNextControlName(InputControlName);
             _text = GUI.TextArea(inputRect, _text ?? string.Empty, inputStyle);
+            DrawPlaceholder(styles, inputRect);
             GUILayout.Space(styles.Px(4f));
 
             //== [기한 ▾ (남은 너비)] [추가] [취소] [AI 정리]
@@ -303,16 +311,16 @@ namespace DesktopSchedule.UI.Dashboard
             }
             else if (_preview.Count > 1)
             {
-                GUILayout.Label(FormatPreview(), styles.SmallLabel);
+                GUILayout.Label(FormatPreview(), LineStyle(styles, false));
             }
 
             if (_errorKey != null)
             {
-                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
+                GUILayout.Label(Texts.Get(_errorKey), LineStyle(styles, true));
             }
             else if (_infoText != null)
             {
-                GUILayout.Label(_infoText, styles.SmallLabel);
+                GUILayout.Label(_infoText, LineStyle(styles, false));
             }
 
             if (_isFocusRequested && Event.current.type == EventType.Repaint)
@@ -355,14 +363,16 @@ namespace DesktopSchedule.UI.Dashboard
             string start = _startDate.HasValue
                 ? Texts.Format("todo.start.custom", Texts.FormatDate(_startDate.Value, "format.month_day"))
                 : Texts.Format("todo.start.created", FormatStamp(new DateTime(stored.CreatedTicks), _clock.Now));
-            GUILayout.Label(start, styles.SmallLabel, GUILayout.ExpandWidth(false));
-            if (UiControls.LayoutButton(Texts.Get("todo.start.pick"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            //== 글과 작은 단추를 같은 높이로 두어 한 줄에 서게 한다. 글은 입력 칸 글 시작점에 맞춘다
+            float smallHeight = styles.Px(SmallRowHeight);
+            GUILayout.Label(start, LineStyle(styles, false), GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
+            if (UiControls.LayoutButton(Texts.Get("todo.start.pick"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _duePicker.Close();
                 _startPicker.Toggle(_startDate ?? _clock.Now.Date, null, false, true);
             }
 
-            if (_startDate.HasValue && UiControls.LayoutButton(Texts.Get("todo.start.reset"), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            if (_startDate.HasValue && UiControls.LayoutButton(Texts.Get("todo.start.reset"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _deferred.Add(() => _startDate = null);
             }
@@ -415,7 +425,7 @@ namespace DesktopSchedule.UI.Dashboard
                 TodoEntry entry = _entries[i];
                 GUILayout.BeginHorizontal();
 
-                if (UiControls.LayoutCheckbox(entry.IsDone, rowHeight))
+                if (UiControls.LayoutCheckbox(entry.IsDone, rowHeight, styles.Row))
                 {
                     _deferred.Add(() => SetDone(entry, entry.IsDone == false));
                 }
@@ -469,7 +479,7 @@ namespace DesktopSchedule.UI.Dashboard
                 else if (entry.HasMemo)
                 {
                     GUILayout.BeginHorizontal();
-                    GUILayout.Space(rowHeight + styles.Px(8f));
+                    GUILayout.Space(RowTextIndent(styles, rowHeight) - _memoLine.margin.left);
                     GUILayout.Label("✎ " + entry.Memo, _memoLine, GUILayout.MinWidth(0f));
                     GUILayout.EndHorizontal();
                 }
@@ -481,8 +491,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawMemoEditor(UiStyles styles, float indent)
         {
+            //== 메모 칸 상자는 위 줄(할 일 단추) 상자와, 안내 글은 메모 칸 글과 같은 곳에서 시작한다
+            float boxIndent = RowBoxIndent(styles, indent) - styles.TextField.margin.left;
             GUILayout.BeginHorizontal();
-            GUILayout.Space(indent + styles.Px(8f));
+            GUILayout.Space(boxIndent);
             GUI.SetNextControlName(MemoControlName);
             _memoText = GUILayout.TextField(_memoText ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(28f)));
             if (UiControls.LayoutButton(Texts.Get("todo.memo.save"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
@@ -499,8 +511,8 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== 글이 바뀌는 이벤트와 컨트롤 수가 어긋나지 않게 안내는 늘 보인다
             GUILayout.BeginHorizontal();
-            GUILayout.Space(indent + styles.Px(8f));
-            GUILayout.Label(Texts.Get("todo.memo.hint"), styles.SmallLabel);
+            GUILayout.Space(boxIndent);
+            GUILayout.Label(Texts.Get("todo.memo.hint"), LineStyle(styles, false));
             GUILayout.EndHorizontal();
 
             if (_isMemoFocusRequested && Event.current.type == EventType.Repaint)
@@ -514,8 +526,9 @@ namespace DesktopSchedule.UI.Dashboard
         {
             GUILayout.BeginHorizontal();
             int remaining = _entries.Count - _doneCount;
-            GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true));
-            if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.clear_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false)))
+            float smallHeight = styles.Px(SmallRowHeight);
+            GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
+            if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.clear_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _deferred.Add(() => _repository.RemoveDone());
             }
@@ -533,7 +546,74 @@ namespace DesktopSchedule.UI.Dashboard
             _richRowSource = styles.Row;
             _richRow = new GUIStyle(styles.Row) { richText = true, alignment = TextAnchor.MiddleLeft };
             _richSelectedRow = new GUIStyle(styles.SelectedRow) { richText = true, alignment = TextAnchor.MiddleLeft };
-            _memoLine = new GUIStyle(styles.SmallLabel) { wordWrap = true };
+            _memoLine = new GUIStyle(styles.SmallLabel) { wordWrap = true, padding = new RectOffset() };
+        }
+
+        //== 입력 칸이 비어 있으면 칸 안에 흐린 안내 글(여러 개 넣는 법 · 정리). IME 조합 중에는 그리지 않는다
+        private void DrawPlaceholder(UiStyles styles, Rect inputRect)
+        {
+            if (Event.current.type != EventType.Repaint || string.IsNullOrEmpty(_text) == false)
+            {
+                return;
+            }
+
+#if ENABLE_LEGACY_INPUT_MANAGER
+            if (string.IsNullOrEmpty(Input.compositionString) == false)
+            {
+                return;
+            }
+#endif
+
+            bool isTidyReady = Organizer != null && Organizer.IsReady;
+            string hintKey = isTidyReady == false ? "todo.input_hint" : Organizer.UsesAi ? "todo.input_hint_ai" : "todo.input_hint_tidy";
+            GUI.Label(inputRect, Texts.Get(hintKey), PlaceholderStyle(styles));
+        }
+
+        private GUIStyle PlaceholderStyle(UiStyles styles)
+        {
+            InputStyle(styles);
+            if (_placeholder == null || _placeholderSource != _input)
+            {
+                _placeholderSource = _input;
+                _placeholder = new GUIStyle(_input);
+                _placeholder.normal.background = null;
+                _placeholder.normal.textColor = UiTheme.WithAlpha(UiTheme.InkMuted, 0.7f);
+            }
+
+            return _placeholder;
+        }
+
+        //== 입력 칸 아래 한 줄 글(미리 보기·알림·오류). 입력 칸 글 시작점에 맞춘다
+        private GUIStyle LineStyle(UiStyles styles, bool isError)
+        {
+            if (_lineSource != styles.SmallLabel)
+            {
+                _lineSource = styles.SmallLabel;
+                RectOffset field = styles.TextField.margin;
+                _line = new GUIStyle(styles.SmallLabel)
+                {
+                    alignment = TextAnchor.MiddleLeft,
+                    margin = new RectOffset(field.left, field.right, styles.PxInt(1f), styles.PxInt(1f)),
+                    padding = new RectOffset(styles.TextField.padding.left, 0, 0, 0)
+                };
+                _errorLine = new GUIStyle(_line);
+                _errorLine.normal.textColor = UiTheme.Error;
+            }
+
+            return isError ? _errorLine : _line;
+        }
+
+        //== 목록 줄 상자가 시작하는 x(체크 상자 + 여백). 체크 상자와 줄 단추는 styles.Row 의 바깥 여백을 쓴다
+        private static float RowBoxIndent(UiStyles styles, float checkboxSize)
+        {
+            RectOffset margin = styles.Row.margin;
+            return margin.left + checkboxSize + Mathf.Max(margin.right, margin.left);
+        }
+
+        //== 목록 줄 글이 시작하는 x
+        private static float RowTextIndent(UiStyles styles, float checkboxSize)
+        {
+            return RowBoxIndent(styles, checkboxSize) + styles.Row.padding.left;
         }
 
         private GUIStyle InputStyle(UiStyles styles)

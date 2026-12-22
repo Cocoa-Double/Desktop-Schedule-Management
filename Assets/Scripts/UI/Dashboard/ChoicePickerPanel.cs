@@ -115,7 +115,7 @@ namespace DesktopSchedule.UI.Dashboard
             _source = styles.DropdownList;
             _box = new GUIStyle(styles.DropdownList)
             {
-                margin = new RectOffset(0, 0, styles.PxInt(2f), styles.PxInt(6f))
+                margin = new RectOffset(styles.TextField.margin.left, styles.TextField.margin.right, styles.PxInt(2f), styles.PxInt(6f))
             };
         }
 

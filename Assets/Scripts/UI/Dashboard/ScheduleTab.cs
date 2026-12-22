@@ -93,6 +93,15 @@ namespace DesktopSchedule.UI.Dashboard
         //== 편집 칸 스크롤의 보이는 높이(메모 칸을 아래까지 늘릴 때)
         private float _editorViewHeight;
 
+        //== 편집 양식 줄 높이(UI 크기 1배 기준)와 글 모양. 원본이 바뀌면(배율) 다시 만든다
+        private const float FieldHeight = 30f;
+        private GUIStyle _formSource;
+        private GUIStyle _formLabel;
+        private GUIStyle _formHint;
+        private GUIStyle _formButton;
+        private GUIStyle _formHeader;
+        private GUIStyle _formPrimary;
+
         //== 가운데 맞춘 굵은 글(알람 소리 이름)과 임시 저장 안내 글. 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _centeredSource;
         private GUIStyle _centeredStrong;
@@ -422,7 +431,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 TodoEntry todo = _dueTodos[i];
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutCheckbox(false, rowHeight))
+                if (UiControls.LayoutCheckbox(false, rowHeight, styles.Row))
                 {
                     _deferred.Add(() =>
                     {
@@ -442,33 +451,43 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
+        //== 편집 칸은 [이름 열 | 입력 열] 양식이다. 모든 줄을 같은 높이(FieldHeight)·같은 바깥 여백으로 그려 이름 글과 칸 글이 한 줄에 서고,
+        //== 칸 아래 안내 글은 입력 열의 글 시작점에 맞춘다. 제목 줄과 아래 단추 줄도 입력 칸과 같은 너비(스크롤 막대 자리 뺌)로 맞춘다
         private void DrawEditor(UiStyles styles)
         {
+            EnsureFormStyles(styles);
+            float h = styles.Px(FieldHeight);
+            float formWidth = UiControls.ListWidth(_contentWidth, styles);
+            float labelWidth = LabelWidth(styles);
+            DateTime today = _clock.Now.Date;
+
             //== [새 일정 / 일정 수정] ··· [×] — × 는 저장하지 않고 닫기(취소)
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get(_editing == null ? "schedule.edit.new" : "schedule.edit.existing"), styles.SectionHeader);
+            GUILayout.BeginHorizontal(GUILayout.Width(formWidth));
+            GUILayout.Label(Texts.Get(_editing == null ? "schedule.edit.new" : "schedule.edit.existing"), _formHeader, GUILayout.Height(h));
             GUILayout.FlexibleSpace();
-            float closeSize = styles.Px(28f);
-            if (UiControls.LayoutButton("×", styles.SecondaryButton, GUILayout.Width(closeSize), GUILayout.Height(closeSize)))
+            if (UiControls.LayoutButton("×", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
             {
                 _deferred.Add(CloseEditor);
             }
 
             GUILayout.EndHorizontal();
-            float labelWidth = LabelWidth(styles);
-            DateTime today = _clock.Now.Date;
 
             //== 내용이 짧으면 메모 칸이 저장 단추 바로 위까지 늘어나도록 안쪽 높이를 보이는 높이 이상으로 둔다
             _editorScroll = UiControls.BeginVerticalScroll(_editorScroll, GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)), GUILayout.MinHeight(Mathf.Max(0f, _editorViewHeight - styles.Px(4f))));
-            _title = LabeledField(styles, Texts.Get("schedule.field.title"), _title, labelWidth);
+            GUILayout.BeginVertical(GUILayout.Width(formWidth), GUILayout.MinHeight(Mathf.Max(0f, _editorViewHeight - styles.Px(4f))));
+
+            //== 제목
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.title"), labelWidth, h);
+            _title = GUILayout.TextField(_title ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            GUILayout.EndHorizontal();
 
             //== 날짜는 눌러서 달력으로 고른다
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("schedule.field.date"), styles.Label, GUILayout.Width(labelWidth));
+            FieldLabel(Texts.Get("schedule.field.date"), labelWidth, h);
             bool hasDate = DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime shownDate);
             string dateText = hasDate ? Texts.FormatDate(shownDate, "format.picker_date") : _date;
-            if (UiControls.LayoutDropdownButton(dateText, PickerButton(styles), styles, GUILayout.ExpandWidth(true)))
+            if (UiControls.LayoutDropdownButton(dateText, PickerButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
             {
                 _untilPicker.Close();
                 _datePicker.Toggle(hasDate ? shownDate : _day, null, false, false);
@@ -480,7 +499,16 @@ namespace DesktopSchedule.UI.Dashboard
                 _date = DateTimeInput.FormatDate(_datePicker.SelectedDate);
             }
 
-            bool isAllDay = UiControls.LayoutSwitch(Texts.Get("schedule.field.all_day"), _isAllDay, styles);
+            //== 종일: 스위치를 입력 열 시작에
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.all_day"), labelWidth, h);
+            float switchWidth = styles.Px(64f);
+            Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, _formLabel, GUILayout.Width(switchWidth), GUILayout.Height(h));
+            float switchHeight = styles.Px(26f);
+            Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
+            bool isAllDay = UiControls.Switch(switchRect, _isAllDay, styles);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
             if (isAllDay != _isAllDay)
             {
                 _deferred.Add(() => _isAllDay = isAllDay);
@@ -489,17 +517,18 @@ namespace DesktopSchedule.UI.Dashboard
             if (_isAllDay == false)
             {
                 //== 시작·끝은 눌러서 시·분 칸으로 고른다(입력하지 않음)
+                float timeWidth = styles.Px(96f);
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("schedule.field.start"), styles.Label, GUILayout.Width(labelWidth));
-                if (UiControls.LayoutDropdownButton(_start, PickerButton(styles), styles, GUILayout.Width(styles.Px(96f))))
+                FieldLabel(Texts.Get("schedule.field.start"), labelWidth, h);
+                if (UiControls.LayoutDropdownButton(_start, PickerButton(styles), styles, GUILayout.Width(timeWidth), GUILayout.Height(h)))
                 {
                     _endPicker.Close();
                     _startPicker.Toggle(ParseTimeOr(_start, 9));
                 }
 
-                GUILayout.Space(styles.Px(8f));
-                GUILayout.Label(Texts.Get("schedule.field.end"), styles.Label, GUILayout.ExpandWidth(false));
-                if (UiControls.LayoutDropdownButton(_end, PickerButton(styles), styles, GUILayout.Width(styles.Px(96f))))
+                GUILayout.Space(styles.Px(6f));
+                GUILayout.Label(Texts.Get("schedule.field.end"), _formLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
+                if (UiControls.LayoutDropdownButton(_end, PickerButton(styles), styles, GUILayout.Width(timeWidth), GUILayout.Height(h)))
                 {
                     _startPicker.Close();
                     _endPicker.Toggle(ParseTimeOr(_end, 10));
@@ -521,8 +550,8 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== 알람: 드롭다운(칸 아래에 목록을 펼침)
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("schedule.field.alarm"), styles.Label, GUILayout.Width(labelWidth));
-            if (_alarmPicker.DrawField(styles, PickerButton(styles), GetAlarmLabels(), _alarmIndex, GUILayout.ExpandWidth(true)))
+            FieldLabel(Texts.Get("schedule.field.alarm"), labelWidth, h);
+            if (_alarmPicker.DrawField(styles, PickerButton(styles), GetAlarmLabels(), _alarmIndex, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
             {
                 _repeatPicker.Close();
             }
@@ -534,41 +563,47 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(() => _alarmIndex = alarmIndex);
             }
 
-            //== 언제 울리는지와 남은 시간(예: 12월 22일 (화) 08:50에 울려요 · 20분 뒤)
-            if (AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)] >= 0)
+            bool hasAlarm = AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)] >= 0;
+            if (hasAlarm)
             {
-                GUILayout.Label(FormatAlarmMoment(), styles.SmallLabel);
+                //== 언제 울리는지와 남은 시간(예: 12월 22일 (화) 08:50에 울려요 · 20분 뒤). 입력 열 글 시작에 맞춘다
+                FieldHint(FormatAlarmMoment(), labelWidth);
             }
 
-            //== 알람이 있을 때만: ◀ 소리 이름 ▶ 와 미리 듣기
-            if (_alarmSounds != null && AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)] >= 0)
+            //== 알람이 있을 때만: [◀] 소리 이름(가운데) [▶] [듣기]
+            if (_alarmSounds != null && hasAlarm)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("schedule.field.alarm_sound"), styles.Label, GUILayout.ExpandWidth(false));
-                if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                FieldLabel(Texts.Get("schedule.field.alarm_sound"), labelWidth, h);
+                if (UiControls.LayoutButton("◀", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
                 {
                     _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, -1));
                 }
 
-                GUILayout.Label(_alarmSounds.GetLabel(_alarmSound), CenteredStrong(styles), GUILayout.ExpandWidth(true));
-                if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                GUILayout.Label(_alarmSounds.GetLabel(_alarmSound), CenteredStrong(styles), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+                if (UiControls.LayoutButton("▶", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
                 {
                     _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, 1));
                 }
 
-                if (_alarmSound != AlarmSounds.None && UiControls.LayoutButton(Texts.Get("schedule.alarm_sound.preview"), styles.SecondaryButton, GUILayout.ExpandWidth(false)))
+                //== 듣기 단추는 자리를 늘 잡아 소리 이름이 '소리 없음' 일 때도 가운데가 움직이지 않게 한다
+                bool canPreview = _alarmSound != AlarmSounds.None;
+                bool wasEnabled = GUI.enabled;
+                GUI.enabled = wasEnabled && canPreview;
+                if (UiControls.LayoutButton(Texts.Get("schedule.alarm_sound.preview"), _formButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)) && canPreview)
                 {
                     string sound = _alarmSound;
                     _alarmSounds.Preview(sound);
                 }
 
+                GUI.enabled = wasEnabled;
                 GUILayout.EndHorizontal();
             }
 
             //== 반복: 드롭다운
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("schedule.field.repeat"), styles.Label, GUILayout.Width(labelWidth));
-            if (_repeatPicker.DrawField(styles, PickerButton(styles), GetRepeatLabels(), _repeatIndex, GUILayout.ExpandWidth(true)))
+            FieldLabel(Texts.Get("schedule.field.repeat"), labelWidth, h);
+            if (_repeatPicker.DrawField(styles, PickerButton(styles), GetRepeatLabels(), _repeatIndex, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
             {
                 _alarmPicker.Close();
             }
@@ -583,10 +618,10 @@ namespace DesktopSchedule.UI.Dashboard
             if (_repeatIndex > 0)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("schedule.field.repeat_until"), styles.Label, GUILayout.Width(labelWidth));
+                FieldLabel(Texts.Get("schedule.field.repeat_until"), labelWidth, h);
                 bool hasUntil = DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime shownUntil);
                 string untilText = hasUntil ? Texts.FormatDate(shownUntil, "format.picker_date") : Texts.Get("schedule.repeat_until_hint");
-                if (UiControls.LayoutDropdownButton(untilText, PickerButton(styles), styles, GUILayout.ExpandWidth(true)))
+                if (UiControls.LayoutDropdownButton(untilText, PickerButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
                 {
                     _datePicker.Close();
                     DateTime start = hasDate ? shownDate : _day;
@@ -606,12 +641,15 @@ namespace DesktopSchedule.UI.Dashboard
 
                 if (_editing != null && _editing.IsRepeating)
                 {
-                    GUILayout.Label(Texts.Get("schedule.repeat_edit_hint"), styles.SmallLabel);
+                    FieldHint(Texts.Get("schedule.repeat_edit_hint"), labelWidth);
                 }
             }
 
-            GUILayout.Label(Texts.Get("schedule.field.memo"), styles.Label);
-            _memo = GUILayout.TextArea(_memo, styles.TextArea, GUILayout.MinHeight(styles.Px(120f)), GUILayout.ExpandHeight(true));
+            //== 메모: 이름은 칸 첫 줄 높이에, 칸은 입력 열에서 아래까지
+            GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
+            FieldLabel(Texts.Get("schedule.field.memo"), labelWidth, h);
+            _memo = GUILayout.TextArea(_memo ?? string.Empty, styles.TextArea, GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(120f)), GUILayout.ExpandHeight(true));
+            GUILayout.EndHorizontal();
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
             if (Event.current.type == EventType.Repaint)
@@ -619,10 +657,10 @@ namespace DesktopSchedule.UI.Dashboard
                 _editorViewHeight = GUILayoutUtility.GetLastRect().height;
             }
 
-            //== 오류와 저장·취소는 스크롤 밖, 창 아래에 늘 보이게
+            //== 오류와 저장·삭제는 스크롤 밖, 창 아래에 늘 보이게(입력 칸과 같은 너비)
             if (_errorKey != null)
             {
-                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel);
+                GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel, GUILayout.Width(formWidth));
             }
 
             GUILayout.Space(styles.Px(6f));
@@ -632,8 +670,8 @@ namespace DesktopSchedule.UI.Dashboard
             if (isConfirmingDelete)
             {
                 //== 지우기 확인: [지우기] [그만두기]. 반복 일정이면 반복 전체가 지워진다고 알린다
-                GUILayout.Label(Texts.Get(editing.IsRepeating ? "schedule.delete_confirm_series" : "schedule.delete_confirm"), styles.ErrorLabel);
-                GUILayout.BeginHorizontal();
+                GUILayout.Label(Texts.Get(editing.IsRepeating ? "schedule.delete_confirm_series" : "schedule.delete_confirm"), styles.ErrorLabel, GUILayout.Width(formWidth));
+                GUILayout.BeginHorizontal(GUILayout.Width(formWidth));
                 if (UiControls.LayoutButton(Texts.Get(editing.IsRepeating ? "schedule.delete_series" : "common.delete"), DangerButton(styles), GUILayout.Height(buttonHeight)))
                 {
                     _deferred.Add(() =>
@@ -648,7 +686,7 @@ namespace DesktopSchedule.UI.Dashboard
                     });
                 }
 
-                if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(buttonHeight)))
+                if (UiControls.LayoutButton(Texts.Get("common.cancel"), _formButton, GUILayout.Height(buttonHeight)))
                 {
                     _deferred.Add(() => _confirmDeleteId = 0);
                 }
@@ -658,8 +696,8 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             //== [저장] (+ 있던 일정이면 [삭제]). 취소는 위의 ×
-            GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(Texts.Get("common.save"), styles.Button, GUILayout.Height(buttonHeight)))
+            GUILayout.BeginHorizontal(GUILayout.Width(formWidth));
+            if (UiControls.LayoutButton(Texts.Get("common.save"), _formPrimary, GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(Save);
             }
@@ -810,7 +848,7 @@ namespace DesktopSchedule.UI.Dashboard
             if (_centeredSource != styles.StrongLabel)
             {
                 _centeredSource = styles.StrongLabel;
-                _centeredStrong = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+                _centeredStrong = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip, margin = new RectOffset(styles.TextField.margin.left, styles.TextField.margin.right, styles.TextField.margin.top, styles.TextField.margin.bottom), padding = new RectOffset() };
                 _draftLabel = new GUIStyle(styles.Label) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
             }
 
@@ -845,11 +883,12 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             _dangerSource = styles.Button;
-            _dangerSecondary = new GUIStyle(styles.SecondaryButton);
+            RectOffset fieldMargin = styles.TextField.margin;
+            _dangerSecondary = new GUIStyle(styles.SecondaryButton) { margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom) };
             _dangerSecondary.normal.textColor = UiTheme.Error;
             _dangerSecondary.hover.textColor = UiTheme.Error;
             _dangerSecondary.active.textColor = UiTheme.Error;
-            _dangerButton = new GUIStyle(styles.Button);
+            _dangerButton = new GUIStyle(styles.Button) { margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom) };
             int radius = Mathf.Max(0, styles.Button.border.left - 1);
             Color hover = Color.Lerp(UiTheme.Error, Color.white, 0.12f);
             Color pressed = Color.Lerp(UiTheme.Error, Color.black, 0.12f);
@@ -896,26 +935,81 @@ namespace DesktopSchedule.UI.Dashboard
             return _pickerButton;
         }
 
-        private static string LabeledField(UiStyles styles, string label, string value, float labelWidth)
+        //== 이름 열의 글. 입력 칸과 같은 높이·바깥 여백이라 글이 칸 글과 한 줄에 선다
+        private void FieldLabel(string text, float labelWidth, float height)
+        {
+            GUILayout.Label(text, _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(height));
+        }
+
+        //== 입력 칸 아래 안내 글. 이름 열만큼 들여 칸 안 글 시작점에 맞춘다
+        private void FieldHint(string text, float labelWidth)
         {
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.Width(labelWidth));
-            string result = GUILayout.TextField(value ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true));
+            GUILayout.Space(labelWidth + _formLabel.margin.left);
+            GUILayout.Label(text, _formHint, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
             GUILayout.EndHorizontal();
-            return result;
+        }
+
+        //== 편집 양식 글 모양: 이름·안내·작은 단추·제목. 바깥 여백은 입력 칸(TextField)과 같게 둔다
+        private void EnsureFormStyles(UiStyles styles)
+        {
+            if (_formSource == styles.TextField)
+            {
+                return;
+            }
+
+            _formSource = styles.TextField;
+            RectOffset fieldMargin = styles.TextField.margin;
+            _formLabel = new GUIStyle(styles.Label)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                clipping = TextClipping.Clip,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
+            _formHint = new GUIStyle(styles.SmallLabel)
+            {
+                alignment = TextAnchor.UpperLeft,
+                wordWrap = true,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, 0, fieldMargin.bottom + styles.PxInt(2f)),
+                padding = new RectOffset(styles.TextField.padding.left, 0, 0, 0)
+            };
+            _formButton = new GUIStyle(styles.SecondaryButton)
+            {
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), 0, 0)
+            };
+            _formPrimary = new GUIStyle(styles.Button)
+            {
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom)
+            };
+            _formHeader = new GUIStyle(styles.SectionHeader)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false,
+                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
+                padding = new RectOffset()
+            };
         }
 
         //== 언어마다 낱말 길이가 달라 가장 긴 칸 이름에 맞춘다
-        private static float LabelWidth(UiStyles styles)
+        private float LabelWidth(UiStyles styles)
         {
+            EnsureFormStyles(styles);
             float width = styles.Px(48f);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.title"))).x);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.date"))).x);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.start"))).x);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.repeat_until"))).x);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.alarm"))).x);
-            width = Mathf.Max(width, styles.Label.CalcSize(new GUIContent(Texts.Get("schedule.field.repeat"))).x);
-            return width + styles.Px(4f);
+            string[] keys =
+            {
+                "schedule.field.title", "schedule.field.date", "schedule.field.all_day", "schedule.field.start", "schedule.field.alarm",
+                "schedule.field.alarm_sound", "schedule.field.repeat", "schedule.field.repeat_until", "schedule.field.memo"
+            };
+
+            for (int i = 0; i < keys.Length; i++)
+            {
+                width = Mathf.Max(width, _formLabel.CalcSize(new GUIContent(Texts.Get(keys[i]))).x);
+            }
+
+            return Mathf.Ceil(width + styles.Px(6f));
         }
 
         private string[] GetAlarmLabels()
