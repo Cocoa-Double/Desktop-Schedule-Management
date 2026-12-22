@@ -405,7 +405,7 @@ namespace DesktopSchedule.App
             {
                 NotificationItem item = _arrived[0];
                 string appName = GetAppName(item.App);
-                if (IsContentShown)
+                if (IsContentShown && AppLock.IsLocked == false)
                 {
                     string title = string.IsNullOrEmpty(item.Title) ? appName : $"{appName} · {item.Title}";
                     Announce(Shorten(item.Body), title, false);

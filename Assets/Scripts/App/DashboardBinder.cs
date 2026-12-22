@@ -17,7 +17,7 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// UI 는 App 을 모르므로 여기서 이어 줍니다. 메뉴는 이 컴포넌트의 Open 함수들을 부릅니다.
-    /// 창을 열 때 바탕화면 창에 포커스를 가져와 바로 글을 칠 수 있게 합니다.
+    /// 창을 열 때 바탕화면 창에 포커스를 가져와 바로 글을 칠 수 있게 합니다. 앱이 잠겨 있으면(AppLock) 열지 않고 잠금 화면을 부릅니다.
     /// 메모 내보내기 요청은 MemoExportService 로 파일을 쓰고 결과를 말풍선으로 알립니다(누르면 폴더 열기).
     /// </remarks>
     [DisallowMultipleComponent]
@@ -124,7 +124,7 @@ namespace DesktopSchedule.App
         /// <summary>창이 열려 있으면 닫고, 닫혀 있으면 일정 탭으로 엽니다(전역 단축키).</summary>
         public void ToggleSchedule()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -140,7 +140,7 @@ namespace DesktopSchedule.App
 
         public void OpenNewSchedule()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -152,7 +152,7 @@ namespace DesktopSchedule.App
         /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
         public void OpenSearch()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -164,7 +164,7 @@ namespace DesktopSchedule.App
         /// <summary>할 일 탭의 오늘 목록을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다. 여러 줄을 붙여 넣으면 나눠서 넣습니다.</summary>
         public void OpenTodayTodo()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -176,7 +176,7 @@ namespace DesktopSchedule.App
         /// <summary>할 일 탭을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다.</summary>
         public void OpenTodo()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -192,7 +192,7 @@ namespace DesktopSchedule.App
 
         public void OpenNewMemo()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
@@ -217,7 +217,7 @@ namespace DesktopSchedule.App
 
         private void Open(DashboardView.Tab tab)
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }

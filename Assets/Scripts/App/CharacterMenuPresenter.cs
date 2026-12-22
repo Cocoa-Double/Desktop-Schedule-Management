@@ -97,6 +97,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private BubblePresenter _bubbles;
 
+        [Tooltip("잠그기 메뉴(비밀 모드가 켜져 있을 때). 비우면 씬에서 찾습니다.")]
+        [SerializeField]
+        private SecretModeController _secret;
+
         [Tooltip("메뉴 오른쪽 열에 보일 단축키. 비우면 씬에서 찾습니다.")]
         [SerializeField]
         private HotkeyController _hotkeys;
@@ -130,6 +134,11 @@ namespace DesktopSchedule.App
             if (_hotkeys == null)
             {
                 _hotkeys = FindAnyObjectByType<HotkeyController>();
+            }
+
+            if (_secret == null)
+            {
+                _secret = FindAnyObjectByType<SecretModeController>();
             }
         }
 
@@ -168,6 +177,11 @@ namespace DesktopSchedule.App
         /// <summary>메뉴를 엽니다. screenPosition 은 화면 좌표(왼쪽 아래 원점).</summary>
         public void OpenMenu(Vector2 screenPosition)
         {
+            if (AppLock.BlockIfLocked())
+            {
+                return;
+            }
+
             //== 끄는 중에는 열지 않는다. 끌기가 끝나면 놓는 자리에서 메뉴가 갑자기 뜨는 것을 막는다
             DesktopWindow window = DesktopWindow.Current;
             if (window != null && window.IsDragging)
@@ -283,6 +297,11 @@ namespace DesktopSchedule.App
             if (_settings != null)
             {
                 _items.Add(new ContextMenuItem(Texts.Get("menu.settings"), _settings.Open));
+            }
+
+            if (_secret != null && _secret.IsEnabled)
+            {
+                _items.Add(new ContextMenuItem(Texts.Get("menu.lock"), _secret.LockNow));
             }
 
             if (_tray != null)

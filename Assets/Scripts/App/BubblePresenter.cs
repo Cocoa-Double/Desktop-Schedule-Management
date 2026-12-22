@@ -189,7 +189,7 @@ namespace DesktopSchedule.App
         /// </summary>
         public void SayGlance()
         {
-            if (_bubble == null || _bubble.IsOpen || _app == null || _app.Schedules == null)
+            if (_bubble == null || _bubble.IsOpen || _app == null || _app.Schedules == null || AppLock.IsLocked)
             {
                 return;
             }
@@ -278,7 +278,7 @@ namespace DesktopSchedule.App
             }
 
             //== 발표·화면 공유 중에는 일정 제목을 보이지 않는다
-            string title = QuietMode.IsQuiet ? Texts.Get("bubble.alarm.quiet_title") : string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            string title = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_title") : string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             DateTime now = DateTime.Now;
             string body;
             if (entry.IsAllDay)
@@ -331,7 +331,7 @@ namespace DesktopSchedule.App
         {
             bool isRepeating = _ringer != null && _ringer.IsRepeatUntilConfirmed && entry.IsAlarmSilent == false;
             string title = Texts.Get("bubble.alarm.todo_title");
-            string body = QuietMode.IsQuiet ? Texts.Get("bubble.alarm.quiet_todo") : Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt));
+            string body = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_todo") : Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt));
             BubbleMessage message = BubbleMessage.Create(title, body, isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenTodo) : null;
             message.WithClick(() =>
