@@ -2607,6 +2607,62 @@ MonoBehaviour:
     m_Key: settings.open_folder.button
     m_Metadata:
       m_Items: []
+  - m_Id: 1471436794355712
+    m_Key: dashboard.tab.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Key: dashboard.title.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Key: dashboard.title.notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Key: dashboard.title.notifications_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Key: today.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Key: today.section.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Key: today.schedule.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Key: today.schedule.add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Key: today.section.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Key: today.todo.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Key: today.todo.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Key: today.focus.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Key: today.focus.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Key: today.messages
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

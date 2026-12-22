@@ -2468,7 +2468,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: "Termine & Aufgaben \xF6ffnen"
+    m_Localized: "Fenster \xF6ffnen"
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2698,6 +2698,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: "Ordner \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: Heute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: Suchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: Mitteilungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: Mitteilungen {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Als N\xE4chstes  {0} \xB7 in {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: Heutige Termine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: Heute keine Termine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: + Termin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: Heutige Aufgaben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: Heute nichts zu tun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: +{0} weitere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: Starten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: "\xD6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} ungelesene Nachrichten \xB7 Ansehen"
     m_Metadata:
       m_Items: []
   references:
