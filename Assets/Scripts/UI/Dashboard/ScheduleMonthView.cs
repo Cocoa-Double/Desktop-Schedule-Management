@@ -262,6 +262,7 @@ namespace DesktopSchedule.UI.Dashboard
                         Rect moreRect = new Rect(cell.x + styles.Px(2f), cell.y + numberHeight + laneGap + (laneHeight + laneGap) * (_laidOutLanes - 1), cell.width - styles.Px(4f), laneHeight);
                         _moreText.normal.textColor = UiTheme.WithAlpha(UiTheme.InkMuted, isInMonth ? 1f : 0.5f);
                         GUI.Label(moreRect, "+" + more.ToString(CultureInfo.InvariantCulture), _moreText);
+                        UiTooltip.Register(moreRect, Texts.Format("tooltip.more", more));
                     }
                 }
             }

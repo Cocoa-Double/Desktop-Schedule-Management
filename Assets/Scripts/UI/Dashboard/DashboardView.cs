@@ -442,6 +442,9 @@ namespace DesktopSchedule.UI.Dashboard
             HandleResize(s);
 
             //== 제목 띠(오른쪽 단추들 제외)를 끌어 창을 옮긴다
+            //== 기호에 커서를 올렸을 때의 설명(◢, +n, ↻ 등). 창 안 모든 것 위에 그린다
+            UiTooltip.Draw(s);
+
             GUI.DragWindow(new Rect(0f, 0f, titleButtonsLeft, titleRect.yMax));
         }
 
@@ -581,6 +584,7 @@ namespace DesktopSchedule.UI.Dashboard
                     }
 
                     _gripStyle.Draw(grip, new GUIContent("◢"), false, false, false, false);
+                    UiTooltip.Register(grip, Texts.Get("tooltip.resize"));
                     break;
             }
         }

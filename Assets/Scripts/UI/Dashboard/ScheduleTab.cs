@@ -433,6 +433,11 @@ namespace DesktopSchedule.UI.Dashboard
                     _deferred.Add(() => BeginEdit(entry));
                 }
 
+                if (entry.IsRepeating)
+                {
+                    UiTooltip.Register(GUILayoutUtility.GetLastRect(), Texts.Get("tooltip.repeat"));
+                }
+
                 if (_confirmDeleteId == entry.Id)
                 {
                     string deleteLabel = Texts.Get(entry.IsRepeating ? "schedule.delete_series" : "common.delete");
