@@ -24,6 +24,7 @@ namespace DesktopSchedule.App
     /// </para>
     /// <para>
     /// 일정이 추가·수정·삭제되면(저장소 Changed) 알람을 다시 계산합니다. 다른 컴포넌트는 Schedules 로 저장소를 받아 씁니다.
+    /// 시각까지 정한 할 일도 기한 시각에 울립니다(TodoAlarms 가 음수 Id 의 알람 일정으로 바꿈). 할 일이 바뀌어도 다시 계산합니다.
     /// 일정 편집 화면이 생기기 전까지는 인스펙터 우측 메뉴 '테스트 알람 일정 추가'로 알람을 확인합니다.
     /// </para>
     /// <para>
@@ -58,6 +59,9 @@ namespace DesktopSchedule.App
         private long _nextAlarmTicks = long.MaxValue;
 
         private readonly List<ScheduleEntry> _dueEntries = new List<ScheduleEntry>();
+
+        //== 알람 계산에 넘길 목록: 일정 + 시각을 정한 할 일(TodoAlarms)
+        private readonly List<ScheduleEntry> _alarmSources = new List<ScheduleEntry>();
 
         //== 휴식 모드 동안 울리지 않고 모아 둔 알람. 깰 때 TakeHeldAlarms 로 한 번에 알린다
         private readonly List<ScheduleEntry> _heldAlarms = new List<ScheduleEntry>();
@@ -141,6 +145,7 @@ namespace DesktopSchedule.App
 
             _planner.AlarmTriggered += OnAlarmTriggered;
             _repository.Changed += RebuildAlarms;
+            _todos.Changed += RebuildAlarms;
             RebuildAlarms();
         }
 
@@ -149,6 +154,11 @@ namespace DesktopSchedule.App
             if (_repository != null)
             {
                 _repository.Changed -= RebuildAlarms;
+            }
+
+            if (_todos != null)
+            {
+                _todos.Changed -= RebuildAlarms;
             }
 
             if (_planner != null)
@@ -179,7 +189,7 @@ namespace DesktopSchedule.App
             }
 
             //== 오래 지난 알람(절전에서 깨어난 경우 등)을 걸러 내려고 울리기 직전에 다시 계산한다
-            _planner.Rebuild(_repository.GetAll());
+            _planner.Rebuild(CollectAlarmSources());
             _dueEntries.Clear();
             _planner.CollectDue(_dueEntries);
             UpdateNextAlarm();
@@ -252,9 +262,17 @@ namespace DesktopSchedule.App
 
         private void RebuildAlarms()
         {
-            int count = _planner.Rebuild(_repository.GetAll());
+            int count = _planner.Rebuild(CollectAlarmSources());
             UpdateNextAlarm();
             Log.Info($"[App] 대기 알람 {count}개.");
+        }
+
+        private List<ScheduleEntry> CollectAlarmSources()
+        {
+            _alarmSources.Clear();
+            _alarmSources.AddRange(_repository.GetAll());
+            TodoAlarms.Collect(_todos.GetAll(), _alarmSources);
+            return _alarmSources;
         }
 
         private void UpdateNextAlarm()
