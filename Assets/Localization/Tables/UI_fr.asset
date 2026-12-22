@@ -2643,6 +2643,81 @@ MonoBehaviour:
     m_Localized: '{0} notifications pendant le silence'
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: "Verrouill\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: "Verrouill\xE9 pendant votre absence. Saisissez votre mot de passe."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: "D\xE9verrouiller"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: "R\xE9essayez dans {0} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Verrouiller
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: En cas d'absence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Veille et verrouillage si inactif
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Sans saisie pendant ce temps, le chat s'endort et, en mode secret,
+      l'app se verrouille. Le d\xE9verrouillage ne le r\xE9veille que s'il s'est
+      endormi ainsi. Aucune heure n'est enregistr\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Je l'utilise au travail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: "Masque le contenu des messages et coupe rappels, son hors de l'app
+      et promenades d'un coup. Chaque r\xE9glage reste modifiable."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: "O\xF9 sont mes donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Uniquement sur ce PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "\xC9v\xE9nements, t\xE2ches et notes restent sur ce PC. Les notifications
+      sont lues depuis le centre de Windows sans \xEAtre enregistr\xE9es. Aucun historique
+      d'usage. Le texte ne sort que si vous choisissez une IA en ligne ou envoyez
+      vers Google Agenda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: Les sauvegardes peuvent se synchroniser dans le cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: Votre dossier Documents est dans OneDrive. Sur un PC de travail,
+      activez le mode secret pour chiffrer aussi les sauvegardes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: "Dossier des donn\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Ouvrir le dossier
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

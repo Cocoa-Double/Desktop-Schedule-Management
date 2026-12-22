@@ -2620,6 +2620,82 @@ MonoBehaviour:
     m_Localized: '{0} avisos mientras estaba en silencio'
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: "Se bloque\xF3 mientras no estabas. Introduce tu contrase\xF1a para
+      desbloquear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: "Int\xE9ntalo en {0} s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Bloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: Al ausentarte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Dormir y bloquear sin actividad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Sin actividad durante este tiempo, el gato se duerme y, con el
+      modo secreto, la app se bloquea. Al desbloquear solo despierta si se durmi\xF3
+      as\xED. No se guardan horas de uso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Lo uso en el trabajo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: Oculta el contenido de los mensajes y desactiva avisos, sonido con
+      otras ventanas y paseos, todo a la vez. Puedes cambiar cada uno luego.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: "D\xF3nde est\xE1n mis datos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Solo en este PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "Eventos, tareas y notas solo se guardan en este PC. Los avisos
+      se leen del centro de notificaciones de Windows y no se guardan. No se guarda
+      historial de uso. El texto solo sale del PC si eliges una IA en l\xEDnea o
+      subes a Google Calendar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: Las copias pueden sincronizarse con la nube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: "Tu carpeta Documentos est\xE1 en OneDrive. En un PC del trabajo,
+      activa el modo secreto para cifrar tambi\xE9n las copias."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: Carpeta de datos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Abrir carpeta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

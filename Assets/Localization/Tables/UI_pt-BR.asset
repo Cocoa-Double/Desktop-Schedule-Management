@@ -2629,6 +2629,80 @@ MonoBehaviour:
     m_Localized: "{0} notifica\xE7\xF5es durante o sil\xEAncio"
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Bloqueado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: "Bloqueado enquanto voc\xEA estava fora. Digite a senha para desbloquear."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Desbloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: Tente em {0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Bloquear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: Quando ausente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Dormir e bloquear se inativo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Sem entrada por esse tempo, o gato dorme e, no modo secreto, o
+      app bloqueia. Desbloquear s\xF3 acorda se dormiu assim. Hor\xE1rios n\xE3o
+      s\xE3o salvos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Uso no trabalho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: "Oculta o conte\xFAdo das mensagens e desliga lembretes, som com
+      outras janelas e passeios de uma vez. Cada um pode ser mudado depois."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: Onde ficam meus dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: "S\xF3 neste PC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "Eventos, tarefas e notas ficam s\xF3 neste PC. Notifica\xE7\xF5es
+      s\xE3o lidas da central do Windows e n\xE3o s\xE3o salvas. Nenhum hist\xF3rico
+      de uso. O texto s\xF3 sai do PC com uma IA online ou envio ao Google Agenda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: Os backups podem sincronizar com a nuvem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: "Sua pasta Documentos est\xE1 no OneDrive. Num PC de trabalho, ative
+      o modo secreto para criptografar os backups."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: Pasta de dados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Abrir pasta
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
