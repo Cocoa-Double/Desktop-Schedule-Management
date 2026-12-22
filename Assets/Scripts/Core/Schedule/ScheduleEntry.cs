@@ -9,6 +9,8 @@ namespace DesktopSchedule.Core.Schedule
     /// 저장소에서 받은 일정을 고쳤으면 반드시 IScheduleRepository.Upsert 로 다시 넣는다. 그래야 저장되고 수정 시각이 갱신된다.
     /// 구글 캘린더에는 사용자가 연동 메뉴를 눌렀을 때만 올린다. 올린 적 없거나 올린 뒤 고친 일정이 대상이다(NeedsGooglePush).
     /// 반복 일정은 StartTicks·EndTicks 가 첫 번째 반복이고, 날짜마다의 시각은 ScheduleRecurrence 가 펼친다. 고치면 모든 반복이 함께 바뀐다.
+    /// 시작과 끝은 다른 날이어도 된다(여러 날 일정). 종일 일정의 끝은 마지막 날 23:59 다.
+    /// 음력(IsLunar)이면 날짜는 양력으로 저장하고, 매월·매년 반복만 음력 날짜를 따른다(LunarCalendar). 반복이 없으면 화면에 음력 날짜를 함께 보일 뿐이다.
     /// </remarks>
     [Serializable]
     public sealed class ScheduleEntry
@@ -42,6 +44,20 @@ namespace DesktopSchedule.Core.Schedule
 
         //== 마지막으로 Upsert 된 시각. 저장소가 채운다
         public long UpdatedTicks;
+
+        //== 일정 색(ScheduleColors 의 Id). 비어 있으면 기본색
+        public string Color;
+
+        //== 남은 날(D-3, D-Day, D+2)을 목록·달력에 보일지
+        public bool IsDDay;
+
+        //== 장소와 링크. 비어 있으면 없음
+        public string Location;
+
+        public string Link;
+
+        //== 음력 일정인지. 매월·매년 반복이 음력 날짜를 따른다
+        public bool IsLunar;
 
         //== 구글 캘린더 일정 ID. 비어 있으면 아직 올리지 않음
         public string GoogleEventId;
@@ -79,6 +95,18 @@ namespace DesktopSchedule.Core.Schedule
         public bool IsRepeating
         {
             get { return Repeat != ScheduleRepeat.None; }
+        }
+
+        /// <summary>음력 날짜를 따라 반복하는지(음력 매월·매년).</summary>
+        public bool IsLunarRepeating
+        {
+            get { return IsLunar && (Repeat == ScheduleRepeat.Monthly || Repeat == ScheduleRepeat.Yearly); }
+        }
+
+        /// <summary>시작과 끝이 다른 날인지(여러 날 일정).</summary>
+        public bool IsMultiDay
+        {
+            get { return EndAt.Date > StartAt.Date; }
         }
 
         /// <summary>반복 마지막 날. 없으면 null.</summary>

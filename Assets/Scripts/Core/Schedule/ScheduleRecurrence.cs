@@ -11,6 +11,7 @@ namespace DesktopSchedule.Core.Schedule
     /// <item>매일·매주: 첫 발생에서 1일·7일씩.</item>
     /// <item>평일: 첫 발생 날부터 월~금마다(첫 발생이 주말이면 그날은 빠짐).</item>
     /// <item>매월·매년: 같은 날. 그 날이 없는 달·해(31일, 2월 29일)는 건너뛴다(구글 캘린더 RRULE 과 같음).</item>
+    /// <item>음력 일정(IsLunar)의 매월·매년: 음력으로 같은 날(LunarCalendar). 작은달의 30일은 그 달 마지막 날, 음력 범위(2050년쯤) 밖은 없음.</item>
     /// <item>RepeatUntil 이 있으면 그 날까지 시작하는 발생만.</item>
     /// </list>
     /// 발생의 길이는 첫 발생(EndAt - StartAt)과 같습니다.
@@ -113,10 +114,10 @@ namespace DesktopSchedule.Core.Schedule
                     found = NextWeekday(first, min, out start);
                     break;
                 case ScheduleRepeat.Monthly:
-                    found = NextByMonths(first, min, 1, out start);
+                    found = entry.IsLunar ? LunarCalendar.TryGetNextStart(first, true, min, out start) : NextByMonths(first, min, 1, out start);
                     break;
                 case ScheduleRepeat.Yearly:
-                    found = NextByMonths(first, min, 12, out start);
+                    found = entry.IsLunar ? LunarCalendar.TryGetNextStart(first, false, min, out start) : NextByMonths(first, min, 12, out start);
                     break;
                 default:
                     found = false;
@@ -130,6 +131,32 @@ namespace DesktopSchedule.Core.Schedule
 
             DateTime? until = entry.RepeatUntil;
             return until.HasValue == false || start.Date <= until.Value.Date;
+        }
+
+        /// <summary>
+        /// 첫 발생부터 시작 시각을 차례로 최대 count 개(RepeatUntil 까지). 규칙(RRULE)으로 적을 수 없는 음력 반복을 구글·.ics 에 날짜 목록(RDATE)으로 넘길 때 쓴다.
+        /// </summary>
+        public static List<DateTime> ListStarts(ScheduleEntry entry, int count)
+        {
+            List<DateTime> starts = new List<DateTime>();
+            if (entry == null || count <= 0)
+            {
+                return starts;
+            }
+
+            DateTime min = entry.StartAt;
+            while (starts.Count < count && TryGetNextStart(entry, min, out DateTime start))
+            {
+                starts.Add(start);
+                if (entry.IsRepeating == false)
+                {
+                    break;
+                }
+
+                min = start.AddTicks(1);
+            }
+
+            return starts;
         }
 
         #endregion
