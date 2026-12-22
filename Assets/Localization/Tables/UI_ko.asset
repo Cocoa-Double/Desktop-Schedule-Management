@@ -2629,6 +2629,67 @@ MonoBehaviour:
     m_Localized: "\uD751\uC5F0"
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: "\uC77C\uC815\xB7\uD560 \uC77C \uC5F4\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 {1} \uB4A4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: "\uB05D\uB0C8\uC5B4: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: "\uB418\uB3CC\uB9AC\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: "\uB418\uB3CC\uB838\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "\uC774\uBBF8 \uC5C6\uC5B4\uC11C \uB418\uB3CC\uB9B4 \uAC8C \uC5C6\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "\uD560 \uC77C \xB7 {0} \xB7 {1}\uAE4C\uC9C0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 {1}\uAE4C\uC9C0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: "\uD560 \uC77C \uAE30\uD55C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: "{1}\uAE4C\uC9C0 \uD558\uAE30\uB85C \uD55C \uC77C: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: "\uB05D\uB0C8\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "\uB2E4\uC74C\uC740 {0} \xB7 {1} \uB0A8\uC558\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: "\uC624\uB298 \uB0A8\uC740 \uC2DC\uAC04 \uC77C\uC815\uC740 \uC5C6\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "\uC624\uB298 \uB0A8\uC740 \uC77C\uC815 {0} \xB7 \uD560 \uC77C {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: "\uBA38\uB9AC\uB97C \uB450 \uBC88 \uB204\uB974\uBA74 \uBA54\uB274,
+      \uBAB8\uC744 \uB450 \uBC88 \uB204\uB974\uBA74 \uCC3D\uC774 \uC5F4\uB824\uC694"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

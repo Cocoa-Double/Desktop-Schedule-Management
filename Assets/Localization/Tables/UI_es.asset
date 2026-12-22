@@ -2464,6 +2464,66 @@ MonoBehaviour:
     m_Localized: Grafito
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: Abrir agenda y tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 en {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Hecho: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Deshacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: Deshecho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: Ya no existe, no hay nada que deshacer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "Tarea \xB7 {0} \xB7 para {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 para {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: Tarea pendiente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: 'Para las {1}: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Hecho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Lo siguiente: {0} \xB7 en {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: No quedan eventos con hora hoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Hoy: {0} eventos \xB7 {1} tareas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: "Doble clic en la cabeza: men\xFA; en el cuerpo: ventana"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

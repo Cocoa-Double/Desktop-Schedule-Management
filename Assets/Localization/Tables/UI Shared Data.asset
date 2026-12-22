@@ -2383,6 +2383,66 @@ MonoBehaviour:
     m_Key: schedule.color.graphite
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Key: menu.open_window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Key: menu.next_schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Key: bubble.todo_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Key: quick.undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Key: quick.undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Key: quick.undo_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Key: quick.describe.todo_due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Key: quick.saved_todo_due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Key: bubble.alarm.todo_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Key: bubble.alarm.todo_due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Key: bubble.alarm.todo_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Key: bubble.glance.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Key: bubble.glance.no_next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Key: bubble.glance.counts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Key: bubble.glance.hint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
