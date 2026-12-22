@@ -94,6 +94,12 @@ namespace DesktopSchedule.App
 
         public string SearchHotkey = "Ctrl+Alt+F";
 
+        //== '회사에서 써요'. 켤 때 내용 숨김·재촉 끔·다른 창 쓸 때 소리 끔·걷기 끔을 한꺼번에 넣는다
+        public bool IsWorkplace;
+
+        //== PC 입력이 이 시간(분) 없으면 수면 + (비밀 모드면) 잠금. 0 이면 끔
+        public int IdleSleepMinutes = 15;
+
         #endregion
     }
 }

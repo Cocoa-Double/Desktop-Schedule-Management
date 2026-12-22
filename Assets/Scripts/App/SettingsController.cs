@@ -6,6 +6,8 @@ using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Data.Backup;
+using DesktopSchedule.Data.Secret;
 using DesktopSchedule.UI.Onboarding;
 using DesktopSchedule.UI.Settings;
 using DesktopSchedule.UI.Theme;
@@ -51,6 +53,9 @@ namespace DesktopSchedule.App
         private static readonly string[] FontSizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
         private static readonly int[] PokeMinutes = { 0, 3, 5, 10, 15, 30 };
         private static readonly int[] ImminentMinutes = { 0, 5, 10, 15, 30 };
+
+        //== 자리 비움 수면·잠금(분). 0 은 끔
+        private static readonly int[] IdleSleepMinutes = { 0, 5, 10, 15, 30, 60 };
 
         #endregion
 
@@ -126,6 +131,7 @@ namespace DesktopSchedule.App
         private readonly List<string> _quitActionOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
         private readonly List<string> _imminentOptions = new List<string>();
+        private readonly List<string> _idleSleepOptions = new List<string>();
         private readonly List<string> _alarmSoundOptions = new List<string>();
         private readonly List<string> _alarmSoundValues = new List<string>();
         private int _alarmSoundOptionsVersion = -1;
@@ -215,6 +221,11 @@ namespace DesktopSchedule.App
         /// <summary>설정 창을 엽니다. 바탕화면 창에 포커스를 가져옵니다.</summary>
         public void Open()
         {
+            if (AppLock.BlockIfLocked())
+            {
+                return;
+            }
+
             if (_view == null)
             {
                 return;
@@ -268,6 +279,7 @@ namespace DesktopSchedule.App
         {
             SettingsPage general = new SettingsPage("settings.tab.general")
                 .Header("settings.section.system")
+                .Toggle("settings.workplace", "settings.workplace.desc", () => _settings.IsWorkplace, SetWorkplace)
                 .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
                 .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
@@ -355,7 +367,15 @@ namespace DesktopSchedule.App
 
             if (_secret != null)
             {
-                pages.Add(_secret.BuildSettingsPage());
+                //== 보안 탭 아래에 자리 비움 수면·잠금
+                pages.Add(_secret.BuildSettingsPage()
+                    .Header("settings.section.data_where")
+                    .Note("settings.data_where", "settings.data_where.desc")
+                    .Note("settings.data_where.cloud", "settings.data_where.cloud.desc").When(IsBackupInCloudUnprotected)
+                    .Button("settings.data_folder", null, "settings.open_folder.button", () => OpenFolder(Application.persistentDataPath))
+                    .Button("settings.backup_folder", null, "settings.open_folder.button", () => OpenFolder(BackupService.GetDefaultFolder()))
+                    .Header("settings.section.idle_lock")
+                    .Choice("settings.idle_sleep", "settings.idle_sleep.desc", GetIdleSleepOptions, () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep));
             }
 
             pages.Add(backup);
@@ -422,6 +442,12 @@ namespace DesktopSchedule.App
             for (int i = 0; i < ImminentMinutes.Length; i++)
             {
                 _imminentOptions.Add(ImminentMinutes[i] == 0 ? Texts.Get("settings.imminent.off") : Texts.Format("settings.imminent.item", ImminentMinutes[i]));
+            }
+
+            _idleSleepOptions.Clear();
+            for (int i = 0; i < IdleSleepMinutes.Length; i++)
+            {
+                _idleSleepOptions.Add(IdleSleepMinutes[i] == 0 ? Texts.Get("settings.poke.off") : Texts.Format("duration.minutes", IdleSleepMinutes[i]));
             }
 
             _pokeOptions.Clear();
@@ -506,6 +532,12 @@ namespace DesktopSchedule.App
             return _imminentOptions;
         }
 
+        private IReadOnlyList<string> GetIdleSleepOptions()
+        {
+            RefreshOptions();
+            return _idleSleepOptions;
+        }
+
         private int GetLanguageIndex()
         {
             RefreshOptions();
@@ -579,6 +611,11 @@ namespace DesktopSchedule.App
             if (_imminent != null)
             {
                 _imminent.LeadMinutes = _settings.ImminentMinutes;
+            }
+
+            if (_secret != null)
+            {
+                _secret.IdleSleepMinutes = _settings.IdleSleepMinutes;
             }
 
             ApplyHotkeys();
@@ -720,6 +757,53 @@ namespace DesktopSchedule.App
             if (_placement != null)
             {
                 _placement.SetScale(_settings.CharacterScale);
+            }
+
+            Save();
+        }
+
+        //== '회사에서 써요': 켜면 회사에서 쓰기 좋은 값으로 한꺼번에 바꾼다(끄더라도 되돌리지 않고, 각 값은 따로 바꿀 수 있다)
+        private void SetWorkplace(bool value)
+        {
+            _settings.IsWorkplace = value;
+            if (value)
+            {
+                _settings.IsNotifyContentShown = false;
+                _settings.NotifyPokeMinutes = 0;
+                _settings.IsBackgroundMuted = true;
+                _settings.IsAmbientEnabled = false;
+                ApplyAll();
+            }
+
+            Save();
+        }
+
+        //== 백업 폴더가 OneDrive 아래인데 비밀 모드가 꺼져 있으면 클라우드로 평문이 올라갈 수 있음을 알린다
+        private static bool IsBackupInCloudUnprotected()
+        {
+            string folder = BackupService.GetDefaultFolder();
+            return SecretVault.IsEnabled == false && string.IsNullOrEmpty(folder) == false && folder.IndexOf("OneDrive", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static void OpenFolder(string folder)
+        {
+            try
+            {
+                System.IO.Directory.CreateDirectory(folder);
+                Application.OpenURL(new Uri(folder).AbsoluteUri);
+            }
+            catch (Exception exception)
+            {
+                Log.Warning($"[Settings] 폴더를 열지 못했다: {exception.Message}");
+            }
+        }
+
+        private void SetIdleSleep(int index)
+        {
+            _settings.IdleSleepMinutes = IdleSleepMinutes[Mathf.Clamp(index, 0, IdleSleepMinutes.Length - 1)];
+            if (_secret != null)
+            {
+                _secret.IdleSleepMinutes = _settings.IdleSleepMinutes;
             }
 
             Save();
