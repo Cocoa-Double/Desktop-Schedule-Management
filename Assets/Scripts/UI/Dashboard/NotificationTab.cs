@@ -173,6 +173,10 @@ namespace DesktopSchedule.UI.Dashboard
             if (_items.Count == 0)
             {
                 GUILayout.Label(Texts.Get("notification.empty"), styles.MutedLabel);
+                if (_diagnose != null)
+                {
+                    GUILayout.Label(Texts.Get("notification.empty_hint"), styles.SmallLabel);
+                }
             }
 
             float rowHeight = styles.Px(34f);
