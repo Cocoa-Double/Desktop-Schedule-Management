@@ -2737,6 +2737,88 @@ MonoBehaviour:
     m_Localized: "{0} th\xF4ng b\xE1o trong l\xFAc im l\u1EB7ng"
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: "\u0110\xE3 kh\xF3a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: "\u0110\xE3 kh\xF3a khi b\u1EA1n v\u1EAFng m\u1EB7t. Nh\u1EADp m\u1EADt
+      kh\u1EA9u \u0111\u1EC3 m\u1EDF."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: "M\u1EDF kh\xF3a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: "Th\u1EED l\u1EA1i sau {0} gi\xE2y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: "Kh\xF3a"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: "Khi v\u1EAFng m\u1EB7t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: "Ng\u1EE7 v\xE0 kh\xF3a khi kh\xF4ng thao t\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Kh\xF4ng thao t\xE1c trong th\u1EDDi gian n\xE0y th\xEC m\xE8o
+      ng\u1EE7 v\xE0 n\u1EBFu b\u1EADt ch\u1EBF \u0111\u1ED9 b\xED m\u1EADt th\xEC
+      kh\xF3a \u1EE9ng d\u1EE5ng. M\u1EDF kh\xF3a ch\u1EC9 \u0111\xE1nh th\u1EE9c
+      m\xE8o n\u1EBFu n\xF3 ng\u1EE7 v\xEC l\xFD do n\xE0y. Kh\xF4ng l\u01B0u th\u1EDDi
+      gian."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: "T\xF4i d\xF9ng \u1EDF c\xF4ng ty"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: "\u1EA8n n\u1ED9i dung tin nh\u1EAFn, t\u1EAFt nh\u1EAFc nh\u1EDF,
+      \xE2m thanh khi d\xF9ng c\u1EEDa s\u1ED5 kh\xE1c v\xE0 \u0111i d\u1EA1o c\xF9ng
+      l\xFAc. C\xF3 th\u1EC3 \u0111\u1ED5i ri\xEAng t\u1EEBng m\u1EE5c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: "D\u1EEF li\u1EC7u c\u1EE7a t\xF4i \u1EDF \u0111\xE2u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: "Ch\u1EC9 tr\xEAn m\xE1y n\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "L\u1ECBch, vi\u1EC7c v\xE0 ghi ch\xFA ch\u1EC9 l\u01B0u tr\xEAn
+      m\xE1y n\xE0y. Th\xF4ng b\xE1o ch\u1EC9 \u0111\u01B0\u1EE3c \u0111\u1ECDc t\u1EEB
+      trung t\xE2m th\xF4ng b\xE1o Windows, kh\xF4ng l\u01B0u. Kh\xF4ng l\u01B0u
+      l\u1ECBch s\u1EED s\u1EED d\u1EE5ng. V\u0103n b\u1EA3n ch\u1EC9 ra ngo\xE0i
+      khi ch\u1ECDn AI tr\u1EF1c tuy\u1EBFn ho\u1EB7c t\u1EA3i l\xEAn Google Calendar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: "B\u1EA3n sao l\u01B0u c\xF3 th\u1EC3 \u0111\u1ED3ng b\u1ED9 l\xEAn
+      \u0111\xE1m m\xE2y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: "Th\u01B0 m\u1EE5c T\xE0i li\u1EC7u n\u1EB1m trong OneDrive. Tr\xEAn
+      m\xE1y c\xF4ng ty, b\u1EADt ch\u1EBF \u0111\u1ED9 b\xED m\u1EADt \u0111\u1EC3
+      m\xE3 h\xF3a c\u1EA3 b\u1EA3n sao l\u01B0u."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: "Th\u01B0 m\u1EE5c d\u1EEF li\u1EC7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: "M\u1EDF th\u01B0 m\u1EE5c"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

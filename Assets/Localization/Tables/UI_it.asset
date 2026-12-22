@@ -2616,6 +2616,80 @@ MonoBehaviour:
     m_Localized: '{0} notifiche durante il silenzio'
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Bloccato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: Bloccato mentre eri via. Inserisci la password per sbloccare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Sblocca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: Riprova tra {0} s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Blocca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: Quando sei via
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Riposo e blocco se inattivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Senza input per questo tempo il gatto dorme e, in modalit\xE0 segreta,
+      l'app si blocca. Lo sblocco lo sveglia solo se si \xE8 addormentato cos\xEC.
+      Nessun orario viene salvato."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Lo uso al lavoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: Nasconde il contenuto dei messaggi e disattiva solleciti, suono
+      con altre finestre e passeggiate, tutto insieme. Ognuno resta modificabile.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: Dove sono i miei dati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Solo su questo PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "Eventi, attivit\xE0 e note restano su questo PC. Le notifiche vengono
+      lette dal centro notifiche di Windows senza salvarle. Nessuna cronologia d'uso.
+      Il testo esce dal PC solo con un'IA online o il caricamento su Google Calendar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: I backup potrebbero sincronizzarsi nel cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: "La cartella Documenti \xE8 in OneDrive. Su un PC di lavoro attiva
+      la modalit\xE0 segreta per cifrare anche i backup."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: Cartella dati
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Apri cartella
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

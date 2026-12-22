@@ -2539,6 +2539,74 @@ MonoBehaviour:
     m_Key: bubble.quiet.missed
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Key: lock.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Key: lock.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Key: lock.unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Key: lock.wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Key: menu.lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Key: settings.section.idle_lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Key: settings.idle_sleep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Key: settings.idle_sleep.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Key: settings.workplace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Key: settings.workplace.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Key: settings.section.data_where
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Key: settings.data_where
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Key: settings.data_where.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Key: settings.data_where.cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Key: settings.data_where.cloud.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Key: settings.data_folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Key: settings.open_folder.button
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

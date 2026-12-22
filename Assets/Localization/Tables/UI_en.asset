@@ -2610,6 +2610,81 @@ MonoBehaviour:
     m_Localized: '{0} notifications while quiet'
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: Locked while you were away. Enter your password to unlock.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Unlock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: Try again in {0}s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Lock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: When away
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Sleep & lock when idle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: With no mouse or keyboard input for this long, the cat goes to sleep
+      and, if secret mode is on, the app locks. Unlocking wakes the cat only if it
+      fell asleep this way. Input times are never stored.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: I use this at work
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: Turns on hiding message content and turns off nudges, sound while
+      using other windows, and walking, all at once. You can change each one later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: Where my data lives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Only on this PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: Events, to-dos and notes are saved only on this PC. Messenger notifications
+      are read from the Windows notification center and never stored. No usage history
+      (input times, open windows) is kept. Text leaves this PC only when you pick
+      an online AI for tidying or upload to Google Calendar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: Backups may sync to the cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: Your Documents folder is inside OneDrive. On a work PC, turn on
+      secret mode so backups are encrypted too.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: App data folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Open folder
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2626,6 +2626,80 @@ MonoBehaviour:
     m_Localized: "{0} Mitteilungen w\xE4hrend der Ruhe"
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Gesperrt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: "W\xE4hrend deiner Abwesenheit gesperrt. Passwort eingeben zum Entsperren."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Entsperren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: In {0} s erneut versuchen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Sperren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: Bei Abwesenheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: "Bei Inaktivit\xE4t schlafen & sperren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: "Ohne Eingabe so lange schl\xE4ft die Katze und im Geheimmodus wird
+      die App gesperrt. Entsperren weckt sie nur, wenn sie dadurch eingeschlafen
+      ist. Zeiten werden nicht gespeichert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Ich nutze es bei der Arbeit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: "Blendet Nachrichteninhalte aus und schaltet Erinnerungen, Ton bei
+      anderen Fenstern und Herumlaufen auf einmal ab. Einzeln \xE4nderbar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: Wo meine Daten liegen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Nur auf diesem PC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: "Termine, Aufgaben und Notizen bleiben auf diesem PC. Mitteilungen
+      werden nur aus dem Windows-Infocenter gelesen und nicht gespeichert. Kein Nutzungsverlauf.
+      Text verl\xE4sst den PC nur bei Online-KI oder Google-Kalender-Upload."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: "Sicherungen k\xF6nnen in die Cloud synchronisiert werden"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: "Dein Dokumente-Ordner liegt in OneDrive. Am Arbeits-PC den Geheimmodus
+      einschalten, dann werden Sicherungen verschl\xFCsselt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: Datenordner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: "Ordner \xF6ffnen"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

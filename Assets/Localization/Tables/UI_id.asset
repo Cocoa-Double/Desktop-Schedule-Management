@@ -2612,6 +2612,81 @@ MonoBehaviour:
     m_Localized: '{0} notifikasi selama senyap'
     m_Metadata:
       m_Items: []
+  - m_Id: 1469829348319232
+    m_Localized: Terkunci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513536
+    m_Localized: Dikunci saat Anda pergi. Masukkan kata sandi untuk membuka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513537
+    m_Localized: Buka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513538
+    m_Localized: Coba lagi dalam {0} dtk.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513539
+    m_Localized: Kunci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513540
+    m_Localized: Saat pergi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513541
+    m_Localized: Tidur & kunci saat diam
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513542
+    m_Localized: Tanpa input selama ini, kucing tidur dan, jika mode rahasia aktif,
+      aplikasi terkunci. Membuka kunci hanya membangunkannya jika tidur karena ini.
+      Waktu tidak disimpan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513543
+    m_Localized: Saya pakai di kantor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513544
+    m_Localized: Menyembunyikan isi pesan serta mematikan pengingat, suara saat di
+      jendela lain, dan berjalan sekaligus. Bisa diubah satu per satu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513545
+    m_Localized: Di mana data saya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513546
+    m_Localized: Hanya di PC ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513547
+    m_Localized: Jadwal, tugas, dan catatan hanya disimpan di PC ini. Notifikasi
+      hanya dibaca dari pusat notifikasi Windows dan tidak disimpan. Riwayat penggunaan
+      tidak dicatat. Teks keluar dari PC hanya saat memakai AI daring atau unggah
+      ke Google Kalender.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513548
+    m_Localized: Cadangan bisa tersinkron ke cloud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513549
+    m_Localized: Folder Dokumen ada di OneDrive. Di PC kantor, aktifkan mode rahasia
+      agar cadangan ikut terenkripsi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513550
+    m_Localized: Folder data aplikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1469829352513551
+    m_Localized: Buka folder
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
