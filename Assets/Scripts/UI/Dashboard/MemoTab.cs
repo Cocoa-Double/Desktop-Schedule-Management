@@ -231,6 +231,10 @@ namespace DesktopSchedule.UI.Dashboard
             if (_results.Count == 0)
             {
                 GUILayout.Label(Texts.Get(string.IsNullOrWhiteSpace(_query) ? "memo.empty" : "memo.not_found"), styles.MutedLabel);
+                if (string.IsNullOrWhiteSpace(_query))
+                {
+                    GUILayout.Label(Texts.Get("memo.empty_hint"), styles.SmallLabel);
+                }
             }
 
             for (int i = 0; i < _results.Count; i++)
