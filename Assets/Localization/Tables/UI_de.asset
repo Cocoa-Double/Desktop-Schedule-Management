@@ -2529,6 +2529,65 @@ MonoBehaviour:
     m_Localized: "Doppelklick auf den Kopf: Men\xFC, auf den K\xF6rper: Fenster"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Soundeffekte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: "Tastent\xF6ne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: "Beim Dr\xFCcken von Tasten, Erledigen oder L\xF6schen von Eintr\xE4gen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Katzenlaute
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: Die Katze macht Laute beim Streicheln oder wenn sie an ungelesene
+      Mitteilungen erinnert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: "Mitteilungst\xF6ne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: Bei neuen Nachrichten und am Ende von Fokus oder Pause. Terminalarme
+      klingeln trotzdem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: + Termin an diesem Tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Mit Tags wie #Arbeit oben filtern.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: Kommen keine Messenger-Mitteilungen an, zeigt der Knopf unten den
+      Grund.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Mehrere Zeilen \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Ordnen & aufteilen (kostenlos \xB7 bleibt auf dem PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Mit KI ordnen & aufteilen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Schlauer mit KI \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

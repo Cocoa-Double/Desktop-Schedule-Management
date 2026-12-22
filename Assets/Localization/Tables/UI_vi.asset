@@ -2637,6 +2637,69 @@ MonoBehaviour:
       menu, v\xE0o th\xE2n \u0111\u1EC3 m\u1EDF c\u1EEDa s\u1ED5"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: "Hi\u1EC7u \u1EE9ng \xE2m thanh"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: "\xC2m thanh n\xFAt b\u1EA5m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: "Ph\xE1t khi b\u1EA5m n\xFAt, ho\xE0n th\xE0nh ho\u1EB7c x\xF3a
+      m\u1EE5c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: "Ti\u1EBFng m\xE8o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: "M\xE8o k\xEAu khi \u0111\u01B0\u1EE3c vu\u1ED1t ve ho\u1EB7c khi
+      nh\u1EAFc b\u1EA1n v\u1EC1 th\xF4ng b\xE1o ch\u01B0a \u0111\u1ECDc."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: "\xC2m thanh th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: "Ph\xE1t khi c\xF3 tin nh\u1EAFn m\u1EDBi v\xE0 khi h\u1EBFt gi\u1EDD
+      t\u1EADp trung ho\u1EB7c ngh\u1EC9. B\xE1o th\u1EE9c l\u1ECBch v\u1EABn reo
+      khi t\u1EAFt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: "+ Th\xEAm l\u1ECBch v\xE0o ng\xE0y n\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: "G\u1EAFn th\u1EBB nh\u01B0 #c\xF4ngvi\u1EC7c \u0111\u1EC3 l\u1ECDc
+      \u1EDF tr\xEAn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: "N\u1EBFu kh\xF4ng nh\u1EADn \u0111\u01B0\u1EE3c th\xF4ng b\xE1o,
+      n\xFAt b\xEAn d\u01B0\u1EDBi cho bi\u1EBFt \u0111i\u1EC1u g\xEC \u0111ang ch\u1EB7n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Nhi\u1EC1u d\xF2ng \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "S\u1EAFp x\u1EBFp v\xE0 t\xE1ch (mi\u1EC5n ph\xED \xB7 kh\xF4ng
+      g\u1EEDi ra ngo\xE0i)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: "S\u1EAFp x\u1EBFp b\u1EB1ng AI"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Th\xF4ng minh h\u01A1n v\u1EDBi AI \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

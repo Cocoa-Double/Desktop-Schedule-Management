@@ -2546,6 +2546,65 @@ MonoBehaviour:
     m_Localized: "Double-clic sur la t\xEAte : menu ; sur le corps : fen\xEAtre"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Effets sonores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: Sons des boutons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: "Au clic sur un bouton, ou quand vous terminez ou supprimez un \xE9l\xE9ment."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Sons du chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: Le chat se fait entendre quand vous le caressez ou qu'il vous rappelle
+      des notifications non lues.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: Sons de notification
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: "Pour les nouveaux messages et \xE0 la fin d'une session ou d'une
+      pause. Les alarmes d'\xE9v\xE9nements sonnent toujours."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: "+ Ajouter un \xE9v\xE9nement ce jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Ajoutez des tags comme #travail pour filtrer en haut.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: Si les notifications n'arrivent pas, le bouton ci-dessous montre
+      ce qui bloque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Plusieurs lignes \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Ranger et s\xE9parer (gratuit \xB7 reste sur ce PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: "Ranger et s\xE9parer avec l'IA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Plus malin avec l'IA \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

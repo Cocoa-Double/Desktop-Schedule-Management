@@ -2520,6 +2520,64 @@ MonoBehaviour:
     m_Localized: 'Doppio clic sulla testa: menu; sul corpo: finestra'
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Effetti sonori
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: Suoni dei pulsanti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: Quando premi pulsanti, completi o elimini elementi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Suoni del gatto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: Il gatto si fa sentire quando lo accarezzi o ti ricorda notifiche
+      non lette.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: Suoni delle notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: Per i nuovi messaggi e alla fine di concentrazione o pausa. Gli
+      allarmi degli eventi suonano comunque.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: + Aggiungi evento in questo giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Aggiungi tag come #lavoro per filtrarli in alto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: Se le notifiche non arrivano, il pulsante sotto mostra cosa le blocca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Pi\xF9 righe \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Riordina e dividi (gratis \xB7 resta sul PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Riordina e dividi con IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Pi\xF9 smart con IA \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

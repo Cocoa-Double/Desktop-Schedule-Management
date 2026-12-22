@@ -2524,6 +2524,64 @@ MonoBehaviour:
     m_Localized: "Doble clic en la cabeza: men\xFA; en el cuerpo: ventana"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Efectos de sonido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: Sonidos de botones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: Suena al pulsar botones, completar o eliminar elementos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Sonidos del gato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: "El gato ma\xFAlla al acariciarlo o al recordarte avisos sin leer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: Sonidos de avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: "Suena con mensajes nuevos y al terminar un enfoque o descanso.
+      Las alarmas de eventos suenan aunque est\xE9 desactivado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: "+ A\xF1adir evento este d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: "A\xF1ade etiquetas como #trabajo para filtrarlas arriba."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: "Si no llegan avisos de mensajer\xEDa, el bot\xF3n de abajo muestra
+      qu\xE9 los bloquea."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Varias l\xEDneas \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Ordenar y dividir (gratis \xB7 no sale del PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Ordenar y dividir con IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "M\xE1s listo con IA \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

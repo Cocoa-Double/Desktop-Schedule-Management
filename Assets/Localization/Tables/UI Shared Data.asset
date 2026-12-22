@@ -2443,6 +2443,62 @@ MonoBehaviour:
     m_Key: bubble.glance.hint
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Key: settings.section.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Key: settings.ui_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Key: settings.ui_sound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Key: settings.character_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Key: settings.character_sound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Key: settings.notify_sound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Key: settings.notify_sound.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Key: schedule.empty_day.add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Key: memo.empty_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Key: notification.empty_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Key: todo.tidy_prompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Key: todo.tidy_prompt.run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Key: todo.tidy_prompt.run_ai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Key: todo.tidy_prompt.ai_more
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
