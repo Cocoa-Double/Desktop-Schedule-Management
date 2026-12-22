@@ -222,6 +222,7 @@ namespace DesktopSchedule.UI.Settings
 
             _isOpen = true;
             OpenChanged?.Invoke(true);
+            UiControls.Play(UiSound.Open);
         }
 
         public void Close()
@@ -239,6 +240,7 @@ namespace DesktopSchedule.UI.Settings
             GUIUtility.keyboardControl = 0;
             SavePosition();
             OpenChanged?.Invoke(false);
+            UiControls.Play(UiSound.Close);
         }
 
         public void Toggle()

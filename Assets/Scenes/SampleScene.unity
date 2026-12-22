@@ -620,10 +620,54 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5a2f08628bc4ee6bd2cf5766a96cd84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AppAudio
-  _uiClick: {fileID: 0}
-  _uiClickVolume: 0.6
+  _uiSounds:
+  - Kind: 0
+    Sound: {fileID: 8300000, guid: fd69a1be84929235f90e38ec3f8eb67f, type: 3}
+    Volume: 0.6
+  - Kind: 1
+    Sound: {fileID: 8300000, guid: f5618ec438fc1328da199941f9cb7033, type: 3}
+    Volume: 0.6
+  - Kind: 2
+    Sound: {fileID: 8300000, guid: c58c45101036939c4d6f35f4a0fc546d, type: 3}
+    Volume: 0.6
+  - Kind: 3
+    Sound: {fileID: 8300000, guid: 804f990eddfdafd75dcd1a1f8171a587, type: 3}
+    Volume: 0.6
+  - Kind: 4
+    Sound: {fileID: 8300000, guid: 250527bb20e196dcd406e23e30fc9916, type: 3}
+    Volume: 0.6
+  - Kind: 5
+    Sound: {fileID: 8300000, guid: 60127406bc8245c559550b097e8702be, type: 3}
+    Volume: 0.6
+  - Kind: 6
+    Sound: {fileID: 8300000, guid: b137bf8dd3ef58b78fc05fdd1ee6e4e4, type: 3}
+    Volume: 0.6
+  - Kind: 7
+    Sound: {fileID: 8300000, guid: ea717cb8a402c8c204bd5ec928a4895e, type: 3}
+    Volume: 0.6
   _character: {fileID: 1886963844}
-  _characterSounds: []
+  _characterSounds:
+  - Clip: touch_head
+    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
+    Volume: 0.6
+    Delay: 0
+  - Clip: touch_body
+    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
+    Volume: 0.6
+    Delay: 0
+  - Clip: touch_tail
+    Sound: {fileID: 8300000, guid: 5835e7c8017f2588fa6b73a947ff9bde, type: 3}
+    Volume: 0.6
+    Delay: 0
+  - Clip: notify_poke
+    Sound: {fileID: 8300000, guid: 52577cf6ea9123c17af2b2adbfb62599, type: 3}
+    Volume: 0.6
+    Delay: 0.9
+  _focus: {fileID: 525448414}
+  _notifySound: {fileID: 8300000, guid: 7c156607b2317171f592c72fffc0a368, type: 3}
+  _notifyVolume: 0.6
+  _focusEndSound: {fileID: 8300000, guid: a620d5ad71d487f7c81129c5b382ca1a, type: 3}
+  _focusEndVolume: 0.6
   _alarmLibrary: {fileID: 0}
 --- !u!114 &525448419
 MonoBehaviour:
@@ -642,6 +686,7 @@ MonoBehaviour:
   _director: {fileID: 1886963845}
   _focus: {fileID: 525448414}
   _dashboard: {fileID: 121847124}
+  _audio: {fileID: 525448418}
 --- !u!114 &525448420
 MonoBehaviour:
   m_ObjectHideFlags: 0
