@@ -391,9 +391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Date/time \u2192 event, otherwise note \xB7 Start with 'todo' for
-      a to-do \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 to repeat
-      \xB7 Enter save \xB7 Esc close"
+    m_Localized: "Enter save \xB7 Tab change type \xB7 Esc close"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2510,7 +2508,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: Double-click my head for the menu, my body for the window
+    m_Localized: Double-click my head for the menu
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2570,6 +2568,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Smarter with AI \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: Event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: To-do
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: Note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: 'Tab: change type'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "Event \xB7 today, all day \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: alarm {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: Again at start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: Event alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: A to-do is due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: '{0} notifications while quiet'
     m_Metadata:
       m_Items: []
   references:

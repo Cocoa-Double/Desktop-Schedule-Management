@@ -2499,6 +2499,46 @@ MonoBehaviour:
     m_Key: todo.tidy_prompt.ai_more
     m_Metadata:
       m_Items: []
+  - m_Id: 1466864835223552
+    m_Key: quick.kind.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Key: quick.kind.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Key: quick.kind.memo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Key: quick.tab_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Key: quick.describe.schedule_today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Key: quick.describe.alarm_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Key: bubble.alarm.at_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Key: bubble.alarm.quiet_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Key: bubble.alarm.quiet_todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Key: bubble.quiet.missed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

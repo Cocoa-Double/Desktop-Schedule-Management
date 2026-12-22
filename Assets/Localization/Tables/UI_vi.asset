@@ -396,10 +396,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "C\xF3 ng\xE0y gi\u1EDD \u2192 l\u1ECBch, kh\xF4ng c\xF3 \u2192
-      ghi ch\xFA \xB7 B\u1EAFt \u0111\u1EA7u b\u1EB1ng 'todo' \u0111\u1EC3 th\xEAm
-      vi\u1EC7c \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 \u0111\u1EC3
-      l\u1EB7p \xB7 Enter l\u01B0u \xB7 Esc \u0111\xF3ng"
+    m_Localized: "Enter l\u01B0u \xB7 Tab \u0111\u1ED5i lo\u1EA1i \xB7 Esc \u0111\xF3ng"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2634,7 +2631,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1446980197801997
     m_Localized: "Nh\u1EA5p \u0111\xFAp v\xE0o \u0111\u1EA7u \u0111\u1EC3 m\u1EDF
-      menu, v\xE0o th\xE2n \u0111\u1EC3 m\u1EDF c\u1EEDa s\u1ED5"
+      menu"
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2698,6 +2695,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Th\xF4ng minh h\u01A1n v\u1EDBi AI \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: "L\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: "Vi\u1EC7c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: "Ghi ch\xFA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: "Tab: \u0111\u1ED5i lo\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "L\u1ECBch \xB7 h\xF4m nay, c\u1EA3 ng\xE0y \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: "b\xE1o th\u1EE9c {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: "Nh\u1EAFc l\u1EA1i l\xFAc b\u1EAFt \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: "B\xE1o th\u1EE9c l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: "M\u1ED9t vi\u1EC7c \u0111\xE3 \u0111\u1EBFn h\u1EA1n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: "{0} th\xF4ng b\xE1o trong l\xFAc im l\u1EB7ng"
     m_Metadata:
       m_Items: []
   references:

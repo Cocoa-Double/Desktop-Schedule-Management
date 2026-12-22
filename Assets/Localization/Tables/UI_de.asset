@@ -391,9 +391,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Datum/Uhrzeit \u2192 Termin, sonst Notiz \xB7 Mit 'todo' beginnen
-      f\xFCr Aufgabe \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 wiederholt
-      \xB7 Enter speichert \xB7 Esc schlie\xDFt"
+    m_Localized: "Enter speichern \xB7 Tab Typ \xB7 Esc schlie\xDFen"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2526,7 +2524,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: "Doppelklick auf den Kopf: Men\xFC, auf den K\xF6rper: Fenster"
+    m_Localized: "Doppelklick auf den Kopf: Men\xFC"
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2586,6 +2584,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Schlauer mit KI \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: Termin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: Aufgabe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: Notiz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: 'Tab: Typ wechseln'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "Termin \xB7 heute, ganzt\xE4gig \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: Alarm {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: Zu Beginn nochmal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: Terminalarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: "Eine Aufgabe ist f\xE4llig"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: "{0} Mitteilungen w\xE4hrend der Ruhe"
     m_Metadata:
       m_Items: []
   references:
