@@ -93,7 +93,7 @@ namespace DesktopSchedule.App
 
         public void Open()
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
