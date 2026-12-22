@@ -12,7 +12,7 @@ namespace DesktopSchedule.Core.Search
     /// <remarks>
     /// <para>
     /// 띄어쓰기로 나눈 낱말을 모두 포함해야 맞다(AND, 대소문자 무시, 부분 일치).
-    /// 일정은 제목·메모, 할 일은 글에서 찾는다. #태그 낱말은 그 글자 그대로(# 포함) 들어 있어야 한다(빠른 입력은 일정 메모에 #태그를 남긴다).
+    /// 일정은 제목·장소·메모, 할 일은 글에서 찾는다. #태그 낱말은 그 글자 그대로(# 포함) 들어 있어야 한다(빠른 입력은 일정 메모에 #태그를 남긴다).
     /// 메모는 메모 탭과 같은 규칙(MemoQuery: #태그는 정확히 같은 태그)을 쓴다.
     /// </para>
     /// <para>
@@ -129,7 +129,7 @@ namespace DesktopSchedule.Core.Search
             for (int i = 0; i < schedules.Count; i++)
             {
                 ScheduleEntry entry = schedules[i];
-                if (entry == null || ContainsAll((entry.Title ?? string.Empty) + "\n" + (entry.Memo ?? string.Empty), words) == false)
+                if (entry == null || ContainsAll((entry.Title ?? string.Empty) + "\n" + (entry.Location ?? string.Empty) + "\n" + (entry.Memo ?? string.Empty), words) == false)
                 {
                     continue;
                 }
@@ -156,7 +156,8 @@ namespace DesktopSchedule.Core.Search
                 {
                     ScheduleEntry entry = list[i].Value;
                     bool isInTitle = ContainsAll(entry.Title ?? string.Empty, words);
-                    string snippet = isInTitle ? string.Empty : MakeSnippet(entry.Memo, words);
+                    //== 장소에서 찾았으면 장소를, 아니면 메모에서 찾은 곳을 보인다
+                    string snippet = isInTitle ? string.Empty : ContainsAll(entry.Location ?? string.Empty, words) ? entry.Location.Trim() : MakeSnippet(entry.Memo, words);
                     results.Add(new SearchHit(SearchKind.Schedule, entry.Id, entry.Title, snippet, list[i].Key));
                 }
             }

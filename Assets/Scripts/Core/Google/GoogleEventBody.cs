@@ -19,10 +19,21 @@ namespace DesktopSchedule.Core.Google
     /// 알람: 있으면 시작 N분 전 팝업 하나, 없으면 구글 기본 알림을 끈다(로컬 알람과 같게).
     /// 반복: recurrence 에 RRULE 하나(매일, 평일 = 주간 BYDAY=MO~FR, 매주, 매월, 매년, 끝 날짜는 UNTIL).
     /// 반복하는 시간 일정은 구글이 start·end 에 timeZone(IANA 이름, 예: Asia/Seoul)을 요구하므로 넘겨받은 이름을 넣는다. 없으면 UTC.
+    /// 음력 반복은 RRULE 로 적을 수 없어, 앞으로의 날짜를 RDATE 목록(LunarDateCount 개)으로 넣는다. 더 먼 날짜는 다시 올릴 때 이어진다.
+    /// </para>
+    /// <para>
+    /// 장소는 location, 색은 colorId(ScheduleColors), 링크는 구글에 따로 둘 칸이 없어 설명(메모) 끝에 한 줄로 붙인다. D-Day 는 이 앱에서만 보인다.
     /// </para>
     /// </remarks>
     public static class GoogleEventBody
     {
+        #region Constants
+
+        //== 음력 반복을 RDATE 로 올릴 때 넣을 날짜 수(첫 발생 포함)
+        public const int LunarDateCount = 30;
+
+        #endregion
+
         #region Public API
 
         /// <param name="timeZone">반복하는 시간 일정의 시간대(IANA). 구글 캘린더의 시간대를 넘깁니다. 비우면 UTC.</param>
@@ -39,9 +50,24 @@ namespace DesktopSchedule.Core.Google
             AppendString(builder, "summary", string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
             builder.Append(',');
 
-            if (string.IsNullOrEmpty(entry.Memo) == false)
+            string description = BuildDescription(entry);
+            if (string.IsNullOrEmpty(description) == false)
             {
-                AppendString(builder, "description", entry.Memo);
+                AppendString(builder, "description", description);
+                builder.Append(',');
+            }
+
+            if (string.IsNullOrWhiteSpace(entry.Location) == false)
+            {
+                AppendString(builder, "location", entry.Location.Trim());
+                builder.Append(',');
+            }
+
+            //== 기본색이면 넣지 않는다. 수정은 PUT(통째로 바꿈)이라 빼면 캘린더 기본색으로 돌아간다
+            string colorId = ScheduleColors.Get(entry.Color).GoogleColorId;
+            if (colorId != null)
+            {
+                AppendString(builder, "colorId", colorId);
                 builder.Append(',');
             }
 
@@ -62,11 +88,11 @@ namespace DesktopSchedule.Core.Google
                 AppendDateTime(builder, "end", end, zone);
             }
 
-            string rule = BuildRecurrenceRule(entry);
+            string rule = entry.IsLunarRepeating ? BuildLunarDates(entry, timeZone) : BuildRecurrenceRule(entry);
             if (rule != null)
             {
                 builder.Append(",\"recurrence\":[\"");
-                builder.Append(rule);
+                AppendEscaped(builder, rule);
                 builder.Append("\"]");
             }
 
@@ -79,6 +105,59 @@ namespace DesktopSchedule.Core.Google
             }
 
             builder.Append("}}");
+            return builder.ToString();
+        }
+
+        /// <summary>메모와 링크를 합친 설명. 둘 다 없으면 null.</summary>
+        public static string BuildDescription(ScheduleEntry entry)
+        {
+            string memo = string.IsNullOrWhiteSpace(entry.Memo) ? null : entry.Memo;
+            string link = string.IsNullOrWhiteSpace(entry.Link) ? null : entry.Link.Trim();
+            if (link == null)
+            {
+                return memo;
+            }
+
+            return memo == null ? link : memo.TrimEnd() + "\n\n" + link;
+        }
+
+        /// <summary>
+        /// 음력 반복의 날짜 목록(RDATE 한 줄). 첫 발생(DTSTART)은 빼고 그 뒤 날짜만 넣는다. 날짜가 없으면 null.
+        /// 종일: RDATE;VALUE=DATE:20270915,20281003  /  시간: RDATE;TZID=Asia/Seoul:20270915T090000,…(시간대가 없으면 UTC …Z)
+        /// </summary>
+        public static string BuildLunarDates(ScheduleEntry entry, string timeZone)
+        {
+            System.Collections.Generic.List<DateTime> starts = ScheduleRecurrence.ListStarts(entry, LunarDateCount);
+            if (starts.Count <= 1)
+            {
+                return null;
+            }
+
+            bool hasZone = string.IsNullOrEmpty(timeZone) == false;
+            StringBuilder builder = new StringBuilder(32 + starts.Count * 18);
+            builder.Append(entry.IsAllDay ? "RDATE;VALUE=DATE:" : hasZone ? "RDATE;TZID=" + timeZone + ":" : "RDATE:");
+            for (int i = 1; i < starts.Count; i++)
+            {
+                if (i > 1)
+                {
+                    builder.Append(',');
+                }
+
+                DateTime start = starts[i];
+                if (entry.IsAllDay)
+                {
+                    builder.Append(start.ToString("yyyyMMdd", CultureInfo.InvariantCulture));
+                }
+                else if (hasZone)
+                {
+                    builder.Append(start.ToString("yyyyMMdd'T'HHmmss", CultureInfo.InvariantCulture));
+                }
+                else
+                {
+                    builder.Append(DateTime.SpecifyKind(start, DateTimeKind.Local).ToUniversalTime().ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture));
+                }
+            }
+
             return builder.ToString();
         }
 

@@ -13,9 +13,11 @@ namespace DesktopSchedule.Core.Schedule
     /// <para>
     /// 쓰기: 일정마다 VEVENT 하나. 시간 일정은 UTC(…Z), 종일 일정은 날짜(VALUE=DATE, 끝은 다음 날). 반복은 RRULE(구글 연동과 같은 규칙),
     /// 알람은 VALARM(TRIGGER:-PT{n}M). UID 는 "desktop-schedule-{Id}@local" 로 같은 일정을 다시 내보내도 같다.
+    /// 장소는 LOCATION, 링크는 URL, 색은 COLOR(RFC 7986, CSS 색 이름). 음력 반복은 RRULE 로 적을 수 없어 앞으로의 날짜를 RDATE 로 쓴다.
+    /// 이 앱만 아는 값은 X-DESKTOP-SCHEDULE-LUNAR(음력), X-DESKTOP-SCHEDULE-REPEAT(음력 반복 MONTHLY·YEARLY), X-DESKTOP-SCHEDULE-DDAY 로 남긴다(다른 앱은 무시).
     /// </para>
     /// <para>
-    /// 읽기: VEVENT 의 SUMMARY·DESCRIPTION·DTSTART·DTEND(또는 DURATION)·RRULE·VALARM 을 읽는다. 시각은 …Z 는 UTC, TZID 가 붙거나 붙지 않은 시각은 PC 시각으로 본다
+    /// 읽기: VEVENT 의 SUMMARY·DESCRIPTION·LOCATION·URL·COLOR·DTSTART·DTEND(또는 DURATION)·RRULE·VALARM 과 위의 X- 값을 읽는다(RDATE 는 읽지 않음). 시각은 …Z 는 UTC, TZID 가 붙거나 붙지 않은 시각은 PC 시각으로 본다
     /// (시간대 변환은 하지 않는다). 이 앱에 없는 반복(INTERVAL 2 이상, 주 여러 요일 등)은 첫 발생만 가져오고 Unsupported 로 센다.
     /// 취소된 일정(STATUS:CANCELLED)과 반복의 예외(RECURRENCE-ID)는 건너뛴다. 읽은 일정의 Id 는 0 이다(저장할 때 발급).
     /// </para>
@@ -210,7 +212,44 @@ namespace DesktopSchedule.Core.Schedule
                 AppendLine(builder, "DESCRIPTION:" + Escape(entry.Memo));
             }
 
-            string rule = GoogleEventBody.BuildRecurrenceRule(entry);
+            if (string.IsNullOrWhiteSpace(entry.Location) == false)
+            {
+                AppendLine(builder, "LOCATION:" + Escape(entry.Location.Trim()));
+            }
+
+            if (string.IsNullOrWhiteSpace(entry.Link) == false)
+            {
+                //== URL 은 글이 아니라 주소 값이라 이스케이프하지 않는다(줄바꿈만 뺀다)
+                AppendLine(builder, "URL:" + entry.Link.Trim().Replace("\r", string.Empty).Replace("\n", string.Empty));
+            }
+
+            string css = ScheduleColors.Get(entry.Color).CssName;
+            if (css != null)
+            {
+                AppendLine(builder, "COLOR:" + css);
+            }
+
+            if (entry.IsLunar)
+            {
+                AppendLine(builder, "X-DESKTOP-SCHEDULE-LUNAR:TRUE");
+            }
+
+            if (entry.IsDDay)
+            {
+                AppendLine(builder, "X-DESKTOP-SCHEDULE-DDAY:TRUE");
+            }
+
+            string rule;
+            if (entry.IsLunarRepeating)
+            {
+                AppendLine(builder, "X-DESKTOP-SCHEDULE-REPEAT:" + (entry.Repeat == ScheduleRepeat.Monthly ? "MONTHLY" : "YEARLY"));
+                rule = GoogleEventBody.BuildLunarDates(entry, null);
+            }
+            else
+            {
+                rule = GoogleEventBody.BuildRecurrenceRule(entry);
+            }
+
             if (rule != null)
             {
                 AppendLine(builder, rule);
@@ -328,6 +367,12 @@ namespace DesktopSchedule.Core.Schedule
             string endParams = null;
             string duration = null;
             string rule = null;
+            string location = null;
+            string link = null;
+            string color = null;
+            bool isLunar = false;
+            bool isDDay = false;
+            string lunarRepeat = null;
 
             for (int i = 0; i < props.Count; i++)
             {
@@ -357,6 +402,24 @@ namespace DesktopSchedule.Core.Schedule
                         break;
                     case "RRULE":
                         rule = value;
+                        break;
+                    case "LOCATION":
+                        location = Unescape(value);
+                        break;
+                    case "URL":
+                        link = value;
+                        break;
+                    case "COLOR":
+                        color = value;
+                        break;
+                    case "X-DESKTOP-SCHEDULE-LUNAR":
+                        isLunar = IsTrue(value);
+                        break;
+                    case "X-DESKTOP-SCHEDULE-DDAY":
+                        isDDay = IsTrue(value);
+                        break;
+                    case "X-DESKTOP-SCHEDULE-REPEAT":
+                        lunarRepeat = value.Trim().ToUpperInvariant();
                         break;
                     case "RECURRENCE-ID":
                         return;
@@ -399,7 +462,18 @@ namespace DesktopSchedule.Core.Schedule
             //== 종일 일정의 끝(DTEND)은 다음 날 0시라 이 앱의 '그날 23:59' 로 바꾼다
             entry.EndAt = isAllDay ? (end > start ? end.AddMinutes(-1) : start.AddDays(1).AddMinutes(-1)) : (end < start ? start : end);
 
-            if (rule != null && TryReadRule(rule, entry) == false)
+            entry.Location = string.IsNullOrWhiteSpace(location) ? null : location.Trim();
+            entry.Link = string.IsNullOrWhiteSpace(link) ? null : link.Trim();
+            entry.Color = ScheduleColors.FromCssName(color);
+            entry.IsLunar = isLunar;
+            entry.IsDDay = isDDay;
+
+            if (isLunar && (lunarRepeat == "MONTHLY" || lunarRepeat == "YEARLY"))
+            {
+                //== 이 앱이 내보낸 음력 반복. 날짜 목록(RDATE) 대신 음력 규칙으로 되살린다
+                entry.Repeat = lunarRepeat == "MONTHLY" ? ScheduleRepeat.Monthly : ScheduleRepeat.Yearly;
+            }
+            else if (rule != null && TryReadRule(rule, entry) == false)
             {
                 result.Unsupported++;
             }
@@ -414,6 +488,11 @@ namespace DesktopSchedule.Core.Schedule
             }
 
             result.Entries.Add(entry);
+        }
+
+        private static bool IsTrue(string value)
+        {
+            return value != null && value.Trim().Equals("TRUE", StringComparison.OrdinalIgnoreCase);
         }
 
         //== 20261218 / 20261218T090000 / 20261218T000000Z. VALUE=DATE 이거나 날짜만 있으면 종일
