@@ -383,7 +383,7 @@ namespace DesktopSchedule.App
             _nextTooltipTime = 0f;
         }
 
-        //== 앱 이름 / 다음 일정 / 안 읽은 알림 / (숨김) 꺼내는 방법. 바뀌었거나 다른 곳이 툴팁을 바꿨을 때만 넣는다
+        //== 앱 이름 / 다음 일정 / 안 읽은 알림 / 휴식 / 조용히 / (숨김) 꺼내는 방법. 바뀌었거나 다른 곳이 툴팁을 바꿨을 때만 넣는다
         private void RefreshTooltip()
         {
             if (DesktopTray.IsVisible == false)
@@ -404,6 +404,12 @@ namespace DesktopSchedule.App
             if (_workMode != null && _workMode.IsResting)
             {
                 _tooltipLines.Add(Texts.Get("tray.tooltip.resting"));
+            }
+
+            //== 발표·화면 공유·방해 금지라 소리와 메신저 말풍선을 쉬는 중
+            if (QuietMode.IsQuiet)
+            {
+                _tooltipLines.Add(Texts.Get("tray.tooltip.quiet"));
             }
 
             if (_isHidden)
