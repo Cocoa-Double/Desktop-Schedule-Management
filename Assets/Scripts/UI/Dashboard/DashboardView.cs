@@ -13,7 +13,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// 일정·할 일·메모·집중·알림·찾기를 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
+    /// 오늘·일정·할 일·메모를 한 창에서 보는 화면. 우클릭 메뉴나 단축키로 열고, 제목 띠를 끌어 옮깁니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -23,6 +23,10 @@ namespace DesktopSchedule.UI.Dashboard
     /// <para>
     /// 창이 열린 동안 창 위에서만 클릭을 받도록 같은 오브젝트의 DashboardHitTester 가 판정합니다. 창 밖 클릭은 뒤의 바탕화면으로 갑니다.
     /// ESC 는 글을 입력하는 중이 아닐 때 창을 닫습니다. 창 위치는 다음 실행까지 기억합니다.
+    /// </para>
+    /// <para>
+    /// 탭 줄은 [오늘][일정][할 일][메모] 넷입니다. 찾기와 메신저 알림은 제목 띠 오른쪽 단추([찾기], [알림 n])로, 집중은 오늘 탭의 집중 카드로 엽니다.
+    /// 이 셋을 보는 동안에는 탭 줄에 고른 탭이 없고, 탭을 누르면 돌아갑니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -37,7 +41,8 @@ namespace DesktopSchedule.UI.Dashboard
             Memo = 2,
             Focus = 3,
             Notification = 4,
-            Search = 5
+            Search = 5,
+            Today = 6
         }
 
         #endregion
@@ -59,7 +64,9 @@ namespace DesktopSchedule.UI.Dashboard
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
-        private static readonly string[] TabKeys = { "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo", "dashboard.tab.focus", "dashboard.tab.notification", "dashboard.tab.search" };
+        //== 탭 줄에 보이는 탭과 글. 찾기·알림·집중은 제목 띠 단추와 오늘 탭에서 연다
+        private static readonly Tab[] VisibleTabs = { Tab.Today, Tab.Schedule, Tab.Todo, Tab.Memo };
+        private static readonly string[] TabKeys = { "dashboard.tab.today", "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo" };
 
         #endregion
 
@@ -80,6 +87,7 @@ namespace DesktopSchedule.UI.Dashboard
         private Rect _rect;
         private bool _hasRect;
 
+        private TodayTab _todayTab;
         private ScheduleTab _scheduleTab;
         private TodoTab _todoTab;
         private MemoTab _memoTab;
@@ -89,7 +97,11 @@ namespace DesktopSchedule.UI.Dashboard
 
         private readonly string[] _tabLabels = new string[TabKeys.Length];
         private int _tabLabelsVersion = -1;
-        private int _tabLabelsUnread = -1;
+
+        //== 제목 띠 단추([찾기], [알림 n])
+        private GUIStyle _titleButton;
+        private GUIStyle _titleButtonOn;
+        private GUIStyle _titleButtonSource;
 
         private readonly DeferredActions _deferred = new DeferredActions();
 
@@ -207,6 +219,26 @@ namespace DesktopSchedule.UI.Dashboard
             _searchTab.Opened += OpenSearchHit;
             _focusTab = focusTimer != null ? new FocusTab(focusTimer, stopFocus, saveFocusSettings) : null;
             _notificationTab = notifications != null ? new NotificationTab(notifications, isNotificationAvailable, isNotificationEnabled) : null;
+
+            _todayTab = new TodayTab(schedules, todos, focusTimer, () => _notificationTab != null ? _notificationTab.UnreadCount : 0, SystemClock.Default);
+            _todayTab.ScheduleOpened += (scheduleId, day) =>
+            {
+                _scheduleTab?.ShowEntry(scheduleId, day);
+                Open(Tab.Schedule);
+            };
+            _todayTab.NewScheduleRequested += () =>
+            {
+                _scheduleTab?.BeginNew();
+                Open(Tab.Schedule);
+            };
+            _todayTab.TodoOpened += todoId =>
+            {
+                _todoTab?.EditById(todoId);
+                Open(Tab.Todo);
+            };
+            _todayTab.TodosOpened += () => Open(Tab.Todo);
+            _todayTab.FocusOpened += () => Open(Tab.Focus);
+            _todayTab.NotificationsOpened += () => Open(Tab.Notification);
         }
 
         /// <summary>할 일 탭의 'AI 정리'. null 이면 단추를 숨깁니다.</summary>
@@ -359,22 +391,17 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(Close);
             }
 
+            float titleButtonsLeft = DrawTitleButtons(s, titleRect);
+
             GUILayout.BeginArea(new Rect(s.Px(14f), titleRect.yMax + s.Px(10f), _rect.width - s.Px(28f), _rect.height - titleRect.yMax - s.Px(22f)));
             bool isMouseDown = Event.current.type == EventType.MouseDown;
             Vector2 mouse = Event.current.mousePosition;
-            int selected = GUILayout.Toolbar((int)_tab, GetTabLabels(), s.Tab, GUILayout.Height(s.Px(32f)));
-            if (selected != (int)_tab)
+            int current = Array.IndexOf(VisibleTabs, _tab);
+            int selected = GUILayout.Toolbar(current, GetTabLabels(), s.Tab, GUILayout.Height(s.Px(32f)));
+            if (selected != current && selected >= 0)
             {
                 UiControls.RaiseClicked();
-                Tab next = (Tab)selected;
-
-                //== 일정 페이지를 떠나면 쓰던 일정은 임시 저장하고 편집을 닫는다
-                if (_tab == Tab.Schedule)
-                {
-                    _scheduleTab?.LeaveEditor();
-                }
-
-                _deferred.Add(() => _tab = next);
+                SwitchTab(VisibleTabs[selected]);
             }
             else if (_tab == Tab.Schedule && isMouseDown && Event.current.type == EventType.Used && GUILayoutUtility.GetLastRect().Contains(mouse))
             {
@@ -402,6 +429,9 @@ namespace DesktopSchedule.UI.Dashboard
                 case Tab.Search:
                     DrawOrPlaceholder(_searchTab != null, () => _searchTab.Draw(s, contentWidth));
                     break;
+                case Tab.Today:
+                    DrawOrPlaceholder(_todayTab != null, () => _todayTab.Draw(s, contentWidth));
+                    break;
                 default:
                     DrawOrPlaceholder(_notificationTab != null, () => _notificationTab.Draw(s, contentWidth));
                     break;
@@ -411,31 +441,87 @@ namespace DesktopSchedule.UI.Dashboard
 
             HandleResize(s);
 
-            //== 제목 띠(닫기 단추 제외)를 끌어 창을 옮긴다
-            GUI.DragWindow(new Rect(0f, 0f, titleRect.xMax - titleRect.height, titleRect.yMax));
+            //== 제목 띠(오른쪽 단추들 제외)를 끌어 창을 옮긴다
+            GUI.DragWindow(new Rect(0f, 0f, titleButtonsLeft, titleRect.yMax));
         }
 
-        //== 알림 탭에는 안 읽은 수를 붙인다. 언어나 안 읽은 수가 바뀔 때만 다시 만든다
         private string[] GetTabLabels()
         {
-            int unread = _notificationTab != null ? _notificationTab.UnreadCount : 0;
-            if (_tabLabelsVersion != Texts.Version || _tabLabelsUnread != unread)
+            if (_tabLabelsVersion != Texts.Version)
             {
                 for (int i = 0; i < TabKeys.Length; i++)
                 {
                     _tabLabels[i] = Texts.Get(TabKeys[i]);
                 }
 
-                if (unread > 0)
-                {
-                    _tabLabels[(int)Tab.Notification] += " " + unread;
-                }
-
                 _tabLabelsVersion = Texts.Version;
-                _tabLabelsUnread = unread;
             }
 
             return _tabLabels;
+        }
+
+        private void SwitchTab(Tab next)
+        {
+            //== 일정 페이지를 떠나면 쓰던 일정은 임시 저장하고 편집을 닫는다
+            if (_tab == Tab.Schedule && next != Tab.Schedule)
+            {
+                _scheduleTab?.LeaveEditor();
+            }
+
+            _deferred.Add(() => _tab = next);
+        }
+
+        //== 제목 띠 오른쪽(닫기 왼쪽)에 [알림 n] [찾기]. 단추들의 왼쪽 끝(끌기 영역의 오른쪽 끝)을 돌려준다
+        private float DrawTitleButtons(UiStyles s, Rect titleRect)
+        {
+            EnsureTitleButtonStyles(s);
+            float h = titleRect.height - s.Px(8f);
+            float y = titleRect.y + (titleRect.height - h) * 0.5f;
+            float gap = s.Px(4f);
+            float x = titleRect.xMax - titleRect.height - gap;
+
+            if (_notificationTab != null)
+            {
+                int unread = _notificationTab.UnreadCount;
+                string label = unread > 0 ? Texts.Format("dashboard.title.notifications_count", unread) : Texts.Get("dashboard.title.notifications");
+                GUIStyle style = _tab == Tab.Notification ? _titleButtonOn : _titleButton;
+                float w = style.CalcSize(new GUIContent(label)).x;
+                x -= w;
+                if (UiControls.Button(new Rect(x, y, w, h), label, style))
+                {
+                    SwitchTab(Tab.Notification);
+                }
+
+                x -= gap;
+            }
+
+            if (_searchTab != null)
+            {
+                string label = Texts.Get("dashboard.title.search");
+                GUIStyle style = _tab == Tab.Search ? _titleButtonOn : _titleButton;
+                float w = style.CalcSize(new GUIContent(label)).x;
+                x -= w;
+                if (UiControls.Button(new Rect(x, y, w, h), label, style))
+                {
+                    SwitchTab(Tab.Search);
+                    _searchTab.FocusInput();
+                }
+            }
+
+            return x;
+        }
+
+        private void EnsureTitleButtonStyles(UiStyles s)
+        {
+            if (_titleButtonSource == s.CloseButton)
+            {
+                return;
+            }
+
+            _titleButtonSource = s.CloseButton;
+            _titleButton = new GUIStyle(s.CloseButton) { fontSize = s.FontSize, fontStyle = FontStyle.Normal, padding = new RectOffset(s.PxInt(10f), s.PxInt(10f), 0, 0) };
+            _titleButtonOn = new GUIStyle(_titleButton) { fontStyle = FontStyle.Bold };
+            _titleButtonOn.normal.background = _titleButton.hover.background;
         }
 
         private void DrawOrPlaceholder(bool isReady, Action draw)

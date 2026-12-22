@@ -245,7 +245,7 @@ namespace DesktopSchedule.App
 
             if (_dashboard != null && _dashboard.IsReady)
             {
-                _items.Add(new ContextMenuItem(Texts.Get("menu.open_window"), _dashboard.OpenSchedule).WithShortcut(GetHotkey(HotkeyController.Command.Dashboard)));
+                _items.Add(new ContextMenuItem(Texts.Get("menu.open_window"), _dashboard.OpenToday).WithShortcut(GetHotkey(HotkeyController.Command.Dashboard)));
                 _items.Add(new ContextMenuItem(Texts.Get("menu.search"), _dashboard.OpenSearch).WithShortcut(GetHotkey(HotkeyController.Command.Search)));
             }
 

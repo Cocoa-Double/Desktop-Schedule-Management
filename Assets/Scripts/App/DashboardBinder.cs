@@ -121,7 +121,13 @@ namespace DesktopSchedule.App
             Open(DashboardView.Tab.Schedule);
         }
 
-        /// <summary>창이 열려 있으면 닫고, 닫혀 있으면 일정 탭으로 엽니다(전역 단축키).</summary>
+        /// <summary>'오늘' 홈 탭을 엽니다(메뉴의 '열기').</summary>
+        public void OpenToday()
+        {
+            Open(DashboardView.Tab.Today);
+        }
+
+        /// <summary>창이 열려 있으면 닫고, 닫혀 있으면 '오늘' 탭으로 엽니다(전역 단축키).</summary>
         public void ToggleSchedule()
         {
             if (_view == null || AppLock.BlockIfLocked())
@@ -135,7 +141,7 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            OpenSchedule();
+            OpenToday();
         }
 
         public void OpenNewSchedule()
