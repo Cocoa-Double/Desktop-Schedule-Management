@@ -39,11 +39,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2200383489
-    m_Localized: ON
+    m_Localized: On
     m_Metadata:
       m_Items: []
   - m_Id: 2200383490
-    m_Localized: OFF
+    m_Localized: Off
     m_Metadata:
       m_Items: []
   - m_Id: 2200383491
@@ -911,7 +911,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963859
-    m_Localized: Clear {0} done
+    m_Localized: Delete {0} done
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963860
@@ -2511,6 +2511,65 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1446980197801997
     m_Localized: Double-click my head for the menu, my body for the window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Sound effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: Button sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: Plays when you press buttons, finish items or delete them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Cat sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: The cat makes a sound when petted or when nudging you about unread
+      notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: Notification sounds
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: Plays for new messages and when a focus or break ends. Schedule
+      alarms still ring when this is off.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: + Add an event on this day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Add tags like #work to filter them above.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: If messenger notifications don't arrive, the button below shows
+      what's blocking them.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Several lines \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Tidy & split (free \xB7 stays on this PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Tidy & split with AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Smarter with AI \u25B8"
     m_Metadata:
       m_Items: []
   references:

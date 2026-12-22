@@ -2532,6 +2532,65 @@ MonoBehaviour:
     m_Localized: "Clique duplo na cabe\xE7a: menu; no corpo: janela"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Efeitos sonoros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: "Sons dos bot\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: "Ao clicar em bot\xF5es, concluir ou excluir itens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Sons do gato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: "O gato mia ao receber carinho ou ao lembrar de notifica\xE7\xF5es
+      n\xE3o lidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: "Sons de notifica\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: Para novas mensagens e no fim do foco ou da pausa. Os alarmes da
+      agenda tocam mesmo desligado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: + Adicionar evento neste dia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Adicione tags como #trabalho para filtrar acima.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: "Se as notifica\xE7\xF5es n\xE3o chegam, o bot\xE3o abaixo mostra
+      o que as bloqueia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "V\xE1rias linhas \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Organizar e dividir (gr\xE1tis \xB7 fica no PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Organizar e dividir com IA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Mais esperto com IA \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

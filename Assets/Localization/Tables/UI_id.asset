@@ -2516,6 +2516,64 @@ MonoBehaviour:
     m_Localized: Klik dua kali kepala untuk menu, badan untuk jendela
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: Efek suara
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: Suara tombol
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: Berbunyi saat menekan tombol, menyelesaikan, atau menghapus item.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: Suara kucing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: Kucing bersuara saat dielus atau saat mengingatkan notifikasi yang
+      belum dibaca.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: Suara notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: Berbunyi untuk pesan baru dan saat fokus atau istirahat selesai.
+      Alarm jadwal tetap berbunyi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: + Tambah jadwal di hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: Beri tag seperti #kerja untuk menyaring di atas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: Jika notifikasi tidak masuk, tombol di bawah menunjukkan penyebabnya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "Beberapa baris \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "Rapikan & pisah (gratis \xB7 tetap di PC)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: Rapikan dengan AI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "Lebih pintar dengan AI \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2505,6 +2505,62 @@ MonoBehaviour:
     m_Localized: "\u53CC\u51FB\u5934\u90E8\u6253\u5F00\u83DC\u5355,\u53CC\u51FB\u8EAB\u4F53\u6253\u5F00\u7A97\u53E3"
     m_Metadata:
       m_Items: []
+  - m_Id: 1449925551316992
+    m_Localized: "\u97F3\u6548"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482816
+    m_Localized: "\u6309\u94AE\u97F3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482817
+    m_Localized: "\u70B9\u51FB\u6309\u94AE\u3001\u5B8C\u6210\u6216\u5220\u9664\u4E8B\u9879\u65F6\u7684\u58F0\u97F3\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482818
+    m_Localized: "\u732B\u54AA\u58F0\u97F3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482819
+    m_Localized: "\u629A\u6478\u65F6\u6216\u50AC\u4F60\u67E5\u770B\u672A\u8BFB\u901A\u77E5\u65F6\uFF0C\u732B\u54AA\u4F1A\u53EB\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482820
+    m_Localized: "\u901A\u77E5\u97F3"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925576482821
+    m_Localized: "\u6536\u5230\u65B0\u6D88\u606F\u6216\u4E13\u6CE8\u3001\u4F11\u606F\u7ED3\u675F\u65F6\u54CD\u8D77\u3002\u5173\u95ED\u540E\u65E5\u7A0B\u63D0\u9192\u4ECD\u4F1A\u54CD\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065728
+    m_Localized: "+ \u5728\u8FD9\u5929\u6DFB\u52A0\u65E5\u7A0B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065729
+    m_Localized: "\u52A0\u4E0A #\u5DE5\u4F5C \u8FD9\u6837\u7684\u6807\u7B7E,\u5C31\u80FD\u5728\u4E0A\u65B9\u7B5B\u9009\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065730
+    m_Localized: "\u6536\u4E0D\u5230\u6D88\u606F\u901A\u77E5\u65F6,\u53EF\u7528\u4E0B\u65B9\u6309\u94AE\u67E5\u770B\u539F\u56E0\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065731
+    m_Localized: "\u6709\u597D\u51E0\u884C \u2192"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065732
+    m_Localized: "\u6574\u7406\u5E76\u62C6\u5206(\u514D\u8D39 \xB7 \u4E0D\u79BB\u5F00\u672C\u673A)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065733
+    m_Localized: "\u7528 AI \u6574\u7406\u5E76\u62C6\u5206"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1449925589065734
+    m_Localized: "\u7528 AI \u66F4\u806A\u660E \u25B8"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
