@@ -203,9 +203,16 @@ NOD_OFF_MOUTH = {6: [(35, 42, "af4562")], 22: [(34, 46, "af4562"), (35, 46, "af4
 NOD_OFF_BUBBLE_MS = (910, 2710)
 NOD_OFF_FX = [(2710, 2860, "wake_bubble"), (2860, 3010, "wake_pop"), (2860, 3190, "shock")]
 HAIR_FIX_SRC = pop_option("--hair-fix")
-#== 머리 넘기기(딴짓): 원본 1~40, 200ms. 합계 8000ms. 0 은 기본 자세라 뺀다. 머리카락 자글거림만 고치고 박자는 원본 그대로
-HAIR_FIX = range(1, 41)
-HAIR_FIX_MS = 200
+#== 머리 넘기기(딴짓): (원본 프레임, ms, 눈). 원본 25프레임은 그대로(200ms) 쓴다. 끝에서 원본은 눈을 치켜뜬 채라 idle 눈과 이어지지 않아,
+#== 마지막 프레임에서 깜빡임처럼 눈을 감았다가(반쯤 → 감음) idle 0번에서 반쯤 → 뜬 눈으로 돌아온다. 프레임 None 은 idle 0번, 눈 None 은 그 그림 그대로
+HAIR_FIX = ([(i, 200, None) for i in range(25)]
+            + [(24, 60, "half"), (24, 90, "closed"), (None, 90, "closed"), (None, 60, "half")])
+#== 꼬리: 원본은 꼬리가 펴진 채 멈춰 있어 idle 꼬리 8장을 동작 전체 길이에 HAIR_FIX_TAIL_CYCLES 바퀴 돌린다(0 에서 시작해 7 로 끝나 idle 로 이어짐)
+HAIR_FIX_TAIL_CYCLES = 3
+#== 꼬리 칸 아래(y 70~)도 덮기 시작할 x(발 오른쪽). 원본 꼬리 끝이 idle 꼬리 칸 밖에 남지 않게
+HAIR_FIX_TAIL_FLOOR_X0 = 56
+#== 눈을 바꿀 곳(원본 92 좌표, x0, y0, x1, y1): 먼 눈, 가까운 눈. 원본 끝 눈은 idle 보다 윗꺼풀이 한 줄 높아 한 줄 위까지 덮는다
+HAIR_FIX_EYE_BOXES = [(31, 35, 36, 42), (38, 35, 46, 42)]
 HANG_SLEEP_SRC = pop_option("--hang-sleep")
 #== 잠든 채 허리를 잡혀 들림(반복): 원본 0~6 은 서 있다 접히고 33~39 는 다시 서는 구간이라 뺀다. 8~21 이 흔들림 한 바퀴(22 가 8 과 거의 같아 이어진다)
 HANG_SLEEP = range(8, 22)
@@ -476,6 +483,35 @@ def stabilize_hair(frames, crown=None, head_y1=HEAD_Y1):
         blip &= color_mask(out[i], stable) & color_mask(prev, stable) & ~guards[i]
         blip[head_y1:] = False
         out[i][blip] = prev[blip]
+    return out
+
+
+def hair_fix_frames(src, idle):
+    """머리 넘기기 프레임 고르기. 눈이 정해진 칸은 눈 둘레로 잰 얼굴 이동만큼 옮긴 idle 의 반쯤·완전히 감은 눈을 눈 칸에만 덮는다(나머지는 그 그림 그대로).
+    꼬리는 모든 칸에서 idle 꼬리로 갈아 끼운다(swap_idle_tail 과 같은 칸, 박자는 칸 길이를 따른다)."""
+    face_ref = idle[1]
+    tail_mask = np.zeros(face_ref.shape[:2], bool)
+    tail_mask[IDLE_TAIL_Y0:IDLE_TAIL_ROOT_Y, IDLE_TAIL_X0_UPPER:] = True
+    tail_mask[IDLE_TAIL_ROOT_Y:IDLE_TAIL_Y1, IDLE_TAIL_X0_LOWER:] = True
+    tail_mask[IDLE_TAIL_Y1:, HAIR_FIX_TAIL_FLOOR_X0:] = True
+    total = sum(ms for i, ms, eye in HAIR_FIX)
+    last = HAIR_FIX_TAIL_CYCLES * 8 - 1
+    out, t = [], 0
+    for i, ms, eye in HAIR_FIX:
+        f = (idle[0] if i is None else src[i]).copy()
+        k = min(last, t * (last + 1) // total) % 8
+        tail = np.roll(idle[k], -HEAD_DY[k], axis=0)
+        f[tail_mask] = tail[tail_mask]
+        t += ms
+        if eye is not None:
+            dx, dy = (0, 0) if i is None else find_head_offset(src[i], face_ref)
+            face = shift(blink(face_ref, eye), dx, dy)
+            for x0, y0, x1, y1 in HAIR_FIX_EYE_BOXES:
+                box = np.zeros(f.shape[:2], bool)
+                box[y0 + dy:y1 + dy, x0 + dx:x1 + dx] = True
+                box &= opaque(face)
+                f[box] = face[box]
+        out.append(f)
     return out
 
 
@@ -859,7 +895,7 @@ def write_parts(fixed, to128, feet_cx, walk=None, hang=None, alarm=None, touch_h
         parts.append(("wake_pop", fx_draw([BUBBLE_POP]), 100, 0, 0))
         parts.append(("shock", fx_draw(SHOCK), 100, 0, 0))
     if hair_fix:
-        add("hair_fix_body", [hair_fix[i] for i in HAIR_FIX], mouth=False, durations=[HAIR_FIX_MS] * len(HAIR_FIX))
+        add("hair_fix_body", hair_fix, mouth=False, durations=[ms for i, ms, eye in HAIR_FIX])
     if hang_sleep:
         #== 접힌 몸이라 얼굴로 머리 위치를 찾지 않는다. grab 이 허리(HANG_SLEEP_GRAB)에 오도록 모든 칸에 같은 이동을 준다(eyes 도 같이 옮겨지지만 쓰지 않음)
         gdx, gdy = HANG_SLEEP_GRAB[0] - GRAB_ANCHOR[0], HANG_SLEEP_GRAB[1] - GRAB_ANCHOR[1]
@@ -946,8 +982,8 @@ if __name__ == "__main__":
         nod_off = [fixed[0] if i is None else src[i] for i, ms in NOD_OFF]
     hair_fix = load(HAIR_FIX_SRC)
     if hair_fix:
-        #== 머리카락 자글거림만 고정. 손이 머리를 넘기는 곳 주변은 HAIR_GUARD 로 원본 그대로 남는다
-        hair_fix = stabilize_hair(hair_fix)
+        #== 원본 그대로 + idle 꼬리 + 끝에 눈 감았다 뜨기(hair_fix_frames)
+        hair_fix = hair_fix_frames(hair_fix, fixed)
     hang_sleep = load(HANG_SLEEP_SRC)
     if hang_sleep:
         #== 흔들림 한 바퀴만 골라 머리카락 자글거림 고정(접힌 머리 높이 기준). 몸·팔·꼬리는 원본 그대로
@@ -1020,7 +1056,7 @@ if __name__ == "__main__":
             write_preview(idle + pick("nod_off_body_") + idle, overlays, [], 1600 + sum(ms for i, ms in NOD_OFF) + 1600,
                           os.path.join(PREVIEW_DIR, "Neko_nod_off_preview.gif"), fx)
         if hair_fix:
-            write_preview(pick("hair_fix_body_") + pick("idle_breath_")[:5], overlays, [], HAIR_FIX_MS * len(HAIR_FIX) + 1000,
+            write_preview(pick("hair_fix_body_") + pick("idle_breath_")[:5], overlays, [], sum(ms for i, ms, eye in HAIR_FIX) + 1000,
                           os.path.join(PREVIEW_DIR, "Neko_hair_fix_preview.gif"))
         if hang_sleep:
             #== 흔들림 두 바퀴, Zzz 는 바퀴마다 (타임라인 hang_sleep 과 같은 박자)
