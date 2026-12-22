@@ -2471,7 +2471,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: Abrir agenda e tarefas
+    m_Localized: Abrir janela
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2701,6 +2701,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: Abrir pasta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: Hoje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: Buscar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: Avisos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: Avisos {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Pr\xF3ximo  {0} \xB7 em {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: Eventos de hoje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: Nenhum evento hoje.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: + Adicionar evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: Tarefas de hoje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: Nada para hoje.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: +{0} mais
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: Iniciar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} mensagens n\xE3o lidas \xB7 Ver"
     m_Metadata:
       m_Items: []
   references:

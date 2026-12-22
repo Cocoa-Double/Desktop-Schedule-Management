@@ -2415,7 +2415,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: "\u4E88\u5B9A\u30FBToDo\u3092\u958B\u304F"
+    m_Localized: "\u30A6\u30A3\u30F3\u30C9\u30A6\u3092\u958B\u304F"
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2637,6 +2637,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: "\u30D5\u30A9\u30EB\u30C0\u3092\u958B\u304F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: "\u4ECA\u65E5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: "\u691C\u7D22"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: "\u901A\u77E5"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: "\u901A\u77E5 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "\u6B21  {0} \xB7 \u3042\u3068{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: "\u4ECA\u65E5\u306E\u4E88\u5B9A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: "\u4ECA\u65E5\u306E\u4E88\u5B9A\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: "+ \u4E88\u5B9A\u3092\u8FFD\u52A0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: "\u4ECA\u65E5\u306EToDo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: "\u4ECA\u65E5\u306EToDo\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: "+{0}\u4EF6\u3092\u3082\u3063\u3068\u898B\u308B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: "\u958B\u59CB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: "\u958B\u304F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "\u672A\u8AAD\u30E1\u30C3\u30BB\u30FC\u30B8 {0}\u4EF6 \xB7 \u898B\u308B"
     m_Metadata:
       m_Items: []
   references:

@@ -2455,7 +2455,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: Buka jadwal & tugas
+    m_Localized: Buka jendela
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2685,6 +2685,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: Buka folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: Hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: Cari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: Notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: Notifikasi {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Berikutnya  {0} \xB7 {1} lagi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: Jadwal hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: Tidak ada jadwal hari ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: + Tambah jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: Tugas hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: Tidak ada tugas hari ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: +{0} lagi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: Mulai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: Buka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} pesan belum dibaca \xB7 Lihat"
     m_Metadata:
       m_Items: []
   references:

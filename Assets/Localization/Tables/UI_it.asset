@@ -2459,7 +2459,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: "Apri agenda e attivit\xE0"
+    m_Localized: Apri finestra
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2688,6 +2688,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: Apri cartella
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: Oggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: Cerca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: Notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: Notifiche {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Prossimo  {0} \xB7 tra {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: Eventi di oggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: Nessun evento oggi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: + Aggiungi evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: "Attivit\xE0 di oggi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: Niente da fare oggi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: +{0} altre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: Avvia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: Apri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} messaggi non letti \xB7 Vedi"
     m_Metadata:
       m_Items: []
   references:

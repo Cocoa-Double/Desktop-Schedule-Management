@@ -2452,7 +2452,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: Open schedule & to-dos
+    m_Localized: Open window
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2683,6 +2683,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: Open folder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: Today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: Search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: Messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: Messages {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Next  {0} \xB7 in {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: Today's events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: No events today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: + Add event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: Today's to-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: Nothing to do today.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: +{0} more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} unread messages \xB7 View"
     m_Metadata:
       m_Items: []
   references:

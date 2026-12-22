@@ -2573,7 +2573,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980160053248
-    m_Localized: "M\u1EDF l\u1ECBch v\xE0 vi\u1EC7c c\u1EA7n l\xE0m"
+    m_Localized: "M\u1EDF c\u1EEDa s\u1ED5"
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801984
@@ -2817,6 +2817,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513551
     m_Localized: "M\u1EDF th\u01B0 m\u1EE5c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436794355712
+    m_Localized: "H\xF4m nay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744320
+    m_Localized: "T\xECm"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744321
+    m_Localized: "Th\xF4ng b\xE1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744322
+    m_Localized: "Th\xF4ng b\xE1o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744323
+    m_Localized: "Ti\u1EBFp theo  {0} \xB7 sau {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744324
+    m_Localized: "L\u1ECBch h\xF4m nay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744325
+    m_Localized: "H\xF4m nay kh\xF4ng c\xF3 l\u1ECBch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744326
+    m_Localized: "+ Th\xEAm l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744327
+    m_Localized: "Vi\u1EC7c h\xF4m nay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744328
+    m_Localized: "H\xF4m nay kh\xF4ng c\xF3 vi\u1EC7c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744329
+    m_Localized: "+{0} vi\u1EC7c n\u1EEFa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744330
+    m_Localized: "B\u1EAFt \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744331
+    m_Localized: "M\u1EDF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1471436802744332
+    m_Localized: "{0} tin ch\u01B0a \u0111\u1ECDc \xB7 Xem"
     m_Metadata:
       m_Items: []
   references:
