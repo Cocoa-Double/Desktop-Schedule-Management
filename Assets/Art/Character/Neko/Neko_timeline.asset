@@ -12850,7 +12850,7 @@ MonoBehaviour:
         alignSocket: eyes
   - name: hair_fix
     loop: 0
-    lengthMs: 8000
+    lengthMs: 5300
     layers:
     - name: body
       muted: 0
@@ -12858,7 +12858,7 @@ MonoBehaviour:
       - kind: 0
         source: hair_fix_body
         startMs: 0
-        durationMs: 8000
+        durationMs: 5300
         clipOffsetMs: 0
         loopMode: 2
         offset: {x: 0, y: 0}
