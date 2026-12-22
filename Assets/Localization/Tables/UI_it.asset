@@ -529,7 +529,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Audio
+    m_Localized: Suoni e sveglie
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -760,7 +760,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Notifiche
+    m_Localized: Messaggistica
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2744,6 +2744,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} messaggi non letti \xB7 Vedi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: "Lavoro e attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: Dati e sicurezza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Schermo e testo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: "Tengo d'occhio eventi e attivit\xE0 e ti avviso dei messaggi. Su
+      un PC di lavoro attiva \xABLo uso al lavoro\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Prova a cliccarmi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: "Un clic: prossimo evento e attivit\xE0 rimaste. Doppio clic sulla
+      testa o clic destro: menu. Attiva l'opzione sotto per le notifiche."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: Scrivilo in una riga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: "Apri l'inserimento rapido con questa scorciatoia. \xABdomani 15
+      riunione\xBB crea un evento, senza data una nota, Tab la rende un'attivit\xE0.
+      Premi Inizia e la apro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: Trascina per ridimensionare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "altri {0} \xB7 clicca il giorno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: Evento ricorrente
     m_Metadata:
       m_Items: []
   references:

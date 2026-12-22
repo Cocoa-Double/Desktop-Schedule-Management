@@ -527,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Suara
+    m_Localized: Suara & alarm
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -757,7 +757,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Notifikasi
+    m_Localized: Pesan
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2741,6 +2741,55 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} pesan belum dibaca \xB7 Lihat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: Kerja & tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: Data & keamanan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Layar & teks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: Aku akan mengurus jadwal dan tugas, serta memberi tahu pesan. Di
+      PC kantor, aktifkan 'Saya pakai di kantor'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Coba klik aku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: Klik sekali untuk jadwal berikutnya dan tugas tersisa. Klik dua
+      kali kepala atau klik kanan untuk menu. Aktifkan di bawah untuk notifikasi
+      pesan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: Tulis dalam satu baris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: Buka input cepat kapan saja dengan pintasan ini. Tulis 'besok jam
+      3 rapat tim' jadi jadwal, tanpa tanggal jadi catatan, Tab jadi tugas. Tekan
+      Mulai dan aku bukakan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: Seret untuk ubah ukuran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "{0} lagi \xB7 klik tanggalnya"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: Jadwal berulang
     m_Metadata:
       m_Items: []
   references:

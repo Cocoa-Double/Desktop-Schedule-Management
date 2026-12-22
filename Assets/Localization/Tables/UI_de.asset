@@ -528,7 +528,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Ton
+    m_Localized: Ton & Alarme
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -759,7 +759,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Mitteilungen
+    m_Localized: Messenger
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2754,6 +2754,54 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} ungelesene Nachrichten \xB7 Ansehen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: Arbeit & Aufgaben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: Daten & Sicherheit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Anzeige & Text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: "Ich behalte Termine und Aufgaben im Blick und melde Nachrichten.
+      Am Arbeits-PC \u201EIch nutze es bei der Arbeit\u201C einschalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Klick mich an
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: "Ein Klick: n\xE4chster Termin und offene Aufgaben. Doppelklick
+      auf den Kopf oder Rechtsklick: Men\xFC. Unten einschalten f\xFCr Messenger-Mitteilungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: Schreib es in eine Zeile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: "Mit diesem K\xFCrzel \xF6ffnest du jederzeit die Schnelleingabe.
+      \u201Emorgen 15 Uhr Meeting\u201C wird ein Termin, ohne Datum eine Notiz, Tab
+      macht eine Aufgabe daraus. Starte und ich \xF6ffne sie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: "Ziehen zum \xC4ndern der Gr\xF6\xDFe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "{0} weitere \xB7 Tag anklicken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: Wiederkehrender Termin
     m_Metadata:
       m_Items: []
   references:

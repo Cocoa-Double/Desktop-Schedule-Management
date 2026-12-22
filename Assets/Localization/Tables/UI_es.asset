@@ -527,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Sonido
+    m_Localized: Sonido y alarmas
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -758,7 +758,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Avisos
+    m_Localized: "Mensajer\xEDa"
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2750,6 +2750,55 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} mensajes sin leer \xB7 Ver"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: Trabajo y tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: Datos y seguridad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Pantalla y texto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: "Cuidar\xE9 tus eventos y tareas y te avisar\xE9 de mensajes. En
+      un PC del trabajo, activa \xABLo uso en el trabajo\xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Prueba a pulsarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: "Un clic: tu pr\xF3ximo evento y tareas pendientes. Doble clic en
+      mi cabeza o clic derecho: men\xFA. Activa la opci\xF3n de abajo para avisos
+      de mensajer\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: "Escr\xEDbelo en una l\xEDnea"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: "Abre la entrada r\xE1pida con este atajo. \xABma\xF1ana 3pm reuni\xF3n\xBB
+      crea un evento, sin fecha una nota, y Tab lo cambia a tarea. Pulsa Empezar
+      y la abro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: "Arrastra para cambiar el tama\xF1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "{0} m\xE1s \xB7 pulsa el d\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: Evento repetido
     m_Metadata:
       m_Items: []
   references:

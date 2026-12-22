@@ -527,7 +527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Sound
+    m_Localized: Sound & alarms
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -757,7 +757,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Notifications
+    m_Localized: Messenger
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2739,6 +2739,55 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} unread messages \xB7 View"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: Work & to-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: Data & security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Display & text
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: I'll keep track of your events and to-dos and tell you about new
+      messages. On a work PC, turn on 'I use this at work'.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Try clicking me
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: Click once for your next event and remaining to-dos. Double-click
+      my head or right-click for the menu. Turn on the option below for messenger
+      notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: Write it in one line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: Open quick entry anytime with this shortcut. Write 'tomorrow 3pm
+      team meeting' for an event, no date for a note, and press Tab to make it a
+      to-do. Press Start and I'll open it for you.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: Drag to resize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "{0} more \xB7 click the day to see"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: Repeating event
     m_Metadata:
       m_Items: []
   references:

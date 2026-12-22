@@ -2663,6 +2663,50 @@ MonoBehaviour:
     m_Key: today.messages
     m_Metadata:
       m_Items: []
+  - m_Id: 1474373419524096
+    m_Key: settings.tab.work_todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Key: settings.tab.data_security
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Key: settings.section.display
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Key: onboarding.v2.welcome.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Key: onboarding.v2.cat.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Key: onboarding.v2.cat.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Key: onboarding.v2.try.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Key: onboarding.v2.try.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Key: tooltip.resize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Key: tooltip.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Key: tooltip.repeat
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

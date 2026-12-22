@@ -533,7 +533,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2208772098
-    m_Localized: Son
+    m_Localized: Son et alarmes
     m_Metadata:
       m_Items: []
   - m_Id: 2208772099
@@ -764,7 +764,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403922
-    m_Localized: Notifications
+    m_Localized: Messageries
     m_Metadata:
       m_Items: []
   - m_Id: 9691793403923
@@ -2772,6 +2772,55 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1471436802744332
     m_Localized: "{0} messages non lus \xB7 Voir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373419524096
+    m_Localized: "Travail et t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689920
+    m_Localized: "Donn\xE9es et s\xE9curit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689921
+    m_Localized: Affichage et texte
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689922
+    m_Localized: "Je garde un \u0153il sur tes \xE9v\xE9nements et t\xE2ches et te
+      signale les messages. Sur un PC de travail, active \xAB Je l'utilise au travail
+      \xBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689923
+    m_Localized: Clique sur moi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689924
+    m_Localized: "Un clic : prochain \xE9v\xE9nement et t\xE2ches restantes. Double-clic
+      sur ma t\xEAte ou clic droit : menu. Active l'option ci-dessous pour les notifications."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689925
+    m_Localized: "\xC9cris-le en une ligne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689926
+    m_Localized: "Ouvre la saisie rapide avec ce raccourci. \xAB demain 15h r\xE9union
+      \xBB cr\xE9e un \xE9v\xE9nement, sans date une note, et Tab en fait une t\xE2che.
+      Clique sur Commencer et je l'ouvre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689927
+    m_Localized: Faire glisser pour redimensionner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689928
+    m_Localized: "{0} de plus \xB7 clique sur le jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1474373444689929
+    m_Localized: "\xC9v\xE9nement r\xE9current"
     m_Metadata:
       m_Items: []
   references:
