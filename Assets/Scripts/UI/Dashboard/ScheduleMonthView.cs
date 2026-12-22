@@ -30,7 +30,8 @@ namespace DesktopSchedule.UI.Dashboard
         //== UI 크기 1배 기준 크기
         private const float DayNameHeight = 20f;
         private const float DayNumberHeight = 20f;
-        private const float LaneHeight = 16f;
+        //== 칩 글자(12px)가 위아래로 잘리지 않는 높이
+        private const float LaneHeight = 19f;
         private const float LaneGap = 2f;
         private const float MinRowHeight = 44f;
 
@@ -430,7 +431,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             _source = styles.SmallLabel;
-            int chipFont = Mathf.Max(9, styles.SmallLabel.fontSize - 1);
+            int chipFont = Mathf.Max(styles.PxInt(UiStyles.MinFontSize), styles.SmallLabel.fontSize - 1);
             _dayName = Plain(styles.SmallLabel, TextAnchor.MiddleCenter);
             _dayNumber = Plain(styles.SmallLabel, TextAnchor.MiddleCenter);
             _chipText = Plain(styles.SmallLabel, TextAnchor.MiddleLeft);

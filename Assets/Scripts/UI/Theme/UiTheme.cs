@@ -8,6 +8,8 @@ namespace DesktopSchedule.UI.Theme
     /// </summary>
     /// <remarks>
     /// 색을 바꿀 때는 여기만 고칩니다. 모든 창·메뉴·말풍선이 UiStyles 를 거쳐 이 값을 씁니다.
+    /// 대비 기준(WCAG): 글자는 바탕과 4.5:1 이상, 입력 칸 테두리·아이콘은 3:1 이상. 색을 바꾸면 이 기준을 다시 잽니다.
+    /// 하늘색 느낌은 창 틀·제목줄·바탕이 맡고, 흰 글자를 올리는 강조 색만 진하게 둡니다(흰 글자 4.71:1). 제목줄 글자는 진한 남색입니다.
     /// 글꼴은 Windows 글꼴을 언어에 맞춰 고릅니다. 앞 글꼴에 없는 글자(예: 언어 목록의 다른 문자)는 뒤 글꼴로 채웁니다.
     /// </remarks>
     public static class UiTheme
@@ -16,14 +18,19 @@ namespace DesktopSchedule.UI.Theme
 
         //== 글자
         public static readonly Color Ink = Hex(0x1F3A5F);
-        public static readonly Color InkMuted = Hex(0x5D7A97);
+        //== 흐린 글자. 줄 바탕(Row)에서도 5:1 이상
+        public static readonly Color InkMuted = Hex(0x4A6582);
         public static readonly Color InkOnAccent = Color.white;
-        public static readonly Color Error = Hex(0xD9534F);
+
+        //== 제목줄(밝은 하늘색) 위의 글자·닫기 단추
+        public static readonly Color InkOnTitleBar = Hex(0x1F3A5F);
+        public static readonly Color Error = Hex(0xB53A36);
 
         //== 강조(버튼, 켜진 스위치, 선택)
-        public static readonly Color Accent = Hex(0x3A8EDB);
-        public static readonly Color AccentHover = Hex(0x4F9FE6);
-        public static readonly Color AccentPressed = Hex(0x2B76C0);
+        //== 흰 글자를 올리므로 진하게: 기본 4.71:1, 올림 5.75:1, 누름 7.1:1
+        public static readonly Color Accent = Hex(0x2B76C0);
+        public static readonly Color AccentHover = Hex(0x2468AC);
+        public static readonly Color AccentPressed = Hex(0x1E5A96);
 
         //== 창
         public static readonly Color Frame = Hex(0x7CC4EE);
@@ -39,7 +46,8 @@ namespace DesktopSchedule.UI.Theme
 
         //== 입력 칸
         public static readonly Color Field = Color.white;
-        public static readonly Color FieldBorder = Hex(0xA6D3F1);
+        //== 흰 칸 위에서 3.17:1
+        public static readonly Color FieldBorder = Hex(0x6A95BB);
 
         //== 스위치·막대
         public static readonly Color Track = Hex(0xC9DCEB);
