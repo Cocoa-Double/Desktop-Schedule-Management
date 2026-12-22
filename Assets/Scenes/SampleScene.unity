@@ -175,6 +175,9 @@ MonoBehaviour:
   _showAnimationItems: 1
   _tray: {fileID: 525448424}
   _workMode: {fileID: 525448425}
+  _bubbles: {fileID: 0}
+  _secret: {fileID: 0}
+  _hotkeys: {fileID: 0}
 --- !u!114 &121847124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -245,6 +248,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.ContextMenuView
   _fontSize: 14
+--- !u!4 &121847129
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &121847130
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -361,21 +379,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quit.QuitPromptView
   _fontSize: 14
   _width: 420
---- !u!4 &121847129
-Transform:
+--- !u!114 &121847138
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 121847122}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd65f3e5f7e44ba09726f1cba7cb0bfb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quit.TrayHintView
+  _fontSize: 14
+  _width: 440
+--- !u!114 &121847139
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 121847122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44885fe2e980479984f016593635c074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Secret.SecretPasswordView
+  _fontSize: 14
+  _width: 420
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,6 +600,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.FocusController
   _director: {fileID: 1886963845}
+--- !u!4 &525448415
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &525448416
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -660,7 +706,7 @@ MonoBehaviour:
     Variants:
     - Sound: {fileID: 8300000, guid: 1977a4fb4df43027aefbe7295fa67692, type: 3}
       Volume: 0.6
-      Delay: 0.0
+      Delay: 0
   - Clip: touch_tail
     Chance: 1
     RepeatSeconds: 0
@@ -746,7 +792,7 @@ MonoBehaviour:
     Variants:
     - Sound: {fileID: 8300000, guid: 4336a0d4b9dcd599eabf4db7f15687a6, type: 3}
       Volume: 0.6
-      Delay: 0.0
+      Delay: 0
     - Sound: {fileID: 8300000, guid: 8098ec6d9b9851c74ea928606bdc1298, type: 3}
       Volume: 0.6
       Delay: 0.1
@@ -827,6 +873,7 @@ MonoBehaviour:
   _quickEntry: {fileID: 121847134}
   _dashboard: {fileID: 121847124}
   _tray: {fileID: 525448424}
+  _bubbles: {fileID: 0}
 --- !u!114 &525448423
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -873,21 +920,53 @@ MonoBehaviour:
   _workMode: {fileID: 525448425}
   _tooltipRefreshSeconds: 5
   _startInTrayWaitSeconds: 10
---- !u!4 &525448415
-Transform:
+--- !u!114 &525448425
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 525448412}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 864b7ee0ac1b4ceba1458ea94f3dd37e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.WorkModeController
+  _app: {fileID: 525448413}
+  _director: {fileID: 1886963845}
+  _notifications: {fileID: 525448419}
+  _bubbles: {fileID: 121847133}
+  _dashboard: {fileID: 121847124}
+--- !u!114 &525448426
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13110164be7f4a7092e7cb4c042e75b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AiController
+  _bubbles: {fileID: 121847133}
+  _settingsWindow: {fileID: 525448417}
+--- !u!114 &525448427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525448412}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d9a4be4091a432bb85d450735e8d97a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.SecretModeController
+  _app: {fileID: 525448413}
+  _view: {fileID: 121847139}
+  _bubbles: {fileID: 121847133}
+  _workMode: {fileID: 0}
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -1127,6 +1206,7 @@ MonoBehaviour:
     _clip: doze
     _isLoop: 1
   _isPlayIdleOnStart: 1
+  _isArtFacingRight: 0
 --- !u!114 &1886963845
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1141,8 +1221,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterDirector
   _hangStartClip: hang_start
   _hangEndClip: hang_end
+  _hangEndLeftClip: hang_end_left
   _sleepStartClip: doze_start
   _wakeClip: doze_end
+  _sleepHangClip: hang_sleep
+  _notifyClip: notify
+  _notifyPokeClip: notify_poke
+  _imminentClip: imminent
   _awayMinutes: 5
 --- !u!114 &1886963846
 MonoBehaviour:
@@ -1173,6 +1258,8 @@ MonoBehaviour:
   _touchHeadClip: touch_head
   _touchBodyClip: touch_body
   _touchTailClip: touch_tail
+  _doubleClickSeconds: 0.35
+  _headFraction: 0.4
   _uiRoot: {fileID: 121847122}
 --- !u!114 &1886963848
 MonoBehaviour:
@@ -1188,6 +1275,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: DesktopSchedule.Character::DesktopSchedule.Character.CharacterBodyRegions
   _camera: {fileID: 0}
   _renderer: {fileID: 0}
+  _frameSize: {x: 132, y: 136}
+  _framePivot: {x: 57, y: 6}
   _regions:
   - _part: 3
     _pixelRect:
@@ -1252,7 +1341,6 @@ MonoBehaviour:
   _walkChance: 0.4
   _walkSeconds: {x: 2, y: 6}
   _walkSpeedPixels: 60
-  _isWalkClipFacingRight: 0
   _idleActions:
   - Clip: groom_paw
     Weight: 1
@@ -1287,6 +1375,23 @@ MonoBehaviour:
   _lookRightClip: look_right
   _lookDistancePixels: 320
   _lookChance: 0.5
+--- !u!114 &1886963852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1886963840}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4944c06d11e8421691832a272ddd8147, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterVanishEffect
+  _crouchSeconds: 0.08
+  _sinkSeconds: 0.22
+  _riseSeconds: 0.28
+  _crouchScale: {x: 1.12, y: 0.86}
+  _overshoot: 0.08
 --- !u!1 &1919623166
 GameObject:
   m_ObjectHideFlags: 0
@@ -1347,7 +1452,7 @@ MonoBehaviour:
   _snapDistance: 10
   _showTrayIcon: 1
   _trayTooltip: 
-  _trayIconPath: 
+  _trayIconPath: Neko.ico
   _showBuiltInTrayItems: 1
   _trayLabels:
     alwaysOnTop: "\uD56D\uC0C1 \uC704"
@@ -1378,97 +1483,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &121847138
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 121847122}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dd65f3e5f7e44ba09726f1cba7cb0bfb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Quit.TrayHintView
-  _fontSize: 14
-  _width: 440
---- !u!114 &121847139
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 121847122}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44885fe2e980479984f016593635c074, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.UI::DesktopSchedule.UI.Secret.SecretPasswordView
-  _fontSize: 14
-  _width: 420
---- !u!114 &525448425
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525448412}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 864b7ee0ac1b4ceba1458ea94f3dd37e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.WorkModeController
-  _app: {fileID: 525448413}
-  _director: {fileID: 1886963845}
-  _notifications: {fileID: 525448419}
-  _bubbles: {fileID: 121847133}
-  _dashboard: {fileID: 121847124}
---- !u!114 &525448426
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525448412}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 13110164be7f4a7092e7cb4c042e75b9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.AiController
-  _bubbles: {fileID: 121847133}
-  _settingsWindow: {fileID: 525448417}
---- !u!114 &525448427
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 525448412}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4d9a4be4091a432bb85d450735e8d97a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.SecretModeController
-  _app: {fileID: 525448413}
-  _view: {fileID: 121847139}
-  _bubbles: {fileID: 121847133}
---- !u!114 &1886963852
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1886963840}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4944c06d11e8421691832a272ddd8147, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: DesktopSchedule.App::DesktopSchedule.App.CharacterVanishEffect
-  _crouchSeconds: 0.08
-  _sinkSeconds: 0.22
-  _riseSeconds: 0.28
-  _crouchScale: {x: 1.12, y: 0.86}
-  _overshoot: 0.08
 --- !u!1 &2000000001
 GameObject:
   m_ObjectHideFlags: 0
