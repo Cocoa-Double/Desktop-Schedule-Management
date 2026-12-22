@@ -19,7 +19,7 @@ namespace DesktopSchedule.App
     /// 말투는 캐릭터(도도하고 졸린 고양이)에 맞춰 짧은 반말로 씁니다. 글은 Texts(Assets/Localization/UI.csv 의 bubble.*)에서 가져옵니다.
     /// </para>
     /// <para>
-    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. "5분 뒤"·"10분 뒤" 버튼으로 다시 알림을 받을 수 있습니다. 확인할 때까지 울리는 설정이면 "확인" 버튼이 붙고, 누르면 소리가 멈춥니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
+    /// 알람 말풍선은 30초 동안 떠 있고, 누르면 일정 창이 열립니다. 단추는 [확인](소리를 멈추고 닫음), 시작 전이면 [시작할 때 다시], 그리고 [5분 뒤] 입니다. 다른 기능도 Say 로 말풍선을 띄울 수 있습니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -36,7 +36,7 @@ namespace DesktopSchedule.App
         private const int GlanceHintTimes = 3;
 
         //== 알람 말풍선의 다시 알림 버튼(분)
-        private static readonly int[] SnoozeMinutes = { 5, 10 };
+        private static readonly int[] SnoozeMinutes = { 5 };
 
         #endregion
 
@@ -72,6 +72,10 @@ namespace DesktopSchedule.App
         private bool _isBriefOnStart = true;
 
         private readonly List<ScheduleOccurrence> _briefOccurrences = new List<ScheduleOccurrence>();
+
+        //== 말풍선이 떠 있는 동안 쓰는 캐릭터 위치 기준 머리 위 거리(흔들림 방지)
+        private Vector2 _anchorOffset;
+        private bool _hasAnchorOffset;
 
         #endregion
 
@@ -136,6 +140,7 @@ namespace DesktopSchedule.App
         {
             if (_bubble == null || _characterRenderer == null || _bubble.IsOpen == false)
             {
+                _hasAnchorOffset = false;
                 return;
             }
 
@@ -145,9 +150,23 @@ namespace DesktopSchedule.App
                 return;
             }
 
+            //== 그림 경계는 애니메이션 칸마다 달라져 말풍선이 위아래로 흔들렸다. 말풍선이 뜬 동안은
+            //== 캐릭터 위치에서의 거리를 잡아 두고(가장 높이 올라간 값만 받아들임) 캐릭터가 움직일 때만 따라간다
             Bounds bounds = _characterRenderer.bounds;
-            Vector3 head = target.WorldToScreenPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
-            _bubble.SetAnchor(new Vector2(head.x, head.y));
+            Vector3 origin = _characterRenderer.transform.position;
+            Vector2 offset = new Vector2(bounds.center.x - origin.x, bounds.max.y - origin.y);
+            if (_hasAnchorOffset == false)
+            {
+                _anchorOffset = offset;
+                _hasAnchorOffset = true;
+            }
+            else if (offset.y > _anchorOffset.y)
+            {
+                _anchorOffset.y = offset.y;
+            }
+
+            Vector3 head = target.WorldToScreenPoint(new Vector3(origin.x + _anchorOffset.x, origin.y + _anchorOffset.y, bounds.center.z));
+            _bubble.SetAnchor(new Vector2(Mathf.Round(head.x), Mathf.Round(head.y)));
         }
 
         #endregion
@@ -258,7 +277,8 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            //== 발표·화면 공유 중에는 일정 제목을 보이지 않는다
+            string title = QuietMode.IsQuiet ? Texts.Get("bubble.alarm.quiet_title") : string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
             DateTime now = DateTime.Now;
             string body;
             if (entry.IsAllDay)
@@ -290,18 +310,17 @@ namespace DesktopSchedule.App
                 open?.Invoke();
             }, open != null ? Texts.Get("bubble.hint.schedule") : null);
 
-            if (isRepeating)
-            {
-                message.WithAction(Texts.Get("bubble.alarm.confirm"), StopRinging);
-            }
-
+            //== 단추: [확인] 은 늘, 시작 전이면 [시작할 때 다시], 그리고 [5분 뒤]
+            message.WithAction(Texts.Get("bubble.alarm.confirm"), StopRinging);
             if (_app != null)
             {
-                for (int i = 0; i < SnoozeMinutes.Length; i++)
+                bool isBeforeStart = entry.IsAllDay == false && entry.StartAt > now.AddMinutes(1);
+                if (isBeforeStart)
                 {
-                    int minutes = SnoozeMinutes[i];
-                    message.WithAction(Texts.Format("bubble.alarm.snooze", minutes), () => SnoozeAlarm(entry, minutes));
+                    message.WithAction(Texts.Get("bubble.alarm.at_start"), () => SnoozeAlarm(entry, Mathf.CeilToInt((float)(entry.StartAt - DateTime.Now).TotalMinutes)));
                 }
+
+                message.WithAction(Texts.Format("bubble.alarm.snooze", SnoozeMinutes[0]), () => SnoozeAlarm(entry, SnoozeMinutes[0]));
             }
 
             Say(message);
@@ -312,7 +331,8 @@ namespace DesktopSchedule.App
         {
             bool isRepeating = _ringer != null && _ringer.IsRepeatUntilConfirmed && entry.IsAlarmSilent == false;
             string title = Texts.Get("bubble.alarm.todo_title");
-            BubbleMessage message = BubbleMessage.Create(title, Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt)), isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
+            string body = QuietMode.IsQuiet ? Texts.Get("bubble.alarm.quiet_todo") : Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt));
+            BubbleMessage message = BubbleMessage.Create(title, body, isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenTodo) : null;
             message.WithClick(() =>
             {

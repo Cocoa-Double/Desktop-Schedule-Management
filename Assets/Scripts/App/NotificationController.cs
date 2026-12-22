@@ -88,6 +88,9 @@ namespace DesktopSchedule.App
         private float _readSaveTime;
         private int _quietCount;
 
+        //== 지난 확인 때 발표·방해 금지 중이었는지(끝나는 순간을 잡는다)
+        private bool _wasSystemQuiet;
+
         private readonly List<NotificationItem> _arrived = new List<NotificationItem>();
 
         #endregion
@@ -274,6 +277,8 @@ namespace DesktopSchedule.App
             {
                 Poke();
             }
+
+            CheckQuietEnded();
         }
 
         #endregion
@@ -468,7 +473,7 @@ namespace DesktopSchedule.App
 
         private bool IsQuietNow()
         {
-            return IsQuietInFocus && _focus != null && _focus.Timer != null && _focus.Timer.Phase == FocusPhase.Focus;
+            return QuietMode.IsQuiet || (IsQuietInFocus && _focus != null && _focus.Timer != null && _focus.Timer.Phase == FocusPhase.Focus);
         }
 
         private static string Shorten(string text)
@@ -539,6 +544,25 @@ namespace DesktopSchedule.App
             if (result.IsSuccess == false)
             {
                 Log.Warning($"[Notification] 읽음 표시 저장 실패({result.Status}).");
+            }
+        }
+
+        //== 발표·방해 금지가 끝나면 그사이 모아 둔 알림을 한 번에 알린다(집중 중이면 집중이 끝날 때 알림)
+        private void CheckQuietEnded()
+        {
+            bool isSystemQuiet = QuietMode.IsQuiet;
+            bool wasSystemQuiet = _wasSystemQuiet;
+            _wasSystemQuiet = isSystemQuiet;
+            if (wasSystemQuiet == false || isSystemQuiet || _quietCount == 0 || IsQuietNow())
+            {
+                return;
+            }
+
+            int count = _quietCount;
+            _quietCount = 0;
+            if (UnreadCount > 0)
+            {
+                Announce(Texts.Format("bubble.quiet.missed", count), Texts.Get("bubble.notify.title"), false);
             }
         }
 

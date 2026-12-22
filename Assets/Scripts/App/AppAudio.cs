@@ -540,6 +540,12 @@ namespace DesktopSchedule.App
         //== 같은 소리를 낸 지 minInterval 이 안 됐으면 내지 않는다
         private bool TryPlay(string id, float minInterval)
         {
+            //== 발표·전체 화면·방해 금지 중에는 소리를 내지 않는다(QuietMode)
+            if (QuietMode.IsQuiet)
+            {
+                return false;
+            }
+
             float now = Time.unscaledTime;
             if (_lastPlayTimes.TryGetValue(id, out float last) && now - last < minInterval)
             {

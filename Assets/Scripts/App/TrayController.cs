@@ -465,9 +465,15 @@ namespace DesktopSchedule.App
             Restore();
         }
 
-        //== 숨긴 동안 일정 알람이 울리면 놓치지 않게 캐릭터가 반응하기 전에 꺼낸다
+        //== 숨긴 동안 일정 알람이 울리면 놓치지 않게 캐릭터가 반응하기 전에 꺼낸다. 조용히 할 때는 꺼내지 않는다
         private void OnAlarmTriggering(ScheduleEntry entry)
         {
+            //== 발표·화면 공유 중에는 꺼내지 않는다(화면에 고양이와 말풍선이 갑자기 나타나지 않게)
+            if (QuietMode.IsQuiet)
+            {
+                return;
+            }
+
             Restore();
         }
 

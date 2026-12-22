@@ -130,7 +130,9 @@ namespace DesktopSchedule.App
         private void OnAlarm(ScheduleEntry entry)
         {
             Stop();
-            if (_audio == null || entry == null || entry.IsAlarmSilent)
+
+            //== 발표·화면 공유·방해 금지 중에는 울리지 않는다(말풍선만 제목 없이 뜬다)
+            if (_audio == null || entry == null || entry.IsAlarmSilent || QuietMode.IsQuiet)
             {
                 return;
             }
