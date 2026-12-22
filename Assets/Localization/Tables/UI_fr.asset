@@ -2486,6 +2486,66 @@ MonoBehaviour:
     m_Localized: Graphite
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: "Ouvrir agenda et t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 dans {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Fait : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Annuler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: "Annul\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "D\xE9j\xE0 supprim\xE9, rien \xE0 annuler"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "\xC0 faire \xB7 {0} \xB7 pour {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 pour {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: "T\xE2che \xE0 \xE9ch\xE9ance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: 'Pour {1} : {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Fait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Ensuite : {0} \xB7 dans {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: "Plus d'\xE9v\xE9nement horaire aujourd'hui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Aujourd'hui : {0} \xE9v\xE9nements \xB7 {1} t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: "Double-clic sur la t\xEAte : menu ; sur le corps : fen\xEAtre"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

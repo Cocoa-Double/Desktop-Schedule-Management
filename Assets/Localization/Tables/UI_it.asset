@@ -2460,6 +2460,66 @@ MonoBehaviour:
     m_Localized: Grafite
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: "Apri agenda e attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 tra {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Fatto: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Annulla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: Annullato
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "Gi\xE0 rimosso, niente da annullare"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "Attivit\xE0 \xB7 {0} \xB7 entro {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 entro {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: "Attivit\xE0 in scadenza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: 'Entro le {1}: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Fatto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Prossimo: {0} \xB7 tra {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: Nessun altro evento con orario oggi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Oggi: {0} eventi \xB7 {1} attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: 'Doppio clic sulla testa: menu; sul corpo: finestra'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

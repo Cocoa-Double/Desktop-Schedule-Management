@@ -2453,6 +2453,66 @@ MonoBehaviour:
     m_Localized: Graphite
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: Open schedule & to-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 in {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Done: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: Undone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "Nothing to undo \u2014 it's already gone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "To-do \xB7 {0} \xB7 due {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 due {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: To-do due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: 'Due at {1}: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Next: {0} \xB7 in {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: No more timed events today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Today: {0} events left \xB7 {1} to-dos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: Double-click my head for the menu, my body for the window
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

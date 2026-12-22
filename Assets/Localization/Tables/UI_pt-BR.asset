@@ -2472,6 +2472,66 @@ MonoBehaviour:
     m_Localized: Grafite
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: Abrir agenda e tarefas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 em {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Feito: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Desfazer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: Desfeito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "J\xE1 n\xE3o existe, nada para desfazer"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "Tarefa \xB7 {0} \xB7 at\xE9 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 at\xE9 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: Tarefa no prazo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: "At\xE9 as {1}: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Feito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Pr\xF3ximo: {0} \xB7 em {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: "Sem mais eventos com hor\xE1rio hoje"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Hoje: {0} eventos \xB7 {1} tarefas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: "Clique duplo na cabe\xE7a: menu; no corpo: janela"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

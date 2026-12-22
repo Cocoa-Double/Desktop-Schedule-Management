@@ -2456,6 +2456,66 @@ MonoBehaviour:
     m_Localized: Grafit
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: Buka jadwal & tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 {1} lagi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: 'Selesai: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: Urungkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: Dibatalkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: Sudah tidak ada, tidak ada yang dibatalkan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "Tugas \xB7 {0} \xB7 s.d. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 s.d. {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: Tugas jatuh tempo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: 'Batas {1}: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Selesai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Berikutnya: {0} \xB7 {1} lagi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: Tidak ada jadwal berjam lagi hari ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "Hari ini: {0} jadwal \xB7 {1} tugas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: Klik dua kali kepala untuk menu, badan untuk jendela
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

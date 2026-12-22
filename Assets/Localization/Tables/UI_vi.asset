@@ -2575,6 +2575,68 @@ MonoBehaviour:
     m_Localized: "Than ch\xEC"
     m_Metadata:
       m_Items: []
+  - m_Id: 1446980160053248
+    m_Localized: "M\u1EDF l\u1ECBch v\xE0 vi\u1EC7c c\u1EA7n l\xE0m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801984
+    m_Localized: "{0} \xB7 sau {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801985
+    m_Localized: "Xong r\u1ED3i: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801986
+    m_Localized: "Ho\xE0n t\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801987
+    m_Localized: "\u0110\xE3 ho\xE0n t\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801988
+    m_Localized: "\u0110\xE3 kh\xF4ng c\xF2n, kh\xF4ng c\xF3 g\xEC \u0111\u1EC3 ho\xE0n
+      t\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801989
+    m_Localized: "Vi\u1EC7c \xB7 {0} \xB7 h\u1EA1n {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801990
+    m_Localized: "{0} \xB7 h\u1EA1n {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801991
+    m_Localized: "\u0110\u1EBFn h\u1EA1n vi\u1EC7c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801992
+    m_Localized: "H\u1EA1n {1}: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801993
+    m_Localized: Xong
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801994
+    m_Localized: "Ti\u1EBFp theo: {0} \xB7 c\xF2n {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801995
+    m_Localized: "H\xF4m nay kh\xF4ng c\xF2n l\u1ECBch c\xF3 gi\u1EDD"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801996
+    m_Localized: "H\xF4m nay: {0} l\u1ECBch \xB7 {1} vi\u1EC7c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1446980197801997
+    m_Localized: "Nh\u1EA5p \u0111\xFAp v\xE0o \u0111\u1EA7u \u0111\u1EC3 m\u1EDF
+      menu, v\xE0o th\xE2n \u0111\u1EC3 m\u1EDF c\u1EEDa s\u1ED5"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
