@@ -41,6 +41,15 @@ namespace DesktopSchedule.App
         //== 다른 창을 쓰는 동안 소리 끄기
         public bool IsBackgroundMuted;
 
+        //== 단추·완료·지우기·오류 소리
+        public bool IsUiSound = true;
+
+        //== 쓰다듬기·재촉할 때 캐릭터 소리
+        public bool IsCharacterSound = true;
+
+        //== 새 메시지 알림·집중 단계 끝 소리. 일정 알람은 이 값과 상관없이 울린다
+        public bool IsNotifySound = true;
+
         //== Windows 알림 센터에서 메시지 알림 모으기
         public bool IsNotifyEnabled = true;
 

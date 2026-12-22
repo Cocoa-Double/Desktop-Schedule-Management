@@ -307,6 +307,10 @@ namespace DesktopSchedule.App
                 .Header("settings.section.volume")
                 .Slider("settings.volume", "settings.volume.desc", 0f, 1f, () => _audio != null ? _audio.Volume : 1f, SetVolume, value => Texts.Format("settings.percent", Mathf.RoundToInt(value * 100f)), () => _audio != null)
                 .Toggle("settings.background_mute", "settings.background_mute.desc", () => _settings.IsBackgroundMuted, SetBackgroundMuted, () => _audio != null)
+                .Header("settings.section.effects")
+                .Toggle("settings.ui_sound", "settings.ui_sound.desc", () => _settings.IsUiSound, value => SetSound(() => _settings.IsUiSound = value), () => _audio != null)
+                .Toggle("settings.character_sound", "settings.character_sound.desc", () => _settings.IsCharacterSound, value => SetSound(() => _settings.IsCharacterSound = value), () => _audio != null)
+                .Toggle("settings.notify_sound", "settings.notify_sound.desc", () => _settings.IsNotifySound, value => SetSound(() => _settings.IsNotifySound = value), () => _audio != null)
                 .Header("settings.section.alarm")
                 .Choice("settings.alarm_sound", "settings.alarm_sound.desc", GetAlarmSoundOptions, GetAlarmSoundIndex, SetAlarmSound, () => _audio != null)
                 .Button("settings.alarm_preview", null, "settings.alarm_preview.button", () => _audio.Preview(_settings.AlarmSound), () => _audio != null)
@@ -564,6 +568,7 @@ namespace DesktopSchedule.App
             {
                 _audio.IsBackgroundMuted = _settings.IsBackgroundMuted;
                 _audio.DefaultAlarmSound = _settings.AlarmSound;
+                ApplySounds();
             }
 
             if (_ringer != null)
@@ -952,6 +957,25 @@ namespace DesktopSchedule.App
             {
                 _audio.Volume = value;
             }
+        }
+
+        private void SetSound(Action change)
+        {
+            change();
+            ApplySounds();
+            Save();
+        }
+
+        private void ApplySounds()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            _audio.IsUiSoundEnabled = _settings.IsUiSound;
+            _audio.IsCharacterSoundEnabled = _settings.IsCharacterSound;
+            _audio.IsNotifySoundEnabled = _settings.IsNotifySound;
         }
 
         private void SetBackgroundMuted(bool value)
