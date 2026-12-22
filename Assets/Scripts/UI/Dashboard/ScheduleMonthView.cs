@@ -15,6 +15,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// <remarks>
     /// <list type="bullet">
     /// <item>여러 날 일정은 주 줄을 가로지르는 한 막대, 종일 일정은 진한 막대, 시각 있는 일정은 옅은 막대, 기한인 안 끝낸 할 일은 네모 상자가 붙은 회색 막대입니다.</item>
+    /// <item>일정 막대는 그 일정의 색(ScheduleColors, 기본은 파랑)으로 칠합니다. 밝은 색(바나나)의 진한 막대는 글을 진하게 씁니다. D-Day 일정은 이름 앞에 D-3 같은 남은 날을 붙입니다.</item>
     /// <item>칸에 다 들어가지 않으면 마지막 줄에 '+n' 을 씁니다(배치 규칙은 MonthEventLayout). 창을 키우면 칸이 커져 더 많이 보입니다.</item>
     /// <item>일요일 빨강, 토요일 파랑, 오늘은 파란 동그라미, 고른 날은 칸 바탕을 칠합니다. 앞뒤 달 날짜와 일정은 흐리게 보입니다.</item>
     /// <item>막대를 누르면 그 일정(할 일)을 열고, 칸의 빈 곳을 누르면 그날 목록을 엽니다.</item>
@@ -63,6 +64,9 @@ namespace DesktopSchedule.UI.Dashboard
         private int _dayNamesVersion = -1;
         private DayOfWeek _firstDayOfWeek = DayOfWeek.Sunday;
 
+        //== D-Day 를 셀 오늘(Draw 마다 받음)
+        private DateTime _today;
+
         //== 글 모양. 원본이 바뀌면(배율, 언어) 다시 만든다
         private GUIStyle _source;
         private GUIStyle _dayName;
@@ -101,6 +105,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             EnsureStyles(styles);
             RefreshDayNames();
+            _today = today.Date;
 
             DateTime gridStart = CalendarGrid.GetGridStart(month, _firstDayOfWeek);
             int weeks = CalendarGrid.GetWeekCount(month, _firstDayOfWeek);
@@ -319,12 +324,15 @@ namespace DesktopSchedule.UI.Dashboard
             }
             else if (item.IsAllDay || item.IsMultiDay)
             {
-                fill = isHover ? UiTheme.AccentHover : UiTheme.Accent;
-                text = _chipTextOnAccent;
+                ScheduleColors.Swatch swatch = ScheduleColors.Get(source.Occurrence.Entry?.Color);
+                Color tint = ScheduleTab.ToColor(swatch);
+                fill = isHover ? Color.Lerp(tint, Color.white, 0.12f) : tint;
+                text = swatch.IsLight ? _chipText : _chipTextOnAccent;
             }
             else
             {
-                fill = UiTheme.WithAlpha(UiTheme.Accent, isHover ? 0.32f : 0.2f);
+                Color tint = ScheduleTab.ToColor(ScheduleColors.Get(source.Occurrence.Entry?.Color));
+                fill = UiTheme.WithAlpha(tint, isHover ? 0.32f : 0.2f);
                 text = _chipText;
             }
 
@@ -367,10 +375,18 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        private static string Title(ItemSource source)
+        private string Title(ItemSource source)
         {
             string title = source.Todo != null ? source.Todo.OneLineText : source.Occurrence.Entry?.Title;
-            return string.IsNullOrWhiteSpace(title) ? Texts.Get("schedule.untitled") : title.Trim();
+            title = string.IsNullOrWhiteSpace(title) ? Texts.Get("schedule.untitled") : title.Trim();
+            ScheduleEntry entry = source.Todo == null ? source.Occurrence.Entry : null;
+            if (entry != null && entry.IsDDay)
+            {
+                int days = (source.Occurrence.StartAt.Date - _today).Days;
+                title = (days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days)) + " " + title;
+            }
+
+            return title;
         }
 
         private static Color DayColor(DayOfWeek day, Color normal)

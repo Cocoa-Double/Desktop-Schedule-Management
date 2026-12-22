@@ -17,6 +17,8 @@ namespace DesktopSchedule.UI.Dashboard
     /// 날짜·시각 칸은 너그럽게 받습니다(예: 내일, 12/24, 9, 930, 오후 3시). 규칙은 DateTimeInput 참고.
     /// 목록은 저장소가 바뀌거나 날짜를 옮길 때만 다시 읽습니다. 반복 일정은 그날의 발생으로 펼쳐 보여 주고 ↻ 를 붙입니다.
     /// 반복 일정을 고치거나 지우면 반복 전체에 적용됩니다(날짜 칸은 반복이 시작하는 날).
+    /// 편집 칸: 제목 → 종일 · 시작(날짜·시각) · 끝(날짜·시각, 다른 날 가능) · 음력 → 색 · 알람 → 쓰는 것만 반복 · D-Day · 장소 · 링크 줄 → '+' 칩 → 메모.
+    /// 하루 목록 줄에는 색 점, 여러 날 일정의 날짜 범위, 음력 표시, D-Day, 장소를 함께 씁니다.
     /// 화면 구성을 바꾸는 동작(편집 열기·닫기, 종일 전환, 삭제 확인)은 DeferredActions 로 미뤄 다음 Layout 에 적용합니다.
     /// 한 이벤트 안에서 컨트롤 수가 바뀌면 IMGUI 가 레이아웃 오류를 내기 때문입니다.
     /// </remarks>
@@ -64,6 +66,7 @@ namespace DesktopSchedule.UI.Dashboard
         private ScheduleEntry _editing;
         private string _title = string.Empty;
         private string _date = string.Empty;
+        private string _endDate = string.Empty;
         private string _start = string.Empty;
         private string _end = string.Empty;
         private bool _isAllDay;
@@ -75,11 +78,24 @@ namespace DesktopSchedule.UI.Dashboard
         private int _repeatIndex;
         private string _repeatUntil = string.Empty;
         private string _memo = string.Empty;
+        private bool _isLunar;
+        private string _color = string.Empty;
+        private bool _isDDay;
+        private string _location = string.Empty;
+        private string _link = string.Empty;
+
+        //== 반복·장소·링크 줄을 보일지(값이 있거나 '+' 칩으로 열었을 때). D-Day 는 _isDDay 가 곧 줄
+        private bool _showRepeat;
+        private bool _showLocation;
+        private bool _showLink;
+        private bool _isColorOpen;
+        private readonly List<string> _chipKeys = new List<string>();
         private string _errorKey;
 
         //== 편집 칸은 길어서 스크롤하고, 저장·취소는 아래에 고정한다
         private Vector2 _editorScroll;
         private readonly DatePickerPanel _datePicker = new DatePickerPanel();
+        private readonly DatePickerPanel _endDatePicker = new DatePickerPanel();
         private readonly DatePickerPanel _untilPicker = new DatePickerPanel();
         private readonly TimePickerPanel _startPicker = new TimePickerPanel();
         private readonly TimePickerPanel _endPicker = new TimePickerPanel();
@@ -101,6 +117,20 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _formButton;
         private GUIStyle _formHeader;
         private GUIStyle _formPrimary;
+        private GUIStyle _formValue;
+
+        //== 제목 칸(크게)과 비었을 때 흐린 안내 글. 원본이 바뀌면(배율) 다시 만든다
+        private const string TitleControl = "ScheduleTitle";
+        private GUIStyle _titleField;
+        private GUIStyle _titleHint;
+
+        //== 색 고르기 단추(글 앞에 동그라미 자리). 동그라미 크기가 바뀌면 다시 만든다
+        private GUIStyle _colorButton;
+        private float _colorButtonDot;
+
+        //== 하루 목록 줄(색 점·흐린 글을 리치 텍스트로). 원본이 바뀌면(배율) 다시 만든다
+        private GUIStyle _richRowSource;
+        private GUIStyle _richRow;
 
         //== 가운데 맞춘 굵은 글(알람 소리 이름)과 임시 저장 안내 글. 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _centeredSource;
@@ -184,6 +214,7 @@ namespace DesktopSchedule.UI.Dashboard
                     DateTime start = day.Date.Add(time.Value);
                     _start = DateTimeInput.FormatTime(start);
                     _end = DateTimeInput.FormatTime(start.AddHours(1));
+                    _endDate = DateTimeInput.FormatDate(start.AddHours(1));
                 }
 
                 _editStart = Snapshot();
@@ -382,7 +413,7 @@ namespace DesktopSchedule.UI.Dashboard
                 ScheduleOccurrence occurrence = _occurrences[i];
                 ScheduleEntry entry = occurrence.Entry;
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutButton(FormatRow(occurrence, _clock.Now), styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (UiControls.LayoutButton(FormatRow(occurrence, _clock.Now), RichRow(styles), GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
@@ -451,8 +482,9 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        //== 편집 칸은 [이름 열 | 입력 열] 양식이다. 모든 줄을 같은 높이(FieldHeight)·같은 바깥 여백으로 그려 이름 글과 칸 글이 한 줄에 서고,
-        //== 칸 아래 안내 글은 입력 열의 글 시작점에 맞춘다. 제목 줄과 아래 단추 줄도 입력 칸과 같은 너비(스크롤 막대 자리 뺌)로 맞춘다
+        //== 편집 칸은 [이름 열 | 입력 열] 양식이다(제목만 이름 없이 넓게). 모든 줄을 같은 높이(FieldHeight)·같은 바깥 여백으로 그려 이름 글과 칸 글이 한 줄에 서고,
+        //== 칸 아래 안내 글은 입력 열의 글 시작점에 맞춘다. 묶음(날짜·꾸밈·더하기) 사이에는 옅은 선을 긋는다.
+        //== 반복·D-Day·장소·링크는 쓸 때만 줄이 생긴다. 안 쓰는 것은 아래 '+ 반복 / + D-Day …' 칩으로 더하고, 줄 끝 × 로 뺀다
         private void DrawEditor(UiStyles styles)
         {
             EnsureFormStyles(styles);
@@ -476,76 +508,93 @@ namespace DesktopSchedule.UI.Dashboard
             _editorScroll = UiControls.BeginVerticalScroll(_editorScroll, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(formWidth), GUILayout.MinHeight(Mathf.Max(0f, _editorViewHeight - styles.Px(4f))));
 
-            //== 제목
-            GUILayout.BeginHorizontal();
-            FieldLabel(Texts.Get("schedule.field.title"), labelWidth, h);
-            _title = GUILayout.TextField(_title ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
-            GUILayout.EndHorizontal();
-
-            //== 날짜는 눌러서 달력으로 고른다
-            GUILayout.BeginHorizontal();
-            FieldLabel(Texts.Get("schedule.field.date"), labelWidth, h);
-            bool hasDate = DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime shownDate);
-            string dateText = hasDate ? Texts.FormatDate(shownDate, "format.picker_date") : _date;
-            if (UiControls.LayoutDropdownButton(dateText, PickerButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+            //== 제목: 이름 없이 넓고 큰 글. 비어 있으면 칸 안에 '제목' 을 흐리게
+            float titleHeight = styles.Px(38f);
+            GUI.SetNextControlName(TitleControl);
+            _title = GUILayout.TextField(_title ?? string.Empty, TitleField(styles), GUILayout.ExpandWidth(true), GUILayout.Height(titleHeight));
+            if (string.IsNullOrEmpty(_title) && Event.current.type == EventType.Repaint && GUI.GetNameOfFocusedControl() != TitleControl)
             {
-                _untilPicker.Close();
-                _datePicker.Toggle(hasDate ? shownDate : _day, null, false, false);
+                Rect titleRect = GUILayoutUtility.GetLastRect();
+                GUI.Label(new Rect(titleRect.x + _titleField.padding.left, titleRect.y, titleRect.width - _titleField.padding.horizontal, titleRect.height), Texts.Get("schedule.field.title"), _titleHint);
             }
 
-            GUILayout.EndHorizontal();
-            if (_datePicker.Draw(styles, today) == DatePickerPanel.Result.Picked)
-            {
-                _date = DateTimeInput.FormatDate(_datePicker.SelectedDate);
-            }
+            DrawSeparator(styles);
 
             //== 종일: 스위치를 입력 열 시작에
-            GUILayout.BeginHorizontal();
-            FieldLabel(Texts.Get("schedule.field.all_day"), labelWidth, h);
-            float switchWidth = styles.Px(64f);
-            Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, _formLabel, GUILayout.Width(switchWidth), GUILayout.Height(h));
-            float switchHeight = styles.Px(26f);
-            Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
-            bool isAllDay = UiControls.Switch(switchRect, _isAllDay, styles);
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            bool isAllDay = SwitchRow(styles, Texts.Get("schedule.field.all_day"), _isAllDay, labelWidth, h);
             if (isAllDay != _isAllDay)
             {
-                _deferred.Add(() => _isAllDay = isAllDay);
+                _deferred.Add(() =>
+                {
+                    _isAllDay = isAllDay;
+                    _startPicker.Close();
+                    _endPicker.Close();
+                });
             }
 
-            if (_isAllDay == false)
+            //== 시작·끝: [날짜] [시각]. 날짜는 달력, 시각은 시·분 칸으로 고른다(입력하지 않음). 끝은 다른 날이어도 된다
+            bool hasStartDate = DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime startDate);
+            bool hasEndDate = DateTimeInput.TryParseDate(_endDate, _clock.Now, out DateTime endDate);
+            DrawDateTimeRow(styles, Texts.Get("schedule.field.start"), labelWidth, h, _date, hasStartDate, hasStartDate ? startDate : _day, _start, _datePicker, _startPicker, 9);
+            if (_datePicker.Draw(styles, today) == DatePickerPanel.Result.Picked)
             {
-                //== 시작·끝은 눌러서 시·분 칸으로 고른다(입력하지 않음)
-                float timeWidth = styles.Px(96f);
-                GUILayout.BeginHorizontal();
-                FieldLabel(Texts.Get("schedule.field.start"), labelWidth, h);
-                if (UiControls.LayoutDropdownButton(_start, PickerButton(styles), styles, GUILayout.Width(timeWidth), GUILayout.Height(h)))
-                {
-                    _endPicker.Close();
-                    _startPicker.Toggle(ParseTimeOr(_start, 9));
-                }
+                SetStartDate(_datePicker.SelectedDate);
+            }
 
-                GUILayout.Space(styles.Px(6f));
-                GUILayout.Label(Texts.Get("schedule.field.end"), _formLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
-                if (UiControls.LayoutDropdownButton(_end, PickerButton(styles), styles, GUILayout.Width(timeWidth), GUILayout.Height(h)))
-                {
-                    _startPicker.Close();
-                    _endPicker.Toggle(ParseTimeOr(_end, 10));
-                }
+            if (_isAllDay == false && _startPicker.Draw(styles))
+            {
+                SetStart(_startPicker.Selected);
+            }
 
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
+            if (_isLunar && hasStartDate)
+            {
+                FieldHint(FormatLunar(startDate), labelWidth);
+            }
 
-                if (_startPicker.Draw(styles))
-                {
-                    SetStart(_startPicker.Selected);
-                }
+            DrawDateTimeRow(styles, Texts.Get("schedule.field.end"), labelWidth, h, _endDate, hasEndDate, hasEndDate ? endDate : hasStartDate ? startDate : _day, _end, _endDatePicker, _endPicker, 10);
+            if (_endDatePicker.Draw(styles, today) == DatePickerPanel.Result.Picked)
+            {
+                _endDate = DateTimeInput.FormatDate(_endDatePicker.SelectedDate);
+            }
 
-                if (_endPicker.Draw(styles))
-                {
-                    _end = TimeGrid.Format(_endPicker.Selected.Hours, _endPicker.Selected.Minutes);
-                }
+            if (_isAllDay == false && _endPicker.Draw(styles))
+            {
+                _end = TimeGrid.Format(_endPicker.Selected.Hours, _endPicker.Selected.Minutes);
+            }
+
+            //== 음력: 켜면 시작 날의 음력 날짜를 보이고, 매월·매년 반복이 음력을 따른다
+            bool isLunar = SwitchRow(styles, Texts.Get("schedule.field.lunar"), _isLunar, labelWidth, h);
+            if (isLunar != _isLunar)
+            {
+                _deferred.Add(() => _isLunar = isLunar);
+            }
+
+            DrawSeparator(styles);
+
+            //== 색: [● 색 이름 ▾] 를 누르면 아래에 색 동그라미를 펼친다
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.color"), labelWidth, h);
+            ScheduleColors.Swatch swatch = ScheduleColors.Get(_color);
+            float dot = Mathf.Round(h * 0.45f);
+            if (UiControls.LayoutDropdownButton(ColorName(swatch), ColorButton(styles, dot), styles, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+            {
+                //== 펼침이 바뀌면 줄 수가 바뀌므로 다음 Layout 에 적용한다
+                bool isOpen = _isColorOpen;
+                CloseOtherPickers(null);
+                _deferred.Add(() => _isColorOpen = isOpen == false);
+            }
+
+            //== 글 앞에 비워 둔 자리에 색 동그라미
+            if (Event.current.type == EventType.Repaint)
+            {
+                Rect colorRect = GUILayoutUtility.GetLastRect();
+                UiControls.DrawRounded(new Rect(colorRect.x + PickerButton(styles).padding.left, Mathf.Round(colorRect.y + (colorRect.height - dot) * 0.5f), dot, dot), ToColor(swatch), dot * 0.5f);
+            }
+
+            GUILayout.EndHorizontal();
+            if (_isColorOpen)
+            {
+                DrawColorPalette(styles, labelWidth, formWidth);
             }
 
             //== 알람: 드롭다운(칸 아래에 목록을 펼침)
@@ -553,7 +602,7 @@ namespace DesktopSchedule.UI.Dashboard
             FieldLabel(Texts.Get("schedule.field.alarm"), labelWidth, h);
             if (_alarmPicker.DrawField(styles, PickerButton(styles), GetAlarmLabels(), _alarmIndex, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
             {
-                _repeatPicker.Close();
+                CloseOtherPickers(_alarmPicker);
             }
 
             GUILayout.EndHorizontal();
@@ -573,82 +622,86 @@ namespace DesktopSchedule.UI.Dashboard
             //== 알람이 있을 때만: [◀] 소리 이름(가운데) [▶] [듣기]
             if (_alarmSounds != null && hasAlarm)
             {
+                DrawAlarmSoundRow(styles, labelWidth, h);
+            }
+
+            //== 쓰는 것만 줄로: 반복, D-Day, 장소, 링크
+            if (_showRepeat || _isDDay || _showLocation || _showLink)
+            {
+                DrawSeparator(styles);
+            }
+
+            if (_showRepeat)
+            {
+                DrawRepeatRows(styles, labelWidth, h, today, hasStartDate ? startDate : _day);
+            }
+
+            if (_isDDay)
+            {
                 GUILayout.BeginHorizontal();
-                FieldLabel(Texts.Get("schedule.field.alarm_sound"), labelWidth, h);
-                if (UiControls.LayoutButton("◀", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
+                FieldLabel(Texts.Get("schedule.field.dday"), labelWidth, h);
+                string dday = hasStartDate ? FormatDDay(startDate, today) : string.Empty;
+                GUILayout.Label(Texts.Format("schedule.dday_hint", dday), _formValue, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+                if (RemoveButton(h))
                 {
-                    _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, -1));
+                    _deferred.Add(() => _isDDay = false);
                 }
 
-                GUILayout.Label(_alarmSounds.GetLabel(_alarmSound), CenteredStrong(styles), GUILayout.ExpandWidth(true), GUILayout.Height(h));
-                if (UiControls.LayoutButton("▶", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
+                GUILayout.EndHorizontal();
+            }
+
+            if (_showLocation)
+            {
+                GUILayout.BeginHorizontal();
+                FieldLabel(Texts.Get("schedule.field.location"), labelWidth, h);
+                _location = GUILayout.TextField(_location ?? string.Empty, styles.TextField, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+                if (RemoveButton(h))
                 {
-                    _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, 1));
+                    _deferred.Add(() =>
+                    {
+                        _location = string.Empty;
+                        _showLocation = false;
+                    });
                 }
 
-                //== 듣기 단추는 자리를 늘 잡아 소리 이름이 '소리 없음' 일 때도 가운데가 움직이지 않게 한다
-                bool canPreview = _alarmSound != AlarmSounds.None;
+                GUILayout.EndHorizontal();
+            }
+
+            if (_showLink)
+            {
+                GUILayout.BeginHorizontal();
+                FieldLabel(Texts.Get("schedule.field.link"), labelWidth, h);
+                _link = GUILayout.TextField(_link ?? string.Empty, styles.TextField, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+
+                //== 열기 단추는 자리를 늘 잡아 주소를 고치는 동안 칸 너비가 바뀌지 않게 한다
+                string url = ToOpenableUrl(_link);
                 bool wasEnabled = GUI.enabled;
-                GUI.enabled = wasEnabled && canPreview;
-                if (UiControls.LayoutButton(Texts.Get("schedule.alarm_sound.preview"), _formButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)) && canPreview)
+                GUI.enabled = wasEnabled && url != null;
+                if (UiControls.LayoutButton(Texts.Get("schedule.link.open"), _formButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)) && url != null)
                 {
-                    string sound = _alarmSound;
-                    _alarmSounds.Preview(sound);
+                    Application.OpenURL(url);
                 }
 
                 GUI.enabled = wasEnabled;
-                GUILayout.EndHorizontal();
-            }
-
-            //== 반복: 드롭다운
-            GUILayout.BeginHorizontal();
-            FieldLabel(Texts.Get("schedule.field.repeat"), labelWidth, h);
-            if (_repeatPicker.DrawField(styles, PickerButton(styles), GetRepeatLabels(), _repeatIndex, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
-            {
-                _alarmPicker.Close();
-            }
-
-            GUILayout.EndHorizontal();
-            if (_repeatPicker.Draw(styles, GetRepeatLabels()))
-            {
-                int repeatIndex = _repeatPicker.Selected;
-                _deferred.Add(() => _repeatIndex = repeatIndex);
-            }
-
-            if (_repeatIndex > 0)
-            {
-                GUILayout.BeginHorizontal();
-                FieldLabel(Texts.Get("schedule.field.repeat_until"), labelWidth, h);
-                bool hasUntil = DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime shownUntil);
-                string untilText = hasUntil ? Texts.FormatDate(shownUntil, "format.picker_date") : Texts.Get("schedule.repeat_until_hint");
-                if (UiControls.LayoutDropdownButton(untilText, PickerButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+                if (RemoveButton(h))
                 {
-                    _datePicker.Close();
-                    DateTime start = hasDate ? shownDate : _day;
-                    _untilPicker.Toggle(hasUntil ? shownUntil : start, null, false, true);
+                    _deferred.Add(() =>
+                    {
+                        _link = string.Empty;
+                        _showLink = false;
+                    });
                 }
 
                 GUILayout.EndHorizontal();
-                switch (_untilPicker.Draw(styles, today))
-                {
-                    case DatePickerPanel.Result.Picked:
-                        _repeatUntil = DateTimeInput.FormatDate(_untilPicker.SelectedDate);
-                        break;
-                    case DatePickerPanel.Result.Cleared:
-                        _repeatUntil = string.Empty;
-                        break;
-                }
-
-                if (_editing != null && _editing.IsRepeating)
-                {
-                    FieldHint(Texts.Get("schedule.repeat_edit_hint"), labelWidth);
-                }
             }
+
+            //== [+] 반복 · D-Day · 장소 · 링크 중 안 쓰는 것
+            DrawAddChips(styles, formWidth, h);
 
             //== 메모: 이름은 칸 첫 줄 높이에, 칸은 입력 열에서 아래까지
             GUILayout.BeginHorizontal(GUILayout.ExpandHeight(true));
             FieldLabel(Texts.Get("schedule.field.memo"), labelWidth, h);
-            _memo = GUILayout.TextArea(_memo ?? string.Empty, styles.TextArea, GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(120f)), GUILayout.ExpandHeight(true));
+            _memo = GUILayout.TextArea(_memo ?? string.Empty, styles.TextArea, GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(100f)), GUILayout.ExpandHeight(true));
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
@@ -657,7 +710,12 @@ namespace DesktopSchedule.UI.Dashboard
                 _editorViewHeight = GUILayoutUtility.GetLastRect().height;
             }
 
-            //== 오류와 저장·삭제는 스크롤 밖, 창 아래에 늘 보이게(입력 칸과 같은 너비)
+            DrawEditorFooter(styles, formWidth);
+        }
+
+        //== 오류와 저장·삭제는 스크롤 밖, 창 아래에 늘 보이게(입력 칸과 같은 너비)
+        private void DrawEditorFooter(UiStyles styles, float formWidth)
+        {
             if (_errorKey != null)
             {
                 GUILayout.Label(Texts.Get(_errorKey), styles.ErrorLabel, GUILayout.Width(formWidth));
@@ -710,6 +768,342 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
+        //== [이름] [날짜 ▾] [시각 ▾]. 종일이면 시각 칸을 빼고 날짜 칸이 넓어진다
+        private void DrawDateTimeRow(UiStyles styles, string label, float labelWidth, float h, string dateText, bool hasDate, DateTime date, string time, DatePickerPanel datePicker, TimePickerPanel timePicker, int fallbackHour)
+        {
+            GUILayout.BeginHorizontal();
+            FieldLabel(label, labelWidth, h);
+            string shown = hasDate ? Texts.FormatDate(date, "format.picker_date") : dateText;
+            if (UiControls.LayoutDropdownButton(shown, PickerButton(styles), styles, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+            {
+                CloseOtherPickers(datePicker);
+                datePicker.Toggle(date, null, false, false);
+            }
+
+            if (_isAllDay == false)
+            {
+                if (UiControls.LayoutDropdownButton(time, PickerButton(styles), styles, GUILayout.Width(styles.Px(84f)), GUILayout.Height(h)))
+                {
+                    CloseOtherPickers(timePicker);
+                    timePicker.Toggle(ParseTimeOr(time, fallbackHour));
+                }
+            }
+
+            GUILayout.EndHorizontal();
+        }
+
+        //== [이름] [스위치] ··· . 바뀐 값을 돌려준다(적용은 부른 쪽이 다음 Layout 에)
+        private bool SwitchRow(UiStyles styles, string label, bool value, float labelWidth, float h)
+        {
+            GUILayout.BeginHorizontal();
+            FieldLabel(label, labelWidth, h);
+            float switchWidth = styles.Px(64f);
+            Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, _formLabel, GUILayout.Width(switchWidth), GUILayout.Height(h));
+            float switchHeight = styles.Px(26f);
+            Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
+            bool result = UiControls.Switch(switchRect, value, styles);
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+            return result;
+        }
+
+        //== [◀] 소리 이름(가운데) [▶] [듣기]
+        private void DrawAlarmSoundRow(UiStyles styles, float labelWidth, float h)
+        {
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.alarm_sound"), labelWidth, h);
+            if (UiControls.LayoutButton("◀", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, -1));
+            }
+
+            GUILayout.Label(_alarmSounds.GetLabel(_alarmSound), CenteredStrong(styles), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            if (UiControls.LayoutButton("▶", _formButton, GUILayout.Width(h), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => _alarmSound = AlarmSounds.Next(_alarmSounds.Ids, _alarmSound, 1));
+            }
+
+            //== 듣기 단추는 자리를 늘 잡아 소리 이름이 '소리 없음' 일 때도 가운데가 움직이지 않게 한다
+            bool canPreview = _alarmSound != AlarmSounds.None;
+            bool wasEnabled = GUI.enabled;
+            GUI.enabled = wasEnabled && canPreview;
+            if (UiControls.LayoutButton(Texts.Get("schedule.alarm_sound.preview"), _formButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)) && canPreview)
+            {
+                string sound = _alarmSound;
+                _alarmSounds.Preview(sound);
+            }
+
+            GUI.enabled = wasEnabled;
+            GUILayout.EndHorizontal();
+        }
+
+        //== 반복: [드롭다운] [×], 반복이면 [반복 끝] 줄과 안내
+        private void DrawRepeatRows(UiStyles styles, float labelWidth, float h, DateTime today, DateTime startDate)
+        {
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.repeat"), labelWidth, h);
+            if (_repeatPicker.DrawField(styles, PickerButton(styles), GetRepeatLabels(), _repeatIndex, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+            {
+                CloseOtherPickers(_repeatPicker);
+            }
+
+            if (RemoveButton(h))
+            {
+                _deferred.Add(() =>
+                {
+                    _repeatIndex = 0;
+                    _repeatUntil = string.Empty;
+                    _showRepeat = false;
+                    _repeatPicker.Close();
+                    _untilPicker.Close();
+                });
+            }
+
+            GUILayout.EndHorizontal();
+            if (_repeatPicker.Draw(styles, GetRepeatLabels()))
+            {
+                int repeatIndex = _repeatPicker.Selected;
+                _deferred.Add(() => _repeatIndex = repeatIndex);
+            }
+
+            if (_repeatIndex <= 0)
+            {
+                return;
+            }
+
+            ScheduleRepeat repeat = Repeats[Mathf.Clamp(_repeatIndex, 0, Repeats.Length - 1)];
+            if (_isLunar && (repeat == ScheduleRepeat.Monthly || repeat == ScheduleRepeat.Yearly))
+            {
+                FieldHint(Texts.Get("schedule.lunar_repeat_hint"), labelWidth);
+            }
+
+            GUILayout.BeginHorizontal();
+            FieldLabel(Texts.Get("schedule.field.repeat_until"), labelWidth, h);
+            bool hasUntil = DateTimeInput.TryParseDate(_repeatUntil, _clock.Now, out DateTime shownUntil);
+            string untilText = hasUntil ? Texts.FormatDate(shownUntil, "format.picker_date") : Texts.Get("schedule.repeat_until_hint");
+            if (UiControls.LayoutDropdownButton(untilText, PickerButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.Height(h)))
+            {
+                CloseOtherPickers(_untilPicker);
+                _untilPicker.Toggle(hasUntil ? shownUntil : startDate, null, false, true);
+            }
+
+            GUILayout.EndHorizontal();
+            switch (_untilPicker.Draw(styles, today))
+            {
+                case DatePickerPanel.Result.Picked:
+                    _repeatUntil = DateTimeInput.FormatDate(_untilPicker.SelectedDate);
+                    break;
+                case DatePickerPanel.Result.Cleared:
+                    _repeatUntil = string.Empty;
+                    break;
+            }
+
+            if (_editing != null && _editing.IsRepeating)
+            {
+                FieldHint(Texts.Get("schedule.repeat_edit_hint"), labelWidth);
+            }
+        }
+
+        //== 줄 끝의 작은 × (그 항목 빼기)
+        private bool RemoveButton(float h)
+        {
+            return UiControls.LayoutButton("×", _formButton, GUILayout.Width(h), GUILayout.Height(h));
+        }
+
+        //== 색 동그라미를 한 줄에 들어가는 만큼 놓고 넘치면 다음 줄로. 고른 색은 테두리 고리, 누르면 고르고 닫는다
+        private void DrawColorPalette(UiStyles styles, float labelWidth, float formWidth)
+        {
+            float size = styles.Px(26f);
+            float gap = styles.Px(8f);
+            float inset = labelWidth + _formLabel.margin.left;
+
+            //== Layout 과 Repaint 가 같은 줄 수를 쓰도록 편집 칸 너비로 센다
+            float available = Mathf.Max(size, formWidth - inset - styles.Px(4f));
+            int perRow = Mathf.Max(1, Mathf.FloorToInt((available + gap) / (size + gap)));
+            int rows = (ScheduleColors.All.Length + perRow - 1) / perRow;
+            Rect panel = GUILayoutUtility.GetRect(0f, rows * (size + gap) + gap * 0.5f, GUILayout.ExpandWidth(true));
+            int selected = Mathf.Max(0, ScheduleColors.IndexOf(_color));
+            for (int i = 0; i < ScheduleColors.All.Length; i++)
+            {
+                ScheduleColors.Swatch swatch = ScheduleColors.All[i];
+                Rect cell = new Rect(panel.x + inset + (i % perRow) * (size + gap), panel.y + (i / perRow) * (size + gap) + gap * 0.25f, size, size);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    if (i == selected)
+                    {
+                        float ring = styles.Px(3f);
+                        UiControls.DrawRounded(new Rect(cell.x - ring, cell.y - ring, size + ring * 2f, size + ring * 2f), UiTheme.Ink, (size + ring * 2f) * 0.5f);
+                        UiControls.DrawRounded(new Rect(cell.x - ring * 0.5f, cell.y - ring * 0.5f, size + ring, size + ring), Color.white, (size + ring) * 0.5f);
+                    }
+
+                    UiControls.DrawRounded(cell, ToColor(swatch), size * 0.5f);
+                }
+
+                if (UiControls.Button(cell, string.Empty, GUIStyle.none))
+                {
+                    string id = swatch.Id;
+                    _deferred.Add(() =>
+                    {
+                        _color = id;
+                        _isColorOpen = false;
+                    });
+                }
+            }
+        }
+
+        //== [+] 칩: 반복 · D-Day · 장소 · 링크 중 아직 줄이 없는 것. 한 줄에 다 안 들어가면 다음 줄로
+        private void DrawAddChips(UiStyles styles, float formWidth, float h)
+        {
+            _chipKeys.Clear();
+            if (_showRepeat == false)
+            {
+                _chipKeys.Add("schedule.field.repeat");
+            }
+
+            if (_isDDay == false)
+            {
+                _chipKeys.Add("schedule.field.dday");
+            }
+
+            if (_showLocation == false)
+            {
+                _chipKeys.Add("schedule.field.location");
+            }
+
+            if (_showLink == false)
+            {
+                _chipKeys.Add("schedule.field.link");
+            }
+
+            if (_chipKeys.Count == 0)
+            {
+                return;
+            }
+
+            DrawSeparator(styles);
+            GUIStyle chip = styles.Chip;
+            float gap = styles.Px(6f);
+            float chipHeight = styles.Px(28f);
+            float width = formWidth - styles.Px(4f);
+
+            //== 줄 수를 먼저 세어 높이를 잡는다(Layout·Repaint 가 같은 값을 쓰도록 글 너비로만 정함)
+            float x = 0f;
+            int lines = 1;
+            for (int i = 0; i < _chipKeys.Count; i++)
+            {
+                float w = ChipWidth(chip, _chipKeys[i]);
+                if (x > 0f && x + w > width)
+                {
+                    lines++;
+                    x = 0f;
+                }
+
+                x += w + gap;
+            }
+
+            Rect block = GUILayoutUtility.GetRect(0f, lines * (chipHeight + gap), GUILayout.ExpandWidth(true));
+            x = 0f;
+            float y = 0f;
+            for (int i = 0; i < _chipKeys.Count; i++)
+            {
+                string key = _chipKeys[i];
+                float w = ChipWidth(chip, key);
+                if (x > 0f && x + w > width)
+                {
+                    x = 0f;
+                    y += chipHeight + gap;
+                }
+
+                if (UiControls.Button(new Rect(block.x + x, block.y + y, w, chipHeight), "+ " + Texts.Get(key), chip))
+                {
+                    _deferred.Add(() => ShowOption(key));
+                }
+
+                x += w + gap;
+            }
+        }
+
+        private static float ChipWidth(GUIStyle chip, string key)
+        {
+            return Mathf.Ceil(chip.CalcSize(new GUIContent("+ " + Texts.Get(key))).x);
+        }
+
+        //== 칩을 누르면 그 줄을 연다. 반복은 '매주' 처럼 바로 고를 수 있게 목록을 펼친다
+        private void ShowOption(string key)
+        {
+            switch (key)
+            {
+                case "schedule.field.repeat":
+                    _showRepeat = true;
+                    CloseOtherPickers(_repeatPicker);
+                    _repeatPicker.Toggle(_repeatIndex);
+                    break;
+                case "schedule.field.dday":
+                    _isDDay = true;
+                    break;
+                case "schedule.field.location":
+                    _showLocation = true;
+                    break;
+                case "schedule.field.link":
+                    _showLink = true;
+                    break;
+            }
+        }
+
+        //== 펼친 고르기 칸은 하나만. keep 은 남길 것(null 이면 모두 닫음)
+        private void CloseOtherPickers(object keep)
+        {
+            if (keep != _datePicker)
+            {
+                _datePicker.Close();
+            }
+
+            if (keep != _endDatePicker)
+            {
+                _endDatePicker.Close();
+            }
+
+            if (keep != _untilPicker)
+            {
+                _untilPicker.Close();
+            }
+
+            if (keep != _startPicker)
+            {
+                _startPicker.Close();
+            }
+
+            if (keep != _endPicker)
+            {
+                _endPicker.Close();
+            }
+
+            if (keep != _alarmPicker)
+            {
+                _alarmPicker.Close();
+            }
+
+            if (keep != _repeatPicker)
+            {
+                _repeatPicker.Close();
+            }
+
+            //== 색 칸은 이 탭이 그리므로 다음 Layout 에 닫는다(고르기 칸들은 스스로 미룬다)
+            if (keep != null && _isColorOpen)
+            {
+                _deferred.Add(() => _isColorOpen = false);
+            }
+        }
+
+        //== 묶음 사이 옅은 가로선
+        private static void DrawSeparator(UiStyles styles)
+        {
+            GUILayout.Space(styles.Px(4f));
+            Rect line = GUILayoutUtility.GetRect(0f, 1f, GUILayout.ExpandWidth(true));
+            UiControls.DrawLine(line, UiTheme.RowBorder);
+            GUILayout.Space(styles.Px(4f));
+        }
+
         //== 쓰던 일정이 임시 저장돼 있으면: [작성하던 일정: 제목] [이어 쓰기] [버리기]
         private void DrawDraftBanner(UiStyles styles)
         {
@@ -760,12 +1154,8 @@ namespace DesktopSchedule.UI.Dashboard
             _isEditing = false;
             _errorKey = null;
             _confirmDeleteId = 0;
-            _datePicker.Close();
-            _untilPicker.Close();
-            _startPicker.Close();
-            _endPicker.Close();
-            _alarmPicker.Close();
-            _repeatPicker.Close();
+            CloseOtherPickers(null);
+            _isColorOpen = false;
         }
 
         private Draft Snapshot()
@@ -776,6 +1166,7 @@ namespace DesktopSchedule.UI.Dashboard
                 Day = _day,
                 Title = _title,
                 Date = _date,
+                EndDate = _endDate,
                 Start = _start,
                 End = _end,
                 IsAllDay = _isAllDay,
@@ -783,7 +1174,15 @@ namespace DesktopSchedule.UI.Dashboard
                 AlarmSound = _alarmSound,
                 RepeatIndex = _repeatIndex,
                 RepeatUntil = _repeatUntil,
-                Memo = _memo
+                Memo = _memo,
+                IsLunar = _isLunar,
+                Color = _color,
+                IsDDay = _isDDay,
+                Location = _location,
+                Link = _link,
+                ShowRepeat = _showRepeat,
+                ShowLocation = _showLocation,
+                ShowLink = _showLink
             };
         }
 
@@ -791,6 +1190,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _title = draft.Title;
             _date = draft.Date;
+            _endDate = draft.EndDate;
             _start = draft.Start;
             _end = draft.End;
             _isAllDay = draft.IsAllDay;
@@ -799,6 +1199,14 @@ namespace DesktopSchedule.UI.Dashboard
             _repeatIndex = draft.RepeatIndex;
             _repeatUntil = draft.RepeatUntil;
             _memo = draft.Memo;
+            _isLunar = draft.IsLunar;
+            _color = draft.Color;
+            _isDDay = draft.IsDDay;
+            _location = draft.Location;
+            _link = draft.Link;
+            _showRepeat = draft.ShowRepeat;
+            _showLocation = draft.ShowLocation;
+            _showLink = draft.ShowLink;
         }
 
         //== 편집 칸의 날짜·시작·알람으로 언제 울리는지. 읽지 못하면 빈 글
@@ -903,23 +1311,66 @@ namespace DesktopSchedule.UI.Dashboard
             return DateTimeInput.TryParseTime(text, out TimeSpan time) ? time : TimeSpan.FromHours(fallbackHour);
         }
 
-        //== 시작을 옮기면 길이를 지켜 끝도 같이 옮긴다(끝이 시작보다 앞이거나 읽지 못하면 한 시간 뒤)
+        //== 시작 시각을 옮기면 길이를 지켜 끝(날짜·시각)도 같이 옮긴다. 끝이 시작보다 앞이거나 읽지 못하면 한 시간 뒤. 자정을 넘으면 끝 날짜가 다음 날로
         private void SetStart(TimeSpan start)
         {
+            DateTime now = _clock.Now;
+            DateTime startDate = DateTimeInput.TryParseDate(_date, now, out DateTime parsedStart) ? parsedStart.Date : _day;
             TimeSpan duration = TimeSpan.FromHours(1);
-            if (DateTimeInput.TryParseTime(_start, out TimeSpan oldStart) && DateTimeInput.TryParseTime(_end, out TimeSpan oldEnd) && oldEnd > oldStart)
+            if (TryGetEditRange(out DateTime oldStart, out DateTime oldEnd) && oldEnd > oldStart)
             {
                 duration = oldEnd - oldStart;
             }
 
-            TimeSpan end = start + duration;
-            if (end.TotalHours >= 24)
+            DateTime newStart = startDate + new TimeSpan(start.Hours, start.Minutes, 0);
+            DateTime newEnd = newStart + duration;
+            _start = TimeGrid.Format(newStart.Hour, newStart.Minute);
+            _end = TimeGrid.Format(newEnd.Hour, newEnd.Minute);
+            _endDate = DateTimeInput.FormatDate(newEnd);
+        }
+
+        //== 시작 날을 옮기면 끝 날도 같은 날 수만큼 옮긴다(여러 날 일정의 길이를 지킴)
+        private void SetStartDate(DateTime date)
+        {
+            DateTime now = _clock.Now;
+            int shift = 0;
+            if (DateTimeInput.TryParseDate(_date, now, out DateTime oldStart))
             {
-                end = new TimeSpan(23, 55, 0);
+                shift = (date.Date - oldStart.Date).Days;
             }
 
-            _start = TimeGrid.Format(start.Hours, start.Minutes);
-            _end = TimeGrid.Format(end.Hours, end.Minutes);
+            DateTime oldEnd = DateTimeInput.TryParseDate(_endDate, now, out DateTime parsedEnd) ? parsedEnd.Date : date.Date;
+            _date = DateTimeInput.FormatDate(date);
+            DateTime newEnd = oldEnd.AddDays(shift);
+            _endDate = DateTimeInput.FormatDate(newEnd < date.Date ? date.Date : newEnd);
+        }
+
+        //== 편집 칸의 시작·끝(종일이면 0시와 마지막 날 23:59). 읽지 못하면 false
+        private bool TryGetEditRange(out DateTime startAt, out DateTime endAt)
+        {
+            DateTime now = _clock.Now;
+            startAt = default;
+            endAt = default;
+            if (DateTimeInput.TryParseDate(_date, now, out DateTime startDate) == false || DateTimeInput.TryParseDate(_endDate, now, out DateTime endDate) == false)
+            {
+                return false;
+            }
+
+            if (_isAllDay)
+            {
+                startAt = startDate.Date;
+                endAt = endDate.Date.AddDays(1).AddMinutes(-1);
+                return true;
+            }
+
+            if (DateTimeInput.TryParseTime(_start, out TimeSpan startTime) == false || DateTimeInput.TryParseTime(_end, out TimeSpan endTime) == false)
+            {
+                return false;
+            }
+
+            startAt = startDate.Date + startTime;
+            endAt = endDate.Date + endTime;
+            return true;
         }
 
         private GUIStyle PickerButton(UiStyles styles)
@@ -991,6 +1442,50 @@ namespace DesktopSchedule.UI.Dashboard
                 margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
                 padding = new RectOffset()
             };
+            _formValue = new GUIStyle(_formLabel);
+            _formValue.normal.textColor = UiTheme.InkMuted;
+            _titleField = new GUIStyle(styles.TextField)
+            {
+                fontSize = styles.TextField.fontSize + styles.PxInt(4f),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = false
+            };
+            _titleHint = new GUIStyle(_titleField) { padding = new RectOffset() };
+            _titleHint.normal.background = null;
+            _titleHint.normal.textColor = UiTheme.WithAlpha(UiTheme.InkMuted, 0.6f);
+            _colorButton = null;
+        }
+
+        private GUIStyle TitleField(UiStyles styles)
+        {
+            EnsureFormStyles(styles);
+            return _titleField;
+        }
+
+        //== 글 앞에 색 동그라미 자리를 비운 고르기 단추
+        private GUIStyle ColorButton(UiStyles styles, float dot)
+        {
+            GUIStyle picker = PickerButton(styles);
+            if (_colorButton == null || Mathf.Approximately(_colorButtonDot, dot) == false || _colorButton.fontSize != picker.fontSize)
+            {
+                _colorButtonDot = dot;
+                _colorButton = new GUIStyle(picker);
+                _colorButton.padding.left = picker.padding.left + Mathf.RoundToInt(dot + styles.Px(6f));
+            }
+
+            return _colorButton;
+        }
+
+        private GUIStyle RichRow(UiStyles styles)
+        {
+            if (_richRowSource != styles.Row)
+            {
+                _richRowSource = styles.Row;
+                _richRow = new GUIStyle(styles.Row) { richText = true };
+            }
+
+            return _richRow;
         }
 
         //== 언어마다 낱말 길이가 달라 가장 긴 칸 이름에 맞춘다
@@ -1000,8 +1495,9 @@ namespace DesktopSchedule.UI.Dashboard
             float width = styles.Px(48f);
             string[] keys =
             {
-                "schedule.field.title", "schedule.field.date", "schedule.field.all_day", "schedule.field.start", "schedule.field.alarm",
-                "schedule.field.alarm_sound", "schedule.field.repeat", "schedule.field.repeat_until", "schedule.field.memo"
+                "schedule.field.all_day", "schedule.field.start", "schedule.field.end", "schedule.field.lunar", "schedule.field.color", "schedule.field.alarm",
+                "schedule.field.alarm_sound", "schedule.field.repeat", "schedule.field.repeat_until", "schedule.field.dday", "schedule.field.location",
+                "schedule.field.link", "schedule.field.memo"
             };
 
             for (int i = 0; i < keys.Length; i++)
@@ -1059,14 +1555,19 @@ namespace DesktopSchedule.UI.Dashboard
             return _repeatLabels;
         }
 
-        //== 알림은 '몇 분 전' 대신 울릴 때까지 남은 시간으로(이미 지났으면 쓰지 않음)
+        //== ● 색 점, 시각(여러 날이면 날짜 범위), 음력 표시, 제목, D-Day, 장소, 알림 남은 시간, 구글. 알림은 '몇 분 전' 대신 울릴 때까지 남은 시간으로(이미 지났으면 쓰지 않음)
         private static string FormatRow(ScheduleOccurrence occurrence, DateTime now)
         {
             ScheduleEntry entry = occurrence.Entry;
-            string time = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : $"{DateTimeInput.FormatTime(occurrence.StartAt)}–{DateTimeInput.FormatTime(occurrence.EndAt)}";
+            string time = FormatRowTime(occurrence);
             if (entry.IsRepeating)
             {
                 time = "↻ " + time;
+            }
+
+            if (entry.IsLunar)
+            {
+                time += " " + Texts.Get("schedule.row.lunar");
             }
 
             string alarm = string.Empty;
@@ -1080,8 +1581,92 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             string google = entry.HasGoogleEvent && entry.NeedsGooglePush == false ? "  · " + Texts.Get("schedule.row.google") : string.Empty;
-            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
-            return $"{time}  {title}{alarm}{google}";
+            string title = EscapeRich(string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
+            string dday = entry.IsDDay ? "  <b>" + FormatDDay(occurrence.StartAt.Date, now.Date) + "</b>" : string.Empty;
+            string place = string.IsNullOrWhiteSpace(entry.Location) ? string.Empty : "  · " + EscapeRich(entry.Location.Trim());
+            string dot = "<color=" + ScheduleColors.Get(entry.Color).Hex + ">●</color> ";
+            return $"{dot}{time}  {title}{dday}<color=#6F8FB0>{place}{alarm}{google}</color>";
+        }
+
+        //== 하루 안: 09:00–10:00, 종일: 종일. 여러 날: 12/24 09:00 – 12/26 18:00, 종일 12/24 – 12/26
+        private static string FormatRowTime(ScheduleOccurrence occurrence)
+        {
+            ScheduleEntry entry = occurrence.Entry;
+
+            //== 종일 일정의 끝이 다음 날 0시로 저장돼 있으면(가져온 일정) 그 전날까지다
+            DateTime lastDay = entry.IsAllDay && occurrence.EndAt.TimeOfDay == TimeSpan.Zero && occurrence.EndAt > occurrence.StartAt ? occurrence.EndAt.AddMinutes(-1) : occurrence.EndAt;
+            bool isMultiDay = lastDay.Date > occurrence.StartAt.Date;
+            if (entry.IsAllDay)
+            {
+                return isMultiDay
+                    ? $"{Texts.FormatDate(occurrence.StartAt, "format.month_day")} – {Texts.FormatDate(lastDay, "format.month_day")}"
+                    : Texts.Get("schedule.field.all_day");
+            }
+
+            if (isMultiDay)
+            {
+                return $"{Texts.FormatDate(occurrence.StartAt, "format.month_day")} {DateTimeInput.FormatTime(occurrence.StartAt)} – {Texts.FormatDate(occurrence.EndAt, "format.month_day")} {DateTimeInput.FormatTime(occurrence.EndAt)}";
+            }
+
+            return $"{DateTimeInput.FormatTime(occurrence.StartAt)}–{DateTimeInput.FormatTime(occurrence.EndAt)}";
+        }
+
+        //== 남은 날: 오늘이면 D-Day, 앞이면 D-3, 지났으면 D+2
+        private static string FormatDDay(DateTime date, DateTime today)
+        {
+            int days = (date.Date - today.Date).Days;
+            return days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days);
+        }
+
+        //== 음력 11월 14일 / 음력 윤2월 1일. 음력으로 바꿀 수 없는 날이면 그 안내
+        private static string FormatLunar(DateTime date)
+        {
+            if (LunarCalendar.TryToLunar(date, out LunarDate lunar) == false)
+            {
+                return Texts.Get("schedule.error.lunar_range");
+            }
+
+            return Texts.Format(lunar.IsLeapMonth ? "schedule.lunar_date_leap" : "schedule.lunar_date", lunar.Month, lunar.Day);
+        }
+
+        private static string ColorName(ScheduleColors.Swatch swatch)
+        {
+            return Texts.Get("schedule.color." + (string.IsNullOrEmpty(swatch.Id) ? "default" : swatch.Id));
+        }
+
+        /// <summary>일정 색(UI 색). 달력 막대도 같은 색을 쓴다.</summary>
+        public static Color ToColor(ScheduleColors.Swatch swatch)
+        {
+            int rgb = swatch.Rgb;
+            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);
+        }
+
+        //== 열 수 있는 주소(http·https·mailto). 'www.' 처럼 앞이 빠졌으면 https:// 를 붙인다. 아니면 null
+        private static string ToOpenableUrl(string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            string url = text.Trim();
+            if (url.IndexOf(' ') >= 0)
+            {
+                return null;
+            }
+
+            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
+            {
+                return url;
+            }
+
+            return url.IndexOf('.') > 0 && url.IndexOf("://", StringComparison.Ordinal) < 0 ? "https://" + url : null;
+        }
+
+        //== 리치 텍스트로 그리는 줄에서 사용자 글의 < 가 태그로 읽히지 않게
+        private static string EscapeRich(string text)
+        {
+            return string.IsNullOrEmpty(text) ? text : text.Replace("<", "<\u200B");
         }
 
         #endregion
@@ -1101,12 +1686,8 @@ namespace DesktopSchedule.UI.Dashboard
             _confirmDeleteId = 0;
             _editing = entry;
             _editorScroll = Vector2.zero;
-            _datePicker.Close();
-            _untilPicker.Close();
-            _startPicker.Close();
-            _endPicker.Close();
-            _alarmPicker.Close();
-            _repeatPicker.Close();
+            CloseOtherPickers(null);
+            _isColorOpen = false;
 
             if (entry == null)
             {
@@ -1118,29 +1699,58 @@ namespace DesktopSchedule.UI.Dashboard
                     start = _day.AddHours(23);
                 }
 
+                //== 끝은 한 시간 뒤, 자정을 넘으면 그날 23:59(새 일정이 저절로 이틀짜리가 되지 않게)
+                DateTime end = start.AddHours(1);
+                if (end.Date != start.Date)
+                {
+                    end = start.Date.AddDays(1).AddMinutes(-1);
+                }
+
                 _title = string.Empty;
                 _date = DateTimeInput.FormatDate(_day);
+                _endDate = DateTimeInput.FormatDate(end);
                 _start = DateTimeInput.FormatTime(start);
-                _end = DateTimeInput.FormatTime(start.AddHours(1) > _day.AddDays(1) ? _day.AddDays(1).AddMinutes(-1) : start.AddHours(1));
+                _end = DateTimeInput.FormatTime(end);
                 _isAllDay = false;
                 _alarmIndex = 3;
                 _alarmSound = AlarmSounds.Default;
                 _repeatIndex = 0;
                 _repeatUntil = string.Empty;
                 _memo = string.Empty;
+                _isLunar = false;
+                _color = string.Empty;
+                _isDDay = false;
+                _location = string.Empty;
+                _link = string.Empty;
+                _showRepeat = false;
+                _showLocation = false;
+                _showLink = false;
                 return;
             }
 
             _title = entry.Title ?? string.Empty;
             _date = DateTimeInput.FormatDate(entry.StartAt);
+
+            //== 끝 날짜: 종일 일정의 끝이 다음 날 0시로 저장돼 있으면(가져온 일정) 그 전날. 끝이 시작보다 앞이면 시작 날
+            DateTime endAt = entry.EndAt < entry.StartAt ? entry.StartAt : entry.EndAt;
+            DateTime lastDay = entry.IsAllDay && endAt.TimeOfDay == TimeSpan.Zero && endAt > entry.StartAt ? endAt.AddMinutes(-1) : endAt;
+            _endDate = DateTimeInput.FormatDate(lastDay);
             _start = DateTimeInput.FormatTime(entry.StartAt);
-            _end = DateTimeInput.FormatTime(entry.EndAt);
+            _end = DateTimeInput.FormatTime(endAt);
             _isAllDay = entry.IsAllDay;
             _alarmIndex = Math.Max(0, Array.IndexOf(AlarmMinutes, entry.AlarmMinutesBefore));
             _alarmSound = entry.AlarmSound ?? AlarmSounds.Default;
             _repeatIndex = Math.Max(0, Array.IndexOf(Repeats, entry.Repeat));
             _repeatUntil = entry.RepeatUntil.HasValue ? DateTimeInput.FormatDate(entry.RepeatUntil.Value) : string.Empty;
             _memo = entry.Memo ?? string.Empty;
+            _isLunar = entry.IsLunar;
+            _color = entry.Color ?? string.Empty;
+            _isDDay = entry.IsDDay;
+            _location = entry.Location ?? string.Empty;
+            _link = entry.Link ?? string.Empty;
+            _showRepeat = entry.IsRepeating;
+            _showLocation = string.IsNullOrWhiteSpace(entry.Location) == false;
+            _showLink = string.IsNullOrWhiteSpace(entry.Link) == false;
         }
 
         private void Save()
@@ -1151,39 +1761,42 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            if (DateTimeInput.TryParseDate(_date, _clock.Now, out DateTime date) == false)
+            DateTime now = _clock.Now;
+            if (DateTimeInput.TryParseDate(_date, now, out DateTime date) == false || DateTimeInput.TryParseDate(_endDate, now, out _) == false)
             {
                 _errorKey = "schedule.error.date";
                 return;
             }
 
-            DateTime startAt = date;
-            DateTime endAt = date.AddDays(1).AddMinutes(-1);
             if (_isAllDay == false)
             {
-                if (DateTimeInput.TryParseTime(_start, out TimeSpan startTime) == false)
+                if (DateTimeInput.TryParseTime(_start, out _) == false)
                 {
                     _errorKey = "schedule.error.start";
                     return;
                 }
 
-                if (DateTimeInput.TryParseTime(_end, out TimeSpan endTime) == false)
+                if (DateTimeInput.TryParseTime(_end, out _) == false)
                 {
                     _errorKey = "schedule.error.end";
                     return;
                 }
-
-                startAt = date + startTime;
-                endAt = date + endTime;
-
-                //== 끝이 시작보다 이르면 다음 날로 넘어가는 일정으로 본다(예: 23:00–01:00)
-                if (endAt < startAt)
-                {
-                    endAt = endAt.AddDays(1);
-                }
             }
 
-            ScheduleRepeat repeat = Repeats[Mathf.Clamp(_repeatIndex, 0, Repeats.Length - 1)];
+            //== 끝은 다른 날이어도 되지만 시작보다 앞일 수는 없다(같으면 그 시각 하나)
+            if (TryGetEditRange(out DateTime startAt, out DateTime endAt) == false || endAt < startAt)
+            {
+                _errorKey = "schedule.error.end_before_start";
+                return;
+            }
+
+            if (_isLunar && LunarCalendar.TryToLunar(startAt, out _) == false)
+            {
+                _errorKey = "schedule.error.lunar_range";
+                return;
+            }
+
+            ScheduleRepeat repeat = _showRepeat ? Repeats[Mathf.Clamp(_repeatIndex, 0, Repeats.Length - 1)] : ScheduleRepeat.None;
             DateTime? repeatUntil = null;
             if (repeat != ScheduleRepeat.None && string.IsNullOrWhiteSpace(_repeatUntil) == false)
             {
@@ -1206,6 +1819,11 @@ namespace DesktopSchedule.UI.Dashboard
             entry.Memo = string.IsNullOrWhiteSpace(_memo) ? null : _memo;
             entry.Repeat = repeat;
             entry.RepeatUntil = repeatUntil;
+            entry.IsLunar = _isLunar;
+            entry.Color = string.IsNullOrEmpty(_color) ? null : _color;
+            entry.IsDDay = _isDDay;
+            entry.Location = _showLocation && string.IsNullOrWhiteSpace(_location) == false ? _location.Trim() : null;
+            entry.Link = _showLink && string.IsNullOrWhiteSpace(_link) == false ? _link.Trim() : null;
 
             if (_repository.Upsert(entry) <= 0)
             {
@@ -1283,6 +1901,7 @@ namespace DesktopSchedule.UI.Dashboard
             public DateTime Day;
             public string Title;
             public string Date;
+            public string EndDate;
             public string Start;
             public string End;
             public bool IsAllDay;
@@ -1291,13 +1910,23 @@ namespace DesktopSchedule.UI.Dashboard
             public int RepeatIndex;
             public string RepeatUntil;
             public string Memo;
+            public bool IsLunar;
+            public string Color;
+            public bool IsDDay;
+            public string Location;
+            public string Link;
+            public bool ShowRepeat;
+            public bool ShowLocation;
+            public bool ShowLink;
 
+            //== 줄을 열기만 하고 비워 둔 것(ShowLocation 등)은 바뀐 내용으로 보지 않는다
             public bool IsSameAs(Draft other)
             {
                 return other != null
                     && EntryId == other.EntryId
                     && Title == other.Title
                     && Date == other.Date
+                    && EndDate == other.EndDate
                     && Start == other.Start
                     && End == other.End
                     && IsAllDay == other.IsAllDay
@@ -1305,7 +1934,12 @@ namespace DesktopSchedule.UI.Dashboard
                     && AlarmSound == other.AlarmSound
                     && RepeatIndex == other.RepeatIndex
                     && RepeatUntil == other.RepeatUntil
-                    && Memo == other.Memo;
+                    && Memo == other.Memo
+                    && IsLunar == other.IsLunar
+                    && (Color ?? string.Empty) == (other.Color ?? string.Empty)
+                    && IsDDay == other.IsDDay
+                    && (Location ?? string.Empty) == (other.Location ?? string.Empty)
+                    && (Link ?? string.Empty) == (other.Link ?? string.Empty);
             }
         }
 
