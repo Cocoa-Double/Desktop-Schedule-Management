@@ -43,6 +43,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 입력 칸 높이(4줄쯤)와 아래 단추 너비(UI 크기 1배 기준)
         private const float InputHeight = 84f;
+
+        //== 이 줄 수 이상을 넣으면 '정리해서 나누기' 를 알려 준다
+        private const int TidyPromptLines = 3;
         private const float ButtonWidth = 84f;
 
         //== 작은 글과 작은 단추가 함께 서는 줄의 높이(시작 줄, 아래 남은 수 줄)
@@ -312,6 +315,10 @@ namespace DesktopSchedule.UI.Dashboard
             else if (_preview.Count > 1)
             {
                 GUILayout.Label(FormatPreview(), LineStyle(styles, false));
+                if (_preview.Count >= TidyPromptLines && Organizer != null && Organizer.IsReady && Organizer.IsBusy == false)
+                {
+                    DrawTidyPrompt(styles);
+                }
             }
 
             if (_errorKey != null)
@@ -331,6 +338,27 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         //== 정리를 아직 쓸 수 없을 때의 안내와 설정 열기
+        //== 여러 줄을 붙여 넣었을 때 정리 기능을 알려 준다. 기본 정리는 무료·이 PC 안에서만 하고, AI 를 쓰지 않으면 AI 설정으로 가는 작은 단추를 둔다
+        private void DrawTidyPrompt(UiStyles styles)
+        {
+            float h = styles.Px(26f);
+            GUILayout.BeginHorizontal();
+            GUILayout.Label(Texts.Get("todo.tidy_prompt"), styles.SmallLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
+            string key = Organizer.UsesAi ? "todo.tidy_prompt.run_ai" : "todo.tidy_prompt.run";
+            if (UiControls.LayoutButton(Texts.Get(key), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            {
+                _deferred.Add(RequestOrganize);
+            }
+
+            if (Organizer.UsesAi == false && UiControls.LayoutButton(Texts.Get("todo.tidy_prompt.ai_more"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => Organizer?.OpenSetup());
+            }
+
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
+
         private void DrawAiGuide(UiStyles styles)
         {
             GUILayout.BeginVertical(styles.SettingRow);

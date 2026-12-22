@@ -124,6 +124,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 제목 칸(크게)과 비었을 때 흐린 안내 글. 원본이 바뀌면(배율) 다시 만든다
         private const string TitleControl = "ScheduleTitle";
+
+        //== 제목 칸 Enter = 저장(앱 공통 규칙)
+        private readonly UiEnterKey _titleEnter = new UiEnterKey();
         private GUIStyle _titleField;
         private GUIStyle _titleHint;
 
@@ -407,7 +410,16 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_occurrences.Count == 0 && _dueTodos.Count == 0)
             {
+                //== 빈 날에는 다음 할 일(이 날 일정 넣기)을 바로 둔다
                 GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
+                if (UiControls.LayoutButton(Texts.Get("schedule.empty_day.add"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(FieldHeight))))
+                {
+                    _deferred.Add(() =>
+                    {
+                        _isDirty = true;
+                        BeginEdit(null);
+                    });
+                }
             }
 
             float rowHeight = styles.Px(34f);
@@ -526,6 +538,11 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== 제목: 이름 없이 넓고 큰 글. 비어 있으면 칸 안에 '제목' 을 흐리게
             float titleHeight = styles.Px(38f);
+            if (_titleEnter.TryConsume(TitleControl))
+            {
+                _deferred.Add(Save);
+            }
+
             GUI.SetNextControlName(TitleControl);
             _title = GUILayout.TextField(_title ?? string.Empty, TitleField(styles), GUILayout.ExpandWidth(true), GUILayout.Height(titleHeight));
             if (string.IsNullOrEmpty(_title) && Event.current.type == EventType.Repaint && GUI.GetNameOfFocusedControl() != TitleControl)
