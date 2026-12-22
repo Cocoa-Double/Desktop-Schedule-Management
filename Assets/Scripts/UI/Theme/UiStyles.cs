@@ -18,6 +18,13 @@ namespace DesktopSchedule.UI.Theme
     /// </remarks>
     public sealed class UiStyles
     {
+        #region Constants
+
+        /// <summary>가장 작은 글자 크기(1배 기준). 작은 글자·달력 칩도 이 아래로 내리지 않습니다.</summary>
+        public const float MinFontSize = 12f;
+
+        #endregion
+
         #region Static Fields
 
         private static readonly Dictionary<int, UiStyles> _cache = new Dictionary<int, UiStyles>();
@@ -163,8 +170,8 @@ namespace DesktopSchedule.UI.Theme
             //== 창
             s.Window = Background(UiTextures.Rounded(UiTheme.Panel, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
             s.TitleBar = Background(UiTextures.Rounded(UiTheme.TitleBar, UiTheme.TitleBar, radius, 0), UiTextures.Border(radius, 0));
-            s.TitleText = Text(s, size + 1, UiTheme.InkOnAccent, TextAnchor.MiddleLeft, FontStyle.Bold);
-            s.CloseButton = ButtonStyle(s, size + 2, UiTheme.InkOnAccent, Color.clear, UiTheme.WithAlpha(Color.white, 0.25f), UiTheme.WithAlpha(Color.white, 0.4f), smallRadius);
+            s.TitleText = Text(s, size + 1, UiTheme.InkOnTitleBar, TextAnchor.MiddleLeft, FontStyle.Bold);
+            s.CloseButton = ButtonStyle(s, size + 2, UiTheme.InkOnTitleBar, Color.clear, UiTheme.WithAlpha(Color.white, 0.35f), UiTheme.WithAlpha(Color.white, 0.55f), smallRadius);
             s.CloseButton.padding = new RectOffset(0, 0, 0, s.PxInt(2f));
             s.Sidebar = Background(UiTextures.Rounded(UiTheme.Sidebar, UiTheme.Sidebar, smallRadius, 0), UiTextures.Border(smallRadius, 0));
 
@@ -175,7 +182,8 @@ namespace DesktopSchedule.UI.Theme
             s.StrongLabel = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold };
             s.MutedLabel = new GUIStyle(s.Label);
             SetTextColor(s.MutedLabel, UiTheme.InkMuted);
-            s.SmallLabel = new GUIStyle(s.MutedLabel) { fontSize = Mathf.Max(8, size - s.PxInt(2f)) };
+            //== 작은 글자도 12px(1배 기준) 아래로 내리지 않는다
+            s.SmallLabel = new GUIStyle(s.MutedLabel) { fontSize = Mathf.Max(s.PxInt(MinFontSize), size - s.PxInt(2f)) };
             s.ErrorLabel = new GUIStyle(s.Label);
             SetTextColor(s.ErrorLabel, UiTheme.Error);
             s.Title = new GUIStyle(s.Label) { fontSize = size + s.PxInt(3f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
@@ -187,7 +195,7 @@ namespace DesktopSchedule.UI.Theme
             //== 버튼
             s.Button = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
             s.SecondaryButton = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
-            s.SmallButton = new GUIStyle(s.SecondaryButton) { fontSize = Mathf.Max(8, size - s.PxInt(2f)), padding = Offset(s, 8f, 8f, 3f, 3f) };
+            s.SmallButton = new GUIStyle(s.SecondaryButton) { fontSize = Mathf.Max(s.PxInt(MinFontSize), size - s.PxInt(2f)), padding = Offset(s, 8f, 8f, 3f, 3f) };
 
             //== 탭(툴바). 고른 탭은 on 상태
             s.Tab = ButtonStyle(s, size, UiTheme.InkMuted, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
