@@ -393,9 +393,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Data/ora \u2192 evento, altrimenti nota \xB7 Inizia con 'todo'
-      per un'attivit\xE0 \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4
-      ripete \xB7 Invio salva \xB7 Esc chiude"
+    m_Localized: "Invio salva \xB7 Tab tipo \xB7 Esc chiudi"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2517,7 +2515,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: 'Doppio clic sulla testa: menu; sul corpo: finestra'
+    m_Localized: 'Doppio clic sulla testa: menu'
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2576,6 +2574,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Pi\xF9 smart con IA \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: Evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: "Attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: Nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: 'Tab: cambia tipo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "Evento \xB7 oggi, tutto il giorno \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: sveglia {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: Di nuovo all'inizio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: Sveglia evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: "Un'attivit\xE0 \xE8 in scadenza"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: '{0} notifiche durante il silenzio'
     m_Metadata:
       m_Items: []
   references:

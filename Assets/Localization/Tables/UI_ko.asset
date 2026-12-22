@@ -399,10 +399,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "\uB0A0\uC9DC\xB7\uC2DC\uAC01\uC774 \uC788\uC73C\uBA74 \uC77C\uC815,
-      \uC5C6\uC73C\uBA74 \uBA54\uBAA8 \xB7 '\uD560\uC77C'\uB85C \uC2DC\uC791\uD558\uBA74
-      \uD560 \uC77C \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 \uBC18\uBCF5
-      \xB7 Enter \uC800\uC7A5 \xB7 ESC \uB2EB\uAE30"
+    m_Localized: "Enter \uC800\uC7A5 \xB7 Tab \uC885\uB958 \uBC14\uAFB8\uAE30 \xB7
+      Esc \uB2EB\uAE30"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2686,8 +2684,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: "\uBA38\uB9AC\uB97C \uB450 \uBC88 \uB204\uB974\uBA74 \uBA54\uB274,
-      \uBAB8\uC744 \uB450 \uBC88 \uB204\uB974\uBA74 \uCC3D\uC774 \uC5F4\uB824\uC694"
+    m_Localized: "\uBA38\uB9AC\uB97C \uB450 \uBC88 \uB204\uB974\uBA74 \uBA54\uB274\uAC00
+      \uC5F4\uB824\uC694"
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2752,6 +2750,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "AI\uB85C \uB354 \uB611\uB611\uD558\uAC8C \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: "\uC77C\uC815"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: "\uD560 \uC77C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: "\uBA54\uBAA8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: "Tab \uC885\uB958 \uBC14\uAFB8\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "\uC77C\uC815 \xB7 \uC624\uB298 \uC885\uC77C \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: "{0} \uC54C\uB78C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: "\uC2DC\uC791\uD560 \uB54C \uB2E4\uC2DC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: "\uC77C\uC815 \uC54C\uB78C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: "\uD560 \uC77C \uAE30\uD55C\uC774 \uB410\uC5B4"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: "\uC870\uC6A9\uD788 \uC788\uB358 \uC0AC\uC774 \uC54C\uB9BC {0}\uAC1C"
     m_Metadata:
       m_Items: []
   references:

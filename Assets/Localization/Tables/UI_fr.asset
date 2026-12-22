@@ -393,9 +393,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Date/heure \u2192 \xE9v\xE9nement, sinon note \xB7 Commence par
-      'todo' pour une t\xE2che \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4
-      pour r\xE9p\xE9ter \xB7 Entr\xE9e enregistre \xB7 \xC9chap ferme"
+    m_Localized: "Entr\xE9e enregistrer \xB7 Tab type \xB7 \xC9chap fermer"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2543,7 +2541,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: "Double-clic sur la t\xEAte : menu ; sur le corps : fen\xEAtre"
+    m_Localized: "Double-clic sur la t\xEAte : menu"
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2603,6 +2601,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Plus malin avec l'IA \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: "\xC9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: "T\xE2che"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: Note
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: 'Tab : changer de type'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "\xC9v\xE9nement \xB7 aujourd'hui, toute la journ\xE9e \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: alarme {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: "Encore au d\xE9but"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: "Alarme d'\xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: "Une t\xE2che arrive \xE0 \xE9ch\xE9ance"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: '{0} notifications pendant le silence'
     m_Metadata:
       m_Items: []
   references:

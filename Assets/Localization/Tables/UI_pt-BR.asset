@@ -393,9 +393,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2204577805
-    m_Localized: "Data/hora \u2192 evento, sen\xE3o nota \xB7 Comece com 'todo' para
-      tarefa \xB7 \uB9E4\uC77C/\uD3C9\uC77C/\uB9E4\uC8FC/\uB9E4\uC6D4 repete \xB7
-      Enter salva \xB7 Esc fecha"
+    m_Localized: "Enter salvar \xB7 Tab tipo \xB7 Esc fechar"
     m_Metadata:
       m_Items: []
   - m_Id: 2204577806
@@ -2529,7 +2527,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1446980197801997
-    m_Localized: "Clique duplo na cabe\xE7a: menu; no corpo: janela"
+    m_Localized: "Clique duplo na cabe\xE7a: menu"
     m_Metadata:
       m_Items: []
   - m_Id: 1449925551316992
@@ -2589,6 +2587,46 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1449925589065734
     m_Localized: "Mais esperto com IA \u25B8"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864835223552
+    m_Localized: Evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972288
+    m_Localized: Tarefa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972289
+    m_Localized: Nota
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972290
+    m_Localized: 'Tab: mudar tipo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972291
+    m_Localized: "Evento \xB7 hoje, dia inteiro \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972292
+    m_Localized: alarme {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972293
+    m_Localized: "De novo no in\xEDcio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972294
+    m_Localized: Alarme de evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972295
+    m_Localized: Uma tarefa venceu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1466864872972296
+    m_Localized: "{0} notifica\xE7\xF5es durante o sil\xEAncio"
     m_Metadata:
       m_Items: []
   references:
