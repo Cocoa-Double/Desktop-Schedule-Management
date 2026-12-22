@@ -27,7 +27,6 @@ namespace DesktopSchedule.UI.Dashboard
         #region Constants
 
         private const int MaxTodos = 8;
-        private const float RowHeight = 30f;
         private const float CheckSize = 24f;
 
         #endregion
@@ -144,8 +143,8 @@ namespace DesktopSchedule.UI.Dashboard
             if (_occurrences.Count == 0)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("today.schedule.empty"), styles.MutedLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(RowHeight)));
-                if (UiControls.LayoutButton(Texts.Get("today.schedule.add"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(26f))))
+                GUILayout.Label(Texts.Get("today.schedule.empty"), styles.MutedLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                if (UiControls.LayoutButton(Texts.Get("today.schedule.add"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
                 {
                     _deferred.Add(() => NewScheduleRequested?.Invoke());
                 }
@@ -164,7 +163,7 @@ namespace DesktopSchedule.UI.Dashboard
                 bool isPast = entry.IsAllDay == false && occurrence.EndAt <= now;
                 string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(occurrence.StartAt);
                 string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
-                if (UiControls.LayoutButton(when + "   " + title, isPast ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(RowHeight))))
+                if (UiControls.LayoutButton(when + "   " + title, isPast ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
                 {
                     long id = entry.Id;
                     DateTime day = occurrence.StartAt;
@@ -185,12 +184,12 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(Texts.Get("today.section.todo"), styles.SectionHeader);
             if (_todayTodos.Count == 0)
             {
-                GUILayout.Label(Texts.Get("today.todo.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(RowHeight)));
+                GUILayout.Label(Texts.Get("today.todo.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
                 GUILayout.Space(styles.Px(8f));
                 return;
             }
 
-            float rowHeight = styles.Px(RowHeight);
+            float rowHeight = styles.Px(UiControls.FieldHeight);
             for (int i = 0; i < _todayTodos.Count; i++)
             {
                 TodoEntry todo = _todayTodos[i];
@@ -216,7 +215,7 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.EndHorizontal();
             }
 
-            if (_hiddenTodoCount > 0 && UiControls.LayoutButton(Texts.Format("today.todo.more", _hiddenTodoCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(26f))))
+            if (_hiddenTodoCount > 0 && UiControls.LayoutButton(Texts.Format("today.todo.more", _hiddenTodoCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
             {
                 _deferred.Add(() => TodosOpened?.Invoke());
             }
@@ -232,7 +231,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            float h = styles.Px(30f);
+            float h = styles.Px(UiControls.FieldHeight);
             GUILayout.BeginHorizontal(styles.SettingRow);
             string label;
             if (_focus.IsRunning)
@@ -275,7 +274,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            if (UiControls.LayoutButton(Texts.Format("today.messages", _unread), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(RowHeight))))
+            if (UiControls.LayoutButton(Texts.Format("today.messages", _unread), styles.Row, GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 _deferred.Add(() => NotificationsOpened?.Invoke());
             }

@@ -25,10 +25,6 @@ namespace DesktopSchedule.UI.Dashboard
 
         private const int MaxTagButtons = 12;
 
-        //== 입력 줄 높이와 작은 단추 줄 높이(UI 크기 1배 기준). 한 줄의 글·칸·단추가 모두 같은 높이
-        private const float FieldHeight = 30f;
-        private const float SmallRowHeight = 26f;
-
         #endregion
 
         #region Fields
@@ -140,7 +136,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawSearch(UiStyles styles, float listWidth, float labelWidth)
         {
-            float h = styles.Px(FieldHeight);
+            float h = styles.Px(UiControls.FieldHeight);
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUILayout.Label(Texts.Get("memo.search"), _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(h));
             _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
@@ -162,7 +158,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             //== 안내 글과 작은 단추를 같은 높이로 그려 글이 단추 글과 한 줄에 선다
-            float h = styles.Px(SmallRowHeight);
+            float h = styles.Px(UiControls.SmallRowHeight);
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUILayout.FlexibleSpace();
             GUILayout.Label(Texts.Format("memo.export", _results.Count), _smallText, GUILayout.ExpandWidth(false), GUILayout.Height(h));
@@ -256,7 +252,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void DrawEditor(UiStyles styles, float listWidth, float labelWidth)
         {
             //== [새 메모 / 메모 고치기] ··· 저장 안 됨 [새 메모] — 제목·안내·단추를 같은 높이로
-            float smallHeight = styles.Px(SmallRowHeight);
+            float smallHeight = styles.Px(UiControls.SmallRowHeight);
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUILayout.Label(Texts.Get(_selectedId == 0 ? "memo.edit.new" : "memo.edit.existing"), _formHeader, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
             GUILayout.FlexibleSpace();
@@ -274,9 +270,9 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndScrollView();
 
             //== 태그 [칸] 고정 (스위치): 모두 같은 높이. 스위치는 칸 가운데 높이에
-            float h = styles.Px(FieldHeight);
+            float h = styles.Px(UiControls.FieldHeight);
             float switchWidth = styles.Px(64f);
-            float switchHeight = styles.Px(26f);
+            float switchHeight = styles.Px(UiControls.SwitchHeight);
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUILayout.Label(Texts.Get("memo.field.tags"), _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(h));
             string tags = GUILayout.TextField(_tags, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));

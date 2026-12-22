@@ -280,7 +280,7 @@ namespace DesktopSchedule.UI.Onboarding
                     int count = options != null ? options.Count : 0;
                     int index = choice.Get();
                     //== [◀] 값 [▶]: 모두 같은 높이. 값 칸 너비를 고정해 값 길이가 바뀌어도 화살표가 움직이지 않는다
-                    float h = s.Px(30f);
+                    float h = s.Px(UiControls.FieldHeight);
                     float valueWidth = Mathf.Max(s.Px(60f), s.Px(ControlWidth) - (h + _arrowButton.margin.horizontal) * 2f - _choiceValue.margin.horizontal);
                     if (UiControls.LayoutButton("◀", _arrowButton, GUILayout.Width(h), GUILayout.Height(h)) && count > 0)
                     {

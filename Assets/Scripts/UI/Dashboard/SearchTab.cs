@@ -182,7 +182,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawInput(UiStyles styles, float listWidth)
         {
-            float h = styles.Px(30f);
+            float h = styles.Px(UiControls.FieldHeight);
             HandleKeys();
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUI.SetNextControlName(InputControlName);
@@ -236,7 +236,7 @@ namespace DesktopSchedule.UI.Dashboard
                 bool isSelected = _drawIndex == _selected;
                 _drawIndex++;
                 GUIStyle rowStyle = hit.IsDone ? DoneRow(styles, isSelected) : (isSelected ? styles.SelectedRow : styles.Row);
-                if (UiControls.LayoutButton(FormatRow(hit), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
+                if (UiControls.LayoutButton(FormatRow(hit), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(UiControls.FieldHeight))))
                 {
                     _deferred.Add(() => Opened?.Invoke(hit));
                 }

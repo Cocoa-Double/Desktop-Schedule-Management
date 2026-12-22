@@ -48,9 +48,6 @@ namespace DesktopSchedule.UI.Dashboard
         private const int TidyPromptLines = 3;
         private const float ButtonWidth = 84f;
 
-        //== 작은 글과 작은 단추가 함께 서는 줄의 높이(시작 줄, 아래 남은 수 줄)
-        private const float SmallRowHeight = 24f;
-
         #endregion
 
         #region Fields
@@ -268,7 +265,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== [기한 ▾ (남은 너비)] [추가] [취소] [AI 정리]
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutDropdownButton(FormatDueButton(), DueButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.MinWidth(styles.Px(120f)), GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutDropdownButton(FormatDueButton(), DueButton(styles), styles, GUILayout.ExpandWidth(true), GUILayout.MinWidth(styles.Px(120f)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 DateTime today = _clock.Now.Date;
                 _startPicker.Close();
@@ -276,12 +273,12 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             string addLabel = Texts.Get(_editingId != 0 ? "common.save" : "todo.add");
-            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 _deferred.Add(Submit);
             }
 
-            if (_editingId != 0 && UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
+            if (_editingId != 0 && UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 _deferred.Add(ClearInput);
             }
@@ -293,7 +290,7 @@ namespace DesktopSchedule.UI.Dashboard
                 bool wasEnabled = GUI.enabled;
                 GUI.enabled = wasEnabled && isBusy == false;
                 string organizeKey = isBusy ? "todo.ai.busy" : Organizer.UsesAi ? "todo.ai" : "todo.tidy";
-                if (UiControls.LayoutButton(Texts.Get(organizeKey), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(30f))))
+                if (UiControls.LayoutButton(Texts.Get(organizeKey), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
                 {
                     _deferred.Add(RequestOrganize);
                 }
@@ -341,7 +338,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 여러 줄을 붙여 넣었을 때 정리 기능을 알려 준다. 기본 정리는 무료·이 PC 안에서만 하고, AI 를 쓰지 않으면 AI 설정으로 가는 작은 단추를 둔다
         private void DrawTidyPrompt(UiStyles styles)
         {
-            float h = styles.Px(26f);
+            float h = styles.Px(UiControls.SmallRowHeight);
             GUILayout.BeginHorizontal();
             GUILayout.Label(Texts.Get("todo.tidy_prompt"), styles.SmallLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
             string key = Organizer.UsesAi ? "todo.tidy_prompt.run_ai" : "todo.tidy_prompt.run";
@@ -392,7 +389,7 @@ namespace DesktopSchedule.UI.Dashboard
                 ? Texts.Format("todo.start.custom", Texts.FormatDate(_startDate.Value, "format.month_day"))
                 : Texts.Format("todo.start.created", FormatStamp(new DateTime(stored.CreatedTicks), _clock.Now));
             //== 글과 작은 단추를 같은 높이로 두어 한 줄에 서게 한다. 글은 입력 칸 글 시작점에 맞춘다
-            float smallHeight = styles.Px(SmallRowHeight);
+            float smallHeight = styles.Px(UiControls.SmallRowHeight);
             GUILayout.Label(start, LineStyle(styles, false), GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
             if (UiControls.LayoutButton(Texts.Get("todo.start.pick"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
@@ -559,7 +556,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             GUILayout.BeginHorizontal();
             int remaining = _entries.Count - _doneCount;
-            float smallHeight = styles.Px(SmallRowHeight);
+            float smallHeight = styles.Px(UiControls.SmallRowHeight);
             GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
             if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.clear_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {

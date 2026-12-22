@@ -294,19 +294,19 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== [확인] [날짜 비우기] [취소]
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(Texts.Get("picker.ok"), styles.Button, GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutButton(Texts.Get("picker.ok"), styles.Button, GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 result = Result.Picked;
                 Close();
             }
 
-            if (_allowClear && UiControls.LayoutButton(Texts.Get("picker.clear"), styles.SecondaryButton, GUILayout.Height(styles.Px(30f))))
+            if (_allowClear && UiControls.LayoutButton(Texts.Get("picker.clear"), styles.SecondaryButton, GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 result = Result.Cleared;
                 Close();
             }
 
-            if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(styles.Px(30f))))
+            if (UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 Close();
             }

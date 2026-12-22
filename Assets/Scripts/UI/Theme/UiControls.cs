@@ -17,6 +17,15 @@ namespace DesktopSchedule.UI.Theme
 
         private static readonly int SliderHash = "DesktopSchedule.UiSlider".GetHashCode();
 
+        /// <summary>입력 칸·버튼 한 줄 높이(UI 크기 1배 기준). 화면마다 따로 두지 않고 여기서 가져옵니다.</summary>
+        public const float FieldHeight = 30f;
+
+        /// <summary>작은 단추·안내 글 한 줄 높이(UI 크기 1배 기준).</summary>
+        public const float SmallRowHeight = 24f;
+
+        /// <summary>켜기·끄기 스위치 알약 높이(UI 크기 1배 기준).</summary>
+        public const float SwitchHeight = 26f;
+
         //== 드롭다운 단추의 ▾ 자리(UI 크기 1배 기준)
         private const float DropdownArrowWidth = 16f;
 
@@ -202,9 +211,9 @@ namespace DesktopSchedule.UI.Theme
         public static bool LayoutSwitch(string label, bool value, UiStyles styles)
         {
             //== 글과 스위치 칸을 같은 높이·같은 바깥 여백(입력 칸과 같음)으로 잡아 글이 스위치와 한 줄에 서고, 오른쪽 끝이 다른 칸과 맞게 한다
-            float height = styles.Px(30f);
+            float height = styles.Px(FieldHeight);
             float width = styles.Px(64f);
-            float switchHeight = styles.Px(26f);
+            float switchHeight = styles.Px(SwitchHeight);
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true), GUILayout.Height(height));
             Rect cell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(width), GUILayout.Height(height));

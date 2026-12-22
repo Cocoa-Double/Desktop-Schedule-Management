@@ -16,13 +16,6 @@ namespace DesktopSchedule.UI.Dashboard
     /// </remarks>
     public sealed class FocusTab
     {
-        #region Constants
-
-        //== 설정 줄 높이(UI 크기 1배 기준). 이름·숫자 칸·스위치 칸이 같은 높이
-        private const float FieldHeight = 30f;
-
-        #endregion
-
         #region Fields
 
         private readonly FocusTimer _timer;
@@ -169,7 +162,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 이름 ······ [숫자 칸]. 이름과 칸을 같은 높이·바깥 여백으로 그려 이름 글이 칸 글과 한 줄에 선다
         private string NumberField(UiStyles styles, string label, string value)
         {
-            float h = styles.Px(FieldHeight);
+            float h = styles.Px(UiControls.FieldHeight);
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, _formLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
             string text = GUILayout.TextField(value ?? string.Empty, 3, styles.TextField, GUILayout.Width(styles.Px(64f)), GUILayout.Height(h));
@@ -191,9 +184,9 @@ namespace DesktopSchedule.UI.Dashboard
         //== 이름 ······ (스위치). 숫자 칸 줄과 같은 높이로, 스위치 칸 오른쪽 끝을 숫자 칸 오른쪽 끝에 맞춘다
         private bool SwitchField(UiStyles styles, string label, bool value)
         {
-            float h = styles.Px(FieldHeight);
+            float h = styles.Px(UiControls.FieldHeight);
             float switchWidth = styles.Px(64f);
-            float switchHeight = styles.Px(26f);
+            float switchHeight = styles.Px(UiControls.SwitchHeight);
             GUILayout.BeginHorizontal();
             GUILayout.Label(label, _formLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
             Rect cell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(switchWidth), GUILayout.Height(h));

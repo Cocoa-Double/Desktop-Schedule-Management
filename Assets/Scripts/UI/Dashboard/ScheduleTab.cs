@@ -112,8 +112,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 편집 칸 스크롤의 보이는 높이(메모 칸을 아래까지 늘릴 때)
         private float _editorViewHeight;
 
-        //== 편집 양식 줄 높이(UI 크기 1배 기준)와 글 모양. 원본이 바뀌면(배율) 다시 만든다
-        private const float FieldHeight = 30f;
+        //== 편집 양식 글 모양(줄 높이는 UiControls.FieldHeight). 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _formSource;
         private GUIStyle _formLabel;
         private GUIStyle _formHint;
@@ -412,7 +411,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 //== 빈 날에는 다음 할 일(이 날 일정 넣기)을 바로 둔다
                 GUILayout.Label(Texts.Get("schedule.empty_day"), styles.MutedLabel);
-                if (UiControls.LayoutButton(Texts.Get("schedule.empty_day.add"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(FieldHeight))))
+                if (UiControls.LayoutButton(Texts.Get("schedule.empty_day.add"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
                 {
                     _deferred.Add(() =>
                     {
@@ -515,13 +514,13 @@ namespace DesktopSchedule.UI.Dashboard
             }
         }
 
-        //== 편집 칸은 [이름 열 | 입력 열] 양식이다(제목만 이름 없이 넓게). 모든 줄을 같은 높이(FieldHeight)·같은 바깥 여백으로 그려 이름 글과 칸 글이 한 줄에 서고,
+        //== 편집 칸은 [이름 열 | 입력 열] 양식이다(제목만 이름 없이 넓게). 모든 줄을 같은 높이(UiControls.FieldHeight)·같은 바깥 여백으로 그려 이름 글과 칸 글이 한 줄에 서고,
         //== 칸 아래 안내 글은 입력 열의 글 시작점에 맞춘다. 묶음(날짜·꾸밈·더하기) 사이에는 옅은 선을 긋는다.
         //== 반복·D-Day·장소·링크는 쓸 때만 줄이 생긴다. 안 쓰는 것은 아래 '+ 반복 / + D-Day …' 칩으로 더하고, 줄 끝 × 로 뺀다
         private void DrawEditor(UiStyles styles)
         {
             EnsureFormStyles(styles);
-            float h = styles.Px(FieldHeight);
+            float h = styles.Px(UiControls.FieldHeight);
             float formWidth = UiControls.ListWidth(_contentWidth, styles);
             float labelWidth = LabelWidth(styles);
             DateTime today = _clock.Now.Date;
@@ -837,7 +836,7 @@ namespace DesktopSchedule.UI.Dashboard
             FieldLabel(label, labelWidth, h);
             float switchWidth = styles.Px(64f);
             Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, _formLabel, GUILayout.Width(switchWidth), GUILayout.Height(h));
-            float switchHeight = styles.Px(26f);
+            float switchHeight = styles.Px(UiControls.SwitchHeight);
             Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
             bool result = UiControls.Switch(switchRect, value, styles);
             GUILayout.FlexibleSpace();
@@ -1151,7 +1150,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            float height = styles.Px(30f);
+            float height = styles.Px(UiControls.FieldHeight);
             GUILayout.BeginHorizontal(styles.SettingRow);
             string title = string.IsNullOrWhiteSpace(draft.Title) ? Texts.Get("schedule.untitled") : draft.Title.Trim();
             GUILayout.Label(Texts.Format("schedule.draft", title), DraftLabel(styles), GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(height));
