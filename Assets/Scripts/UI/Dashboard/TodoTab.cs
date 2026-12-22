@@ -430,8 +430,9 @@ namespace DesktopSchedule.UI.Dashboard
                     _deferred.Add(() => SetDone(entry, entry.IsDone == false));
                 }
 
-                GUIStyle rowStyle = entry.Id == _editingId || entry.Id == _memoId ? _richSelectedRow : _richRow;
-                if (UiControls.LayoutButton(FormatRow(entry, now), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                bool isSelected = entry.Id == _editingId || entry.Id == _memoId;
+                GUIStyle rowStyle = isSelected ? _richSelectedRow : _richRow;
+                if (UiControls.LayoutButton(FormatRow(entry, now, isSelected), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     //== 끝낸 할 일은 메모를, 안 끝낸 할 일은 고치기를 연다
                     _deferred.Add(() =>
@@ -627,16 +628,17 @@ namespace DesktopSchedule.UI.Dashboard
             return _input;
         }
 
-        private static string FormatRow(TodoEntry entry, DateTime now)
+        //== 선택된 줄은 진한 파란 바탕(SelectedRow)이라, 흰 바탕용 흐린 글자색을 그대로 쓰면 묻힌다. 바탕에 맞는 밝은 색으로 바꾼다
+        private static string FormatRow(TodoEntry entry, DateTime now, bool isSelected)
         {
             string text = string.IsNullOrEmpty(entry.Text) ? "-" : entry.OneLineText;
             if (entry.IsDone)
             {
                 string done = entry.DoneTicks > 0 ? "  · " + Texts.Format("todo.done_at", FormatStamp(new DateTime(entry.DoneTicks), now)) : string.Empty;
-                return "<color=#8AA3B8>" + EscapeRich(text) + done + "</color>";
+                return (isSelected ? "<color=#DCEBFA>" : "<color=#8AA3B8>") + EscapeRich(text) + done + "</color>";
             }
 
-            string start = "  <color=#9AAFC2>" + FormatStart(entry, now) + "</color>";
+            string start = (isSelected ? "  <color=#CFE2F5>" : "  <color=#9AAFC2>") + FormatStart(entry, now) + "</color>";
             if (entry.Due.HasValue == false)
             {
                 return EscapeRich(text) + start;
@@ -645,10 +647,10 @@ namespace DesktopSchedule.UI.Dashboard
             string due = Texts.Format("todo.due", FormatDue(entry.Due.Value, entry.DueTime));
             if (entry.IsOverdue(now.Date))
             {
-                return EscapeRich(text) + "  <color=#E0607A>" + Texts.Get("todo.overdue") + " · " + due + "</color>" + start;
+                return EscapeRich(text) + (isSelected ? "  <color=#FFD3DC>" : "  <color=#E0607A>") + Texts.Get("todo.overdue") + " · " + due + "</color>" + start;
             }
 
-            return EscapeRich(text) + "  <color=#6F8FB0>" + due + "</color>" + start;
+            return EscapeRich(text) + (isSelected ? "  <color=#E3EFFA>" : "  <color=#6F8FB0>") + due + "</color>" + start;
         }
 
         //== 시작: 정한 날짜면 "12/23부터", 아니면 등록 시각("14:32 등록", 오늘이 아니면 날짜)
