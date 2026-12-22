@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Cocoa.Lib.Sound;
 using DesktopSchedule.Character;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Theme;
 using UnityEngine;
@@ -23,7 +24,10 @@ namespace DesktopSchedule.App
     /// Character Sounds 에 애니메이션 이름과 소리를 짝지으면, 그 애니메이션이 시작될 때 한 번 재생합니다. 둘 다 비워 두면 소리 없이 동작합니다.
     /// </para>
     /// <para>
-    /// 알람도 같은 SFX 채널이라 UI·캐릭터 소리는 채널 음소거가 아니라 IsUiSoundEnabled, IsCharacterSoundEnabled 로 끕니다. 알람은 이 값과 상관없이 울립니다.
+    /// 새 메시지 알림(PlayNotify)과 집중 타이머의 단계 끝에는 각자의 소리를 냅니다. 둘이 한 프레임에 오면 단계 끝 소리만 냅니다.
+    /// </para>
+    /// <para>
+    /// 알람도 같은 SFX 채널이라 다른 소리는 채널 음소거가 아니라 IsUiSoundEnabled, IsCharacterSoundEnabled, IsNotifySoundEnabled 로 끕니다. 알람은 이 값과 상관없이 울립니다.
     /// </para>
     /// <para>
     /// 알람 소리(IAlarmSounds): 코드로 만든 기본 소리(AlarmTones: 차임·삐삐·종)에 Alarm Library(CocoaLib SoundLibrary)의 SoundDefinition 들을 더해 고르게 합니다.
@@ -56,6 +60,10 @@ namespace DesktopSchedule.App
 
             [Range(0f, 1f)]
             public float Volume = 1f;
+
+            [Tooltip("애니메이션이 시작된 뒤 소리를 낼 때까지(초). 동작에 소리를 맞출 때.")]
+            [Min(0f)]
+            public float Delay;
         }
 
         #endregion
@@ -64,6 +72,8 @@ namespace DesktopSchedule.App
 
         private const string UiPrefix = "ui.";
         private const string CharacterPrefix = "character.";
+        private const string NotifyId = "app.notify";
+        private const string FocusEndId = "app.focus_end";
 
         //== 같은 소리를 다시 낼 때까지의 최소 간격(초). 연타하거나 여러 개를 한꺼번에 끝낼 때 겹치지 않게
         private const float UiMinInterval = 0.08f;
@@ -88,6 +98,26 @@ namespace DesktopSchedule.App
         [SerializeField]
         private List<ClipSound> _characterSounds = new List<ClipSound>();
 
+        [Tooltip("단계가 끝나면 소리를 낼 집중 타이머.")]
+        [SerializeField]
+        private FocusController _focus;
+
+        [Tooltip("새 메시지 알림이 왔을 때 소리.")]
+        [SerializeField]
+        private AudioClip _notifySound;
+
+        [Range(0f, 1f)]
+        [SerializeField]
+        private float _notifyVolume = 0.6f;
+
+        [Tooltip("집중 타이머의 단계(집중·휴식)가 끝났을 때 소리.")]
+        [SerializeField]
+        private AudioClip _focusEndSound;
+
+        [Range(0f, 1f)]
+        [SerializeField]
+        private float _focusEndVolume = 0.6f;
+
         [Tooltip("알람 소리로 고를 수 있게 더할 소리 묶음(SFX 채널). 비우면 기본 소리만.")]
         [SerializeField]
         private SoundLibrary _alarmLibrary;
@@ -100,7 +130,12 @@ namespace DesktopSchedule.App
         private bool _isBackgroundMuted;
         private bool _isFocused = true;
         private string _lastClip;
-        private readonly HashSet<string> _soundClips = new HashSet<string>(StringComparer.Ordinal);
+
+        //== 소리가 있는 애니메이션 → 시작 뒤 소리를 낼 때까지의 시간
+        private readonly Dictionary<string, float> _soundClips = new Dictionary<string, float>(StringComparer.Ordinal);
+
+        //== 재생 중인 애니메이션의 소리를 아직 내지 않았는지
+        private bool _isClipSoundWaiting;
 
         //== 소리가 있는 UI 종류 → SoundManager Id
         private readonly Dictionary<UiSound, string> _uiSoundIds = new Dictionary<UiSound, string>();
@@ -110,6 +145,9 @@ namespace DesktopSchedule.App
 
         //== 이번 프레임에 낼 UI 소리
         private UiSound? _pendingUiSound;
+
+        //== 이번 프레임에 낼 알림·단계 끝 소리 Id
+        private string _pendingAppId;
 
         //== 마지막으로 낸 누름 소리(클릭·스위치·열기·닫기)
         private string _lastPressId;
@@ -155,6 +193,9 @@ namespace DesktopSchedule.App
         /// <summary>캐릭터 애니메이션 소리를 낼지.</summary>
         public bool IsCharacterSoundEnabled { get; set; } = true;
 
+        /// <summary>새 메시지 알림과 집중 단계 끝 소리를 낼지.</summary>
+        public bool IsNotifySoundEnabled { get; set; } = true;
+
         private SoundManager Sound
         {
             get
@@ -190,8 +231,18 @@ namespace DesktopSchedule.App
 
                 if (Sound.RegisterClip(CharacterPrefix + sound.Clip, SoundChannel.SFX, sound.Sound, sound.Volume))
                 {
-                    _soundClips.Add(sound.Clip);
+                    _soundClips[sound.Clip] = Mathf.Max(0f, sound.Delay);
                 }
+            }
+
+            if (_notifySound != null)
+            {
+                Sound.RegisterClip(NotifyId, SoundChannel.SFX, _notifySound, _notifyVolume);
+            }
+
+            if (_focusEndSound != null)
+            {
+                Sound.RegisterClip(FocusEndId, SoundChannel.SFX, _focusEndSound, _focusEndVolume);
             }
 
             RegisterAlarmSounds();
@@ -201,12 +252,21 @@ namespace DesktopSchedule.App
         private void OnEnable()
         {
             UiControls.SoundRequested += OnUiSoundRequested;
+            if (_focus != null)
+            {
+                _focus.PhaseFinished += OnFocusPhaseFinished;
+            }
         }
 
         private void OnDisable()
         {
             UiControls.SoundRequested -= OnUiSoundRequested;
             _pendingUiSound = null;
+            _pendingAppId = null;
+            if (_focus != null)
+            {
+                _focus.PhaseFinished -= OnFocusPhaseFinished;
+            }
         }
 
         #endregion
@@ -222,6 +282,13 @@ namespace DesktopSchedule.App
                 _pendingUiSound = null;
                 PlayUiSound(sound);
             }
+
+            if (_pendingAppId != null)
+            {
+                string id = _pendingAppId;
+                _pendingAppId = null;
+                TryPlay(id, CharacterMinInterval);
+            }
         }
 
         private void LateUpdate()
@@ -231,15 +298,21 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            //== 애니메이션이 바뀐 순간에만 한 번 낸다
+            //== 애니메이션이 바뀔 때마다 한 번, 정한 시간이 지나면 낸다. 그 전에 다른 애니메이션으로 바뀌면 내지 않는다
             string clip = _character.CurrentClipName;
-            if (clip == _lastClip)
+            if (clip != _lastClip)
+            {
+                _lastClip = clip;
+                _isClipSoundWaiting = string.IsNullOrEmpty(clip) == false && _soundClips.ContainsKey(clip);
+            }
+
+            if (_isClipSoundWaiting == false || (_soundClips[clip] > 0f && _character.CurrentClipTime < _soundClips[clip]))
             {
                 return;
             }
 
-            _lastClip = clip;
-            if (IsCharacterSoundEnabled && string.IsNullOrEmpty(clip) == false && _soundClips.Contains(clip))
+            _isClipSoundWaiting = false;
+            if (IsCharacterSoundEnabled)
             {
                 TryPlay(CharacterPrefix + clip, CharacterMinInterval);
             }
@@ -286,6 +359,27 @@ namespace DesktopSchedule.App
 
             Sound.Play(resolved);
             return resolved;
+        }
+
+        /// <summary>새 메시지 알림 소리. 캐릭터가 소리 있는 동작(재촉할 때 야옹)으로 알리는 중이면 내지 않습니다.</summary>
+        /// <param name="isCharacterReacting">캐릭터가 이 알림의 동작을 시작했는지.</param>
+        public void PlayNotify(bool isCharacterReacting)
+        {
+            if (IsNotifySoundEnabled == false || _notifySound == null || _pendingAppId == FocusEndId)
+            {
+                return;
+            }
+
+            if (isCharacterReacting && IsCharacterSoundEnabled && _character != null)
+            {
+                string clip = _character.CurrentClipName;
+                if (string.IsNullOrEmpty(clip) == false && _soundClips.ContainsKey(clip))
+                {
+                    return;
+                }
+            }
+
+            _pendingAppId = NotifyId;
         }
 
         public void StopAlarm(string resolvedId)
@@ -376,6 +470,15 @@ namespace DesktopSchedule.App
                 {
                     _uiSoundIds[sound.Kind] = id;
                 }
+            }
+        }
+
+        //== 끝까지 마친 단계만. 건너뛴 것은 사용자가 이미 안다
+        private void OnFocusPhaseFinished(FocusPhase phase, bool isCompleted)
+        {
+            if (isCompleted && IsNotifySoundEnabled && _focusEndSound != null)
+            {
+                _pendingAppId = FocusEndId;
             }
         }
 

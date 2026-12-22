@@ -236,6 +236,7 @@ namespace DesktopSchedule.UI.Dashboard
             _tab = tab;
             _isOpen = true;
             OpenChanged?.Invoke(true);
+            UiControls.Play(UiSound.Open);
         }
 
         /// <summary>새 일정 입력을 연 채로 창을 엽니다.</summary>
@@ -297,6 +298,7 @@ namespace DesktopSchedule.UI.Dashboard
             UiIme.Disable();
             SavePosition();
             OpenChanged?.Invoke(false);
+            UiControls.Play(UiSound.Close);
         }
 
         /// <summary>화면 좌표(왼쪽 아래 원점)가 열린 창 위인지. 클릭 통과 판정에 씁니다.</summary>

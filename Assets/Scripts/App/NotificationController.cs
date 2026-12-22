@@ -61,6 +61,10 @@ namespace DesktopSchedule.App
         [SerializeField]
         private DashboardBinder _dashboard;
 
+        [Tooltip("알림 소리를 낼 곳. 비우면 소리 없음.")]
+        [SerializeField]
+        private AppAudio _audio;
+
         private WpnDatabaseNotificationSource _source;
         private NotificationInbox _inbox;
 
@@ -447,9 +451,11 @@ namespace DesktopSchedule.App
                 _bubbles.Say(title, body, open, open != null ? Texts.Get("bubble.hint.notification") : null, BubbleSeconds);
             }
 
-            if (_director != null)
+            //== 자는 중이거나 들려 있으면 동작은 없어도 소리는 난다
+            bool isReacting = _director != null && _director.PlayNotify(isPoke);
+            if (_audio != null)
             {
-                _director.PlayNotify(isPoke);
+                _audio.PlayNotify(isReacting);
             }
 
             ResetPoke();
