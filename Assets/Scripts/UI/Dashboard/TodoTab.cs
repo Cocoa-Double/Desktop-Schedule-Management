@@ -458,7 +458,11 @@ namespace DesktopSchedule.UI.Dashboard
                 {
                     _deferred.Add(() =>
                     {
-                        _repository.Remove(entry.Id);
+                        if (_repository.Remove(entry.Id))
+                        {
+                            UiControls.Play(UiSound.Delete);
+                        }
+
                         if (_editingId == entry.Id)
                         {
                             ClearInput();
@@ -531,7 +535,13 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
             if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.clear_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
-                _deferred.Add(() => _repository.RemoveDone());
+                _deferred.Add(() =>
+                {
+                    if (_repository.RemoveDone() > 0)
+                    {
+                        UiControls.Play(UiSound.Delete);
+                    }
+                });
             }
 
             GUILayout.EndHorizontal();
@@ -819,11 +829,18 @@ namespace DesktopSchedule.UI.Dashboard
             return builder.ToString().Trim();
         }
 
+        //== 오류 글을 보이고 오류 소리를 낸다. 지울 때는 _errorKey 에 바로 null 을 넣는다
+        private void SetError(string errorKey)
+        {
+            _errorKey = errorKey;
+            UiControls.Play(UiSound.Error);
+        }
+
         private void Submit()
         {
             if (string.IsNullOrWhiteSpace(_text))
             {
-                _errorKey = "todo.error.empty";
+                SetError("todo.error.empty");
                 return;
             }
 
@@ -836,13 +853,13 @@ namespace DesktopSchedule.UI.Dashboard
                 entry.SetStartDate(_startDate);
                 if (_repository.Upsert(entry) <= 0)
                 {
-                    _errorKey = "todo.error.save";
+                    SetError("todo.error.save");
                     return;
                 }
             }
             else if (AddMany() == false)
             {
-                _errorKey = "todo.error.save";
+                SetError("todo.error.save");
                 return;
             }
 
@@ -891,7 +908,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             if (string.IsNullOrWhiteSpace(_text))
             {
-                _errorKey = "todo.error.empty";
+                SetError("todo.error.empty");
                 return;
             }
 
@@ -902,7 +919,7 @@ namespace DesktopSchedule.UI.Dashboard
                 //== 실패했는데 나눈 줄도 없으면 이유만 보인다
                 if (errorKey != null && lines.Count == 0)
                 {
-                    _errorKey = errorKey;
+                    SetError(errorKey);
                     return;
                 }
 
@@ -927,13 +944,14 @@ namespace DesktopSchedule.UI.Dashboard
             copy.IsDone = isDone;
             if (_repository.Upsert(copy) <= 0)
             {
-                _errorKey = "todo.error.save";
+                SetError("todo.error.save");
                 return;
             }
 
             //== 끝내면 바로 메모를 남길 수 있게 연다. 되돌리면 닫는다
             if (isDone)
             {
+                UiControls.Play(UiSound.Done);
                 OpenMemo(copy);
             }
             else if (_memoId == entry.Id)
@@ -957,7 +975,7 @@ namespace DesktopSchedule.UI.Dashboard
                 copy.Memo = string.IsNullOrWhiteSpace(_memoText) ? null : _memoText.Trim();
                 if (_repository.Upsert(copy) <= 0)
                 {
-                    _errorKey = "todo.error.save";
+                    SetError("todo.error.save");
                     return;
                 }
             }
