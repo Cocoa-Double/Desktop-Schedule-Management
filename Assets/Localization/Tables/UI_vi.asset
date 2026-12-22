@@ -2928,6 +2928,31 @@ MonoBehaviour:
     m_Localized: "L\u1ECBch l\u1EB7p l\u1EA1i"
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: "Im l\u1EB7ng (\u0111ang tr\xECnh chi\u1EBFu)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: "B\u1EA5m \u0111\u1EC3 xem t\xF3m t\u1EAFt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "B\u1EA5m v\xE0o m\xE8o m\u1ED9t l\u1EA7n \u0111\u1EC3 xem l\u1ECBch
+      ti\u1EBFp theo v\xE0 s\u1ED1 l\u1ECBch, vi\u1EC7c c\xF2n l\u1EA1i. T\u1EAFt:
+      ch\u1EC9 ph\u1EA3n \u1EE9ng khi vu\u1ED1t ve."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: "T\u1EAFt b\xE1o th\u1EE9c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: "Ban \u0111\u1EA7u \u0111\u1EC3 tr\u1ED1ng. Khi \u0111\u1EB7t, m\u1ED9t
+      ph\xEDm s\u1EBD t\u1EAFt b\xE1o th\u1EE9c \u0111ang k\xEAu v\xE0 \u0111\xF3ng
+      bong b\xF3ng c\u1EE7a n\xF3. Kh\xF4ng c\xF3 b\xE1o th\u1EE9c th\xEC kh\xF4ng
+      l\xE0m g\xEC."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

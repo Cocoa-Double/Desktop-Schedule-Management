@@ -2823,6 +2823,29 @@ MonoBehaviour:
     m_Localized: "\xC9v\xE9nement r\xE9current"
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: "Silencieux (pr\xE9sentation)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: "R\xE9sum\xE9 au clic"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "Un clic sur le chat montre le prochain \xE9v\xE9nement et le nombre
+      d'\xE9v\xE9nements et de t\xE2ches restants. D\xE9sactiv\xE9 : seulement la
+      caresse."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: "Arr\xEAter l'alarme"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: "Vide au d\xE9part. Une fois d\xE9fini, il arr\xEAte l'alarme qui
+      sonne et ferme sa bulle. Sans alarme, il ne fait rien."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2807,6 +2807,28 @@ MonoBehaviour:
     m_Localized: Evento recorrente
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: Silencioso (apresentando)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: Resumo ao clicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "Um clique no gato mostra o pr\xF3ximo evento e quantos eventos
+      e tarefas faltam. Desligado: s\xF3 a rea\xE7\xE3o de carinho."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Dispensar alarme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: "Vazio no in\xEDcio. Depois de definido, para o alarme que toca
+      e fecha o bal\xE3o. Sem alarme, n\xE3o faz nada."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

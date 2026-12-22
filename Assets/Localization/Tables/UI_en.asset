@@ -2790,6 +2790,28 @@ MonoBehaviour:
     m_Localized: Repeating event
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: Quiet (presenting)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: Summary on click
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: 'Click the cat once to see the next event and how many events and
+      to-dos are left. Off: only the petting reaction.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Dismiss alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: Empty at first. Once set, it stops a ringing alarm and closes its
+      bubble. Does nothing when no alarm is up.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2792,6 +2792,28 @@ MonoBehaviour:
     m_Localized: Jadwal berulang
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: Senyap (sedang presentasi)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: Ringkasan saat diklik
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: 'Klik kucing sekali untuk melihat jadwal berikutnya dan sisa jadwal
+      serta tugas. Mati: hanya reaksi dielus.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Matikan alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: Awalnya kosong. Setelah diatur, satu tombol menghentikan alarm yang
+      berbunyi dan menutup gelembungnya. Tanpa alarm tidak melakukan apa pun.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

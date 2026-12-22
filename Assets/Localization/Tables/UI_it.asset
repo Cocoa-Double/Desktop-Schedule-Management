@@ -2794,6 +2794,28 @@ MonoBehaviour:
     m_Localized: Evento ricorrente
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: Silenzioso (presentazione)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: Riepilogo al clic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "Un clic sul gatto mostra il prossimo evento e quanti eventi e attivit\xE0
+      restano. Spento: solo la reazione alle carezze."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Ferma sveglia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: Vuoto all'inizio. Se impostato, ferma la sveglia che suona e chiude
+      il fumetto. Senza sveglia non fa nulla.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

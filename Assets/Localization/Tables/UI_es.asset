@@ -2801,6 +2801,28 @@ MonoBehaviour:
     m_Localized: Evento repetido
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: En silencio (presentando)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: Resumen al pulsar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "Pulsa una vez al gato para ver el pr\xF3ximo evento y cu\xE1ntos
+      eventos y tareas quedan. Desactivado: solo reacciona a las caricias."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Descartar alarma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: "Vac\xEDo al principio. Al definirlo, detiene la alarma que suena
+      y cierra su globo. Sin alarma no hace nada."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

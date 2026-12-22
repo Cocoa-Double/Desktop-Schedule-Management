@@ -2804,6 +2804,28 @@ MonoBehaviour:
     m_Localized: Wiederkehrender Termin
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Localized: "Leise (Pr\xE4sentation)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Localized: "\xDCbersicht beim Klicken"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Localized: "Einmal auf die Katze klicken zeigt den n\xE4chsten Termin und wie
+      viele Termine und Aufgaben \xFCbrig sind. Aus: nur Streichel-Reaktion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Localized: Wecker beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Localized: "Anfangs leer. Festgelegt stoppt es den klingelnden Wecker und schlie\xDFt
+      seine Blase. Ohne Wecker passiert nichts."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

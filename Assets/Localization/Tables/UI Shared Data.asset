@@ -2707,6 +2707,26 @@ MonoBehaviour:
     m_Key: tooltip.repeat
     m_Metadata:
       m_Items: []
+  - m_Id: 1552975104303104
+    m_Key: tray.tooltip.quiet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663232
+    m_Key: settings.glance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663233
+    m_Key: settings.glance.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663234
+    m_Key: settings.hotkey.dismiss_alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1552975133663235
+    m_Key: settings.hotkey.dismiss_alarm.desc
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
