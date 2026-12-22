@@ -30,6 +30,13 @@ namespace DesktopSchedule.App
     {
         #region Constants
 
+        //== 같은 알림 묶음을 재촉하는 최대 횟수
+        private const int MaxPokes = 2;
+
+        #endregion
+
+        #region Constants
+
         //== 읽음 표시 저장 키와, 읽음이 바뀐 뒤 몰아서 저장할 간격
         private const string ReadSaveKey = "notification_read";
         private const float ReadSaveDelaySeconds = 2f;
@@ -87,6 +94,9 @@ namespace DesktopSchedule.App
         private bool _isReadDirty;
         private float _readSaveTime;
         private int _quietCount;
+
+        //== 새 알림 뒤로 재촉한 횟수. MaxPokes 에 닿으면 새 알림이 올 때까지 재촉하지 않는다
+        private int _pokesSinceArrival;
 
         //== 지난 확인 때 발표·방해 금지 중이었는지(끝나는 순간을 잡는다)
         private bool _wasSystemQuiet;
@@ -444,12 +454,21 @@ namespace DesktopSchedule.App
                 return;
             }
 
+            //== 같은 알림 묶음은 최대 MaxPokes 번만 재촉한다(새 알림이 오면 다시 센다). 재촉하는 존재가 되지 않게
+            if (_pokesSinceArrival >= MaxPokes)
+            {
+                _nextPokeTime = float.MaxValue;
+                return;
+            }
+
             Announce(Texts.Format("bubble.notify.poke", unread), Texts.Get("bubble.notify.title"), true);
         }
 
         //== 말풍선 + 캐릭터 반응. 재촉 시계는 알릴 때마다 처음부터 다시 잰다
         private void Announce(string body, string title, bool isPoke)
         {
+            _pokesSinceArrival = isPoke ? _pokesSinceArrival + 1 : 0;
+
             if (_bubbles != null)
             {
                 Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenNotifications) : null;
@@ -460,7 +479,7 @@ namespace DesktopSchedule.App
             bool isReacting = _director != null && _director.PlayNotify(isPoke);
             if (_audio != null)
             {
-                _audio.PlayNotify(isReacting);
+                _audio.PlayNotify(isPoke, isReacting);
             }
 
             ResetPoke();

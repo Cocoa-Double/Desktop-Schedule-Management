@@ -147,12 +147,21 @@ namespace DesktopSchedule.UI.Dashboard
                 RebuildFilters();
             }
 
+            //== 앱 필터는 탭이 아니라 칩(디자인 규칙: 탭은 화면 전환에만)
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             int current = Mathf.Max(0, _filterApps.IndexOf(_filterApp));
-            int filter = GUILayout.Toolbar(current, _filterLabels, styles.Tab, GUILayout.Height(styles.Px(30f)));
+            int filter = current;
+            for (int i = 0; i < _filterLabels.Length && i < _filterApps.Count; i++)
+            {
+                if (UiControls.LayoutButton(_filterLabels[i], i == current ? styles.SelectedChip : styles.Chip, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+                {
+                    filter = i;
+                }
+            }
+
+            GUILayout.FlexibleSpace();
             if (filter != current && filter >= 0 && filter < _filterApps.Count)
             {
-                UiControls.RaiseClicked();
                 NotificationApp? next = _filterApps[filter];
                 _deferred.Add(() =>
                 {
