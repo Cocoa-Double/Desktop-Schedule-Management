@@ -42,6 +42,21 @@ namespace DesktopSchedule.UI.Settings
 
         #region Public API
 
+        /// <summary>여러 페이지의 줄을 차례로 이어 탭 하나로 만듭니다(설정 탭 묶기). null 페이지는 건너뜁니다.</summary>
+        public static SettingsPage Combine(string titleKey, params SettingsPage[] pages)
+        {
+            SettingsPage combined = new SettingsPage(titleKey);
+            for (int i = 0; i < pages.Length; i++)
+            {
+                if (pages[i] != null)
+                {
+                    combined._rows.AddRange(pages[i]._rows);
+                }
+            }
+
+            return combined;
+        }
+
         /// <summary>바로 앞에 더한 줄을 isVisible 이 true 일 때만 보입니다(고른 값에 따라 필요한 줄만 보일 때).</summary>
         public SettingsPage When(Func<bool> isVisible)
         {

@@ -235,15 +235,15 @@ namespace DesktopSchedule.App
             DesktopWindow.Current?.Focus();
         }
 
-        /// <summary>설정 창을 titleKey 탭으로 엽니다.</summary>
+        /// <summary>설정 창을 titleKey 탭으로 엽니다. 탭을 여섯으로 묶기 전의 키(AI, 업무, 보안 …)도 묶인 탭으로 엽니다.</summary>
         public void OpenPage(string titleKey)
         {
-            if (_view == null)
+            if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
 
-            _view.OpenPage(titleKey);
+            _view.OpenPage(MapPageKey(titleKey));
             DesktopWindow.Current?.Focus();
         }
 
@@ -329,7 +329,7 @@ namespace DesktopSchedule.App
                 .Toggle("settings.alarm_repeat", "settings.alarm_repeat.desc", () => _settings.IsAlarmRepeat, SetAlarmRepeat, () => _ringer != null);
 
             SettingsPage display = new SettingsPage("settings.tab.display")
-                .Header("settings.section.graphics")
+                .Header("settings.section.display")
                 .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
                 .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
 
@@ -353,32 +353,33 @@ namespace DesktopSchedule.App
                 .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null)
                 .Button("settings.hotkey.reset", null, "settings.hotkey.reset.button", ResetHotkeys, () => _hotkeys != null);
 
-            List<SettingsPage> pages = new List<SettingsPage> { general };
-            if (_workMode != null)
-            {
-                pages.Add(_workMode.BuildSettingsPage());
-            }
-
-            pages.AddRange(new[] { character, notification, sound, display, hotkey });
-            if (_ai != null)
-            {
-                pages.Add(_ai.BuildSettingsPage());
-            }
-
+            SettingsPage security = null;
             if (_secret != null)
             {
-                //== 보안 탭 아래에 자리 비움 수면·잠금
-                pages.Add(_secret.BuildSettingsPage()
+                //== 보안 아래에 데이터 위치와 자리 비움 수면·잠금
+                security = _secret.BuildSettingsPage()
                     .Header("settings.section.data_where")
                     .Note("settings.data_where", "settings.data_where.desc")
                     .Note("settings.data_where.cloud", "settings.data_where.cloud.desc").When(IsBackupInCloudUnprotected)
                     .Button("settings.data_folder", null, "settings.open_folder.button", () => OpenFolder(Application.persistentDataPath))
                     .Button("settings.backup_folder", null, "settings.open_folder.button", () => OpenFolder(BackupService.GetDefaultFolder()))
                     .Header("settings.section.idle_lock")
-                    .Choice("settings.idle_sleep", "settings.idle_sleep.desc", GetIdleSleepOptions, () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep));
+                    .Choice("settings.idle_sleep", "settings.idle_sleep.desc", GetIdleSleepOptions, () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep);
             }
 
-            pages.Add(backup);
+            //== 탭 여섯: 일반(창·글자·단축키 포함) · 소리·알람 · 캐릭터 · 업무·할 일(AI 정리) · 메신저 알림 · 데이터·보안(백업)
+            List<SettingsPage> pages = new List<SettingsPage>
+            {
+                SettingsPage.Combine("settings.tab.general", general, display, hotkey),
+                SettingsPage.Combine("settings.tab.sound", sound),
+                character,
+                SettingsPage.Combine("settings.tab.work_todo", _workMode != null ? _workMode.BuildSettingsPage() : null, _ai != null ? _ai.BuildSettingsPage() : null),
+                notification,
+                SettingsPage.Combine("settings.tab.data_security", security, backup)
+            };
+
+            //== 업무 모드·AI 가 모두 없으면 빈 탭이 생기므로 뺀다
+            pages.RemoveAll(page => page.Rows.Count == 0);
             return pages;
         }
 
@@ -762,6 +763,25 @@ namespace DesktopSchedule.App
             Save();
         }
 
+        //== 묶기 전 탭 키 → 지금 탭 키
+        private static string MapPageKey(string titleKey)
+        {
+            switch (titleKey)
+            {
+                case "settings.tab.ai":
+                case "settings.tab.work":
+                    return "settings.tab.work_todo";
+                case "settings.tab.secret":
+                case "settings.tab.backup":
+                    return "settings.tab.data_security";
+                case "settings.tab.display":
+                case "settings.tab.hotkey":
+                    return "settings.tab.general";
+                default:
+                    return titleKey;
+            }
+        }
+
         //== '회사에서 써요': 켜면 회사에서 쓰기 좋은 값으로 한꺼번에 바꾼다(끄더라도 되돌리지 않고, 각 값은 따로 바꿀 수 있다)
         private void SetWorkplace(bool value)
         {
@@ -900,41 +920,26 @@ namespace DesktopSchedule.App
             _onboarding.Open(BuildOnboardingSteps());
         }
 
-        //== 쪽마다 바로 바꿀 설정은 설정 창과 같은 읽기·쓰기 함수를 쓴다
+        //== 첫 실행 안내 세 쪽: ① 인사·언어·회사에서 써요 ② 고양이 누르는 법·메신저 알림 ③ 한 줄로 적어 보기.
+        //== 쪽마다 바로 바꿀 설정은 설정 창과 같은 읽기·쓰기 함수를 쓴다. 설명보다 직접 해 보게 하려고 마지막에 빠른 입력을 연다
         private IReadOnlyList<OnboardingStep> BuildOnboardingSteps()
         {
-            SettingsPage language = new SettingsPage("onboarding.welcome.title")
+            SettingsPage welcome = new SettingsPage("onboarding.welcome.title")
                 .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
-                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
+                .Toggle("settings.workplace", "settings.workplace.desc", () => _settings.IsWorkplace, SetWorkplace)
+                .Toggle("settings.launch_on_startup", null, () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported);
 
-            SettingsPage character = new SettingsPage("onboarding.character.title")
-                .Toggle("settings.ambient", "settings.ambient.desc", () => _settings.IsAmbientEnabled, SetAmbient, () => _ambient != null)
-                .Toggle("settings.taskbar_attach", "settings.taskbar_attach.desc", () => _settings.IsTaskbarAttached, SetTaskbarAttached, () => _placement != null)
-                .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null);
+            SettingsPage cat = new SettingsPage("onboarding.v2.cat.title")
+                .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify);
 
-            SettingsPage hotkeys = new SettingsPage("onboarding.schedule.title")
-                .Hotkey("settings.hotkey.quick_entry", null, () => GetHotkey(HotkeyController.Command.QuickEntry), binding => SetHotkey(HotkeyController.Command.QuickEntry, binding), () => _hotkeys != null)
-                .Hotkey("settings.hotkey.dashboard", null, () => GetHotkey(HotkeyController.Command.Dashboard), binding => SetHotkey(HotkeyController.Command.Dashboard, binding), () => _hotkeys != null)
-                .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null);
-
-            SettingsPage notification = new SettingsPage("onboarding.notification.title")
-                .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
-                .Toggle("settings.notify_slack", null, () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
-                .WithBadge(Badge(NotificationApp.Slack).Initial, Badge(NotificationApp.Slack).BadgeColor)
-                .Toggle("settings.notify_kakaotalk", "onboarding.notification.more", () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn)
-                .WithBadge(Badge(NotificationApp.KakaoTalk).Initial, Badge(NotificationApp.KakaoTalk).BadgeColor);
-
-            SettingsPage finish = new SettingsPage("onboarding.finish.title")
-                .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
-                .Toggle("settings.auto_backup", "settings.auto_backup.desc", () => _settings.IsAutoBackup, SetAutoBackup, () => _backup != null);
+            SettingsPage tryIt = new SettingsPage("onboarding.v2.try.title")
+                .Hotkey("settings.hotkey.quick_entry", null, () => GetHotkey(HotkeyController.Command.QuickEntry), binding => SetHotkey(HotkeyController.Command.QuickEntry, binding), () => _hotkeys != null);
 
             return new[]
             {
-                new OnboardingStep("onboarding.welcome.title", "onboarding.welcome.body", language),
-                new OnboardingStep("onboarding.character.title", "onboarding.character.body", character),
-                new OnboardingStep("onboarding.schedule.title", "onboarding.schedule.body", hotkeys),
-                new OnboardingStep("onboarding.notification.title", "onboarding.notification.body", notification),
-                new OnboardingStep("onboarding.finish.title", "onboarding.finish.body", finish)
+                new OnboardingStep("onboarding.welcome.title", "onboarding.v2.welcome.body", welcome),
+                new OnboardingStep("onboarding.v2.cat.title", "onboarding.v2.cat.body", cat),
+                new OnboardingStep("onboarding.v2.try.title", "onboarding.v2.try.body", tryIt)
             };
         }
 
@@ -947,6 +952,13 @@ namespace DesktopSchedule.App
 
             _settings.HasSeenOnboarding = true;
             Save();
+
+            //== 처음 한 번은 끝나자마자 빠른 입력을 열어 바로 한 줄 적어 보게 한다
+            QuickEntryController quickEntry = FindAnyObjectByType<QuickEntryController>();
+            if (quickEntry != null)
+            {
+                quickEntry.Open();
+            }
         }
 
         private HotkeyBinding GetHotkey(HotkeyController.Command command)
