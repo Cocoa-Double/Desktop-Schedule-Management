@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 전역 단축키를 한곳에서 받습니다. 빠른 입력, 일정 창 열기·닫기, 찾기. 씬에 하나만 둡니다.
+    /// 전역 단축키를 한곳에서 받습니다. 빠른 입력, 일정 창 열기·닫기, 찾기, 알람 끄기. 씬에 하나만 둡니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -28,7 +28,8 @@ namespace DesktopSchedule.App
         {
             QuickEntry = 0,
             Dashboard = 1,
-            Search = 2
+            Search = 2,
+            DismissAlarm = 3
         }
 
         #endregion
@@ -50,6 +51,10 @@ namespace DesktopSchedule.App
         [Tooltip("트레이로 숨겨 두었을 때 단축키를 누르면 먼저 꺼냅니다. 비우면 그대로 실행합니다.")]
         [SerializeField]
         private TrayController _tray;
+
+        [Tooltip("알람 끄기 단축키가 알람을 멈추고 알람 말풍선을 닫을 곳. 비우면 씬에서 찾습니다.")]
+        [SerializeField]
+        private BubblePresenter _bubbles;
 
         private readonly HotkeyBinding[] _bindings = new HotkeyBinding[ActionCount];
         private readonly GlobalHotkey[] _hotkeys = new GlobalHotkey[ActionCount];
@@ -119,6 +124,22 @@ namespace DesktopSchedule.App
 
         private void Run(Command command)
         {
+            //== 알람 끄기는 창을 열지 않으므로 숨긴 고양이를 꺼내지 않는다
+            if (command == Command.DismissAlarm)
+            {
+                if (_bubbles == null)
+                {
+                    _bubbles = FindAnyObjectByType<BubblePresenter>();
+                }
+
+                if (_bubbles != null)
+                {
+                    _bubbles.DismissAlarm();
+                }
+
+                return;
+            }
+
             //== 숨긴 채로 창을 열면 아무것도 안 보이므로 먼저 꺼낸다
             if (_tray != null && _tray.IsHidden)
             {

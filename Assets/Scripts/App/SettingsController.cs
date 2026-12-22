@@ -294,6 +294,7 @@ namespace DesktopSchedule.App
                 .Header("settings.section.behavior")
                 .Toggle("settings.ambient", "settings.ambient.desc", () => _settings.IsAmbientEnabled, SetAmbient, () => _ambient != null)
                 .Toggle("settings.taskbar_attach", "settings.taskbar_attach.desc", () => _settings.IsTaskbarAttached, SetTaskbarAttached, () => _placement != null)
+                .Toggle("settings.glance", "settings.glance.desc", () => _settings.IsGlanceOnClick, SetGlanceOnClick)
                 .Header("settings.section.graphics")
                 .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null)
                 .Choice("settings.imminent", "settings.imminent.desc", GetImminentOptions, () => NearestIndex(ImminentMinutes, _settings.ImminentMinutes), SetImminent, () => _imminent != null);
@@ -351,6 +352,7 @@ namespace DesktopSchedule.App
                 .Hotkey("settings.hotkey.quick_entry", "settings.hotkey.desc", () => GetHotkey(HotkeyController.Command.QuickEntry), binding => SetHotkey(HotkeyController.Command.QuickEntry, binding), () => _hotkeys != null)
                 .Hotkey("settings.hotkey.dashboard", null, () => GetHotkey(HotkeyController.Command.Dashboard), binding => SetHotkey(HotkeyController.Command.Dashboard, binding), () => _hotkeys != null)
                 .Hotkey("settings.hotkey.search", null, () => GetHotkey(HotkeyController.Command.Search), binding => SetHotkey(HotkeyController.Command.Search, binding), () => _hotkeys != null)
+                .Hotkey("settings.hotkey.dismiss_alarm", "settings.hotkey.dismiss_alarm.desc", () => GetHotkey(HotkeyController.Command.DismissAlarm), binding => SetHotkey(HotkeyController.Command.DismissAlarm, binding), () => _hotkeys != null)
                 .Button("settings.hotkey.reset", null, "settings.hotkey.reset.button", ResetHotkeys, () => _hotkeys != null);
 
             SettingsPage security = null;
@@ -619,6 +621,7 @@ namespace DesktopSchedule.App
                 _secret.IdleSleepMinutes = _settings.IdleSleepMinutes;
             }
 
+            BubblePresenter.IsGlanceEnabled = _settings.IsGlanceOnClick;
             ApplyHotkeys();
             UiScale.Factor = _settings.UiScale;
             ApplyNotify();
@@ -738,6 +741,13 @@ namespace DesktopSchedule.App
                 _ambient.IsWalkEnabled = value;
             }
 
+            Save();
+        }
+
+        private void SetGlanceOnClick(bool value)
+        {
+            _settings.IsGlanceOnClick = value;
+            BubblePresenter.IsGlanceEnabled = value;
             Save();
         }
 
@@ -987,6 +997,9 @@ namespace DesktopSchedule.App
                 case HotkeyController.Command.Search:
                     _settings.SearchHotkey = text;
                     break;
+                case HotkeyController.Command.DismissAlarm:
+                    _settings.AlarmDismissHotkey = text;
+                    break;
             }
 
             Save();
@@ -999,6 +1012,7 @@ namespace DesktopSchedule.App
             _settings.QuickEntryHotkey = defaults.QuickEntryHotkey;
             _settings.DashboardHotkey = defaults.DashboardHotkey;
             _settings.SearchHotkey = defaults.SearchHotkey;
+            _settings.AlarmDismissHotkey = defaults.AlarmDismissHotkey;
             ApplyHotkeys();
             Save();
         }
@@ -1014,9 +1028,11 @@ namespace DesktopSchedule.App
             _hotkeys.Set(HotkeyController.Command.QuickEntry, HotkeyBinding.None);
             _hotkeys.Set(HotkeyController.Command.Dashboard, HotkeyBinding.None);
             _hotkeys.Set(HotkeyController.Command.Search, HotkeyBinding.None);
+            _hotkeys.Set(HotkeyController.Command.DismissAlarm, HotkeyBinding.None);
             ApplyHotkey(HotkeyController.Command.QuickEntry, _settings.QuickEntryHotkey);
             ApplyHotkey(HotkeyController.Command.Dashboard, _settings.DashboardHotkey);
             ApplyHotkey(HotkeyController.Command.Search, _settings.SearchHotkey);
+            ApplyHotkey(HotkeyController.Command.DismissAlarm, _settings.AlarmDismissHotkey);
         }
 
         private void ApplyHotkey(HotkeyController.Command command, string text)

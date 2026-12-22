@@ -59,6 +59,9 @@ namespace DesktopSchedule.App
         [SerializeField]
         private AlarmRinger _ringer;
 
+        //== 마지막으로 띄운 알람 말풍선. 알람 끄기 단축키가 이것만 닫는다
+        private BubbleMessage _alarmMessage;
+
         [Tooltip("말풍선이 가리킬 캐릭터 그림.")]
         [SerializeField]
         private SpriteRenderer _characterRenderer;
@@ -173,6 +176,9 @@ namespace DesktopSchedule.App
 
         #region Properties
 
+        /// <summary>고양이를 한 번 눌렀을 때 '지금·다음' 요약을 띄울지(설정 '누르면 오늘 요약'). SettingsController 가 넣습니다.</summary>
+        public static bool IsGlanceEnabled { get; set; } = true;
+
         /// <summary>말풍선이 떠 있는지.</summary>
         public bool IsShowing
         {
@@ -189,7 +195,7 @@ namespace DesktopSchedule.App
         /// </summary>
         public void SayGlance()
         {
-            if (_bubble == null || _bubble.IsOpen || _app == null || _app.Schedules == null || AppLock.IsLocked)
+            if (IsGlanceEnabled == false || _bubble == null || _bubble.IsOpen || _app == null || _app.Schedules == null || AppLock.IsLocked)
             {
                 return;
             }
@@ -323,6 +329,7 @@ namespace DesktopSchedule.App
                 message.WithAction(Texts.Format("bubble.alarm.snooze", SnoozeMinutes[0]), () => SnoozeAlarm(entry, SnoozeMinutes[0]));
             }
 
+            _alarmMessage = message;
             Say(message);
         }
 
@@ -357,7 +364,20 @@ namespace DesktopSchedule.App
                 message.WithAction(Texts.Format("bubble.alarm.snooze", SnoozeMinutes[0]), () => SnoozeAlarm(entry, SnoozeMinutes[0]));
             }
 
+            _alarmMessage = message;
             Say(message);
+        }
+
+        /// <summary>
+        /// 알람 끄기 단축키: 울리는 알람을 멈추고 마지막 알람 말풍선을 닫습니다([확인] 과 같음). 한 일이 있으면 true.
+        /// </summary>
+        public bool DismissAlarm()
+        {
+            bool wasRinging = _ringer != null && _ringer.IsRinging;
+            StopRinging();
+            bool closed = _alarmMessage != null && _bubble != null && _bubble.Dismiss(_alarmMessage);
+            _alarmMessage = null;
+            return wasRinging || closed;
         }
 
         private void StopRinging()

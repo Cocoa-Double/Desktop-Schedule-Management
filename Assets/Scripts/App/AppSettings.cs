@@ -94,6 +94,12 @@ namespace DesktopSchedule.App
 
         public string SearchHotkey = "Ctrl+Alt+F";
 
+        //== 울리는 알람과 알람 말풍선을 닫는 단축키. 처음에는 없음(설정에서만 정함)
+        public string AlarmDismissHotkey = "";
+
+        //== 고양이를 한 번 누르면 '지금·다음' 요약 말풍선
+        public bool IsGlanceOnClick = true;
+
         //== '회사에서 써요'. 켤 때 내용 숨김·재촉 끔·다른 창 쓸 때 소리 끔·걷기 끔을 한꺼번에 넣는다
         public bool IsWorkplace;
 

@@ -195,6 +195,38 @@ namespace DesktopSchedule.UI.Bubble
             }
         }
 
+        /// <summary>그 말풍선만 닫습니다. 보여 주는 중이면 다음 차례를 띄우고, 기다리는 중이면 차례에서 뺍니다. 닫았으면 true.</summary>
+        public bool Dismiss(BubbleMessage message)
+        {
+            if (message == null)
+            {
+                return false;
+            }
+
+            if (_current == message)
+            {
+                _current = null;
+                ShowNext();
+                return true;
+            }
+
+            bool removed = false;
+            int count = _queue.Count;
+            for (int i = 0; i < count; i++)
+            {
+                BubbleMessage waiting = _queue.Dequeue();
+                if (waiting == message)
+                {
+                    removed = true;
+                    continue;
+                }
+
+                _queue.Enqueue(waiting);
+            }
+
+            return removed;
+        }
+
         /// <summary>지금 말풍선과 기다리는 것을 모두 닫습니다.</summary>
         public void Clear()
         {
