@@ -18,6 +18,9 @@ namespace DesktopSchedule.UI.Dashboard
     /// 찾는 규칙은 Core GlobalSearch. 글을 바꿀 때마다 바로 찾되, 저장소가 바뀌었거나 글이 바뀐 Layout 에서만 다시 찾는다.
     /// 결과를 열면 Opened 로 알리고, 실제로 탭을 옮겨 여는 일은 DashboardView 가 한다.
     /// </para>
+    /// <para>
+    /// 검색 칸에서 ↑·↓ 로 결과를 고르고 Enter 로 엽니다(고른 줄은 진하게). 글을 바꾸면 첫 결과가 골라집니다.
+    /// </para>
     /// </remarks>
     public sealed class SearchTab
     {
@@ -43,6 +46,14 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
         private readonly List<SearchHit> _results = new List<SearchHit>();
 
+        //== 보이는 순서(종류별 묶음)대로 늘어놓은 결과. ↑·↓·Enter 가 쓴다
+        private readonly List<SearchHit> _ordered = new List<SearchHit>();
+        private readonly UiEnterKey _enter = new UiEnterKey();
+        private int _selected;
+
+        //== 그리는 중인 결과의 보이는 순서(고른 줄 표시용)
+        private int _drawIndex;
+
         private string _query = string.Empty;
         private string _appliedQuery;
         private bool _isDirty = true;
@@ -52,6 +63,7 @@ namespace DesktopSchedule.UI.Dashboard
         //== 끝낸 할 일 줄(왼쪽에 체크 상자 자리). 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _doneRowSource;
         private GUIStyle _doneRow;
+        private GUIStyle _doneSelectedRow;
 
         //== 지우기(×) 정사각 단추. 안쪽 여백을 없애 × 가 가운데에 선다
         private GUIStyle _squareSource;
@@ -125,9 +137,15 @@ namespace DesktopSchedule.UI.Dashboard
             _deferred.RunOnLayout();
             if (Event.current.type == EventType.Layout && (_isDirty || _appliedQuery != _query))
             {
+                if (_appliedQuery != _query)
+                {
+                    _selected = 0;
+                }
+
                 GlobalSearch.Run(_query, _schedules?.GetAll(), _todos?.GetAll(), _memos?.GetAll(), _clock.Now, _results);
                 _appliedQuery = _query;
                 _isDirty = false;
+                RebuildOrder();
             }
 
             //== 입력 줄도 결과 목록과 같은 너비(스크롤 막대 자리 뺌)로 그려 오른쪽 끝을 맞춘다
@@ -147,6 +165,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
             else
             {
+                _drawIndex = 0;
                 for (int i = 0; i < KindOrder.Length; i++)
                 {
                     DrawGroup(styles, KindOrder[i], KindKeys[i]);
@@ -164,6 +183,7 @@ namespace DesktopSchedule.UI.Dashboard
         private void DrawInput(UiStyles styles, float listWidth)
         {
             float h = styles.Px(30f);
+            HandleKeys();
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
             GUI.SetNextControlName(InputControlName);
             _query = GUILayout.TextField(_query ?? string.Empty, styles.TextField, GUILayout.ExpandWidth(true), GUILayout.Height(h));
@@ -212,8 +232,10 @@ namespace DesktopSchedule.UI.Dashboard
                     continue;
                 }
 
-                //== 끝낸 할 일은 왼쪽에 체크 상자 그림을 그리고 그만큼 글을 민다
-                GUIStyle rowStyle = hit.IsDone ? DoneRow(styles) : styles.Row;
+                //== 끝낸 할 일은 왼쪽에 체크 상자 그림을 그리고 그만큼 글을 민다. ↑·↓ 로 고른 줄은 진하게
+                bool isSelected = _drawIndex == _selected;
+                _drawIndex++;
+                GUIStyle rowStyle = hit.IsDone ? DoneRow(styles, isSelected) : (isSelected ? styles.SelectedRow : styles.Row);
                 if (UiControls.LayoutButton(FormatRow(hit), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(30f))))
                 {
                     _deferred.Add(() => Opened?.Invoke(hit));
@@ -241,16 +263,64 @@ namespace DesktopSchedule.UI.Dashboard
             return string.IsNullOrEmpty(hit.Snippet) ? line : line + "\n" + hit.Snippet;
         }
 
-        private GUIStyle DoneRow(UiStyles styles)
+        private GUIStyle DoneRow(UiStyles styles, bool isSelected)
         {
             if (_doneRowSource != styles.Row)
             {
                 _doneRowSource = styles.Row;
-                _doneRow = new GUIStyle(styles.Row);
-                _doneRow.padding = new RectOffset(styles.Row.padding.left + styles.PxInt(CheckSize + 6f), styles.Row.padding.right, styles.Row.padding.top, styles.Row.padding.bottom);
+                RectOffset padding = new RectOffset(styles.Row.padding.left + styles.PxInt(CheckSize + 6f), styles.Row.padding.right, styles.Row.padding.top, styles.Row.padding.bottom);
+                _doneRow = new GUIStyle(styles.Row) { padding = padding };
+                _doneSelectedRow = new GUIStyle(styles.SelectedRow) { padding = new RectOffset(padding.left, padding.right, padding.top, padding.bottom) };
             }
 
-            return _doneRow;
+            return isSelected ? _doneSelectedRow : _doneRow;
+        }
+
+        //== 검색 칸에 초점이 있을 때: ↑·↓ 로 고르고 Enter 로 연다
+        private void HandleKeys()
+        {
+            if (_enter.TryConsume(InputControlName))
+            {
+                if (_selected >= 0 && _selected < _ordered.Count)
+                {
+                    SearchHit hit = _ordered[_selected];
+                    _deferred.Add(() => Opened?.Invoke(hit));
+                }
+
+                return;
+            }
+
+            Event current = Event.current;
+            if (current.type != EventType.KeyDown || GUI.GetNameOfFocusedControl() != InputControlName)
+            {
+                return;
+            }
+
+            int step = current.keyCode == KeyCode.DownArrow ? 1 : current.keyCode == KeyCode.UpArrow ? -1 : 0;
+            if (step == 0 || _ordered.Count == 0)
+            {
+                return;
+            }
+
+            current.Use();
+            _selected = Mathf.Clamp(_selected + step, 0, _ordered.Count - 1);
+        }
+
+        private void RebuildOrder()
+        {
+            _ordered.Clear();
+            for (int k = 0; k < KindOrder.Length; k++)
+            {
+                for (int i = 0; i < _results.Count; i++)
+                {
+                    if (_results[i].Kind == KindOrder[k])
+                    {
+                        _ordered.Add(_results[i]);
+                    }
+                }
+            }
+
+            _selected = _ordered.Count == 0 ? 0 : Mathf.Clamp(_selected, 0, _ordered.Count - 1);
         }
 
         private GUIStyle SquareButton(UiStyles styles)
