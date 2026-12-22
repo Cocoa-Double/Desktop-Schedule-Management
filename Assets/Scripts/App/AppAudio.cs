@@ -10,7 +10,7 @@ using UnityEngine;
 namespace DesktopSchedule.App
 {
     /// <summary>
-    /// 소리를 맡습니다. 전체 볼륨, 백그라운드 음소거, UI 클릭 소리, 캐릭터 애니메이션 소리, 알람 소리. 씬에 하나만 둡니다.
+    /// 소리를 맡습니다. 전체 볼륨, 백그라운드 음소거, UI 소리, 캐릭터 애니메이션 소리, 알람 소리. 씬에 하나만 둡니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -18,8 +18,12 @@ namespace DesktopSchedule.App
     /// 백그라운드 음소거를 켜면 이 앱이 포커스를 잃은 동안(다른 창을 누른 동안) AudioListener 볼륨을 0 으로 둡니다. 저장된 볼륨은 바꾸지 않습니다.
     /// </para>
     /// <para>
-    /// UI Click 에 소리를 넣으면 테마 버튼(UiControls)을 누를 때마다 납니다. Character Sounds 에 애니메이션 이름과 소리를 짝지으면,
-    /// 그 애니메이션이 시작될 때 한 번 재생합니다. 둘 다 비워 두면 소리 없이 동작합니다.
+    /// Ui Sounds 에 종류(UiSound)와 소리를 짝지으면 화면(UiControls)이 알릴 때 납니다. 스위치·열기·닫기 소리가 비어 있으면 Click 소리를 대신 내고,
+    /// 완료·지우기·오류 소리가 비어 있으면 누를 때의 클릭 소리만 남습니다. 한 프레임에 여러 소리가 오면 결과 소리(완료·지우기·오류)를 골라 하나만 냅니다.
+    /// Character Sounds 에 애니메이션 이름과 소리를 짝지으면, 그 애니메이션이 시작될 때 한 번 재생합니다. 둘 다 비워 두면 소리 없이 동작합니다.
+    /// </para>
+    /// <para>
+    /// 알람도 같은 SFX 채널이라 UI·캐릭터 소리는 채널 음소거가 아니라 IsUiSoundEnabled, IsCharacterSoundEnabled 로 끕니다. 알람은 이 값과 상관없이 울립니다.
     /// </para>
     /// <para>
     /// 알람 소리(IAlarmSounds): 코드로 만든 기본 소리(AlarmTones: 차임·삐삐·종)에 Alarm Library(CocoaLib SoundLibrary)의 SoundDefinition 들을 더해 고르게 합니다.
@@ -30,6 +34,17 @@ namespace DesktopSchedule.App
     public sealed class AppAudio : MonoBehaviour, IAlarmSounds
     {
         #region Nested Types
+
+        [Serializable]
+        public sealed class UiClipSound
+        {
+            public UiSound Kind;
+
+            public AudioClip Sound;
+
+            [Range(0f, 1f)]
+            public float Volume = 0.6f;
+        }
 
         [Serializable]
         public sealed class ClipSound
@@ -47,20 +62,23 @@ namespace DesktopSchedule.App
 
         #region Constants
 
-        private const string UiClickId = "ui.click";
+        private const string UiPrefix = "ui.";
         private const string CharacterPrefix = "character.";
+
+        //== 같은 소리를 다시 낼 때까지의 최소 간격(초). 연타하거나 여러 개를 한꺼번에 끝낼 때 겹치지 않게
+        private const float UiMinInterval = 0.08f;
+        private const float CharacterMinInterval = 0.3f;
+
+        //== 결과 소리가 클릭보다 이 시간 안에 늦게 나면 클릭 소리를 끊는다
+        private const float ClickCutSeconds = 0.15f;
 
         #endregion
 
         #region Fields
 
-        [Tooltip("UI 버튼을 누를 때 소리. 비우면 소리 없음.")]
+        [Tooltip("화면에서 나는 소리. 종류마다 하나. 비우면 소리 없음.")]
         [SerializeField]
-        private AudioClip _uiClick;
-
-        [Range(0f, 1f)]
-        [SerializeField]
-        private float _uiClickVolume = 0.6f;
+        private List<UiClipSound> _uiSounds = new List<UiClipSound>();
 
         [Tooltip("소리를 붙일 캐릭터.")]
         [SerializeField]
@@ -83,6 +101,19 @@ namespace DesktopSchedule.App
         private bool _isFocused = true;
         private string _lastClip;
         private readonly HashSet<string> _soundClips = new HashSet<string>(StringComparer.Ordinal);
+
+        //== 소리가 있는 UI 종류 → SoundManager Id
+        private readonly Dictionary<UiSound, string> _uiSoundIds = new Dictionary<UiSound, string>();
+
+        //== 소리 Id → 마지막으로 낸 시각. 겹침을 막는 데만 쓰고 저장하지 않는다
+        private readonly Dictionary<string, float> _lastPlayTimes = new Dictionary<string, float>(StringComparer.Ordinal);
+
+        //== 이번 프레임에 낼 UI 소리
+        private UiSound? _pendingUiSound;
+
+        //== 마지막으로 낸 누름 소리(클릭·스위치·열기·닫기)
+        private string _lastPressId;
+        private float _lastPressTime = float.MinValue;
 
         #endregion
 
@@ -118,6 +149,12 @@ namespace DesktopSchedule.App
             }
         }
 
+        /// <summary>단추·완료·지우기·오류 등 화면 소리를 낼지.</summary>
+        public bool IsUiSoundEnabled { get; set; } = true;
+
+        /// <summary>캐릭터 애니메이션 소리를 낼지.</summary>
+        public bool IsCharacterSoundEnabled { get; set; } = true;
+
         private SoundManager Sound
         {
             get
@@ -141,10 +178,7 @@ namespace DesktopSchedule.App
 
         private void Awake()
         {
-            if (_uiClick != null)
-            {
-                Sound.RegisterClip(UiClickId, SoundChannel.SFX, _uiClick, _uiClickVolume);
-            }
+            RegisterUiSounds();
 
             for (int i = 0; i < _characterSounds.Count; i++)
             {
@@ -166,17 +200,29 @@ namespace DesktopSchedule.App
 
         private void OnEnable()
         {
-            UiControls.Clicked += OnUiClicked;
+            UiControls.SoundRequested += OnUiSoundRequested;
         }
 
         private void OnDisable()
         {
-            UiControls.Clicked -= OnUiClicked;
+            UiControls.SoundRequested -= OnUiSoundRequested;
+            _pendingUiSound = null;
         }
 
         #endregion
 
         #region Unity Events
+
+        //== OnGUI 에서 받은 소리는 다음 Update 에서 낸다. 클릭과 그 결과가 한 프레임에 오면 결과 소리만 남는다
+        private void Update()
+        {
+            if (_pendingUiSound.HasValue)
+            {
+                UiSound sound = _pendingUiSound.Value;
+                _pendingUiSound = null;
+                PlayUiSound(sound);
+            }
+        }
 
         private void LateUpdate()
         {
@@ -193,9 +239,9 @@ namespace DesktopSchedule.App
             }
 
             _lastClip = clip;
-            if (_soundClips.Contains(clip))
+            if (IsCharacterSoundEnabled && string.IsNullOrEmpty(clip) == false && _soundClips.Contains(clip))
             {
-                Sound.Play(CharacterPrefix + clip);
+                TryPlay(CharacterPrefix + clip, CharacterMinInterval);
             }
         }
 
@@ -315,12 +361,91 @@ namespace DesktopSchedule.App
             }
         }
 
-        private void OnUiClicked()
+        private void RegisterUiSounds()
         {
-            if (_uiClick != null)
+            for (int i = 0; i < _uiSounds.Count; i++)
             {
-                Sound.Play(UiClickId);
+                UiClipSound sound = _uiSounds[i];
+                if (sound == null || sound.Sound == null || _uiSoundIds.ContainsKey(sound.Kind))
+                {
+                    continue;
+                }
+
+                string id = UiPrefix + sound.Kind;
+                if (Sound.RegisterClip(id, SoundChannel.SFX, sound.Sound, sound.Volume))
+                {
+                    _uiSoundIds[sound.Kind] = id;
+                }
             }
+        }
+
+        private void OnUiSoundRequested(UiSound sound)
+        {
+            if (IsUiSoundEnabled == false)
+            {
+                return;
+            }
+
+            if (_uiSoundIds.ContainsKey(sound) == false)
+            {
+                //== 결과 소리가 없으면 누를 때의 소리를 그대로 두고, 누름 소리가 없으면 Click 으로 대신한다
+                if (IsResultSound(sound) || _uiSoundIds.ContainsKey(UiSound.Click) == false)
+                {
+                    return;
+                }
+
+                sound = UiSound.Click;
+            }
+
+            //== 결과 소리는 누름 소리로 덮지 않는다. 같은 무게면 나중 것
+            if (_pendingUiSound.HasValue && IsResultSound(_pendingUiSound.Value) && IsResultSound(sound) == false)
+            {
+                return;
+            }
+
+            _pendingUiSound = sound;
+        }
+
+        private void PlayUiSound(UiSound sound)
+        {
+            string id = _uiSoundIds[sound];
+            if (IsResultSound(sound))
+            {
+                //== 결과가 다음 프레임에 정해져 클릭 소리가 먼저 났으면 끊고 바꾼다
+                if (_lastPressId != null && Time.unscaledTime - _lastPressTime < ClickCutSeconds)
+                {
+                    Sound.StopClip(_lastPressId);
+                }
+
+                _lastPressId = null;
+                TryPlay(id, UiMinInterval);
+                return;
+            }
+
+            if (TryPlay(id, UiMinInterval))
+            {
+                _lastPressId = id;
+                _lastPressTime = Time.unscaledTime;
+            }
+        }
+
+        private static bool IsResultSound(UiSound sound)
+        {
+            return sound == UiSound.Done || sound == UiSound.Delete || sound == UiSound.Error;
+        }
+
+        //== 같은 소리를 낸 지 minInterval 이 안 됐으면 내지 않는다
+        private bool TryPlay(string id, float minInterval)
+        {
+            float now = Time.unscaledTime;
+            if (_lastPlayTimes.TryGetValue(id, out float last) && now - last < minInterval)
+            {
+                return false;
+            }
+
+            _lastPlayTimes[id] = now;
+            Sound.Play(id);
+            return true;
         }
 
         //== SoundManager 는 Master 를 AudioListener 볼륨으로 적용한다. 백그라운드 음소거는 저장 없이 그 위에 덮는다

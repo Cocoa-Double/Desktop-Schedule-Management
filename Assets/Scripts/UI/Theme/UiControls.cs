@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Theme
 {
     /// <summary>
-    /// 테마에 맞춘 IMGUI 컨트롤. 버튼은 여기를 거쳐 그려야 클릭 소리(Clicked)가 납니다.
+    /// 테마에 맞춘 IMGUI 컨트롤. 버튼은 여기를 거쳐 그려야 소리(SoundRequested)가 납니다.
     /// </summary>
     /// <remarks>
     /// 스위치(ON/OFF 알약), 슬라이더, 진행 막대는 기본 스킨 모양이 테마와 맞지 않아 직접 그립니다.
@@ -30,21 +30,21 @@ namespace DesktopSchedule.UI.Theme
 
         #region Events
 
-        /// <summary>버튼·스위치를 눌렀습니다. 앱이 클릭 소리를 붙입니다.</summary>
-        public static event Action Clicked;
+        /// <summary>화면에서 소리를 낼 일이 생겼습니다(버튼, 스위치, 완료, 지우기, 오류 등). 앱이 종류에 맞는 소리를 붙입니다.</summary>
+        public static event Action<UiSound> SoundRequested;
 
         #endregion
 
         #region Public API - Buttons
 
-        public static bool Button(Rect rect, string text, GUIStyle style)
+        public static bool Button(Rect rect, string text, GUIStyle style, UiSound sound = UiSound.Click)
         {
             if (GUI.Button(rect, text, style) == false)
             {
                 return false;
             }
 
-            RaiseClicked();
+            Play(sound);
             return true;
         }
 
@@ -67,7 +67,7 @@ namespace DesktopSchedule.UI.Theme
                 return false;
             }
 
-            RaiseClicked();
+            Play(UiSound.Open);
             return true;
         }
 
@@ -123,7 +123,15 @@ namespace DesktopSchedule.UI.Theme
         /// <summary>앱 밖에서 직접 그린 컨트롤(말풍선 클릭 등)도 같은 소리를 내도록 부릅니다.</summary>
         public static void RaiseClicked()
         {
-            Clicked?.Invoke();
+            Play(UiSound.Click);
+        }
+
+        /// <summary>
+        /// 종류를 골라 소리를 냅니다. 완료·지우기·오류는 단추를 누른 때가 아니라 결과가 정해진 곳에서 부릅니다(같은 때 난 클릭 소리는 앱이 결과 소리로 바꿈).
+        /// </summary>
+        public static void Play(UiSound sound)
+        {
+            SoundRequested?.Invoke(sound);
         }
 
         #endregion
@@ -141,7 +149,7 @@ namespace DesktopSchedule.UI.Theme
             float closeSize = rect.height - styles.Px(8f);
             Rect close = new Rect(rect.xMax - closeSize - styles.Px(6f), rect.y + styles.Px(4f), closeSize, closeSize);
             GUI.Label(new Rect(rect.x + styles.Px(14f), rect.y, rect.width - closeSize - styles.Px(26f), rect.height), title, styles.TitleText);
-            return Button(close, "×", styles.CloseButton);
+            return Button(close, "×", styles.CloseButton, UiSound.Close);
         }
 
         #endregion
@@ -183,7 +191,7 @@ namespace DesktopSchedule.UI.Theme
             GUI.enabled = wasEnabled;
             if (clicked)
             {
-                RaiseClicked();
+                Play(value ? UiSound.ToggleOff : UiSound.ToggleOn);
                 return value == false;
             }
 

@@ -161,7 +161,7 @@ Tests.EditMode ──► Core
 
 ### UI
 - 캐릭터와 같은 투명 창 하나 안에 프리팹 없이 IMGUI 로 그린다. 모든 글은 `Texts.Get(키)`, 원본은 `Assets/Localization/UI.csv`.
-- 테마(`UI/Theme`): 캐릭터의 하늘색·파란색에 맞춘 `UiTheme`(색, 언어별 Windows 글꼴), `UiTextures`(둥근 사각형 9-slice), `UiStyles`(모든 스타일·스킨 묶음, 언어·배율이 바뀌면 다시 만듦), `UiControls`(버튼 래퍼·ON/OFF 알약 스위치·슬라이더·진행 막대·제목 띠, 버튼을 누르면 `Clicked` 로 클릭 소리).
+- 테마(`UI/Theme`): 캐릭터의 하늘색·파란색에 맞춘 `UiTheme`(색, 언어별 Windows 글꼴), `UiTextures`(둥근 사각형 9-slice), `UiStyles`(모든 스타일·스킨 묶음, 언어·배율이 바뀌면 다시 만듦), `UiControls`(버튼 래퍼·ON/OFF 알약 스위치·슬라이더·진행 막대·제목 띠, 소리 낼 일이 생기면 `SoundRequested` 로 종류 `UiSound` 만 알림. 완료·지우기·오류는 결과가 정해진 곳에서 `Play`).
 - UI 크기: `UiScale.Factor`(0.75~2.5). 글자가 흐려지지 않도록 GUI.matrix 대신 글꼴 크기와 사각형(`UiStyles.Px`)에 배율을 곱한다.
 - 글자 크기: `UiScale.FontFactor`(작게 0.9 / 보통 1 / 크게 1.15). UI 크기 위에 글꼴 크기에만 곱한다(설정 > 일반, 첫 실행 안내 첫 쪽).
 - 스크롤: 세로만(`UiControls.BeginVerticalScroll`). 가로 스크롤바는 스킨에서 숨기고, 목록 안은 `UiControls.ListWidth`(스크롤바 자리를 뺀 너비)로 맞추며 긴 줄은 잘라 보인다. 스크롤바는 옅은 하늘색 길에 하늘색 손잡이.
@@ -193,7 +193,7 @@ Tests.EditMode ──► Core
 - `AlarmRinger`: 알람 소리. 일정의 `AlarmSound`(빈 글 = 설정의 기본 소리, "none" = 소리 없음)를 `AppAudio` 로 한 번, 또는 설정 '확인할 때까지 울리기' 면 15초마다 최대 3분 다시 울린다. 말풍선 클릭·"확인"·"N분 뒤" 로 멈춘다(`BubblePresenter`). 울리는 동안은 백그라운드 음소거를 푼다.
 - `ImminentController`: 15초마다 `UpcomingSchedule` 로 시작 N분 전(설정 `ImminentMinutes`, 기본 10, 0 이면 끔) 안의 시간 일정을 찾아, 들어올 때 한 번과 3분마다 캐릭터 `imminent`(시계 보며 안절부절)를 `CharacterDirector.PlayImminent` 로 재생한다. 말풍선은 없다(알람 몫). 쉬는 중 등으로 못 했으면 다음 확인 때 다시 시도.
 - `BackupController`: 자동 백업이 켜져 있으면 시작할 때와 한 시간마다 마지막 자동 백업이 20시간보다 오래됐으면 만든다. 설정 '백업' 탭의 지금 백업·백업 고르기·되돌리기(5초 안에 두 번 눌러야 함)·폴더 열기를 맡고 결과를 말풍선으로 알린다(누르면 폴더 열기). 같은 백업 탭의 캘린더 파일(.ics) 내보내기·가져오기·가져오기 폴더 열기도 맡는다(`ScheduleIcsService`).
-- `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 클릭 소리(`UiControls.Clicked`), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다. 알람 소리(`IAlarmSounds`): 코드로 만든 기본 소리 `AlarmTones`(차임·삐삐삐·부드러운 종)에 인스펙터의 Alarm Library(CocoaLib `SoundLibrary`)의 SoundDefinition 을 더한 목록. 기본 소리는 설정 `AlarmSound`.
+- `AppAudio`: CocoaLib `SoundManager` 로 전체 볼륨(Master), 백그라운드 음소거(포커스를 잃으면 AudioListener 볼륨 0, 저장값은 그대로), UI 소리(`UiControls.SoundRequested`, 종류 `UiSound` 마다 하나. 한 프레임에 여럿이면 결과 소리 하나만, 같은 소리는 최소 간격을 둠), 캐릭터 애니메이션이 시작될 때 짝지은 소리. 소리 파일은 인스펙터에서 넣는다. 알람 소리(`IAlarmSounds`): 코드로 만든 기본 소리 `AlarmTones`(차임·삐삐삐·부드러운 종)에 인스펙터의 Alarm Library(CocoaLib `SoundLibrary`)의 SoundDefinition 을 더한 목록. 기본 소리는 설정 `AlarmSound`.
 - `TrayController`(App 오브젝트): 트레이로 보내기. 캐릭터 오브젝트를 끄고 화면 UI(창·말풍선·메뉴·빠른 입력·안내와 그 히트 테스터)를 꺼 투명 창 전체를 클릭 통과로 만든다. 알람·알림 모으기·백업은 계속 돈다. 트레이 아이콘 왼쪽 클릭, 트레이 메뉴 '캐릭터 보이기', 단축키, 일정 알람(울리기 직전 `AppBootstrap.AlarmTriggering`)이면 다시 나온다. 트레이 아이콘이 없으면(등록 실패·꺼짐) 숨기지 않는다(에디터는 인스펙터 트레이 모의 메뉴로 되돌릴 수 있어 허용). 꺼진 패널은 `ScreenPanelHitTester` 판정에서 빠진다.
 - 종료: 우클릭 메뉴의 종료는 `TrayController.RequestQuit` → 설정 '종료를 누르면'(`AppSettings.QuitAction`: 0 묻기, 1 트레이, 2 바로 종료)에 따라 `QuitPromptView`(트레이로 보내기 / 종료 / 취소, 다음부터 묻지 않기)를 띄우거나 바로 처리한다. 트레이 메뉴의 종료는 늘 바로 끝낸다. 우클릭 메뉴에 '트레이로 보내기' 도 있다.
 - 트레이 툴팁: `TrayController` 가 몇 초마다 '앱 이름 / 24시간 안의 다음 일정(오늘이면 시각, 아니면 날짜와 시각) / 안 읽은 알림 수 / (숨김) 클릭하면 다시 보임' 을 만들어 바뀐 때만 `DesktopTray.Show(tooltip, IconPath)` 로 넣는다. Windows 툴팁은 127자까지라 `TrayTooltip.Compose`(Core) 가 가장 긴 줄부터 '…' 로 줄인다. DesktopWindow 가 트레이를 다시 띄우며 기본 문구로 돌려도 다음 확인 때 되돌린다. 툴팁은 지금 상태만 보일 뿐 아무것도 저장하지 않는다.
