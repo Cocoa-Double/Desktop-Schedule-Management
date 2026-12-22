@@ -73,6 +73,9 @@ namespace DesktopSchedule.UI.Theme
         public GUIStyle Row { get; private set; }
         public GUIStyle SelectedRow { get; private set; }
         public GUIStyle SettingRow { get; private set; }
+
+        /// <summary>칸 아래에 펼치는 날짜·시각 고르기 상자. 흰 바탕이라 안의 단추(◀ ▶ 오늘, 시·분 칸)가 바탕과 섞이지 않습니다.</summary>
+        public GUIStyle PickerPanel { get; private set; }
         public GUIStyle Chip { get; private set; }
         public GUIStyle SelectedChip { get; private set; }
         public GUIStyle TextField { get; private set; }
@@ -224,6 +227,7 @@ namespace DesktopSchedule.UI.Theme
             s.SelectedRow.padding = s.Row.padding;
             s.SelectedRow.fontStyle = FontStyle.Bold;
             s.SettingRow = Background(UiTextures.Rounded(UiTheme.Row, UiTheme.RowBorder, smallRadius, line), UiTextures.Border(smallRadius, line));
+            s.PickerPanel = Background(UiTextures.Rounded(UiTheme.Field, UiTheme.RowBorder, smallRadius, line), UiTextures.Border(smallRadius, line));
 
             s.Chip = new GUIStyle(s.SmallButton);
             s.SelectedChip = ButtonStyle(s, s.SmallButton.fontSize, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
@@ -354,7 +358,9 @@ namespace DesktopSchedule.UI.Theme
             style.focused.background = style.normal.background;
             style.border = UiTextures.Border(radius, 0);
             style.padding = Offset(s, 12f, 12f, 6f, 6f);
-            style.margin = Offset(s, 3f, 3f, 3f, 3f);
+
+            //== 바깥 여백은 글·입력 칸(Label, TextField)과 같게 둔다. 단추와 입력 칸이 한 줄·한 열에 설 때 가장자리가 1px 씩 어긋나지 않게
+            style.margin = Offset(s, 4f, 4f, 3f, 3f);
             style.clipping = TextClipping.Clip;
             return style;
         }

@@ -22,6 +22,7 @@ namespace DesktopSchedule.UI.Theme
 
         //== 원본 모양마다 오른쪽 여백을 넓힌 복사본. 원본이 바뀌면(배율) 새로 만든다
         private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> _dropdownPadded = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+        private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> _marginOnly = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
         private static GUIStyle _dropdownArrowSource;
         private static GUIStyle _dropdownArrow;
 
@@ -87,7 +88,17 @@ namespace DesktopSchedule.UI.Theme
         /// </summary>
         public static bool LayoutCheckbox(bool isChecked, float size)
         {
-            Rect rect = GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
+            return LayoutCheckbox(isChecked, size, null);
+        }
+
+        /// <summary>
+        /// LayoutCheckbox 와 같되 marginSource 의 바깥 여백으로 자리를 잡습니다. 같은 줄의 단추(styles.Row 등)를 넘기면 위아래가 그 단추와 맞습니다.
+        /// </summary>
+        public static bool LayoutCheckbox(bool isChecked, float size, GUIStyle marginSource)
+        {
+            Rect rect = marginSource != null
+                ? GUILayoutUtility.GetRect(GUIContent.none, MarginOnly(marginSource), GUILayout.Width(size), GUILayout.Height(size))
+                : GUILayoutUtility.GetRect(size, size, GUILayout.Width(size), GUILayout.Height(size));
             if (Event.current.type == EventType.Repaint)
             {
                 if (GUI.enabled && rect.Contains(Event.current.mousePosition))
@@ -182,9 +193,14 @@ namespace DesktopSchedule.UI.Theme
         /// <summary>GUILayout 한 줄: 왼쪽 글, 오른쪽 스위치.</summary>
         public static bool LayoutSwitch(string label, bool value, UiStyles styles)
         {
+            //== 글과 스위치 칸을 같은 높이·같은 바깥 여백(입력 칸과 같음)으로 잡아 글이 스위치와 한 줄에 서고, 오른쪽 끝이 다른 칸과 맞게 한다
+            float height = styles.Px(30f);
+            float width = styles.Px(64f);
+            float switchHeight = styles.Px(26f);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true));
-            Rect rect = GUILayoutUtility.GetRect(styles.Px(64f), styles.Px(26f), GUILayout.Width(styles.Px(64f)), GUILayout.Height(styles.Px(26f)));
+            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true), GUILayout.Height(height));
+            Rect cell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(width), GUILayout.Height(height));
+            Rect rect = new Rect(cell.x, Mathf.Round(cell.y + (cell.height - switchHeight) * 0.5f), width, switchHeight);
             bool result = Switch(rect, value, styles);
             GUILayout.EndHorizontal();
             return result;
@@ -287,6 +303,19 @@ namespace DesktopSchedule.UI.Theme
         #endregion
 
         #region Private Helpers
+
+        //== 바깥 여백만 원본과 같은 빈 모양(자리 잡기용)
+        private static GUIStyle MarginOnly(GUIStyle source)
+        {
+            if (_marginOnly.TryGetValue(source, out GUIStyle style))
+            {
+                return style;
+            }
+
+            style = new GUIStyle { margin = new RectOffset(source.margin.left, source.margin.right, source.margin.top, source.margin.bottom) };
+            _marginOnly[source] = style;
+            return style;
+        }
 
         private static GUIStyle DropdownPadded(GUIStyle style, UiStyles styles)
         {
