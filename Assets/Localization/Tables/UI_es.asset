@@ -2364,6 +2364,106 @@ MonoBehaviour:
     m_Localized: Descartar
     m_Metadata:
       m_Items: []
+  - m_Id: 1431777653547008
+    m_Localized: Lunar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907136
+    m_Localized: Color
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907137
+    m_Localized: D-Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907138
+    m_Localized: Lugar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907139
+    m_Localized: Enlace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907140
+    m_Localized: Abrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907141
+    m_Localized: Lunar {1}/{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907142
+    m_Localized: Lunar {1}/{0} (bisiesto)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907143
+    m_Localized: Las repeticiones mensuales y anuales siguen la fecha lunar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907144
+    m_Localized: "{0} \xB7 Muestra los d\xEDas restantes en la lista y el calendario"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907145
+    m_Localized: El fin es anterior al inicio. Revisa la fecha u hora de fin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907146
+    m_Localized: Las fechas lunares solo se calculan hasta 2050.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907147
+    m_Localized: (lunar)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907148
+    m_Localized: Predeterminado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907149
+    m_Localized: Tomate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907150
+    m_Localized: Flamenco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907151
+    m_Localized: Mandarina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101440
+    m_Localized: "Pl\xE1tano"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101441
+    m_Localized: Salvia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101442
+    m_Localized: Albahaca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101443
+    m_Localized: Pavo real
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101444
+    m_Localized: "Ar\xE1ndano"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101445
+    m_Localized: Lavanda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101446
+    m_Localized: Uva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101447
+    m_Localized: Grafito
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

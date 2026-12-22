@@ -2385,6 +2385,107 @@ MonoBehaviour:
     m_Localized: Abandonner
     m_Metadata:
       m_Items: []
+  - m_Id: 1431777653547008
+    m_Localized: Lunaire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907136
+    m_Localized: Couleur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907137
+    m_Localized: D-Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907138
+    m_Localized: Lieu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907139
+    m_Localized: Lien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907140
+    m_Localized: Ouvrir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907141
+    m_Localized: Lunaire {1}/{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907142
+    m_Localized: Lunaire {1}/{0} (intercalaire)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907143
+    m_Localized: "Les r\xE9p\xE9titions mensuelles et annuelles suivent la date lunaire."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907144
+    m_Localized: "{0} \xB7 Affiche les jours restants dans la liste et le calendrier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907145
+    m_Localized: "La fin pr\xE9c\xE8de le d\xE9but. V\xE9rifiez la date ou l\u2019heure
+      de fin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907146
+    m_Localized: "Les dates lunaires ne sont calcul\xE9es que jusqu\u2019en 2050."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907147
+    m_Localized: (lun.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907148
+    m_Localized: "Par d\xE9faut"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907149
+    m_Localized: Tomate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907150
+    m_Localized: Flamant rose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907151
+    m_Localized: Mandarine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101440
+    m_Localized: Banane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101441
+    m_Localized: Sauge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101442
+    m_Localized: Basilic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101443
+    m_Localized: Paon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101444
+    m_Localized: Myrtille
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101445
+    m_Localized: Lavande
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101446
+    m_Localized: Raisin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101447
+    m_Localized: Graphite
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

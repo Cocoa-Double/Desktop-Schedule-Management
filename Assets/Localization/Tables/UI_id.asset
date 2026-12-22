@@ -2356,6 +2356,106 @@ MonoBehaviour:
     m_Localized: Buang
     m_Metadata:
       m_Items: []
+  - m_Id: 1431777653547008
+    m_Localized: Imlek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907136
+    m_Localized: Warna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907137
+    m_Localized: D-Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907138
+    m_Localized: Lokasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907139
+    m_Localized: Tautan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907140
+    m_Localized: Buka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907141
+    m_Localized: Imlek {1}/{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907142
+    m_Localized: Imlek {1}/{0} (kabisat)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907143
+    m_Localized: Pengulangan bulanan dan tahunan mengikuti tanggal Imlek.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907144
+    m_Localized: "{0} \xB7 Menampilkan sisa hari di daftar dan kalender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907145
+    m_Localized: Selesai lebih awal dari mulai. Periksa tanggal atau jam selesai.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907146
+    m_Localized: Tanggal Imlek hanya bisa dihitung sampai 2050.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907147
+    m_Localized: (Imlek)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907148
+    m_Localized: Bawaan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907149
+    m_Localized: Tomat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907150
+    m_Localized: Flamingo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907151
+    m_Localized: Jeruk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101440
+    m_Localized: Pisang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101441
+    m_Localized: Sage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101442
+    m_Localized: Kemangi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101443
+    m_Localized: Merak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101444
+    m_Localized: Bluberi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101445
+    m_Localized: Lavender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101446
+    m_Localized: Anggur
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101447
+    m_Localized: Grafit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

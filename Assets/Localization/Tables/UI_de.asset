@@ -2369,6 +2369,106 @@ MonoBehaviour:
     m_Localized: Verwerfen
     m_Metadata:
       m_Items: []
+  - m_Id: 1431777653547008
+    m_Localized: Mondkalender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907136
+    m_Localized: Farbe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907137
+    m_Localized: D-Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907138
+    m_Localized: Ort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907139
+    m_Localized: Link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907140
+    m_Localized: "\xD6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907141
+    m_Localized: Mondkalender {1}.{0}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907142
+    m_Localized: Mondkalender {1}.{0}. (Schaltmonat)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907143
+    m_Localized: "Monatliche und j\xE4hrliche Wiederholungen folgen dem Mondkalender."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907144
+    m_Localized: "{0} \xB7 Zeigt die verbleibenden Tage in Liste und Kalender"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907145
+    m_Localized: "Das Ende liegt vor dem Beginn. Pr\xFCfe Enddatum oder -zeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907146
+    m_Localized: Mondkalenderdaten gehen nur bis 2050.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907147
+    m_Localized: (Mond)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907148
+    m_Localized: Standard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907149
+    m_Localized: Tomate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907150
+    m_Localized: Flamingo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907151
+    m_Localized: Mandarine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101440
+    m_Localized: Banane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101441
+    m_Localized: Salbei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101442
+    m_Localized: Basilikum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101443
+    m_Localized: Pfau
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101444
+    m_Localized: Heidelbeere
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101445
+    m_Localized: Lavendel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101446
+    m_Localized: Traube
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101447
+    m_Localized: Graphit
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

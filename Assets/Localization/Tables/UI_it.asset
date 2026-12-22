@@ -2360,6 +2360,106 @@ MonoBehaviour:
     m_Localized: Scarta
     m_Metadata:
       m_Items: []
+  - m_Id: 1431777653547008
+    m_Localized: Lunare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907136
+    m_Localized: Colore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907137
+    m_Localized: D-Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907138
+    m_Localized: Luogo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907139
+    m_Localized: Link
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907140
+    m_Localized: Apri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907141
+    m_Localized: Lunare {1}/{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907142
+    m_Localized: Lunare {1}/{0} (intercalare)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907143
+    m_Localized: Le ripetizioni mensili e annuali seguono la data lunare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907144
+    m_Localized: "{0} \xB7 Mostra i giorni rimanenti in elenco e calendario"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907145
+    m_Localized: "La fine \xE8 prima dell\u2019inizio. Controlla data o ora di fine."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907146
+    m_Localized: Le date lunari si calcolano solo fino al 2050.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907147
+    m_Localized: (lun.)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907148
+    m_Localized: Predefinito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907149
+    m_Localized: Pomodoro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907150
+    m_Localized: Fenicottero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777682907151
+    m_Localized: Mandarino
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101440
+    m_Localized: Banana
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101441
+    m_Localized: Salvia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101442
+    m_Localized: Basilico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101443
+    m_Localized: Pavone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101444
+    m_Localized: Mirtillo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101445
+    m_Localized: Lavanda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101446
+    m_Localized: Uva
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1431777687101447
+    m_Localized: Grafite
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
