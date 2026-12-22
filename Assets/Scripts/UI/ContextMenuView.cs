@@ -12,6 +12,7 @@ namespace DesktopSchedule.UI
     /// <remarks>
     /// 프리팹·패널 설정 없이 IMGUI 로 그립니다. 모양은 UiStyles(하늘색 테마), 크기는 UiScale 배율을 따릅니다(아래 상수는 1배 기준).
     /// 메뉴 밖을 누르거나 ESC 를 누르면 아무것도 실행하지 않고 닫힙니다.
+    /// 머리 줄(Header)은 옅은 강조 바탕, 체크 줄(Check)은 왼쪽에 체크 상자 그림, 단축키 글은 오른쪽 열에 흐리게 그립니다.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class ContextMenuView : MonoBehaviour
@@ -23,6 +24,11 @@ namespace DesktopSchedule.UI
         private const float SeparatorHeight = 11f;
         private const float MinWidth = 160f;
         private const float ItemTextPadding = 28f;
+
+        //== 체크 상자 크기와 글과의 간격, 단축키 열과 글 사이 간격(1배 기준)
+        private const float CheckSize = 14f;
+        private const float CheckGap = 8f;
+        private const float ShortcutGap = 24f;
 
         //== 숫자가 작을수록 다른 OnGUI 보다 위에 그린다
         private const int GuiDepth = -100;
@@ -50,6 +56,12 @@ namespace DesktopSchedule.UI
         private int _openedFrame = -1;
 
         private UiStyles _styles;
+
+        //== 줄 모양별 스타일. 배율이 바뀌면 다시 만든다
+        private UiStyles _styleSource;
+        private GUIStyle _checkItem;
+        private GUIStyle _headerItem;
+        private GUIStyle _shortcutLabel;
 
         #endregion
 
@@ -199,10 +211,16 @@ namespace DesktopSchedule.UI
                 Rect itemRect = new Rect(_rect.x + padding, y, width, itemHeight);
                 y += itemHeight;
 
+                GUIStyle style = GetItemStyle(item);
                 bool isEnabled = GUI.enabled;
-                GUI.enabled = item.IsEnabled;
-                bool isClicked = UiControls.Button(itemRect, item.Label, item.IsChecked ? s.MenuItemChecked : s.MenuItem);
+                GUI.enabled = item.IsEnabled || item.ItemKind == ContextMenuItem.Kind.Header;
+                bool isClicked = UiControls.Button(itemRect, item.Label, style) && item.IsEnabled;
                 GUI.enabled = isEnabled;
+
+                if (Event.current.type == EventType.Repaint)
+                {
+                    DrawExtras(item, itemRect, style);
+                }
 
                 if (isClicked)
                 {
@@ -213,6 +231,55 @@ namespace DesktopSchedule.UI
                     return;
                 }
             }
+        }
+
+        private GUIStyle GetItemStyle(ContextMenuItem item)
+        {
+            EnsureItemStyles();
+            switch (item.ItemKind)
+            {
+                case ContextMenuItem.Kind.Header:
+                    return _headerItem;
+                case ContextMenuItem.Kind.Check:
+                    return _checkItem;
+                default:
+                    return item.IsChecked ? _styles.MenuItemChecked : _styles.MenuItem;
+            }
+        }
+
+        //== 체크 상자(글 시작점 앞)와 오른쪽 단축키 글
+        private void DrawExtras(ContextMenuItem item, Rect itemRect, GUIStyle style)
+        {
+            UiStyles s = _styles;
+            if (item.ItemKind == ContextMenuItem.Kind.Check)
+            {
+                float box = Mathf.Round(s.Px(CheckSize));
+                float x = itemRect.x + s.MenuItem.padding.left;
+                float top = itemRect.y + (itemRect.height - box) * 0.5f;
+                GUI.DrawTexture(new Rect(Mathf.Round(x), Mathf.Round(top), box, box), UiTextures.Checkbox(item.IsChecked), ScaleMode.StretchToFill, true);
+            }
+
+            if (string.IsNullOrEmpty(item.Shortcut) == false)
+            {
+                Rect shortcutRect = new Rect(itemRect.x, itemRect.y, itemRect.width - style.padding.right, itemRect.height);
+                _shortcutLabel.Draw(shortcutRect, item.Shortcut, false, false, false, false);
+            }
+        }
+
+        private void EnsureItemStyles()
+        {
+            if (_styleSource == _styles)
+            {
+                return;
+            }
+
+            _styleSource = _styles;
+            UiStyles s = _styles;
+            RectOffset basePadding = s.MenuItem.padding;
+            _checkItem = new GUIStyle(s.MenuItem) { padding = new RectOffset(basePadding.left + s.PxInt(CheckSize + CheckGap), basePadding.right, basePadding.top, basePadding.bottom) };
+            _headerItem = new GUIStyle(s.MenuItemChecked) { fontStyle = FontStyle.Bold };
+            _shortcutLabel = new GUIStyle(s.SmallLabel) { alignment = TextAnchor.MiddleRight, wordWrap = false, clipping = TextClipping.Overflow, margin = new RectOffset(), padding = new RectOffset() };
+            _shortcutLabel.normal.textColor = UiTheme.InkMuted;
         }
 
         //== 가장 긴 글자에 맞춰 너비를 정하고, 화면 밖으로 나가지 않게 위치를 당긴다
@@ -230,8 +297,13 @@ namespace DesktopSchedule.UI
                     continue;
                 }
 
-                GUIStyle style = item.IsChecked ? s.MenuItemChecked : s.MenuItem;
+                GUIStyle style = GetItemStyle(item);
                 float textWidth = style.CalcSize(new GUIContent(item.Label)).x + s.Px(ItemTextPadding);
+                if (string.IsNullOrEmpty(item.Shortcut) == false)
+                {
+                    textWidth += _shortcutLabel.CalcSize(new GUIContent(item.Shortcut)).x + s.Px(ShortcutGap);
+                }
+
                 width = Mathf.Max(width, textWidth);
                 height += s.Px(ItemHeight);
             }
