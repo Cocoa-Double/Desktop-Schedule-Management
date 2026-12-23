@@ -18,5 +18,5 @@ A schedule manager that puts a character on the Windows desktop. The user intera
 - Keep Windows-only code (P/Invoke, notifications) behind interfaces so the core logic can be tested in EditMode tests.
 
 ## Rules
-- Never record user activity: no per-day logs of input/idle time, away status, foreground apps or window titles, focus time or completion. At work this could be read as attendance or performance data. Momentary use (e.g. putting the character to sleep when idle) is fine as long as nothing is stored. See `docs/ARCHITECTURE.md` §0.
+- Never record user activity automatically: no per-day logs of input/idle time, away status, foreground apps or window titles, or focus time, and no counts or statistics built from them. At work this could be read as attendance or performance data. Momentary use (e.g. putting the character to sleep when idle) is fine as long as nothing is stored. The one exception is what the user writes and checks off themselves: a to-do they mark done keeps its done time and stays viewable by day in the Day tab, and they can delete it. Don't add totals, streaks or reports on top of it. See `docs/ARCHITECTURE.md` §0.
 - Platform-specific code goes in `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR` or behind a separate adapter, so the Editor still works.
