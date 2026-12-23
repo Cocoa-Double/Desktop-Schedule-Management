@@ -20,7 +20,7 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 안내 다시 보기(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
+    /// 옵션: 언어, 모니터, 시작 시 실행, 항상 위, 커서 키링, 위치 초기화, 안내 다시 보기(일반) · 자율 행동, 작업 표시줄에 붙이기, 캐릭터 크기(캐릭터) ·
     /// 일정 임박 연출(캐릭터) · 빠른 입력·일정 창·찾기 전역 단축키(단축키) · 알림 수집, 슬랙·카카오톡·그 외 앱, 내용 보이기, 집중 중 조용히, 다시 알려 주기(알림) · 볼륨, 백그라운드 음소거, 기본 알람 소리·미리 듣기, 확인할 때까지 울리기(소리) · UI 크기(화면) ·
     /// 자동 백업, 지금 백업, 되돌리기, 폴더 열기, 캘린더 파일 내보내기·가져오기(백업).
     /// 새 옵션은 BuildPages 에 줄을 더하고, 글은 Assets/Localization/UI.csv 에 키를 더합니다.
@@ -117,6 +117,10 @@ namespace DesktopSchedule.App
         [Tooltip("비밀 모드(시작 비밀번호와 데이터 암호화). 비우면 보안 탭을 숨깁니다.")]
         [SerializeField]
         private SecretModeController _secret;
+
+        [Tooltip("마우스 커서 키링. 비우면 일반 탭의 커서 키링 설정을 숨깁니다.")]
+        [SerializeField]
+        private CursorCharm _cursorCharm;
 
         private AppSettings _settings;
         private DesktopWindow _window;
@@ -287,6 +291,7 @@ namespace DesktopSchedule.App
                 .Toggle("settings.start_in_tray", "settings.start_in_tray.desc", () => _settings.IsStartInTray, SetStartInTray, () => _tray != null)
                 .Header("settings.section.window")
                 .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
+                .Toggle("settings.cursor_charm", "settings.cursor_charm.desc", () => _settings.IsCursorCharm, SetCursorCharm, () => _cursorCharm != null)
                 .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
                 .Button("settings.onboarding", null, "settings.onboarding.button", ShowOnboarding, () => _onboarding != null);
 
@@ -621,6 +626,11 @@ namespace DesktopSchedule.App
                 _secret.IdleSleepMinutes = _settings.IdleSleepMinutes;
             }
 
+            if (_cursorCharm != null)
+            {
+                _cursorCharm.IsShown = _settings.IsCursorCharm;
+            }
+
             BubblePresenter.IsGlanceEnabled = _settings.IsGlanceOnClick;
             ApplyHotkeys();
             UiScale.Factor = _settings.UiScale;
@@ -739,6 +749,17 @@ namespace DesktopSchedule.App
             if (_ambient != null)
             {
                 _ambient.IsWalkEnabled = value;
+            }
+
+            Save();
+        }
+
+        private void SetCursorCharm(bool value)
+        {
+            _settings.IsCursorCharm = value;
+            if (_cursorCharm != null)
+            {
+                _cursorCharm.IsShown = value;
             }
 
             Save();
