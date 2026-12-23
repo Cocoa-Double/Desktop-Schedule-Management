@@ -126,7 +126,9 @@ namespace DesktopSchedule.UI.Dashboard
             DrawExport(styles, listWidth);
             GUILayout.Space(styles.Px(4f));
             DrawList(styles);
-            GUILayout.Space(styles.Px(6f));
+            GUILayout.Space(styles.Px(8f));
+            UiControls.DrawLine(GUILayoutUtility.GetRect(listWidth, 1f, GUILayout.Width(listWidth)), UiTheme.RowBorder);
+            GUILayout.Space(styles.Px(8f));
             DrawEditor(styles, listWidth, labelWidth);
         }
 
@@ -222,7 +224,8 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawList(UiStyles styles)
         {
-            _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.Height(styles.Px(150f)));
+            //== 목록은 남는 높이를 모두 쓰고(창을 키우면 더 보임), 고치는 칸은 아래에 붙는다
+            _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.MinHeight(styles.Px(120f)), GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
             if (_results.Count == 0)
             {
@@ -257,16 +260,23 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(Texts.Get(_selectedId == 0 ? "memo.edit.new" : "memo.edit.existing"), _formHeader, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
             GUILayout.FlexibleSpace();
             GUILayout.Label(_isEdited ? Texts.Get("memo.unsaved") : string.Empty, _smallText, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
-            if (UiControls.LayoutButton(Texts.Get("memo.new_button"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
+
+            //== 이미 빈 새 메모면 '새 메모' 단추는 할 일이 없으므로 자리만 둔다(줄 높이 유지)
+            bool canStartNew = _selectedId != 0 || _isEdited;
+            if (canStartNew && UiControls.LayoutButton(Texts.Get("memo.new_button"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _deferred.Add(() => Select(null));
             }
 
             GUILayout.EndHorizontal();
 
-            //== 글 칸도 목록처럼 스크롤 막대 자리를 늘 비워 두어, 막대가 생겨도 칸 너비·오른쪽 끝이 바뀌지 않게 한다
-            _textScroll = UiControls.BeginVerticalScroll(_textScroll, GUILayout.Height(styles.Px(110f)));
-            string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.Width(listWidth - styles.TextArea.margin.horizontal), GUILayout.ExpandHeight(true));
+            //== 글 칸도 목록처럼 스크롤 막대 자리를 늘 비워 두어, 막대가 생겨도 칸 너비·오른쪽 끝이 바뀌지 않게 한다.
+            //== 다른 줄과 같이 listWidth 가로 묶음 안에 두어 왼쪽·오른쪽 끝을 검색·태그 칸, 저장 단추와 맞춘다
+            float areaHeight = styles.Px(120f);
+            _textScroll = UiControls.BeginVerticalScroll(_textScroll, GUILayout.Height(areaHeight));
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            string text = GUILayout.TextArea(_text, styles.TextArea, GUILayout.ExpandWidth(true), GUILayout.MinHeight(areaHeight - styles.TextArea.margin.vertical));
+            GUILayout.EndHorizontal();
             GUILayout.EndScrollView();
 
             //== 태그 [칸] 고정 (스위치): 모두 같은 높이. 스위치는 칸 가운데 높이에
