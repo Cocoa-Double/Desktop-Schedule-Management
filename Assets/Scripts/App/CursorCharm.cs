@@ -11,18 +11,17 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// <para>
     /// 시스템 커서는 그대로 두고, Overlay 창 위에 키링만 그립니다. 그래서 바탕화면이나 다른 프로그램 위에서도 Overlay 가 덮는 모니터 안이면 따라다닙니다.
-    /// 커서가 Overlay 밖(다른 모니터)으로 나가면 숨기고, 돌아오면 커서 아래에 다시 매답니다.
+    /// 커서가 Overlay 밖(다른 모니터)으로 나가면 숨기고, 돌아오면 커서 아래에 다시 매답니다. 켜고 끄기는 설정 창 일반 탭(SettingsController)이 IsShown 으로 합니다.
     /// </para>
     /// <para>
-    /// 흔들림: 사슬 끝(고리 꼭대기)을 Verlet 점 하나로 두고 매 1/240 초마다 중력·감쇠를 준 뒤 사슬 길이로 묶습니다. 커서를 끌면 뒤처졌다가 진자처럼 흔들리며 가라앉습니다.
-    /// 원판은 도트가 뭉개지지 않게 기울이지 않고 똑바로 세운 채 사슬 끝을 따라 옮깁니다. 사슬은 화살표 꼬리에서 고리까지 칸 단위로 찍습니다.
+    /// 키링은 좌우로 흔들지 않고 화살표 꼬리 바로 아래에 똑바로 매달려 커서와 함께 움직입니다. 원판은 도트가 뭉개지지 않게 기울이지 않고, 사슬은 칸 단위로 찍습니다.
     /// </para>
     /// <para>
     /// 회전: 시트는 PixelLab 8방향 회전(0번 정면, 순서대로 한 바퀴)입니다. 커서를 가로로 움직인 만큼 꼬임(초당 바퀴)이 붙어 빙글 돌고,
-    /// 꼬임이 줄면 가까운 정면으로 풀려 돌아옵니다. 왼쪽 버튼을 누르면 한 번 크게 돌고 옆으로 살짝 튑니다.
+    /// 꼬임이 줄면 가까운 정면으로 풀려 돌아옵니다. 왼쪽 버튼을 누르면 한 바퀴 크게 돕니다.
     /// </para>
     /// <para>
-    /// 클릭 통과: 키링은 커서 끝(핫스팟)에서 떨어진 화살표 꼬리 아래에만 그려지고 흔들림도 꼬리 아래쪽으로 묶어 두므로, 커서 아래 픽셀로 판정하는 히트 테스트에 걸리지 않습니다.
+    /// 클릭 통과: 키링은 커서 끝(핫스팟)에서 떨어진 화살표 꼬리 아래에만 그려지므로, 커서 아래 픽셀로 판정하는 히트 테스트에 걸리지 않습니다.
     /// 크기: 시스템 커서 크기(배율·포인터 크기 설정 반영)를 32 로 나눈 정수 배로 키웁니다. 정수 배라 도트가 그대로입니다.
     /// </para>
     /// </remarks>
@@ -31,18 +30,12 @@ namespace DesktopSchedule.App
     {
         #region Constants
 
-        private const float StepSeconds = 1f / 240f;
-        private const int MaxStepsPerFrame = 12;
-
-        //== 배율 1 기준 중력(데스크톱 픽셀/초²)
-        private const float Gravity = 2400f;
-
-        //== 이보다 멀리 한 번에 움직이면(다른 모니터에서 돌아옴 등) 흔들지 않고 다시 매단다(배율 1 기준 픽셀)
-        private const float TeleportDistance = 600f;
-
         //== 꼬임이 이보다 작으면 정면으로 풀려 돌아간다(초당 바퀴)
         private const float SettleSpin = 0.3f;
         private const float SettleRate = 5f;
+
+        //== 이보다 멀리 한 번에 움직이면(다른 모니터에서 돌아옴 등) 돌리지 않는다(배율 1 기준 픽셀)
+        private const float TeleportDistance = 600f;
 
         #endregion
 
@@ -75,16 +68,6 @@ namespace DesktopSchedule.App
         [SerializeField]
         private int _sizeBoost;
 
-        [Tooltip("흔들림 감쇠(1/240초마다 속도에 곱함). 1 에 가까울수록 오래 흔들린다.")]
-        [Range(0.95f, 1f)]
-        [SerializeField]
-        private float _damping = 0.994f;
-
-        [Tooltip("최대 흔들림 각도(도). 키링이 화살표 위로 올라가 커서 끝을 가리지 않게 묶는다.")]
-        [Range(10f, 85f)]
-        [SerializeField]
-        private float _maxSwingDegrees = 70f;
-
         [Tooltip("가로로 1 픽셀(배율 1 기준) 움직일 때 붙는 꼬임(초당 바퀴).")]
         [SerializeField]
         private float _spinPerPixel = 0.004f;
@@ -100,10 +83,6 @@ namespace DesktopSchedule.App
         [Tooltip("클릭할 때 붙는 꼬임(초당 바퀴).")]
         [SerializeField]
         private float _clickSpin = 2f;
-
-        [Tooltip("클릭할 때 옆으로 튀는 정도(배율 1 기준 픽셀).")]
-        [SerializeField]
-        private float _clickKick = 1.5f;
 
         [Tooltip("사슬 밝은 칸 색.")]
         [SerializeField]
@@ -121,9 +100,6 @@ namespace DesktopSchedule.App
         private bool _visible;
         private int _scale = 1;
         private Vector2 _anchor;
-        private Vector2 _bob;
-        private Vector2 _bobPrevious;
-        private float _accumulator;
         private float _spin;
         private float _phase;
         private float _lastDirection = 1f;
@@ -187,17 +163,14 @@ namespace DesktopSchedule.App
 
             //== IMGUI 좌표(창 왼쪽 위 원점, y 아래로)로 바꾼다. 데스크톱 좌표와 방향이 같아 원점만 뺀다
             Vector2 anchor = new Vector2(cursor.x - client.x + Mathf.Round(_attachRatio.x * cursorSize), cursor.y - client.y + Mathf.Round(_attachRatio.y * cursorSize));
-            float rope = _chainLinks * _scale;
-
             if (_hasState == false || (anchor - _anchor).magnitude > TeleportDistance * _scale)
             {
-                Hang(anchor, rope);
+                Hang(anchor);
             }
 
             float deltaTime = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             UpdateSpin(anchor, deltaTime);
             UpdateClick();
-            Simulate(anchor, rope, deltaTime);
             _anchor = anchor;
             _visible = true;
         }
@@ -214,8 +187,10 @@ namespace DesktopSchedule.App
             Color previousColor = GUI.color;
             GUI.matrix = Matrix4x4.identity;
 
-            Vector2 ring = new Vector2(Mathf.Round(_bob.x), Mathf.Round(_bob.y));
-            DrawChain(_anchor, ring);
+            //== 사슬은 꼬리에서 똑바로 아래로, 고리 꼭대기는 사슬 바로 아래 칸.
+            //== 고리 가운데(칸 경계)가 짝수 폭이라 1칸 사슬은 가운데 바로 왼쪽 칸에 오도록 한 칸 오른쪽을 고리 가운데로 둔다
+            Vector2 ring = _anchor + new Vector2(_scale, _chainLinks * _scale);
+            DrawChain(_anchor);
             DrawCharm(ring);
 
             GUI.color = previousColor;
@@ -226,13 +201,10 @@ namespace DesktopSchedule.App
 
         #region Private Helpers
 
-        //== 커서 바로 아래에 가만히 매단다
-        private void Hang(Vector2 anchor, float rope)
+        //== 커서 바로 아래에 정면으로 다시 매단다
+        private void Hang(Vector2 anchor)
         {
             _anchor = anchor;
-            _bob = anchor + new Vector2(0f, rope);
-            _bobPrevious = _bob;
-            _accumulator = 0f;
             _spin = 0f;
             _phase = 0f;
             _hasState = true;
@@ -270,69 +242,19 @@ namespace DesktopSchedule.App
             if (down && _wasButtonDown == false)
             {
                 _spin = Mathf.Clamp(_spin + _clickSpin * _lastDirection, -_maxSpin, _maxSpin);
-
-                //== Verlet 은 이전 위치를 반대로 밀면 그만큼 속도가 생긴다
-                _bobPrevious.x -= _clickKick * _scale * _lastDirection;
             }
 
             _wasButtonDown = down;
         }
 
-        private void Simulate(Vector2 anchor, float rope, float deltaTime)
-        {
-            _accumulator += deltaTime;
-            int steps = Mathf.Min(MaxStepsPerFrame, Mathf.FloorToInt(_accumulator / StepSeconds));
-            if (steps <= 0)
-            {
-                return;
-            }
-
-            _accumulator = steps == MaxStepsPerFrame ? 0f : _accumulator - steps * StepSeconds;
-
-            //== 이번 프레임 커서 이동을 단계마다 나눠 따라가야 빠르게 끌어도 고르게 흔들린다
-            Vector2 from = _anchor;
-            float gravityStep = Gravity * _scale * StepSeconds * StepSeconds;
-            float maxSwing = _maxSwingDegrees * Mathf.Deg2Rad;
-            for (int i = 1; i <= steps; i++)
-            {
-                Vector2 pivot = Vector2.Lerp(from, anchor, i / (float)steps);
-                Vector2 velocity = (_bob - _bobPrevious) * _damping;
-                _bobPrevious = _bob;
-                _bob += velocity + new Vector2(0f, gravityStep);
-
-                //== 사슬 길이로 묶고, 화살표 위로 넘어가지 않게 각도도 묶는다
-                Vector2 offset = _bob - pivot;
-                float angle = offset.sqrMagnitude > 0.0001f ? Mathf.Atan2(offset.x, offset.y) : 0f;
-                float clamped = Mathf.Clamp(angle, -maxSwing, maxSwing);
-                _bob = pivot + new Vector2(Mathf.Sin(clamped), Mathf.Cos(clamped)) * rope;
-                if (Mathf.Approximately(angle, clamped) == false)
-                {
-                    //== 벽에 닿은 것처럼 속도를 절반 잃는다
-                    _bobPrevious = Vector2.Lerp(_bobPrevious, _bob, 0.5f);
-                }
-            }
-        }
-
         //== 화살표 꼬리에서 고리 꼭대기 바로 위까지 칸 단위로 찍는다. 밝은 칸·어두운 칸을 번갈아 고리 사슬처럼 보이게 한다
-        private void DrawChain(Vector2 from, Vector2 to)
+        private void DrawChain(Vector2 from)
         {
             int s = _scale;
-            Vector2 delta = (to - from) / s;
-            int count = Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(Mathf.Abs(delta.x), Mathf.Abs(delta.y))));
-            Vector2Int last = new Vector2Int(int.MinValue, int.MinValue);
-            int link = 0;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < _chainLinks; i++)
             {
-                Vector2Int cell = new Vector2Int(Mathf.RoundToInt(delta.x * i / count), Mathf.RoundToInt(delta.y * i / count));
-                if (cell == last)
-                {
-                    continue;
-                }
-
-                last = cell;
-                GUI.color = link % 2 == 0 ? _chainLight : _chainDark;
-                GUI.DrawTexture(new Rect(from.x + cell.x * s, from.y + cell.y * s, s, s), Texture2D.whiteTexture);
-                link++;
+                GUI.color = i % 2 == 0 ? _chainLight : _chainDark;
+                GUI.DrawTexture(new Rect(from.x, from.y + i * s, s, s), Texture2D.whiteTexture);
             }
         }
 
