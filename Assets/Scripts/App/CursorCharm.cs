@@ -22,7 +22,11 @@ namespace DesktopSchedule.App
     /// 꼬임이 줄면 가까운 정면으로 풀려 돌아옵니다. 왼쪽 버튼을 누르면 한 바퀴 크게 돕니다.
     /// </para>
     /// <para>
-    /// 클릭 통과: 키링은 커서 끝(핫스팟)에서 떨어진 화살표 꼬리 아래에만 그려지므로, 커서 아래 픽셀로 판정하는 히트 테스트에 걸리지 않습니다.
+    /// 그리기: 일정 창 등 UI 가 GUI.Window 라, 창 밖에서 그린 것은 GUI.depth 와 상관없이 모든 창 뒤에 깔립니다.
+    /// 그래서 키링도 테두리 없는 GUI.Window 하나에 그리고 매 프레임 GUI.BringWindowToFront 로 맨 앞에 둡니다(키보드 포커스는 바꾸지 않음).
+    /// </para>
+    /// <para>
+    /// 클릭 통과: 키링 창은 커서 끝(핫스팟)에서 떨어진 화살표 꼬리 아래에만 놓이므로, 커서 아래 픽셀로 판정하는 히트 테스트에도, 다른 창의 클릭에도 걸리지 않습니다.
     /// 크기: 시스템 커서 크기(배율·포인터 크기 설정 반영)를 32 로 나눈 정수 배로 키웁니다. 정수 배라 도트가 그대로입니다.
     /// </para>
     /// </remarks>
@@ -40,6 +44,9 @@ namespace DesktopSchedule.App
 
         //== 캐릭터·UI 밖으로 나간 뒤 이만큼 지나야 숨긴다(초). 경계에서 깜빡이지 않게
         private const float HideDelay = 0.12f;
+
+        //== 키링을 그릴 GUI.Window 번호. 다른 창(DashboardView 0x5D5D 등)과 겹치지 않게
+        private const int WindowId = 0x4B52;
 
         #endregion
 
@@ -96,9 +103,13 @@ namespace DesktopSchedule.App
         [SerializeField]
         private Color _chainDark = new Color32(0x6a, 0x7a, 0x9c, 0xff);
 
-        [Tooltip("IMGUI 그리기 순서. 작을수록 위에 그린다. 모든 창보다 위에 두도록 아주 작게.")]
+        [Tooltip("IMGUI 그리기 순서. 작을수록 위에 그린다. 다른 창보다 앞에 두도록 아주 작게(창끼리 순서는 BringWindowToFront 로 맞춘다).")]
         [SerializeField]
         private int _guiDepth = -1000;
+
+        //== GUI.Window 콜백을 매번 만들지 않게 한 번만 만든다
+        private GUI.WindowFunction _drawWindow;
+        private Rect _windowRect;
 
         private bool _hasState;
         private bool _visible;
@@ -127,6 +138,7 @@ namespace DesktopSchedule.App
 
         private void Awake()
         {
+            _drawWindow = DrawWindow;
             if (_sheet == null)
             {
                 Log.Warning("[CursorCharm] 시트가 연결되지 않아 키링을 그리지 않는다.");
@@ -182,23 +194,20 @@ namespace DesktopSchedule.App
 
         private void OnGUI()
         {
-            if (_visible == false || Event.current.type != EventType.Repaint)
+            if (_visible == false)
             {
                 return;
             }
 
             GUI.depth = _guiDepth;
             Matrix4x4 previousMatrix = GUI.matrix;
-            Color previousColor = GUI.color;
             GUI.matrix = Matrix4x4.identity;
 
-            //== 사슬은 꼬리에서 똑바로 아래로, 고리 꼭대기는 사슬 바로 아래 칸.
-            //== 고리 가운데(칸 경계)가 짝수 폭이라 1칸 사슬은 가운데 바로 왼쪽 칸에 오도록 한 칸 오른쪽을 고리 가운데로 둔다
-            Vector2 ring = _anchor + new Vector2(_scale, _chainLinks * _scale);
-            DrawChain(_anchor);
-            DrawCharm(ring);
+            //== 사슬과 원판을 감싸는 사각형을 창으로 둔다. 모든 이벤트에서 같은 창을 불러야 IMGUI 가 창을 잃지 않는다
+            _windowRect = GetCharmBounds();
+            GUI.Window(WindowId, _windowRect, _drawWindow, GUIContent.none, GUIStyle.none);
+            GUI.BringWindowToFront(WindowId);
 
-            GUI.color = previousColor;
             GUI.matrix = previousMatrix;
         }
 
@@ -266,6 +275,42 @@ namespace DesktopSchedule.App
             _wasButtonDown = down;
         }
 
+        //== 사슬은 꼬리에서 똑바로 아래로, 고리 꼭대기는 사슬 바로 아래 칸.
+        //== 고리 가운데(칸 경계)가 짝수 폭이라 1칸 사슬은 가운데 바로 왼쪽 칸에 오도록 한 칸 오른쪽을 고리 가운데로 둔다
+        private Vector2 GetRing()
+        {
+            return _anchor + new Vector2(_scale, _chainLinks * _scale);
+        }
+
+        private Rect GetCharmRect(Vector2 ring)
+        {
+            float cellWidth = _sheet.width / (float)_frameCount;
+            return new Rect(ring.x - _ringAnchor.x * _scale, ring.y - _ringAnchor.y * _scale, cellWidth * _scale, _sheet.height * _scale);
+        }
+
+        //== 사슬 맨 위 칸부터 원판 아래까지(IMGUI 좌표)
+        private Rect GetCharmBounds()
+        {
+            Rect charm = GetCharmRect(GetRing());
+            Rect chain = new Rect(_anchor.x, _anchor.y, _scale, _chainLinks * _scale);
+            return Rect.MinMaxRect(Mathf.Min(charm.xMin, chain.xMin), Mathf.Min(charm.yMin, chain.yMin), Mathf.Max(charm.xMax, chain.xMax), Mathf.Max(charm.yMax, chain.yMax));
+        }
+
+        //== 창 안 좌표는 창 왼쪽 위가 원점이라 창 위치를 빼서 그린다
+        private void DrawWindow(int id)
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            Color previousColor = GUI.color;
+            Vector2 origin = _windowRect.position;
+            DrawChain(_anchor - origin);
+            DrawCharm(GetRing() - origin);
+            GUI.color = previousColor;
+        }
+
         //== 화살표 꼬리에서 고리 꼭대기 바로 위까지 칸 단위로 찍는다. 밝은 칸·어두운 칸을 번갈아 고리 사슬처럼 보이게 한다
         private void DrawChain(Vector2 from)
         {
@@ -285,9 +330,7 @@ namespace DesktopSchedule.App
                 frame += _frameCount;
             }
 
-            float cellWidth = _sheet.width / (float)_frameCount;
-            float cellHeight = _sheet.height;
-            Rect rect = new Rect(ring.x - _ringAnchor.x * _scale, ring.y - _ringAnchor.y * _scale, cellWidth * _scale, cellHeight * _scale);
+            Rect rect = GetCharmRect(ring);
             Rect uv = new Rect(frame / (float)_frameCount, 0f, 1f / _frameCount, 1f);
             GUI.color = Color.white;
             GUI.DrawTextureWithTexCoords(rect, _sheet, uv);
