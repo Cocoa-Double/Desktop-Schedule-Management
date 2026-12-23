@@ -10,8 +10,9 @@ namespace DesktopSchedule.App
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 시스템 커서는 그대로 두고, Overlay 창 위에 키링만 그립니다. 그래서 바탕화면이나 다른 프로그램 위에서도 Overlay 가 덮는 모니터 안이면 따라다닙니다.
-    /// 커서가 Overlay 밖(다른 모니터)으로 나가면 숨기고, 돌아오면 커서 아래에 다시 매답니다. 켜고 끄기는 설정 창 일반 탭(SettingsController)이 IsShown 으로 합니다.
+    /// 시스템 커서는 그대로 두고, Overlay 창 위에 키링만 그립니다. 커서가 캐릭터나 UI 위에 있을 때(창이 클릭을 받는 상태, DesktopWindow.IsSolid)만 보이고,
+    /// 바탕화면이나 다른 프로그램 위로 나가면 HideDelay 만큼 기다렸다가 숨깁니다. 히트 테스트가 경계에서 잠깐 바뀌어도 깜빡이지 않게 하려는 것입니다.
+    /// 다시 나타날 때는 정면으로 다시 매답니다. 켜고 끄기는 설정 창 일반 탭(SettingsController)이 IsShown 으로 합니다.
     /// </para>
     /// <para>
     /// 키링은 좌우로 흔들지 않고 화살표 꼬리 바로 아래에 똑바로 매달려 커서와 함께 움직입니다. 원판은 도트가 뭉개지지 않게 기울이지 않고, 사슬은 칸 단위로 찍습니다.
@@ -36,6 +37,9 @@ namespace DesktopSchedule.App
 
         //== 이보다 멀리 한 번에 움직이면(다른 모니터에서 돌아옴 등) 돌리지 않는다(배율 1 기준 픽셀)
         private const float TeleportDistance = 600f;
+
+        //== 캐릭터·UI 밖으로 나간 뒤 이만큼 지나야 숨긴다(초). 경계에서 깜빡이지 않게
+        private const float HideDelay = 0.12f;
 
         #endregion
 
@@ -104,6 +108,7 @@ namespace DesktopSchedule.App
         private float _phase;
         private float _lastDirection = 1f;
         private bool _wasButtonDown;
+        private float _outsideTime;
 
         #endregion
 
@@ -152,7 +157,7 @@ namespace DesktopSchedule.App
             }
 
             RectInt client = DesktopSpace.ClientRect;
-            if (client.Contains(cursor) == false)
+            if (client.Contains(cursor) == false || IsOverContent() == false)
             {
                 _hasState = false;
                 return;
@@ -200,6 +205,20 @@ namespace DesktopSchedule.App
         #endregion
 
         #region Private Helpers
+
+        //== 커서가 캐릭터나 UI 위에 있는지. 창이 클릭을 받는 상태로 본다. 나간 직후에는 잠깐 더 보인 것으로 친다
+        private bool IsOverContent()
+        {
+            DesktopWindow window = DesktopWindow.Current;
+            if (window == null || window.IsSolid)
+            {
+                _outsideTime = 0f;
+                return true;
+            }
+
+            _outsideTime += Time.unscaledDeltaTime;
+            return _hasState && _outsideTime < HideDelay;
+        }
 
         //== 커서 바로 아래에 정면으로 다시 매단다
         private void Hang(Vector2 anchor)
