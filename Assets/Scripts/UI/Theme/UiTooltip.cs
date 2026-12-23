@@ -20,6 +20,9 @@ namespace DesktopSchedule.UI.Theme
 
         private const float DelaySeconds = 0.4f;
 
+        //== 이보다 길면 줄을 바꾼다(UI 크기 1배 기준)
+        private const float MaxWidth = 300f;
+
         #endregion
 
         #region Static Fields
@@ -55,6 +58,15 @@ namespace DesktopSchedule.UI.Theme
         /// <summary>머문 시간이 차면 커서 옆에 툴팁을 그립니다. OnGUI 맨 끝(Register 와 같은 좌표계)에서 부릅니다.</summary>
         public static void Draw(UiStyles styles)
         {
+            Draw(styles, new Rect(0f, 0f, float.MaxValue, float.MaxValue));
+        }
+
+        /// <summary>
+        /// 머문 시간이 차면 커서 옆에 툴팁을 그립니다. 긴 글은 줄을 바꾸고(여러 줄 글은 '\n'), bounds 밖으로 나가면 안쪽으로 당깁니다.
+        /// </summary>
+        /// <param name="bounds">툴팁이 머물 영역(보통 창 크기, Register 와 같은 좌표계).</param>
+        public static void Draw(UiStyles styles, Rect bounds)
+        {
             Event current = Event.current;
             if (current == null || current.type != EventType.Repaint)
             {
@@ -75,10 +87,36 @@ namespace DesktopSchedule.UI.Theme
             }
 
             EnsureStyle(styles);
-            Vector2 size = _style.CalcSize(new GUIContent(text));
+            GUIContent content = new GUIContent(text);
+            float maxWidth = Mathf.Min(styles.Px(MaxWidth), bounds.width - styles.Px(8f));
+            Vector2 size = _style.CalcSize(content);
+            if (size.x > maxWidth)
+            {
+                _style.wordWrap = true;
+                size = new Vector2(maxWidth, _style.CalcHeight(content, maxWidth));
+            }
+            else
+            {
+                _style.wordWrap = false;
+            }
+
+            //== 커서 오른쪽 아래. 창 밖으로 나가면 왼쪽·위로 옮긴다
             Vector2 mouse = current.mousePosition;
-            Rect rect = new Rect(mouse.x + styles.Px(12f), mouse.y + styles.Px(16f), size.x, size.y);
-            _style.Draw(rect, text, false, false, false, false);
+            float x = mouse.x + styles.Px(12f);
+            float y = mouse.y + styles.Px(16f);
+            float margin = styles.Px(4f);
+            if (x + size.x > bounds.xMax - margin)
+            {
+                x = Mathf.Max(bounds.x + margin, bounds.xMax - margin - size.x);
+            }
+
+            if (y + size.y > bounds.yMax - margin)
+            {
+                y = Mathf.Max(bounds.y + margin, mouse.y - styles.Px(6f) - size.y);
+            }
+
+            Rect rect = new Rect(x, y, size.x, size.y);
+            _style.Draw(rect, content, false, false, false, false);
         }
 
         #endregion
@@ -98,7 +136,7 @@ namespace DesktopSchedule.UI.Theme
                 font = styles.SmallLabel.font,
                 fontSize = styles.SmallLabel.fontSize,
                 wordWrap = false,
-                alignment = TextAnchor.MiddleLeft,
+                alignment = TextAnchor.UpperLeft,
                 padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(4f), styles.PxInt(4f))
             };
             _style.normal.textColor = UiTheme.Ink;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Core.Todo;
@@ -19,6 +20,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// <item>칸에 다 들어가지 않으면 마지막 줄에 '+n' 을 씁니다(배치 규칙은 MonthEventLayout). 창을 키우면 칸이 커져 더 많이 보입니다.</item>
     /// <item>일요일 빨강, 토요일 파랑, 오늘은 파란 동그라미, 고른 날은 칸 바탕을 칠합니다. 앞뒤 달 날짜와 일정은 흐리게 보입니다.</item>
     /// <item>막대를 누르면 그 일정(할 일)을 열고, 칸의 빈 곳을 누르면 그날 목록을 엽니다.</item>
+    /// <item>막대에 커서를 잠시 올리면 제목, 날짜·시간, 반복, 알람, 장소, 링크, 메모를 툴팁으로 보입니다(할 일은 기한과 메모).</item>
     /// </list>
     /// 주 시작 요일과 요일 이름은 현재 언어의 문화권(Texts.Culture)을 따릅니다.
     /// 일정은 저장소가 바뀌거나 달이 바뀔 때 Layout 에서만 다시 읽고, 막대 배치는 칸 크기가 바뀔 때 Repaint 에서 다시 정합니다(마우스 이벤트는 같은 배치를 씀).
@@ -38,6 +40,10 @@ namespace DesktopSchedule.UI.Dashboard
         //== 할 일은 같은 날 일정 아래에
         private const int TodoOrder = 1;
 
+        //== 툴팁 메모는 이만큼까지만(넘으면 … 로 줄임)
+        private const int TooltipMemoChars = 240;
+        private const int TooltipMemoLines = 6;
+
         private static readonly Color SundayColor = new Color(0.85f, 0.29f, 0.27f);
         private static readonly Color SaturdayColor = new Color(0.17f, 0.46f, 0.80f);
 
@@ -55,6 +61,11 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly List<MonthItem> _items = new List<MonthItem>();
         private readonly List<ItemSource> _sources = new List<ItemSource>();
         private readonly List<MonthBar> _bars = new List<MonthBar>();
+
+        //== 항목 번호별 툴팁 글. 처음 올렸을 때 만들고, 다시 읽거나 언어가 바뀌면 비운다
+        private readonly List<string> _tooltips = new List<string>();
+        private int _tooltipsVersion = -1;
+        private readonly StringBuilder _tooltipBuilder = new StringBuilder();
         private readonly int[] _more = new int[CalendarGrid.Days];
 
         private DateTime _loadedGridStart;
@@ -171,6 +182,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             //== 이전 배치는 번호가 맞지 않으므로 다음 Repaint 에서 다시 정할 때까지 비운다
             _bars.Clear();
+            _tooltips.Clear();
             Array.Clear(_more, 0, _more.Length);
             _loadedGridStart = gridStart;
             _loadedWeeks = weeks;
@@ -296,6 +308,7 @@ namespace DesktopSchedule.UI.Dashboard
                 {
                     bool isInMonth = firstDay.Month == month.Month || _loadedGridStart.AddDays(bar.Week * 7 + bar.Column + bar.Span - 1).Month == month.Month;
                     DrawChip(styles, rect, source, item, bar, radius, isInMonth ? 1f : 0.45f);
+                    UiTooltip.Register(rect, GetTooltip(bar.Item));
                 }
 
                 if (UiControls.Button(rect, string.Empty, GUIStyle.none))
@@ -309,6 +322,174 @@ namespace DesktopSchedule.UI.Dashboard
                         onPickEntry?.Invoke(source.Occurrence.Entry, source.Occurrence.StartAt.Date);
                     }
                 }
+            }
+        }
+
+        //== 항목의 툴팁 글(한 번 만들어 둔다)
+        private string GetTooltip(int index)
+        {
+            if (_tooltipsVersion != Texts.Version)
+            {
+                _tooltips.Clear();
+                _tooltipsVersion = Texts.Version;
+            }
+
+            while (_tooltips.Count < _sources.Count)
+            {
+                _tooltips.Add(null);
+            }
+
+            if (index < 0 || index >= _tooltips.Count)
+            {
+                return null;
+            }
+
+            if (_tooltips[index] == null)
+            {
+                _tooltips[index] = BuildTooltip(_sources[index]);
+            }
+
+            return _tooltips[index];
+        }
+
+        //== 일정: 제목(D-Day) / 날짜·시간 / ↻ 반복 / 알람 / 장소 / 링크 / 메모. 할 일: 내용 / 기한 / 메모
+        private string BuildTooltip(ItemSource source)
+        {
+            StringBuilder builder = _tooltipBuilder;
+            builder.Clear();
+            if (source.Todo != null)
+            {
+                TodoEntry todo = source.Todo;
+                builder.Append(string.IsNullOrWhiteSpace(todo.Text) ? Texts.Get("schedule.untitled") : todo.Text.Trim());
+                if (todo.Due.HasValue)
+                {
+                    string due = Texts.FormatDate(todo.Due.Value, "format.day_title");
+                    if (todo.DueTime.HasValue)
+                    {
+                        due += " " + DateTimeInput.FormatTime(todo.Due.Value.Date + todo.DueTime.Value);
+                    }
+
+                    builder.Append('\n').Append(Texts.Format("todo.due", due));
+                }
+
+                AppendMemo(builder, todo.Memo);
+                return builder.ToString();
+            }
+
+            ScheduleOccurrence occurrence = source.Occurrence;
+            ScheduleEntry entry = occurrence.Entry;
+            if (entry == null)
+            {
+                return null;
+            }
+
+            builder.Append(string.IsNullOrWhiteSpace(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title.Trim());
+            if (entry.IsDDay)
+            {
+                builder.Append("  ").Append(FormatDDay(occurrence.StartAt, _today));
+            }
+
+            builder.Append('\n').Append(FormatTooltipTime(occurrence));
+            if (entry.IsRepeating)
+            {
+                string repeat = ScheduleTab.FormatRepeatLabel(entry.Repeat);
+                if (string.IsNullOrEmpty(repeat) == false)
+                {
+                    builder.Append('\n').Append("↻ ").Append(repeat);
+                }
+            }
+
+            if (entry.HasAlarm)
+            {
+                builder.Append('\n').Append(Texts.Get("schedule.field.alarm")).Append(": ").Append(ScheduleTab.FormatAlarmLabel(entry.AlarmMinutesBefore));
+            }
+
+            AppendField(builder, "schedule.field.location", entry.Location);
+            AppendField(builder, "schedule.field.link", entry.Link);
+            AppendMemo(builder, entry.Memo);
+            return builder.ToString();
+        }
+
+        //== 12월 23일 (수) 10:00 – 11:00 / 12월 24일 (목) · 종일 / 12월 31일 (목) – 1월 3일 (일) / 12월 23일 (수) 22:00 – 12월 24일 (목) 02:00
+        private static string FormatTooltipTime(ScheduleOccurrence occurrence)
+        {
+            ScheduleEntry entry = occurrence.Entry;
+            DateTime start = occurrence.StartAt;
+            DateTime end = occurrence.EndAt < start ? start : occurrence.EndAt;
+
+            //== 종일 일정의 끝이 다음 날 0시로 저장돼 있으면(가져온 일정) 그 전날까지다
+            DateTime lastDay = entry.IsAllDay && end.TimeOfDay == TimeSpan.Zero && end > start ? end.AddMinutes(-1) : end;
+            string startDay = Texts.FormatDate(start, "format.day_title");
+            if (entry.IsAllDay)
+            {
+                return lastDay.Date > start.Date
+                    ? startDay + " – " + Texts.FormatDate(lastDay, "format.day_title")
+                    : startDay + " · " + Texts.Get("schedule.field.all_day");
+            }
+
+            if (end.Date > start.Date)
+            {
+                return startDay + " " + DateTimeInput.FormatTime(start) + " – " + Texts.FormatDate(end, "format.day_title") + " " + DateTimeInput.FormatTime(end);
+            }
+
+            return startDay + " " + DateTimeInput.FormatTime(start) + " – " + DateTimeInput.FormatTime(end);
+        }
+
+        //== 남은 날: 오늘이면 D-Day, 앞이면 D-3, 지났으면 D+2
+        private static string FormatDDay(DateTime date, DateTime today)
+        {
+            int days = (date.Date - today.Date).Days;
+            return days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days);
+        }
+
+        //== '장소: 회의실 A' 처럼 이름과 값. 값이 비면 쓰지 않는다
+        private static void AppendField(StringBuilder builder, string labelKey, string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
+            builder.Append('\n').Append(Texts.Get(labelKey)).Append(": ").Append(value.Trim());
+        }
+
+        //== 메모는 한 줄 띄우고 앞부분만(줄 수·글자 수를 넘으면 … 로 줄임)
+        private static void AppendMemo(StringBuilder builder, string memo)
+        {
+            if (string.IsNullOrWhiteSpace(memo))
+            {
+                return;
+            }
+
+            string text = memo.Trim().Replace("\r\n", "\n").Replace('\r', '\n');
+            bool isCut = false;
+            int lines = 0;
+            int cut = -1;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == '\n' && ++lines >= TooltipMemoLines)
+                {
+                    cut = i;
+                    break;
+                }
+            }
+
+            if (cut >= 0)
+            {
+                text = text.Substring(0, cut);
+                isCut = true;
+            }
+
+            if (text.Length > TooltipMemoChars)
+            {
+                text = text.Substring(0, TooltipMemoChars);
+                isCut = true;
+            }
+
+            builder.Append("\n\n").Append(Texts.Get("schedule.field.memo")).Append(": ").Append(text.TrimEnd());
+            if (isCut)
+            {
+                builder.Append('…');
             }
         }
 

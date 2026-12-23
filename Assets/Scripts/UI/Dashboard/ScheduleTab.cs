@@ -1592,35 +1592,49 @@ namespace DesktopSchedule.UI.Dashboard
 
             for (int i = 0; i < _alarmChoices.Count; i++)
             {
-                int minutes = _alarmChoices[i];
-                if (minutes < 0)
-                {
-                    _alarmLabels[i] = Texts.Get("schedule.alarm.none");
-                }
-                else if (minutes == 0)
-                {
-                    _alarmLabels[i] = Texts.Get("schedule.alarm.on_time");
-                }
-                else if (minutes % MinutesPerWeek == 0)
-                {
-                    _alarmLabels[i] = Texts.Format("schedule.alarm.weeks_before", minutes / MinutesPerWeek);
-                }
-                else if (minutes % MinutesPerDay == 0)
-                {
-                    _alarmLabels[i] = Texts.Format("schedule.alarm.days_before", minutes / MinutesPerDay);
-                }
-                else if (minutes % 60 == 0)
-                {
-                    _alarmLabels[i] = Texts.Format("schedule.alarm.hours_before", minutes / 60);
-                }
-                else
-                {
-                    _alarmLabels[i] = Texts.Format("schedule.alarm.minutes_before", minutes);
-                }
+                _alarmLabels[i] = FormatAlarmLabel(_alarmChoices[i]);
             }
 
             _alarmLabelsVersion = Texts.Version;
             return _alarmLabels;
+        }
+
+        /// <summary>알람 '몇 분 전' 글(없음, 시작할 때, 시작 10분 전, 시작 1일 전 …). 달력 툴팁도 씁니다.</summary>
+        internal static string FormatAlarmLabel(int minutes)
+        {
+            if (minutes < 0)
+            {
+                return Texts.Get("schedule.alarm.none");
+            }
+
+            if (minutes == 0)
+            {
+                return Texts.Get("schedule.alarm.on_time");
+            }
+
+            if (minutes % MinutesPerWeek == 0)
+            {
+                return Texts.Format("schedule.alarm.weeks_before", minutes / MinutesPerWeek);
+            }
+
+            if (minutes % MinutesPerDay == 0)
+            {
+                return Texts.Format("schedule.alarm.days_before", minutes / MinutesPerDay);
+            }
+
+            if (minutes % 60 == 0)
+            {
+                return Texts.Format("schedule.alarm.hours_before", minutes / 60);
+            }
+
+            return Texts.Format("schedule.alarm.minutes_before", minutes);
+        }
+
+        /// <summary>반복 글(매일, 평일, 매주 …). 모르는 값이면 빈 글. 달력 툴팁도 씁니다.</summary>
+        internal static string FormatRepeatLabel(ScheduleRepeat repeat)
+        {
+            int index = Array.IndexOf(Repeats, repeat);
+            return index >= 0 ? Texts.Get(RepeatKeys[index]) : string.Empty;
         }
 
         private string[] GetRepeatLabels()
