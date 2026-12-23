@@ -95,6 +95,45 @@ namespace DesktopSchedule.Tests.Todo
         }
 
         [Test]
+        public void ArchiveDone_KeepsDoneButMarksArchived()
+        {
+            TodoBook book = new TodoBook(new FakeClock(BaseTime));
+            book.Upsert(Create("a"));
+            TodoEntry done = Create("b");
+            done.IsDone = true;
+            long doneId = book.Upsert(done);
+            int changed = 0;
+            book.Changed += () => changed++;
+
+            Assert.AreEqual(1, book.ArchiveDone());
+            Assert.AreEqual(2, book.GetAll().Count);
+            Assert.IsTrue(book.TryGet(doneId, out TodoEntry stored) && stored.IsArchived);
+            Assert.AreEqual(BaseTime.Ticks, stored.DoneTicks);
+            Assert.AreEqual(1, changed);
+            Assert.AreEqual(0, book.ArchiveDone());
+            Assert.AreEqual(1, changed);
+        }
+
+        [Test]
+        public void Upsert_Undone_ClearsArchived()
+        {
+            TodoBook book = new TodoBook(new FakeClock(BaseTime));
+            TodoEntry done = Create("b");
+            done.IsDone = true;
+            long id = book.Upsert(done);
+            book.ArchiveDone();
+            book.TryGet(id, out TodoEntry stored);
+
+            TodoEntry copy = stored.Clone();
+            copy.IsDone = false;
+            book.Upsert(copy);
+
+            Assert.IsTrue(book.TryGet(id, out TodoEntry reopened));
+            Assert.IsFalse(reopened.IsArchived);
+            Assert.AreEqual(0, reopened.DoneTicks);
+        }
+
+        [Test]
         public void Load_FixesNextId()
         {
             TodoSaveData data = new TodoSaveData();

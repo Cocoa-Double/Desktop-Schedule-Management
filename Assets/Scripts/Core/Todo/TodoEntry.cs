@@ -36,6 +36,9 @@ namespace DesktopSchedule.Core.Todo
         //== 메모(끝낸 뒤 남기는 결과·느낀 점 등). 예전 저장 파일에는 없어서 null 로 읽힌다
         public string Memo;
 
+        //== 끝낸 뒤 할 일 목록에서 치웠는지('하루 탭으로 옮기기'). 지우지 않고 하루 탭에서 끝낸 날에 보인다. 다시 안 끝냄으로 바꾸면 풀린다
+        public bool IsArchived;
+
         public long UpdatedTicks;
 
         #endregion

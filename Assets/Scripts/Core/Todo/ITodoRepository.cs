@@ -25,5 +25,8 @@ namespace DesktopSchedule.Core.Todo
 
         //== 끝낸 할 일을 모두 지우고 지운 수를 반환
         int RemoveDone();
+
+        //== 끝낸 할 일을 할 일 목록에서 치우고(IsArchived) 치운 수를 반환. 지우지 않아 하루 탭에서 끝낸 날에 보인다
+        int ArchiveDone();
     }
 }

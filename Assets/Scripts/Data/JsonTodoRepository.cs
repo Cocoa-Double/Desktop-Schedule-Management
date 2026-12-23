@@ -132,6 +132,11 @@ namespace DesktopSchedule.Data
             return RejectIfReadOnly() ? 0 : _book.RemoveDone();
         }
 
+        public int ArchiveDone()
+        {
+            return RejectIfReadOnly() ? 0 : _book.ArchiveDone();
+        }
+
         /// <summary>지금 내용의 깊은 복사본. 백업에 씁니다.</summary>
         public TodoSaveData Export()
         {

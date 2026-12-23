@@ -121,6 +121,7 @@ namespace DesktopSchedule.Core.Todo
             else if (entry.IsDone == false)
             {
                 entry.DoneTicks = 0;
+                entry.IsArchived = false;
             }
 
             entry.Text = entry.Text != null ? entry.Text.Trim() : string.Empty;
@@ -164,6 +165,31 @@ namespace DesktopSchedule.Core.Todo
             }
 
             return removed;
+        }
+
+        public int ArchiveDone()
+        {
+            long now = _clock.Now.Ticks;
+            int archived = 0;
+            for (int i = 0; i < _data.Entries.Count; i++)
+            {
+                TodoEntry entry = _data.Entries[i];
+                if (entry.IsDone == false || entry.IsArchived)
+                {
+                    continue;
+                }
+
+                entry.IsArchived = true;
+                entry.UpdatedTicks = now;
+                archived++;
+            }
+
+            if (archived > 0)
+            {
+                Changed?.Invoke();
+            }
+
+            return archived;
         }
 
         #endregion
