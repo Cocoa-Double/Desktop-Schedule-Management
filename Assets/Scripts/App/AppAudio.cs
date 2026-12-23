@@ -21,7 +21,8 @@ namespace DesktopSchedule.App
     /// <para>
     /// Ui Sounds 에 종류(UiSound)와 소리를 짝지으면 화면(UiControls)이 알릴 때 납니다. 스위치·열기·닫기 소리가 비어 있으면 Click 소리를 대신 내고,
     /// 완료·지우기·오류 소리가 비어 있으면 누를 때의 클릭 소리만 남습니다. 한 프레임에 여러 소리가 오면 결과 소리(완료·지우기·오류)를 골라 하나만 냅니다.
-    /// Character Sounds 에 애니메이션 이름과 소리를 짝지으면, 그 애니메이션이 시작될 때 한 번 재생합니다. 둘 다 비워 두면 소리 없이 동작합니다.
+    /// Character Sounds 에 애니메이션 이름과 소리들을 짝지으면, 그 애니메이션이 시작될 때 Chance 확률로 하나를 랜덤으로 골라 냅니다. 둘 다 비워 두면 소리 없이 동작합니다.
+    /// 걷기처럼 반복하는 애니메이션은 RepeatSeconds(한 바퀴 길이)를 넣으면 바퀴마다 다시 고릅니다. 애니메이션이 중간에 바뀌면 나던 소리는 짧게 줄이며 멈춥니다.
     /// </para>
     /// <para>
     /// 새 메시지 알림(PlayNotify)과 집중 타이머의 단계 끝에는 각자의 소리를 냅니다. 둘이 한 프레임에 오면 단계 끝 소리만 냅니다.
@@ -56,14 +57,38 @@ namespace DesktopSchedule.App
             [Tooltip("캐릭터 애니메이션 이름. 예: touch_head")]
             public string Clip;
 
+            [Tooltip("소리를 낼 확률. 1 이면 할 때마다, 0.5 면 두 번에 한 번.")]
+            [Range(0f, 1f)]
+            public float Chance = 1f;
+
+            [Tooltip("반복하는 애니메이션이면 한 바퀴 길이(초). 바퀴마다 다시 고릅니다. 0 이면 시작할 때 한 번만.")]
+            [Min(0f)]
+            public float RepeatSeconds;
+
+            [Tooltip("낼 소리들. 여럿이면 하나를 랜덤으로 고릅니다.")]
+            public List<ClipVariant> Variants = new List<ClipVariant>();
+        }
+
+        [Serializable]
+        public sealed class ClipVariant
+        {
             public AudioClip Sound;
 
             [Range(0f, 1f)]
-            public float Volume = 1f;
+            public float Volume = 0.6f;
 
-            [Tooltip("애니메이션이 시작된 뒤 소리를 낼 때까지(초). 동작에 소리를 맞출 때.")]
+            [Tooltip("애니메이션(반복이면 그 바퀴)이 시작된 뒤 소리를 낼 때까지(초). 동작에 소리를 맞출 때.")]
             [Min(0f)]
             public float Delay;
+        }
+
+        //== 등록을 마친 애니메이션 소리. Ids 와 Delays 는 같은 순서
+        private sealed class MotionSound
+        {
+            public float Chance;
+            public float RepeatSeconds;
+            public readonly List<string> Ids = new List<string>();
+            public readonly List<float> Delays = new List<float>();
         }
 
         #endregion
@@ -81,6 +106,9 @@ namespace DesktopSchedule.App
 
         //== 결과 소리가 클릭보다 이 시간 안에 늦게 나면 클릭 소리를 끊는다
         private const float ClickCutSeconds = 0.15f;
+
+        //== 애니메이션이 중간에 바뀌었을 때 나던 소리를 줄이는 시간
+        private const float MotionFadeSeconds = 0.12f;
 
         #endregion
 
@@ -131,11 +159,18 @@ namespace DesktopSchedule.App
         private bool _isFocused = true;
         private string _lastClip;
 
-        //== 소리가 있는 애니메이션 → 시작 뒤 소리를 낼 때까지의 시간
-        private readonly Dictionary<string, float> _soundClips = new Dictionary<string, float>(StringComparer.Ordinal);
+        //== 소리가 있는 애니메이션
+        private readonly Dictionary<string, MotionSound> _motionSounds = new Dictionary<string, MotionSound>(StringComparer.Ordinal);
 
-        //== 재생 중인 애니메이션의 소리를 아직 내지 않았는지
-        private bool _isClipSoundWaiting;
+        //== 지금 애니메이션의 소리(없으면 null)와 몇 바퀴째인지
+        private MotionSound _motion;
+        private int _motionCycle;
+
+        //== 이번 바퀴에 고른 소리 순번. 내지 않기로 했거나 이미 냈으면 -1
+        private int _motionPick = -1;
+
+        //== 마지막으로 낸 애니메이션 소리. 애니메이션이 바뀌면 멈춘다
+        private string _playingMotionId;
 
         //== 소리가 있는 UI 종류 → SoundManager Id
         private readonly Dictionary<UiSound, string> _uiSoundIds = new Dictionary<UiSound, string>();
@@ -221,19 +256,7 @@ namespace DesktopSchedule.App
         {
             RegisterUiSounds();
 
-            for (int i = 0; i < _characterSounds.Count; i++)
-            {
-                ClipSound sound = _characterSounds[i];
-                if (sound == null || string.IsNullOrEmpty(sound.Clip) || sound.Sound == null)
-                {
-                    continue;
-                }
-
-                if (Sound.RegisterClip(CharacterPrefix + sound.Clip, SoundChannel.SFX, sound.Sound, sound.Volume))
-                {
-                    _soundClips[sound.Clip] = Mathf.Max(0f, sound.Delay);
-                }
-            }
+            RegisterMotionSounds();
 
             if (_notifySound != null)
             {
@@ -293,28 +316,49 @@ namespace DesktopSchedule.App
 
         private void LateUpdate()
         {
-            if (_character == null || _soundClips.Count == 0)
+            if (_character == null || _motionSounds.Count == 0)
             {
                 return;
             }
 
-            //== 애니메이션이 바뀔 때마다 한 번, 정한 시간이 지나면 낸다. 그 전에 다른 애니메이션으로 바뀌면 내지 않는다
             string clip = _character.CurrentClipName;
             if (clip != _lastClip)
             {
                 _lastClip = clip;
-                _isClipSoundWaiting = string.IsNullOrEmpty(clip) == false && _soundClips.ContainsKey(clip);
+                StopMotionSound();
+                _motion = string.IsNullOrEmpty(clip) == false && _motionSounds.TryGetValue(clip, out MotionSound found) ? found : null;
+                _motionCycle = 0;
+                PickMotionSound();
             }
 
-            if (_isClipSoundWaiting == false || (_soundClips[clip] > 0f && _character.CurrentClipTime < _soundClips[clip]))
+            if (_motion == null)
             {
                 return;
             }
 
-            _isClipSoundWaiting = false;
-            if (IsCharacterSoundEnabled)
+            //== 반복하는 애니메이션은 바퀴가 바뀔 때마다 다시 고른다
+            float time = _character.CurrentClipTime;
+            if (_motion.RepeatSeconds > 0f)
             {
-                TryPlay(CharacterPrefix + clip, CharacterMinInterval);
+                int cycle = Mathf.FloorToInt(time / _motion.RepeatSeconds);
+                time -= cycle * _motion.RepeatSeconds;
+                if (cycle != _motionCycle)
+                {
+                    _motionCycle = cycle;
+                    PickMotionSound();
+                }
+            }
+
+            if (_motionPick < 0 || time < _motion.Delays[_motionPick])
+            {
+                return;
+            }
+
+            string id = _motion.Ids[_motionPick];
+            _motionPick = -1;
+            if (IsCharacterSoundEnabled && TryPlay(id, CharacterMinInterval))
+            {
+                _playingMotionId = id;
             }
         }
 
@@ -361,19 +405,20 @@ namespace DesktopSchedule.App
             return resolved;
         }
 
-        /// <summary>새 메시지 알림 소리. 캐릭터가 소리 있는 동작(재촉할 때 야옹)으로 알리는 중이면 내지 않습니다.</summary>
+        /// <summary>메시지 알림 소리. 재촉할 때 캐릭터가 소리 있는 동작으로 알리는 중이면 그 소리에 맡기고 내지 않습니다.</summary>
+        /// <param name="isPoke">안 읽은 알림 재촉이면 true, 새 알림이면 false.</param>
         /// <param name="isCharacterReacting">캐릭터가 이 알림의 동작을 시작했는지.</param>
-        public void PlayNotify(bool isCharacterReacting)
+        public void PlayNotify(bool isPoke, bool isCharacterReacting)
         {
             if (IsNotifySoundEnabled == false || _notifySound == null || _pendingAppId == FocusEndId)
             {
                 return;
             }
 
-            if (isCharacterReacting && IsCharacterSoundEnabled && _character != null)
+            if (isPoke && isCharacterReacting && IsCharacterSoundEnabled && _character != null)
             {
                 string clip = _character.CurrentClipName;
-                if (string.IsNullOrEmpty(clip) == false && _soundClips.ContainsKey(clip))
+                if (string.IsNullOrEmpty(clip) == false && _motionSounds.ContainsKey(clip))
                 {
                     return;
                 }
@@ -452,6 +497,59 @@ namespace DesktopSchedule.App
                     _alarmIds.Add(definition.Id);
                     _alarmNames[definition.Id] = definition.name;
                 }
+            }
+        }
+
+        private void RegisterMotionSounds()
+        {
+            for (int i = 0; i < _characterSounds.Count; i++)
+            {
+                ClipSound source = _characterSounds[i];
+                if (source == null || string.IsNullOrEmpty(source.Clip) || source.Variants == null || _motionSounds.ContainsKey(source.Clip))
+                {
+                    continue;
+                }
+
+                MotionSound motion = new MotionSound { Chance = source.Chance, RepeatSeconds = source.RepeatSeconds };
+                for (int j = 0; j < source.Variants.Count; j++)
+                {
+                    ClipVariant variant = source.Variants[j];
+                    if (variant == null || variant.Sound == null)
+                    {
+                        continue;
+                    }
+
+                    string id = $"{CharacterPrefix}{source.Clip}.{j}";
+                    if (Sound.RegisterClip(id, SoundChannel.SFX, variant.Sound, variant.Volume))
+                    {
+                        motion.Ids.Add(id);
+                        motion.Delays.Add(Mathf.Max(0f, variant.Delay));
+                    }
+                }
+
+                if (motion.Ids.Count > 0)
+                {
+                    _motionSounds[source.Clip] = motion;
+                }
+            }
+        }
+
+        //== 이번에 낼 소리를 랜덤으로 고른다. Chance 에 걸리지 않으면 내지 않는다
+        private void PickMotionSound()
+        {
+            _motionPick = -1;
+            if (_motion != null && UnityEngine.Random.value <= _motion.Chance)
+            {
+                _motionPick = UnityEngine.Random.Range(0, _motion.Ids.Count);
+            }
+        }
+
+        private void StopMotionSound()
+        {
+            if (_playingMotionId != null)
+            {
+                Sound.StopClip(_playingMotionId, MotionFadeSeconds);
+                _playingMotionId = null;
             }
         }
 
