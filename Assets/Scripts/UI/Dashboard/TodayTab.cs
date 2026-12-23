@@ -179,42 +179,49 @@ namespace DesktopSchedule.UI.Dashboard
         #region Private Helpers - Draw
 
         //== [◀] 12월 16일 (수) [▶] [오늘] [달력]. 펼치면 제목은 달, ◀ ▶ 는 한 달씩, [달력] 은 강조색(누르면 접힘).
-        //== [오늘] 은 이미 오늘을 보고 있으면 숨기되 자리는 비워 두어 제목·단추가 움직이지 않게 한다
+        //== 일정 탭 머리줄과 같은 배치: [오늘] 은 이미 오늘이면 빼고, 그 자리만큼 제목 칸을 넓혀 ▶ 를 오른쪽으로 붙인다(빈 칸을 남기지 않음)
         private void DrawHeader(UiStyles styles)
         {
-            float h = styles.Px(HeaderHeight);
+            float height = styles.Px(HeaderHeight);
             float arrow = styles.Px(40f);
+            float gap = styles.Px(4f);
             DateTime today = _clock.Now.Date;
             bool isOpen = _isCalendarOpen;
+            bool isTodayShown = isOpen ? _month.Year == today.Year && _month.Month == today.Month && _day == today : _day == today;
             string todayLabel = Texts.Get("common.today");
             string calendarLabel = Texts.Get("schedule.view.month");
-            float todayWidth = ButtonWidth(styles, todayLabel);
+            float todayWidth = isTodayShown ? 0f : ButtonWidth(styles, todayLabel);
             float calendarWidth = ButtonWidth(styles, calendarLabel);
+            Rect line = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
 
-            GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
+            float right = line.xMax;
+            Rect calendarRect = new Rect(right - calendarWidth, line.y, calendarWidth, height);
+            right = calendarRect.x - gap;
+            Rect todayRect = new Rect(right - todayWidth, line.y, todayWidth, height);
+            right = todayWidth > 0f ? todayRect.x - gap : right;
+            Rect nextRect = new Rect(right - arrow, line.y, arrow, height);
+            Rect prevRect = new Rect(line.x, line.y, arrow, height);
+            Rect titleRect = new Rect(prevRect.xMax, line.y, nextRect.x - prevRect.xMax, height);
+
+            if (UiControls.Button(prevRect, "◀", styles.SecondaryButton))
             {
                 _deferred.Add(() => Move(-1));
             }
 
             string title = isOpen ? Texts.FormatDate(_month, "format.month_title") : Texts.FormatDate(_day, "format.day_title");
-            GUILayout.Label(title, _monthTitle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
-            if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
+            GUI.Label(titleRect, title, _monthTitle);
+
+            if (UiControls.Button(nextRect, "▶", styles.SecondaryButton))
             {
                 _deferred.Add(() => Move(1));
             }
 
-            bool isTodayShown = isOpen ? _month.Year == today.Year && _month.Month == today.Month && _day == today : _day == today;
-            if (isTodayShown)
-            {
-                GUILayout.Space(todayWidth + styles.SecondaryButton.margin.horizontal);
-            }
-            else if (UiControls.LayoutButton(todayLabel, styles.SecondaryButton, GUILayout.Width(todayWidth), GUILayout.Height(h)))
+            if (isTodayShown == false && UiControls.Button(todayRect, todayLabel, styles.SecondaryButton))
             {
                 _deferred.Add(() => SelectDay(_clock.Now.Date));
             }
 
-            if (UiControls.LayoutButton(calendarLabel, isOpen ? styles.Button : styles.SecondaryButton, GUILayout.Width(calendarWidth), GUILayout.Height(h)))
+            if (UiControls.Button(calendarRect, calendarLabel, isOpen ? styles.Button : styles.SecondaryButton))
             {
                 _deferred.Add(() =>
                 {
@@ -223,7 +230,6 @@ namespace DesktopSchedule.UI.Dashboard
                 });
             }
 
-            GUILayout.EndHorizontal();
             GUILayout.Space(styles.Px(6f));
         }
 
