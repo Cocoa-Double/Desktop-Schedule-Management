@@ -20,6 +20,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// <item>칸에 다 들어가지 않으면 마지막 줄에 '+n' 을 씁니다(배치 규칙은 MonthEventLayout). 창을 키우면 칸이 커져 더 많이 보입니다.</item>
     /// <item>일요일 빨강, 토요일 파랑, 오늘은 파란 동그라미, 고른 날은 칸 바탕을 칠합니다. 앞뒤 달 날짜와 일정은 흐리게 보입니다.</item>
     /// <item>막대를 누르면 그 일정(할 일)을 열고, 칸의 빈 곳을 누르면 그날 목록을 엽니다.</item>
+    /// <item>하루 탭처럼 끝낸 할 일도 보이게 만들면(includeDoneTodos), 끝낸 할 일은 끝낸 날에 체크된 상자가 붙은 흐린 막대로 놓입니다(안 끝낸 할 일 아래).</item>
     /// <item>막대에 커서를 잠시 올리면 제목, 날짜·시간, 반복, 알람, 장소, 링크, 메모를 툴팁으로 보입니다(할 일은 기한과 메모).</item>
     /// </list>
     /// 주 시작 요일과 요일 이름은 현재 언어의 문화권(Texts.Culture)을 따릅니다.
@@ -39,6 +40,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 할 일은 같은 날 일정 아래에
         private const int TodoOrder = 1;
+        private const int DoneTodoOrder = 2;
 
         //== 툴팁 메모는 이만큼까지만(넘으면 … 로 줄임)
         private const int TooltipMemoChars = 240;
@@ -53,6 +55,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         private readonly IScheduleRepository _repository;
         private readonly ITodoRepository _todos;
+
+        //== 끝낸 할 일도 끝낸 날에 보일지(하루 탭)
+        private readonly bool _isDoneTodoVisible;
         private readonly string[] _dayNames = new string[7];
         private readonly DayOfWeek[] _dayOfWeeks = new DayOfWeek[7];
 
@@ -85,16 +90,19 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _dayNumber;
         private GUIStyle _chipText;
         private GUIStyle _chipTextOnAccent;
+        private GUIStyle _chipTextMuted;
         private GUIStyle _moreText;
 
         #endregion
 
         #region Initialization
 
-        /// <param name="todos">기한 있는 할 일도 칸에 보입니다. null 이면 일정만. 바뀜 알림은 ScheduleTab 이 MarkDirty 로 전합니다.</param>
-        public ScheduleMonthView(IScheduleRepository repository, ITodoRepository todos = null)
+        /// <param name="todos">기한 있는 할 일도 칸에 보입니다. null 이면 일정만. 바뀜 알림은 쓰는 쪽이 MarkDirty 로 전합니다.</param>
+        /// <param name="includeDoneTodos">끝낸 할 일도 끝낸 날에 보입니다(하루 탭).</param>
+        public ScheduleMonthView(IScheduleRepository repository, ITodoRepository todos = null, bool includeDoneTodos = false)
         {
             _todos = todos;
+            _isDoneTodoVisible = includeDoneTodos;
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
         }
 
@@ -169,7 +177,24 @@ namespace DesktopSchedule.UI.Dashboard
                 for (int i = 0; i < todos.Count; i++)
                 {
                     TodoEntry todo = todos[i];
-                    if (todo == null || todo.IsDone || todo.Due.HasValue == false || todo.Due.Value.Date < gridStart || todo.Due.Value.Date >= gridEnd)
+
+                    //== 끝낸 할 일: 끝낸 날에(하루 탭에서만)
+                    if (todo != null && todo.IsDone)
+                    {
+                        if (_isDoneTodoVisible && todo.DoneTicks > 0)
+                        {
+                            DateTime doneAt = new DateTime(todo.DoneTicks);
+                            if (doneAt.Date >= gridStart && doneAt.Date < gridEnd)
+                            {
+                                _items.Add(new MonthItem(doneAt.Date, doneAt.Date, false, doneAt.TimeOfDay, DoneTodoOrder));
+                                _sources.Add(new ItemSource(default, todo));
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (todo == null || todo.Due.HasValue == false || todo.Due.Value.Date < gridStart || todo.Due.Value.Date >= gridEnd)
                     {
                         continue;
                     }
@@ -372,6 +397,12 @@ namespace DesktopSchedule.UI.Dashboard
                     builder.Append('\n').Append(Texts.Format("todo.due", due));
                 }
 
+                if (todo.IsDone && todo.DoneTicks > 0)
+                {
+                    DateTime doneAt = new DateTime(todo.DoneTicks);
+                    builder.Append('\n').Append(Texts.Format("todo.done_at", Texts.FormatDate(doneAt, "format.day_title") + " " + DateTimeInput.FormatTime(doneAt)));
+                }
+
                 AppendMemo(builder, todo.Memo);
                 return builder.ToString();
             }
@@ -502,8 +533,10 @@ namespace DesktopSchedule.UI.Dashboard
             float textLeft = styles.Px(3f);
             if (source.Todo != null)
             {
-                fill = UiTheme.WithAlpha(UiTheme.InkMuted, isHover ? 0.26f : 0.16f);
-                text = _chipText;
+                //== 끝낸 할 일은 더 옅게, 글도 흐리게
+                bool isDone = source.Todo.IsDone;
+                fill = UiTheme.WithAlpha(UiTheme.InkMuted, isDone ? (isHover ? 0.16f : 0.08f) : (isHover ? 0.26f : 0.16f));
+                text = isDone ? _chipTextMuted : _chipText;
             }
             else if (item.IsAllDay || item.IsMultiDay)
             {
@@ -525,7 +558,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 float icon = Mathf.Round(rect.height - styles.Px(5f));
                 GUI.color = new Color(1f, 1f, 1f, alpha);
-                GUI.DrawTexture(new Rect(rect.x + textLeft, Mathf.Round(rect.y + (rect.height - icon) * 0.5f), icon, icon), UiTextures.Checkbox(false), ScaleMode.StretchToFill, true);
+                GUI.DrawTexture(new Rect(rect.x + textLeft, Mathf.Round(rect.y + (rect.height - icon) * 0.5f), icon, icon), UiTextures.Checkbox(source.Todo.IsDone), ScaleMode.StretchToFill, true);
                 GUI.color = Color.white;
                 textLeft += icon + styles.Px(2f);
             }
@@ -621,6 +654,8 @@ namespace DesktopSchedule.UI.Dashboard
             _chipText.normal.textColor = UiTheme.Ink;
             _chipTextOnAccent = new GUIStyle(_chipText);
             _chipTextOnAccent.normal.textColor = UiTheme.InkOnAccent;
+            _chipTextMuted = new GUIStyle(_chipText);
+            _chipTextMuted.normal.textColor = UiTheme.InkMuted;
             _moreText = Plain(styles.SmallLabel, TextAnchor.MiddleLeft);
             _moreText.fontSize = chipFont;
             _moreText.fontStyle = FontStyle.Bold;

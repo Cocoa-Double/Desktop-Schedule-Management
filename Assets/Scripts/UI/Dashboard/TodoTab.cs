@@ -558,13 +558,14 @@ namespace DesktopSchedule.UI.Dashboard
             int remaining = _entries.Count - _doneCount;
             float smallHeight = styles.Px(UiControls.SmallRowHeight);
             GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
-            if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.clear_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
+            //== 끝낸 할 일은 지우지 않고 하루 탭으로 옮긴다(끝낸 날 달력·목록에 남아 한 일을 돌아볼 수 있음)
+            if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.archive_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
                 _deferred.Add(() =>
                 {
-                    if (_repository.RemoveDone() > 0)
+                    if (_repository.ArchiveDone() > 0)
                     {
-                        UiControls.Play(UiSound.Delete);
+                        UiControls.Play(UiSound.Done);
                     }
                 });
             }
@@ -1103,7 +1104,9 @@ namespace DesktopSchedule.UI.Dashboard
             for (int i = 0; i < all.Count; i++)
             {
                 TodoEntry entry = all[i];
-                if (_isTodayView && IsInToday(entry, now) == false)
+
+                //== 하루 탭으로 옮긴 끝낸 할 일은 목록에 두지 않는다
+                if (entry.IsArchived || _isTodayView && IsInToday(entry, now) == false)
                 {
                     continue;
                 }

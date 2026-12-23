@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Schedule;
@@ -10,16 +11,22 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// '오늘' 홈 탭. 다음 일정, 오늘 일정, 오늘 할 일(체크), 집중 타이머, 안 읽은 메시지를 한 화면에 모아 보여 줍니다.
+    /// '하루' 탭. 위에는 달력(그날 일정, 할 일, 끝낸 할 일), 아래에는 고른 날의 일정·할 일·한 일을 모아 보여 줍니다.
+    /// 고른 날이 오늘이면 다음 일정, 집중 타이머, 안 읽은 메시지도 함께 보입니다.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 여기서는 보고·끝내고·여는 일만 합니다. 줄을 누르면 그 탭에서 열도록 이벤트로 알리고, 탭 전환은 DashboardView 가 합니다.
-    /// 할 일 체크 상자는 바로 끝냄으로 저장합니다(되돌리려면 다시 누름).
+    /// 달력 칸에는 일정 막대, 빈 상자가 붙은 할 일(그날 기한), 체크된 상자가 붙은 한 일(그날 끝냄)이 쌓입니다. 칸이나 막대를 누르면 그날을 고릅니다.
+    /// 아래 목록의 줄을 누르면 그 탭에서 열도록 이벤트로 알리고, 탭 전환은 DashboardView 가 합니다.
+    /// 체크 상자는 바로 끝냄/안 끝냄으로 저장합니다. 한 일을 다시 안 끝냄으로 바꾸면 할 일 탭으로 돌아갑니다.
+    /// </para>
+    /// <para>
+    /// '한 일' 은 사용자가 직접 끝낸 할 일과 그 끝낸 시각뿐입니다. 입력·자리 비움·앱 사용 같은 자동 기록은 만들지 않습니다(ARCHITECTURE §0).
     /// </para>
     /// <para>
     /// IMGUI 컨트롤 수가 Layout 과 다음 이벤트에서 같도록, 보여 줄 목록은 Layout 때만 다시 모읍니다. 상태 변경은 DeferredActions 로 미룹니다.
-    /// '오늘 할 일' 은 안 끝낸 할 일 가운데 기한이 오늘이거나 지난 것, 그리고 기한이 없는 것입니다(기한 빠른 순, 최대 MaxTodos 줄).
+    /// 오늘의 '할 일' 은 안 끝낸 할 일 가운데 기한이 오늘이거나 지난 것, 그리고 기한이 없는 것입니다(기한 빠른 순, 최대 MaxTodos 줄).
+    /// 다른 날은 그날이 기한인 안 끝낸 할 일입니다.
     /// </para>
     /// </remarks>
     public sealed class TodayTab
@@ -28,6 +35,11 @@ namespace DesktopSchedule.UI.Dashboard
 
         private const int MaxTodos = 8;
         private const float CheckSize = 24f;
+
+        //== 달력 크기(UI 크기 1배 기준). 한 칸에 일정·할 일·한 일 세 줄이 들어가는 높이
+        private const float CalendarDayNameHeight = 20f;
+        private const float CalendarRowHeight = 86f;
+        private const float HeaderHeight = 32f;
 
         #endregion
 
@@ -39,20 +51,29 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly Func<int> _unreadCount;
         private readonly IClock _clock;
         private readonly DeferredActions _deferred = new DeferredActions();
+        private readonly ScheduleMonthView _calendar;
+
+        //== 고른 날과 달력에 보이는 달(그 달 1일). 오늘을 따라가는 중이면 자정이 지나면 다음 날로 넘어간다
+        private DateTime _day;
+        private DateTime _month;
+        private bool _isFollowingToday = true;
 
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
         private readonly List<ScheduleOccurrence> _upcomingBuffer = new List<ScheduleOccurrence>();
-        private readonly List<TodoEntry> _todayTodos = new List<TodoEntry>();
+        private readonly List<TodoEntry> _dayTodos = new List<TodoEntry>();
+        private readonly List<TodoEntry> _doneTodos = new List<TodoEntry>();
         private int _hiddenTodoCount;
         private bool _hasNext;
         private ScheduleOccurrence _next;
         private int _unread;
         private Vector2 _scroll;
 
-        //== 지난 일정 줄(흐리게), 다음 일정 카드
+        //== 지난 일정 줄(흐리게), 다음 일정 카드, 머리줄 달 이름, 고른 날 제목
         private GUIStyle _rowSource;
         private GUIStyle _pastRow;
         private GUIStyle _nextCard;
+        private GUIStyle _monthTitle;
+        private GUIStyle _dayTitle;
 
         #endregion
 
@@ -61,8 +82,8 @@ namespace DesktopSchedule.UI.Dashboard
         /// <summary>일정 줄을 눌렀다(일정 Id, 그 발생의 날짜).</summary>
         public event Action<long, DateTime> ScheduleOpened;
 
-        /// <summary>오늘 일정이 없을 때 '+ 일정 추가'.</summary>
-        public event Action NewScheduleRequested;
+        /// <summary>고른 날에 일정이 없을 때 '+ 일정 추가'(그날).</summary>
+        public event Action<DateTime> NewScheduleRequested;
 
         /// <summary>할 일 줄(글)을 눌렀다.</summary>
         public event Action<long> TodoOpened;
@@ -85,11 +106,29 @@ namespace DesktopSchedule.UI.Dashboard
             _focus = focus;
             _unreadCount = unreadCount;
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+
+            _day = _clock.Now.Date;
+            _month = new DateTime(_day.Year, _day.Month, 1);
+            if (_schedules != null)
+            {
+                _calendar = new ScheduleMonthView(_schedules, _todos, true);
+                _schedules.Changed += _calendar.MarkDirty;
+                if (_todos != null)
+                {
+                    _todos.Changed += _calendar.MarkDirty;
+                }
+            }
         }
 
         #endregion
 
         #region Public API
+
+        /// <summary>그날을 고르고 달력을 그 달로 옮깁니다.</summary>
+        public void ShowDay(DateTime day)
+        {
+            _deferred.Add(() => SelectDay(day));
+        }
 
         public void Draw(UiStyles styles, float contentWidth)
         {
@@ -104,11 +143,24 @@ namespace DesktopSchedule.UI.Dashboard
             _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(listWidth));
 
-            DrawNext(styles);
+            DrawMonthHeader(styles);
+            DrawCalendar(styles);
+            DrawDayTitle(styles);
+
+            bool isToday = _day == _clock.Now.Date;
+            if (isToday)
+            {
+                DrawNext(styles);
+            }
+
             DrawSchedules(styles);
-            DrawTodos(styles);
-            DrawFocus(styles);
-            DrawMessages(styles);
+            DrawTodos(styles, isToday);
+            DrawDone(styles);
+            if (isToday)
+            {
+                DrawFocus(styles);
+                DrawMessages(styles);
+            }
 
             GUILayout.EndVertical();
             GUILayout.EndScrollView();
@@ -117,6 +169,64 @@ namespace DesktopSchedule.UI.Dashboard
         #endregion
 
         #region Private Helpers - Draw
+
+        //== [◀] 2026년 12월 [▶] [오늘]
+        private void DrawMonthHeader(UiStyles styles)
+        {
+            float h = styles.Px(HeaderHeight);
+            float arrow = styles.Px(40f);
+            DateTime today = _clock.Now.Date;
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => _month = _month.AddMonths(-1));
+            }
+
+            GUILayout.Label(Texts.FormatDate(_month, "format.month_title"), _monthTitle, GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => _month = _month.AddMonths(1));
+            }
+
+            bool isTodayShown = _day == today && _month.Year == today.Year && _month.Month == today.Month;
+            if (isTodayShown == false && UiControls.LayoutButton(Texts.Get("common.today"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            {
+                _deferred.Add(() => SelectDay(_clock.Now.Date));
+            }
+
+            GUILayout.EndHorizontal();
+            GUILayout.Space(styles.Px(4f));
+        }
+
+        //== 달력: 높이를 정해 두고 그 안을 주 줄 수로 나눈다. 칸·막대를 누르면 그날을 고른다
+        private void DrawCalendar(UiStyles styles)
+        {
+            if (_calendar == null)
+            {
+                return;
+            }
+
+            DateTimeFormatInfo format = (Texts.Culture ?? CultureInfo.InvariantCulture).DateTimeFormat;
+            int weeks = CalendarGrid.GetWeekCount(_month, format.FirstDayOfWeek);
+            float height = styles.Px(CalendarDayNameHeight) + styles.Px(CalendarRowHeight) * weeks;
+            GUILayout.BeginVertical(GUILayout.Height(height));
+            _calendar.Draw(styles, _month, _day, _clock.Now.Date, PickDay, (entry, day) => PickDay(day), PickTodo);
+            GUILayout.EndVertical();
+            GUILayout.Space(styles.Px(10f));
+        }
+
+        //== 12월 24일 (목) · 오늘
+        private void DrawDayTitle(UiStyles styles)
+        {
+            string title = Texts.FormatDate(_day, "format.day_title");
+            if (_day == _clock.Now.Date)
+            {
+                title += " · " + Texts.Get("common.today");
+            }
+
+            GUILayout.Label(title, _dayTitle, GUILayout.Height(styles.Px(HeaderHeight)));
+            GUILayout.Space(styles.Px(2f));
+        }
 
         //== 다음 일정 카드: "다음 15:00 팀 회의 · 42분 뒤"
         private void DrawNext(UiStyles styles)
@@ -139,14 +249,15 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawSchedules(UiStyles styles)
         {
-            GUILayout.Label(Texts.Get("today.section.schedule"), styles.SectionHeader);
+            GUILayout.Label(Texts.Get("day.section.schedule"), styles.SectionHeader);
             if (_occurrences.Count == 0)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("today.schedule.empty"), styles.MutedLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                GUILayout.Label(Texts.Get("day.schedule.empty"), styles.MutedLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.FieldHeight)));
                 if (UiControls.LayoutButton(Texts.Get("today.schedule.add"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
                 {
-                    _deferred.Add(() => NewScheduleRequested?.Invoke());
+                    DateTime day = _day;
+                    _deferred.Add(() => NewScheduleRequested?.Invoke(day));
                 }
 
                 GUILayout.FlexibleSpace();
@@ -160,7 +271,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 ScheduleOccurrence occurrence = _occurrences[i];
                 ScheduleEntry entry = occurrence.Entry;
-                bool isPast = entry.IsAllDay == false && occurrence.EndAt <= now;
+                bool isPast = entry.IsAllDay ? occurrence.StartAt.Date < now.Date : occurrence.EndAt <= now;
                 string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(occurrence.StartAt);
                 string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
                 if (UiControls.LayoutButton(when + "   " + title, isPast ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
@@ -174,53 +285,85 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Space(styles.Px(8f));
         }
 
-        private void DrawTodos(UiStyles styles)
+        private void DrawTodos(UiStyles styles, bool isToday)
         {
             if (_todos == null)
             {
                 return;
             }
 
-            GUILayout.Label(Texts.Get("today.section.todo"), styles.SectionHeader);
-            if (_todayTodos.Count == 0)
+            GUILayout.Label(Texts.Get("day.section.todo"), styles.SectionHeader);
+            if (_dayTodos.Count == 0)
             {
-                GUILayout.Label(Texts.Get("today.todo.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                GUILayout.Label(Texts.Get("day.todo.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
                 GUILayout.Space(styles.Px(8f));
                 return;
             }
 
-            float rowHeight = styles.Px(UiControls.FieldHeight);
-            for (int i = 0; i < _todayTodos.Count; i++)
+            for (int i = 0; i < _dayTodos.Count; i++)
             {
-                TodoEntry todo = _todayTodos[i];
-                GUILayout.BeginHorizontal();
-                if (UiControls.LayoutCheckbox(todo.IsDone, styles.Px(CheckSize), styles.Row))
-                {
-                    long id = todo.Id;
-                    _deferred.Add(() => ToggleDone(id));
-                }
-
-                string text = todo.OneLineText;
-                if (todo.DueTime.HasValue)
-                {
-                    text = DateTimeInput.FormatTime(new DateTime(todo.DueTicks)) + "  " + text;
-                }
-
-                if (UiControls.LayoutButton(text, todo.IsDone ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
-                {
-                    long id = todo.Id;
-                    _deferred.Add(() => TodoOpened?.Invoke(id));
-                }
-
-                GUILayout.EndHorizontal();
+                DrawTodoRow(styles, _dayTodos[i], false);
             }
 
-            if (_hiddenTodoCount > 0 && UiControls.LayoutButton(Texts.Format("today.todo.more", _hiddenTodoCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
+            if (isToday && _hiddenTodoCount > 0 && UiControls.LayoutButton(Texts.Format("today.todo.more", _hiddenTodoCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
             {
                 _deferred.Add(() => TodosOpened?.Invoke());
             }
 
             GUILayout.Space(styles.Px(8f));
+        }
+
+        //== 한 일: 그날 끝낸 할 일(끝낸 시각 순). 앞으로의 날은 비어 있으므로 그리지 않는다
+        private void DrawDone(UiStyles styles)
+        {
+            if (_todos == null || _day > _clock.Now.Date)
+            {
+                return;
+            }
+
+            GUILayout.Label(Texts.Get("day.section.done"), styles.SectionHeader);
+            if (_doneTodos.Count == 0)
+            {
+                GUILayout.Label(Texts.Get("day.done.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                GUILayout.Space(styles.Px(8f));
+                return;
+            }
+
+            for (int i = 0; i < _doneTodos.Count; i++)
+            {
+                DrawTodoRow(styles, _doneTodos[i], true);
+            }
+
+            GUILayout.Space(styles.Px(8f));
+        }
+
+        //== [□/☑] 시각  내용. 안 끝낸 할 일은 기한 시각, 한 일은 끝낸 시각을 앞에 쓴다
+        private void DrawTodoRow(UiStyles styles, TodoEntry todo, bool isDoneList)
+        {
+            GUILayout.BeginHorizontal();
+            if (UiControls.LayoutCheckbox(todo.IsDone, styles.Px(CheckSize), styles.Row))
+            {
+                long id = todo.Id;
+                _deferred.Add(() => ToggleDone(id));
+            }
+
+            string text = todo.OneLineText;
+            if (isDoneList && todo.DoneTicks > 0)
+            {
+                text = DateTimeInput.FormatTime(new DateTime(todo.DoneTicks)) + "  " + text;
+            }
+            else if (isDoneList == false && todo.DueTime.HasValue)
+            {
+                text = DateTimeInput.FormatTime(new DateTime(todo.DueTicks)) + "  " + text;
+            }
+
+            if (UiControls.LayoutButton(text, todo.IsDone ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
+            {
+                long id = todo.Id;
+                _deferred.Add(() => TodoOpened?.Invoke(id));
+            }
+
+            GUILayout.EndHorizontal();
         }
 
         //== 집중 카드: [집중 25분 ··· 시작] 또는 [집중 · 12:34 남음 ··· 일시정지][열기]
@@ -284,44 +427,99 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Data
 
+        //== 달력 칸·일정 막대를 눌렀다
+        private void PickDay(DateTime day)
+        {
+            _deferred.Add(() => SelectDay(day));
+        }
+
+        //== 할 일 막대를 눌렀다: 끝냈으면 끝낸 날, 아니면 기한 날
+        private void PickTodo(long id)
+        {
+            if (_todos == null || _todos.TryGet(id, out TodoEntry todo) == false)
+            {
+                return;
+            }
+
+            DateTime day = todo.IsDone && todo.DoneTicks > 0 ? new DateTime(todo.DoneTicks).Date : todo.Due ?? _day;
+            _deferred.Add(() => SelectDay(day));
+        }
+
+        private void SelectDay(DateTime day)
+        {
+            _day = day.Date;
+            _month = new DateTime(_day.Year, _day.Month, 1);
+            _isFollowingToday = _day == _clock.Now.Date;
+            _scroll = Vector2.zero;
+        }
+
         //== Layout 때만 부른다. 다음 이벤트까지 목록이 바뀌지 않아 컨트롤 수가 맞는다
         private void Refresh()
         {
             DateTime now = _clock.Now;
             DateTime today = now.Date;
 
+            //== 오늘을 보고 있었으면 자정이 지나도 오늘을 따라간다
+            if (_isFollowingToday && _day != today)
+            {
+                bool wasShowingDayMonth = _month.Year == _day.Year && _month.Month == _day.Month;
+                _day = today;
+                if (wasShowingDayMonth)
+                {
+                    _month = new DateTime(today.Year, today.Month, 1);
+                }
+            }
+
             _occurrences.Clear();
             _hasNext = false;
             if (_schedules != null)
             {
-                ScheduleRecurrence.Collect(_schedules.GetAll(), today, today.AddDays(1), _occurrences);
-                _hasNext = UpcomingSchedule.TryFindNext(_schedules.GetAll(), now, TimeSpan.FromHours(24), _upcomingBuffer, out _next);
+                ScheduleRecurrence.Collect(_schedules.GetAll(), _day, _day.AddDays(1), _occurrences);
+                if (_day == today)
+                {
+                    _hasNext = UpcomingSchedule.TryFindNext(_schedules.GetAll(), now, TimeSpan.FromHours(24), _upcomingBuffer, out _next);
+                }
             }
 
-            _todayTodos.Clear();
+            _dayTodos.Clear();
+            _doneTodos.Clear();
             _hiddenTodoCount = 0;
             if (_todos != null)
             {
+                bool isToday = _day == today;
                 IReadOnlyList<TodoEntry> all = _todos.GetAll();
                 for (int i = 0; i < all.Count; i++)
                 {
                     TodoEntry todo = all[i];
-                    bool isToday = todo.IsDone == false && (todo.Due.HasValue == false || todo.Due.Value <= today);
-                    bool isDoneToday = todo.IsDone && todo.DoneTicks > 0 && new DateTime(todo.DoneTicks).Date == today && todo.Due.HasValue && todo.Due.Value <= today;
-                    if (isToday == false && isDoneToday == false)
+                    if (todo.IsDone)
+                    {
+                        if (todo.DoneTicks > 0 && new DateTime(todo.DoneTicks).Date == _day)
+                        {
+                            _doneTodos.Add(todo);
+                        }
+
+                        continue;
+                    }
+
+                    //== 오늘: 기한이 오늘이거나 지났거나 없는 것. 다른 날: 그날이 기한인 것
+                    bool isOnDay = isToday ? todo.Due.HasValue == false || todo.Due.Value <= today : todo.Due.HasValue && todo.Due.Value == _day;
+                    if (isOnDay == false)
                     {
                         continue;
                     }
 
-                    if (_todayTodos.Count < MaxTodos)
+                    if (_dayTodos.Count < MaxTodos || isToday == false)
                     {
-                        _todayTodos.Add(todo);
+                        _dayTodos.Add(todo);
                     }
-                    else if (isToday)
+                    else
                     {
                         _hiddenTodoCount++;
                     }
                 }
+
+                //== 한 일은 끝낸 시각 순(저장소는 최근에 끝낸 순)
+                _doneTodos.Sort((a, b) => a.DoneTicks.CompareTo(b.DoneTicks));
             }
 
             _unread = _unreadCount != null ? _unreadCount() : 0;
@@ -367,6 +565,8 @@ namespace DesktopSchedule.UI.Dashboard
             _pastRow.normal.textColor = UiTheme.InkMuted;
             _pastRow.hover.textColor = UiTheme.InkMuted;
             _nextCard = new GUIStyle(styles.SelectedRow) { fontStyle = FontStyle.Bold, wordWrap = true };
+            _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            _dayTitle = new GUIStyle(styles.SectionHeader) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
         }
 
         #endregion

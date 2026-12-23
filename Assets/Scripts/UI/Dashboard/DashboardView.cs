@@ -66,7 +66,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 탭 줄에 보이는 탭과 글. 찾기·알림·집중은 제목 띠 단추와 오늘 탭에서 연다
         private static readonly Tab[] VisibleTabs = { Tab.Today, Tab.Schedule, Tab.Todo, Tab.Memo };
-        private static readonly string[] TabKeys = { "dashboard.tab.today", "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo" };
+        private static readonly string[] TabKeys = { "dashboard.tab.day", "dashboard.tab.schedule", "dashboard.tab.todo", "dashboard.tab.memo" };
 
         #endregion
 
@@ -226,9 +226,9 @@ namespace DesktopSchedule.UI.Dashboard
                 _scheduleTab?.ShowEntry(scheduleId, day);
                 Open(Tab.Schedule);
             };
-            _todayTab.NewScheduleRequested += () =>
+            _todayTab.NewScheduleRequested += day =>
             {
-                _scheduleTab?.BeginNew();
+                _scheduleTab?.BeginNewOn(day);
                 Open(Tab.Schedule);
             };
             _todayTab.TodoOpened += todoId =>

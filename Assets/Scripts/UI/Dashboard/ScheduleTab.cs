@@ -317,6 +317,17 @@ namespace DesktopSchedule.UI.Dashboard
             });
         }
 
+        /// <summary>그날의 새 일정 입력을 바로 엽니다(하루 탭의 '+ 일정 추가').</summary>
+        public void BeginNewOn(DateTime day)
+        {
+            _deferred.Add(() =>
+            {
+                _day = day.Date;
+                _isDirty = true;
+                BeginEdit(null);
+            });
+        }
+
         /// <summary>새 일정 입력을 바로 엽니다(메뉴의 '일정 추가').</summary>
         public void BeginNew()
         {
