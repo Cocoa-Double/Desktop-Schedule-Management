@@ -2953,6 +2953,18 @@ MonoBehaviour:
       l\xE0m g\xEC."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: "Tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u {0} ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: "Tr\u01B0\u1EDBc khi b\u1EAFt \u0111\u1EA7u {0} tu\u1EA7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "Ng\xE0y {0} c\xF3 l\u1ECBch c\u1EA3 ng\xE0y."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

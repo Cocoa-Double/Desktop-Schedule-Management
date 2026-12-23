@@ -3020,6 +3020,18 @@ MonoBehaviour:
       \uB54C\uB294 \uC544\uBB34 \uC77C\uB3C4 \uD558\uC9C0 \uC54A\uC544\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: "\uC2DC\uC791 {0}\uC77C \uC804"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: "\uC2DC\uC791 {0}\uC8FC\uC77C \uC804"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "{0}\uC5D0 \uD558\uB8E8 \uC77C\uC815\uC774 \uC788\uC5B4."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

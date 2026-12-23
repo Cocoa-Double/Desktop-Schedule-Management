@@ -2846,6 +2846,18 @@ MonoBehaviour:
       sonne et ferme sa bulle. Sans alarme, il ne fait rien."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: "{0} jour(s) avant le d\xE9but"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: "{0} semaine(s) avant le d\xE9but"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "Le {0}, tu as un \xE9v\xE9nement toute la journ\xE9e."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

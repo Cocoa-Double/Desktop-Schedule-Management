@@ -2816,6 +2816,18 @@ MonoBehaviour:
       il fumetto. Senza sveglia non fa nulla.
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: '{0} giorno/i prima dell''inizio'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: '{0} settimana/e prima dell''inizio'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: Il {0} hai un impegno di tutto il giorno.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

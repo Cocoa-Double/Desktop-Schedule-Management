@@ -2823,6 +2823,18 @@ MonoBehaviour:
       y cierra su globo. Sin alarma no hace nada."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: "{0} d\xEDa(s) antes de empezar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: '{0} semana(s) antes de empezar'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "El {0} tienes algo todo el d\xEDa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2826,6 +2826,18 @@ MonoBehaviour:
       seine Blase. Ohne Wecker passiert nichts."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: '{0} Tag(e) vor Beginn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: '{0} Woche(n) vor Beginn'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "Am {0} steht ein ganzt\xE4giger Termin an."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

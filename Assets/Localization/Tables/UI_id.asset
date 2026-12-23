@@ -2814,6 +2814,18 @@ MonoBehaviour:
       berbunyi dan menutup gelembungnya. Tanpa alarm tidak melakukan apa pun.
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: '{0} hari sebelum mulai'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: '{0} minggu sebelum mulai'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: Pada {0} ada acara seharian.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

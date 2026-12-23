@@ -2812,6 +2812,18 @@ MonoBehaviour:
       bubble. Does nothing when no alarm is up.
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: '{0} day(s) before start'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: '{0} week(s) before start'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: There's an all-day thing on {0}.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

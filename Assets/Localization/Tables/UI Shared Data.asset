@@ -2727,6 +2727,18 @@ MonoBehaviour:
     m_Key: settings.hotkey.dismiss_alarm.desc
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Key: schedule.alarm.days_before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Key: schedule.alarm.weeks_before
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Key: bubble.alarm.all_day_ahead
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

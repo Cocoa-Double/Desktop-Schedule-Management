@@ -2829,6 +2829,18 @@ MonoBehaviour:
       e fecha o bal\xE3o. Sem alarme, n\xE3o faz nada."
     m_Metadata:
       m_Items: []
+  - m_Id: 1786889831964672
+    m_Localized: "{0} dia(s) antes do in\xEDcio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324800
+    m_Localized: "{0} semana(s) antes do in\xEDcio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1786889861324801
+    m_Localized: "Em {0} h\xE1 um compromisso de dia inteiro."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
