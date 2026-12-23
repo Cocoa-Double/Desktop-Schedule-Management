@@ -26,7 +26,11 @@ namespace DesktopSchedule.UI.Dashboard
     {
         #region Static
 
-        private static readonly int[] AlarmMinutes = { -1, 0, 5, 10, 30, 60 };
+        //== 알람 선택지(분). -1 은 없음, 1440 은 하루 전, 10080 은 1주일 전
+        private static readonly int[] AlarmMinutes = { -1, 0, 5, 10, 30, 60, 1440, 10080 };
+
+        private const int MinutesPerDay = 24 * 60;
+        private const int MinutesPerWeek = 7 * MinutesPerDay;
 
         private static readonly ScheduleRepeat[] Repeats =
         {
@@ -156,8 +160,11 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _headerTitle;
 
         //== 알람 선택지 글. 언어가 바뀌면 다시 만든다
-        private readonly string[] _alarmLabels = new string[AlarmMinutes.Length];
+        private string[] _alarmLabels = new string[AlarmMinutes.Length];
         private int _alarmLabelsVersion = -1;
+
+        //== 지금 드롭다운의 알람 선택지(분). 가져온 일정처럼 목록에 없는 값(예: 15분 전)이면 그 값을 끼워 넣어 그대로 지킨다
+        private readonly List<int> _alarmChoices = new List<int>(AlarmMinutes);
         private readonly string[] _repeatLabels = new string[Repeats.Length];
         private int _repeatLabelsVersion = -1;
 
@@ -649,7 +656,7 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(() => _alarmIndex = alarmIndex);
             }
 
-            bool hasAlarm = AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)] >= 0;
+            bool hasAlarm = GetSelectedAlarmMinutes() >= 0;
             if (hasAlarm)
             {
                 //== 언제 울리는지와 남은 시간(예: 12월 22일 (화) 08:50에 울려요 · 20분 뒤). 입력 열 글 시작에 맞춘다
@@ -1207,7 +1214,7 @@ namespace DesktopSchedule.UI.Dashboard
                 Start = _start,
                 End = _end,
                 IsAllDay = _isAllDay,
-                AlarmIndex = _alarmIndex,
+                AlarmMinutesBefore = GetSelectedAlarmMinutes(),
                 AlarmSound = _alarmSound,
                 RepeatIndex = _repeatIndex,
                 RepeatUntil = _repeatUntil,
@@ -1231,7 +1238,7 @@ namespace DesktopSchedule.UI.Dashboard
             _start = draft.Start;
             _end = draft.End;
             _isAllDay = draft.IsAllDay;
-            _alarmIndex = draft.AlarmIndex;
+            SelectAlarm(draft.AlarmMinutesBefore);
             _alarmSound = draft.AlarmSound;
             _repeatIndex = draft.RepeatIndex;
             _repeatUntil = draft.RepeatUntil;
@@ -1261,7 +1268,7 @@ namespace DesktopSchedule.UI.Dashboard
                 start = parsed;
             }
 
-            DateTime alarmAt = date.Date.Add(start).AddMinutes(-AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)]);
+            DateTime alarmAt = date.Date.Add(start).AddMinutes(-GetSelectedAlarmMinutes());
             string day = Texts.FormatDate(alarmAt, "format.day_title");
             string time = DateTimeInput.FormatTime(alarmAt);
             return alarmAt > now
@@ -1545,6 +1552,37 @@ namespace DesktopSchedule.UI.Dashboard
             return Mathf.Ceil(width + styles.Px(6f));
         }
 
+        //== 드롭다운에서 고른 알람(분). -1 이면 없음
+        private int GetSelectedAlarmMinutes()
+        {
+            return _alarmChoices[Mathf.Clamp(_alarmIndex, 0, _alarmChoices.Count - 1)];
+        }
+
+        //== 알람 값을 고른다. 기본 선택지에 없는 값(0 이상)이면 크기 순서 자리에 끼워 넣는다
+        private void SelectAlarm(int minutes)
+        {
+            _alarmChoices.Clear();
+            _alarmChoices.AddRange(AlarmMinutes);
+            if (minutes >= 0 && _alarmChoices.Contains(minutes) == false)
+            {
+                int at = 0;
+                while (at < _alarmChoices.Count && _alarmChoices[at] < minutes)
+                {
+                    at++;
+                }
+
+                _alarmChoices.Insert(at, minutes);
+            }
+
+            if (_alarmLabels.Length != _alarmChoices.Count)
+            {
+                _alarmLabels = new string[_alarmChoices.Count];
+            }
+
+            _alarmLabelsVersion = -1;
+            _alarmIndex = Math.Max(0, _alarmChoices.IndexOf(minutes < 0 ? -1 : minutes));
+        }
+
         private string[] GetAlarmLabels()
         {
             if (_alarmLabelsVersion == Texts.Version)
@@ -1552,9 +1590,9 @@ namespace DesktopSchedule.UI.Dashboard
                 return _alarmLabels;
             }
 
-            for (int i = 0; i < AlarmMinutes.Length; i++)
+            for (int i = 0; i < _alarmChoices.Count; i++)
             {
-                int minutes = AlarmMinutes[i];
+                int minutes = _alarmChoices[i];
                 if (minutes < 0)
                 {
                     _alarmLabels[i] = Texts.Get("schedule.alarm.none");
@@ -1562,6 +1600,14 @@ namespace DesktopSchedule.UI.Dashboard
                 else if (minutes == 0)
                 {
                     _alarmLabels[i] = Texts.Get("schedule.alarm.on_time");
+                }
+                else if (minutes % MinutesPerWeek == 0)
+                {
+                    _alarmLabels[i] = Texts.Format("schedule.alarm.weeks_before", minutes / MinutesPerWeek);
+                }
+                else if (minutes % MinutesPerDay == 0)
+                {
+                    _alarmLabels[i] = Texts.Format("schedule.alarm.days_before", minutes / MinutesPerDay);
                 }
                 else if (minutes % 60 == 0)
                 {
@@ -1749,7 +1795,7 @@ namespace DesktopSchedule.UI.Dashboard
                 _start = DateTimeInput.FormatTime(start);
                 _end = DateTimeInput.FormatTime(end);
                 _isAllDay = false;
-                _alarmIndex = 3;
+                SelectAlarm(10);
                 _alarmSound = AlarmSounds.Default;
                 _repeatIndex = 0;
                 _repeatUntil = string.Empty;
@@ -1775,7 +1821,7 @@ namespace DesktopSchedule.UI.Dashboard
             _start = DateTimeInput.FormatTime(entry.StartAt);
             _end = DateTimeInput.FormatTime(endAt);
             _isAllDay = entry.IsAllDay;
-            _alarmIndex = Math.Max(0, Array.IndexOf(AlarmMinutes, entry.AlarmMinutesBefore));
+            SelectAlarm(entry.AlarmMinutesBefore);
             _alarmSound = entry.AlarmSound ?? AlarmSounds.Default;
             _repeatIndex = Math.Max(0, Array.IndexOf(Repeats, entry.Repeat));
             _repeatUntil = entry.RepeatUntil.HasValue ? DateTimeInput.FormatDate(entry.RepeatUntil.Value) : string.Empty;
@@ -1866,7 +1912,7 @@ namespace DesktopSchedule.UI.Dashboard
             entry.StartAt = startAt;
             entry.EndAt = endAt;
             entry.IsAllDay = _isAllDay;
-            entry.AlarmMinutesBefore = AlarmMinutes[Mathf.Clamp(_alarmIndex, 0, AlarmMinutes.Length - 1)];
+            entry.AlarmMinutesBefore = GetSelectedAlarmMinutes();
             entry.AlarmSound = string.IsNullOrEmpty(_alarmSound) ? null : _alarmSound;
             entry.Memo = string.IsNullOrWhiteSpace(_memo) ? null : _memo;
             entry.Repeat = repeat;
@@ -1957,7 +2003,7 @@ namespace DesktopSchedule.UI.Dashboard
             public string Start;
             public string End;
             public bool IsAllDay;
-            public int AlarmIndex;
+            public int AlarmMinutesBefore;
             public string AlarmSound;
             public int RepeatIndex;
             public string RepeatUntil;
@@ -1982,7 +2028,7 @@ namespace DesktopSchedule.UI.Dashboard
                     && Start == other.Start
                     && End == other.End
                     && IsAllDay == other.IsAllDay
-                    && AlarmIndex == other.AlarmIndex
+                    && AlarmMinutesBefore == other.AlarmMinutesBefore
                     && AlarmSound == other.AlarmSound
                     && RepeatIndex == other.RepeatIndex
                     && RepeatUntil == other.RepeatUntil

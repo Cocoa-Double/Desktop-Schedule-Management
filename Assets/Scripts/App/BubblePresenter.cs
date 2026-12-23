@@ -289,13 +289,19 @@ namespace DesktopSchedule.App
             string body;
             if (entry.IsAllDay)
             {
-                body = Texts.Get("bubble.alarm.all_day");
+                //== 하루 전·1주일 전 알람이면 오늘이 아니라 그날 일정이라고 말한다
+                body = entry.StartAt.Date > now.Date
+                    ? Texts.Format("bubble.alarm.all_day_ahead", Texts.FormatDate(entry.StartAt, "format.day_title"))
+                    : Texts.Get("bubble.alarm.all_day");
             }
             else if (entry.StartAt > now.AddSeconds(30))
             {
-                //== 다시 알림이면 '몇 분 전' 설정과 남은 시간이 다르므로 실제 남은 시간으로 말한다
+                //== 다시 알림이면 '몇 분 전' 설정과 남은 시간이 다르므로 실제 남은 시간으로 말한다. 오늘이 아니면 날짜도 붙인다
                 int minutes = Mathf.Max(1, Mathf.RoundToInt((float)(entry.StartAt - now).TotalMinutes));
-                body = Texts.Format("bubble.alarm.before", DateTimeInput.FormatTime(entry.StartAt), FormatMinutes(minutes));
+                string when = entry.StartAt.Date == now.Date
+                    ? DateTimeInput.FormatTime(entry.StartAt)
+                    : Texts.FormatDate(entry.StartAt, "format.day_title") + " " + DateTimeInput.FormatTime(entry.StartAt);
+                body = Texts.Format("bubble.alarm.before", when, FormatMinutes(minutes));
             }
             else if (entry.StartAt < now.AddMinutes(-1))
             {
@@ -541,6 +547,12 @@ namespace DesktopSchedule.App
 
         private static string FormatMinutes(int minutes)
         {
+            //== 하루가 넘으면 날 수로(하루 전·1주일 전 알람). 몇 분 어긋나도 반올림한 날 수로 말한다
+            if (minutes >= 24 * 60)
+            {
+                return Texts.Format("duration.days", Mathf.RoundToInt(minutes / (24f * 60f)));
+            }
+
             if (minutes >= 60 && minutes % 60 == 0)
             {
                 return Texts.Format("duration.hours", minutes / 60);
