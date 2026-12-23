@@ -2965,6 +2965,47 @@ MonoBehaviour:
     m_Localized: "Ng\xE0y {0} c\xF3 l\u1ECBch c\u1EA3 ng\xE0y."
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: "M\xF3c kh\xF3a con tr\u1ECF"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: "Treo m\xF3c kh\xF3a b\xE0n ch\xE2n l\xEAn con tr\u1ECF chu\u1ED9t.
+      N\xF3 xoay khi b\u1EA1n di chuy\u1EC3n ho\u1EB7c b\u1EA5m."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: "Ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: "Chuy\u1EC3n {0} vi\u1EC7c \u0111\xE3 xong sang Ng\xE0y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: "L\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: "Vi\u1EC7c c\u1EA7n l\xE0m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: "\u0110\xE3 l\xE0m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: "Ng\xE0y n\xE0y kh\xF4ng c\xF3 l\u1ECBch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: "Ng\xE0y n\xE0y kh\xF4ng c\xF3 vi\u1EC7c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: "Ng\xE0y n\xE0y ch\u01B0a xong vi\u1EC7c n\xE0o."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

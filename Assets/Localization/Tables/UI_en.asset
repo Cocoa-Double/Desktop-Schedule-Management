@@ -2824,6 +2824,47 @@ MonoBehaviour:
     m_Localized: There's an all-day thing on {0}.
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: Cursor charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: Hangs a paw charm on the mouse pointer. It spins when you move or
+      click.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: Move {0} done to Day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: To-dos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: No events this day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: Nothing due this day.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: Nothing finished this day.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2858,6 +2858,47 @@ MonoBehaviour:
     m_Localized: "Le {0}, tu as un \xE9v\xE9nement toute la journ\xE9e."
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: "Porte-cl\xE9s du curseur"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: "Accroche un porte-cl\xE9s patte au pointeur. Il tourne quand vous
+      bougez ou cliquez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Jour
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: "D\xE9placer {0} termin\xE9es vers Jour"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: "\xC9v\xE9nements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: "T\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Fait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: "Aucun \xE9v\xE9nement ce jour-l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: "Rien \xE0 faire ce jour-l\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: "Rien de termin\xE9 ce jour-l\xE0."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

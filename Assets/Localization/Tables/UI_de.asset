@@ -2838,6 +2838,47 @@ MonoBehaviour:
     m_Localized: "Am {0} steht ein ganzt\xE4giger Termin an."
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: "Cursor-Anh\xE4nger"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: "H\xE4ngt einen Pfoten-Anh\xE4nger an den Mauszeiger. Er dreht sich
+      beim Bewegen oder Klicken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Tag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: "{0} erledigte nach \u201ETag\u201C verschieben"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Termine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: Aufgaben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Erledigt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: An diesem Tag keine Termine.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: "An diesem Tag nichts f\xE4llig."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: An diesem Tag nichts erledigt.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2828,6 +2828,47 @@ MonoBehaviour:
     m_Localized: Il {0} hai un impegno di tutto il giorno.
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: Ciondolo del cursore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: Appende un ciondolo a zampetta al puntatore. Gira quando lo muovi
+      o fai clic.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: Sposta {0} fatte in Giorno
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Eventi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: "Attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Fatto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: Nessun evento in questo giorno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: Niente da fare in questo giorno.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: Niente completato in questo giorno.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2826,6 +2826,47 @@ MonoBehaviour:
     m_Localized: Pada {0} ada acara seharian.
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: Gantungan kursor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: Menggantung gantungan tapak kucing di penunjuk mouse. Berputar saat
+      digerakkan atau diklik.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: Pindahkan {0} yang selesai ke Hari
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: Tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Selesai
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: Tidak ada jadwal di hari ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: Tidak ada tugas di hari ini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: Tidak ada yang selesai di hari ini.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

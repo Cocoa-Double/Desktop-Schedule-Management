@@ -2835,6 +2835,47 @@ MonoBehaviour:
     m_Localized: "El {0} tienes algo todo el d\xEDa."
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: Llavero del cursor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: Cuelga un llavero de patita del puntero. Gira al moverlo o hacer
+      clic.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: "D\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: "Mover {0} hechas a D\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: Tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Hecho
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: "No hay eventos este d\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: "Nada pendiente este d\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: "Nada terminado este d\xEDa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

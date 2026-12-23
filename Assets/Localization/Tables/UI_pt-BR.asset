@@ -2841,6 +2841,47 @@ MonoBehaviour:
     m_Localized: "Em {0} h\xE1 um compromisso de dia inteiro."
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Localized: Chaveiro do cursor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Localized: Pendura um chaveiro de patinha no ponteiro. Ele gira ao mover ou
+      clicar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Localized: Dia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Localized: Mover {0} feitas para Dia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Localized: Eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Localized: Tarefas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Localized: Feito
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Localized: Nenhum evento neste dia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Localized: Nada para este dia.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Localized: "Nada conclu\xEDdo neste dia."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

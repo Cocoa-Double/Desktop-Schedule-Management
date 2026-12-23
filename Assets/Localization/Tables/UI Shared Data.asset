@@ -2739,6 +2739,46 @@ MonoBehaviour:
     m_Key: bubble.alarm.all_day_ahead
     m_Metadata:
       m_Items: []
+  - m_Id: 1895776190980096
+    m_Key: settings.cursor_charm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776220340224
+    m_Key: settings.cursor_charm.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311744
+    m_Key: dashboard.tab.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311745
+    m_Key: todo.archive_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311746
+    m_Key: day.section.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311747
+    m_Key: day.section.todo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311748
+    m_Key: day.section.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311749
+    m_Key: day.schedule.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311750
+    m_Key: day.todo.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1895776241311751
+    m_Key: day.done.empty
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
