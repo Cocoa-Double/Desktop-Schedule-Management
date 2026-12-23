@@ -169,6 +169,19 @@ namespace DesktopSchedule.UI.Theme
         private const float ScrollbarReserve = 14f;
 
         /// <summary>
+        /// 줄이 바뀌는 글(wordWrap)을 높이를 직접 재서 width 너비로 그립니다.
+        /// GUILayout 이 스스로 잡는 높이는 가로 묶음 안에서 한 줄 높이로 잡히는 일이 있어(글이 칸 위아래로 넘침), 여러 줄 글은 이것으로 그립니다.
+        /// </summary>
+        /// <param name="minHeight">글이 한 줄이어도 차지할 높이(옆 단추와 맞출 때).</param>
+        public static void WrappedLabel(string text, GUIStyle style, float width, float minHeight = 0f)
+        {
+            GUIContent content = new GUIContent(text ?? string.Empty);
+            float height = Mathf.Max(minHeight, Mathf.Ceil(style.CalcHeight(content, width)));
+            Rect rect = GUILayoutUtility.GetRect(width, height, style, GUILayout.Width(width), GUILayout.Height(height));
+            GUI.Label(rect, content, style);
+        }
+
+        /// <summary>
         /// 세로로만 스크롤하는 영역. 가로 스크롤바는 그리지 않으므로 안의 내용은 ListWidth 로 너비를 맞춥니다.
         /// </summary>
         public static Vector2 BeginVerticalScroll(Vector2 scroll, params GUILayoutOption[] options)

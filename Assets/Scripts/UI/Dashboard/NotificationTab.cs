@@ -131,7 +131,7 @@ namespace DesktopSchedule.UI.Dashboard
                 float closeSize = styles.Px(30f);
                 float textWidth = Mathf.Max(styles.Px(80f), listWidth - _diagnosisBox.padding.horizontal - _diagnosisBox.margin.horizontal - closeSize - _squareButton.margin.horizontal - _diagnosisText.margin.horizontal);
                 GUILayout.BeginHorizontal(_diagnosisBox, GUILayout.Width(listWidth - _diagnosisBox.margin.horizontal));
-                GUILayout.Label(_diagnosis, _diagnosisText, GUILayout.Width(textWidth), GUILayout.MinHeight(closeSize));
+                UiControls.WrappedLabel(_diagnosis, _diagnosisText, textWidth, closeSize);
                 GUILayout.FlexibleSpace();
                 if (UiControls.LayoutButton("×", _squareButton, GUILayout.Width(closeSize), GUILayout.Height(closeSize)))
                 {
