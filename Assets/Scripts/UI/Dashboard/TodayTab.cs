@@ -11,12 +11,14 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Dashboard
 {
     /// <summary>
-    /// '하루' 탭. 위에는 달력(그날 일정, 할 일, 끝낸 할 일), 아래에는 고른 날의 일정·할 일·한 일을 모아 보여 줍니다.
+    /// '하루' 탭. 머리줄 [◀] 날짜 [▶] [오늘] [달력] 아래에 고른 날의 일정·할 일·한 일을 모아 보여 줍니다.
+    /// [달력] 을 누르면 그 아래에 달력(그날 일정, 할 일, 끝낸 할 일)을 펼칩니다. 처음에는 접혀 있습니다.
     /// 고른 날이 오늘이면 다음 일정, 집중 타이머, 안 읽은 메시지도 함께 보입니다.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 달력 칸에는 일정 막대, 빈 상자가 붙은 할 일(그날 기한), 체크된 상자가 붙은 한 일(그날 끝냄)이 쌓입니다. 칸이나 막대를 누르면 그날을 고릅니다.
+    /// 접혀 있으면 ◀ ▶ 는 하루씩, 펼치면 한 달씩 옮깁니다.
+    /// 달력 칸에는 일정 막대, 빈 상자가 붙은 할 일(그날 기한), 체크된 상자가 붙은 한 일(그날 끝냄)이 쌓입니다. 칸이나 막대를 누르면 그날을 고르고 달력을 접습니다.
     /// 아래 목록의 줄을 누르면 그 탭에서 열도록 이벤트로 알리고, 탭 전환은 DashboardView 가 합니다.
     /// 체크 상자는 바로 끝냄/안 끝냄으로 저장합니다. 한 일을 다시 안 끝냄으로 바꾸면 할 일 탭으로 돌아갑니다.
     /// </para>
@@ -58,6 +60,9 @@ namespace DesktopSchedule.UI.Dashboard
         private DateTime _month;
         private bool _isFollowingToday = true;
 
+        //== 달력을 펼쳤는지(처음에는 접힘)
+        private bool _isCalendarOpen;
+
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
         private readonly List<ScheduleOccurrence> _upcomingBuffer = new List<ScheduleOccurrence>();
         private readonly List<TodoEntry> _dayTodos = new List<TodoEntry>();
@@ -68,7 +73,7 @@ namespace DesktopSchedule.UI.Dashboard
         private int _unread;
         private Vector2 _scroll;
 
-        //== 지난 일정 줄(흐리게), 다음 일정 카드, 머리줄 달 이름, 고른 날 제목
+        //== 지난 일정 줄(흐리게), 다음 일정 카드, 머리줄 제목(날짜 또는 달), 달력 아래 고른 날 제목
         private GUIStyle _rowSource;
         private GUIStyle _pastRow;
         private GUIStyle _nextCard;
@@ -143,9 +148,12 @@ namespace DesktopSchedule.UI.Dashboard
             _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
             GUILayout.BeginVertical(GUILayout.Width(listWidth));
 
-            DrawMonthHeader(styles);
-            DrawCalendar(styles);
-            DrawDayTitle(styles);
+            DrawHeader(styles);
+            if (_isCalendarOpen)
+            {
+                DrawCalendar(styles);
+                DrawDayTitle(styles);
+            }
 
             bool isToday = _day == _clock.Now.Date;
             if (isToday)
@@ -170,32 +178,70 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Draw
 
-        //== [◀] 2026년 12월 [▶] [오늘]
-        private void DrawMonthHeader(UiStyles styles)
+        //== [◀] 12월 16일 (수) [▶] [오늘] [달력]. 펼치면 제목은 달, ◀ ▶ 는 한 달씩, [달력] 은 강조색(누르면 접힘).
+        //== [오늘] 은 이미 오늘을 보고 있으면 숨기되 자리는 비워 두어 제목·단추가 움직이지 않게 한다
+        private void DrawHeader(UiStyles styles)
         {
             float h = styles.Px(HeaderHeight);
             float arrow = styles.Px(40f);
             DateTime today = _clock.Now.Date;
+            bool isOpen = _isCalendarOpen;
+            string todayLabel = Texts.Get("common.today");
+            string calendarLabel = Texts.Get("schedule.view.month");
+            float todayWidth = ButtonWidth(styles, todayLabel);
+            float calendarWidth = ButtonWidth(styles, calendarLabel);
+
             GUILayout.BeginHorizontal();
             if (UiControls.LayoutButton("◀", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
             {
-                _deferred.Add(() => _month = _month.AddMonths(-1));
+                _deferred.Add(() => Move(-1));
             }
 
-            GUILayout.Label(Texts.FormatDate(_month, "format.month_title"), _monthTitle, GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            string title = isOpen ? Texts.FormatDate(_month, "format.month_title") : Texts.FormatDate(_day, "format.day_title");
+            GUILayout.Label(title, _monthTitle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
             if (UiControls.LayoutButton("▶", styles.SecondaryButton, GUILayout.Width(arrow), GUILayout.Height(h)))
             {
-                _deferred.Add(() => _month = _month.AddMonths(1));
+                _deferred.Add(() => Move(1));
             }
 
-            bool isTodayShown = _day == today && _month.Year == today.Year && _month.Month == today.Month;
-            if (isTodayShown == false && UiControls.LayoutButton(Texts.Get("common.today"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            bool isTodayShown = isOpen ? _month.Year == today.Year && _month.Month == today.Month && _day == today : _day == today;
+            if (isTodayShown)
+            {
+                GUILayout.Space(todayWidth + styles.SecondaryButton.margin.horizontal);
+            }
+            else if (UiControls.LayoutButton(todayLabel, styles.SecondaryButton, GUILayout.Width(todayWidth), GUILayout.Height(h)))
             {
                 _deferred.Add(() => SelectDay(_clock.Now.Date));
             }
 
+            if (UiControls.LayoutButton(calendarLabel, isOpen ? styles.Button : styles.SecondaryButton, GUILayout.Width(calendarWidth), GUILayout.Height(h)))
+            {
+                _deferred.Add(() =>
+                {
+                    _isCalendarOpen = _isCalendarOpen == false;
+                    _month = new DateTime(_day.Year, _day.Month, 1);
+                });
+            }
+
             GUILayout.EndHorizontal();
-            GUILayout.Space(styles.Px(4f));
+            GUILayout.Space(styles.Px(6f));
+        }
+
+        //== 접혀 있으면 하루씩, 펼쳤으면 한 달씩
+        private void Move(int step)
+        {
+            if (_isCalendarOpen)
+            {
+                _month = _month.AddMonths(step);
+                return;
+            }
+
+            SelectDay(_day.AddDays(step));
+        }
+
+        private static float ButtonWidth(UiStyles styles, string text)
+        {
+            return Mathf.Max(styles.Px(52f), styles.SecondaryButton.CalcSize(new GUIContent(text)).x + styles.Px(12f));
         }
 
         //== 달력: 높이를 정해 두고 그 안을 주 줄 수로 나눈다. 칸·막대를 누르면 그날을 고른다
@@ -427,10 +473,14 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Private Helpers - Data
 
-        //== 달력 칸·일정 막대를 눌렀다
+        //== 달력 칸·일정 막대를 눌렀다: 그날을 고르고 달력을 접어 그날 내용을 보인다
         private void PickDay(DateTime day)
         {
-            _deferred.Add(() => SelectDay(day));
+            _deferred.Add(() =>
+            {
+                SelectDay(day);
+                _isCalendarOpen = false;
+            });
         }
 
         //== 할 일 막대를 눌렀다: 끝냈으면 끝낸 날, 아니면 기한 날
@@ -442,7 +492,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             DateTime day = todo.IsDone && todo.DoneTicks > 0 ? new DateTime(todo.DoneTicks).Date : todo.Due ?? _day;
-            _deferred.Add(() => SelectDay(day));
+            PickDay(day);
         }
 
         private void SelectDay(DateTime day)
@@ -565,7 +615,7 @@ namespace DesktopSchedule.UI.Dashboard
             _pastRow.normal.textColor = UiTheme.InkMuted;
             _pastRow.hover.textColor = UiTheme.InkMuted;
             _nextCard = new GUIStyle(styles.SelectedRow) { fontStyle = FontStyle.Bold, wordWrap = true };
-            _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            _monthTitle = new GUIStyle(styles.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
             _dayTitle = new GUIStyle(styles.SectionHeader) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
         }
 
