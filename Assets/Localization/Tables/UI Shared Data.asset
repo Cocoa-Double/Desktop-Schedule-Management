@@ -2863,6 +2863,22 @@ MonoBehaviour:
     m_Key: bubble.sync.nothing
     m_Metadata:
       m_Items: []
+  - m_Id: 3009204879568896
+    m_Key: settings.drive_sync_password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Key: settings.drive_sync_password.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Key: sync.status.needs_password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Key: sync.status.password_short
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

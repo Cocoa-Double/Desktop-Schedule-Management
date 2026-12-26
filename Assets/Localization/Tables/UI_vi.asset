@@ -3058,7 +3058,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: "{0} t\u1EC7p thi\u1EBFt b\u1ECB kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c"
+    m_Localized: "{0} t\u1EC7p thi\u1EBFt b\u1ECB kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c
+      (ki\u1EC3m tra m\u1EADt kh\u1EA9u \u0111\u1ED3ng b\u1ED9)"
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -3103,6 +3104,28 @@ MonoBehaviour:
   - m_Id: 3000678991998977
     m_Localized: "\u0110\xE3 \u0111\u1ED3ng b\u1ED9. Kh\xF4ng c\xF3 thay \u0111\u1ED5i
       \xB7 {0} thi\u1EBFt b\u1ECB kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: "M\u1EADt kh\u1EA9u \u0111\u1ED3ng b\u1ED9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Ch\u1EC9 m\xE3 h\xF3a c\xE1c t\u1EC7p t\u1EA3i l\xEAn Drive. H\xE3y
+      nh\u1EADp c\xF9ng m\u1ED9t m\u1EADt kh\u1EA9u tr\xEAn m\u1ECDi thi\u1EBFt b\u1ECB
+      (t\u1EEB 6 k\xFD t\u1EF1). Kh\xE1c v\u1EDBi m\u1EADt kh\u1EA9u ch\u1EBF \u0111\u1ED9
+      b\xED m\u1EADt ri\xEAng c\u1EE7a t\u1EEBng thi\u1EBFt b\u1ECB. B\u1EAFt bu\u1ED9c
+      khi b\u1EADt ch\u1EBF \u0111\u1ED9 b\xED m\u1EADt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: "\u1EDE ch\u1EBF \u0111\u1ED9 b\xED m\u1EADt, h\xE3y \u0111\u1EB7t
+      m\u1EADt kh\u1EA9u \u0111\u1ED3ng b\u1ED9 \u0111\u1EC3 \u0111\u1ED3ng b\u1ED9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: "M\u1EADt kh\u1EA9u \u0111\u1ED3ng b\u1ED9 c\u1EA7n \xEDt nh\u1EA5t
+      6 k\xFD t\u1EF1."
     m_Metadata:
       m_Items: []
   references:

@@ -2915,7 +2915,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: '{0} file perangkat tidak terbaca'
+    m_Localized: '{0} file perangkat tidak terbaca (periksa kata sandi sinkron)'
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2952,6 +2952,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Sudah sinkron. Tidak ada perubahan \xB7 {0} perangkat lain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: Kata sandi sinkron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: Hanya mengenkripsi file yang diunggah ke Drive. Masukkan kata sandi
+      yang sama di semua perangkat (minimal 6 karakter). Terpisah dari kata sandi
+      mode rahasia tiap perangkat. Wajib saat mode rahasia aktif.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: Di mode rahasia, atur kata sandi sinkron agar bisa sinkron.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: Kata sandi sinkron minimal 6 karakter.
     m_Metadata:
       m_Items: []
   references:

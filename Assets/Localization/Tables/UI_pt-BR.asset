@@ -2930,7 +2930,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: "{0} arquivo(s) de dispositivo ileg\xEDvel(is)"
+    m_Localized: "{0} arquivo(s) de dispositivo ileg\xEDvel(is) (verifique a senha
+      de sincroniza\xE7\xE3o)"
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2969,6 +2970,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Sincronizado. Nada mudou \xB7 {0} outro(s) dispositivo(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: "Senha de sincroniza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Criptografa s\xF3 os arquivos enviados ao Drive. Use a mesma senha
+      em todos os dispositivos (6 caracteres ou mais). \xC9 diferente da senha do
+      modo secreto de cada dispositivo. Obrigat\xF3ria no modo secreto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: "No modo secreto, defina uma senha de sincroniza\xE7\xE3o para sincronizar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: "A senha de sincroniza\xE7\xE3o precisa ter pelo menos 6 caracteres."
     m_Metadata:
       m_Items: []
   references:

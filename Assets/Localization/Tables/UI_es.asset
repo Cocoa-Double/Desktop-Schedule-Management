@@ -2924,7 +2924,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: '{0} archivo(s) de dispositivo ilegible(s)'
+    m_Localized: "{0} archivo(s) de dispositivo ilegible(s) (revisa la contrase\xF1a
+      de sincronizaci\xF3n)"
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2963,6 +2964,25 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Sincronizado. Sin cambios \xB7 {0} otro(s) dispositivo(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: "Contrase\xF1a de sincronizaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Solo cifra los archivos que se suben a Drive. Pon la misma contrase\xF1a
+      en todos los dispositivos (6 caracteres o m\xE1s). Es distinta de la contrase\xF1a
+      del modo secreto de cada dispositivo. Obligatoria con el modo secreto."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: "En modo secreto, define una contrase\xF1a de sincronizaci\xF3n
+      para sincronizar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: "La contrase\xF1a de sincronizaci\xF3n necesita al menos 6 caracteres."
     m_Metadata:
       m_Items: []
   references:

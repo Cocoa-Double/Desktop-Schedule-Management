@@ -2913,7 +2913,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: '{0} device file(s) unreadable'
+    m_Localized: '{0} device file(s) unreadable (check the sync password)'
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2951,6 +2951,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Synced. Nothing changed \xB7 {0} other device(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: Sync password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: Encrypts only the files uploaded to Drive. Enter the same password
+      on every device (6+ characters). Separate from each device's own secret-mode
+      password. Required when secret mode is on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: In secret mode, set a sync password to sync.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: The sync password needs at least 6 characters.
     m_Metadata:
       m_Items: []
   references:

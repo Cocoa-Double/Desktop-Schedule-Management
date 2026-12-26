@@ -2927,7 +2927,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: "{0} Ger\xE4tedatei(en) nicht lesbar"
+    m_Localized: "{0} Ger\xE4tedatei(en) nicht lesbar (Sync-Passwort pr\xFCfen)"
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2967,6 +2967,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Synchronisiert. Keine \xC4nderungen \xB7 {0} weitere(s) Ger\xE4t(e)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: Sync-Passwort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Verschl\xFCsselt nur die Dateien auf Drive. Gib auf allen Ger\xE4ten
+      dasselbe Passwort ein (mind. 6 Zeichen). Unabh\xE4ngig vom Geheimmodus-Passwort
+      jedes Ger\xE4ts. Im Geheimmodus erforderlich."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: Im Geheimmodus braucht die Synchronisierung ein Sync-Passwort.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: Das Sync-Passwort braucht mindestens 6 Zeichen.
     m_Metadata:
       m_Items: []
   references:

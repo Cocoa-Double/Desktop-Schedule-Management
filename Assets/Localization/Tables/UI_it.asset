@@ -2917,7 +2917,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: '{0} file di dispositivo illeggibili'
+    m_Localized: '{0} file di dispositivo illeggibili (controlla la password di sincronizzazione)'
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2957,6 +2957,25 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Sincronizzato. Nessuna modifica \xB7 {0} altro/i dispositivo/i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: Password di sincronizzazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Cifra solo i file caricati su Drive. Inserisci la stessa password
+      su tutti i dispositivi (almeno 6 caratteri). \xC8 diversa dalla password della
+      modalit\xE0 segreta di ogni dispositivo. Obbligatoria con la modalit\xE0 segreta."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: "In modalit\xE0 segreta, imposta una password di sincronizzazione
+      per sincronizzare."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: La password di sincronizzazione deve avere almeno 6 caratteri.
     m_Metadata:
       m_Items: []
   references:

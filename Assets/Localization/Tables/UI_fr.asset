@@ -2947,7 +2947,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804682
-    m_Localized: '{0} fichier(s) d''appareil illisible(s)'
+    m_Localized: "{0} fichier(s) d'appareil illisible(s) (v\xE9rifiez le mot de passe
+      de synchro)"
     m_Metadata:
       m_Items: []
   - m_Id: 3000678987804683
@@ -2987,6 +2988,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3000678991998977
     m_Localized: "Synchronis\xE9. Aucun changement \xB7 {0} autre(s) appareil(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204879568896
+    m_Localized: Mot de passe de synchro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763200
+    m_Localized: "Chiffre uniquement les fichiers envoy\xE9s sur Drive. Saisissez
+      le m\xEAme mot de passe sur tous les appareils (6 caract\xE8res min.). Distinct
+      du mot de passe du mode secret de chaque appareil. Obligatoire en mode secret."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763201
+    m_Localized: "En mode secret, d\xE9finissez un mot de passe de synchro pour synchroniser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3009204883763202
+    m_Localized: "Le mot de passe de synchro doit comporter au moins 6 caract\xE8res."
     m_Metadata:
       m_Items: []
   references:
