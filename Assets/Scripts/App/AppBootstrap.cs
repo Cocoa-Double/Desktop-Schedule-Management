@@ -10,6 +10,7 @@ using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data;
 using DesktopSchedule.Data.Backup;
 using DesktopSchedule.Data.Google;
+using DesktopSchedule.Data.Sync;
 using UnityEngine;
 
 namespace DesktopSchedule.App
@@ -30,6 +31,9 @@ namespace DesktopSchedule.App
     /// <para>
     /// 구글 연동(PushToGoogle)은 처음 부를 때 persistentDataPath 의 google_client.json 을 읽어 준비합니다. 파일이 없으면 경로를 로그로 알리고 끝냅니다.
     /// 앱이 꺼지면 진행 중이던 연동은 취소됩니다.
+    /// </para>
+    /// <para>
+    /// 구글 드라이브 기기 간 동기화(DriveSyncRunner)도 여기서 만들고 매 프레임 돌립니다. 켜고 끄기는 설정(SettingsController)이 SetDriveSyncEnabled 로 알려 줍니다.
     /// </para>
     /// </remarks>
     [DefaultExecutionOrder(-100)]
@@ -72,6 +76,9 @@ namespace DesktopSchedule.App
         //== 앱이 꺼질 때 진행 중인 연동을 취소한다
         private CancellationTokenSource _lifetime;
 
+        //== 구글 드라이브 기기 간 동기화
+        private DriveSyncRunner _driveSync;
+
         #endregion
 
         #region Events
@@ -84,6 +91,9 @@ namespace DesktopSchedule.App
 
         /// <summary>구글 연동이 끝났습니다. 결과 표시를 붙일 때 씁니다.</summary>
         public event Action<GooglePushResult> GooglePushCompleted;
+
+        /// <summary>드라이브 동기화를 한 번 마쳤습니다. 두 번째 값은 사용자가 '지금 맞추기'를 눌렀는지.</summary>
+        public event Action<DriveSyncResult, bool> DriveSyncCompleted;
 
         #endregion
 
@@ -124,6 +134,12 @@ namespace DesktopSchedule.App
             get { return _googlePusher != null && _googlePusher.IsPushing; }
         }
 
+        /// <summary>드라이브 동기화. Awake 이후부터 쓸 수 있습니다.</summary>
+        public DriveSyncRunner DriveSync
+        {
+            get { return _driveSync; }
+        }
+
         #endregion
 
         #region Initialization
@@ -147,6 +163,9 @@ namespace DesktopSchedule.App
             _repository.Changed += RebuildAlarms;
             _todos.Changed += RebuildAlarms;
             RebuildAlarms();
+
+            _driveSync = new DriveSyncRunner(_repository, _todos, _memos, _clock, _lifetime.Token);
+            _driveSync.Completed += OnDriveSyncCompleted;
         }
 
         private void OnDestroy()
@@ -175,6 +194,12 @@ namespace DesktopSchedule.App
 
             _googlePusher?.Dispose();
             _googlePusher = null;
+            if (_driveSync != null)
+            {
+                _driveSync.Completed -= OnDriveSyncCompleted;
+                _driveSync.Dispose();
+                _driveSync = null;
+            }
         }
 
         #endregion
@@ -183,6 +208,7 @@ namespace DesktopSchedule.App
 
         private void Update()
         {
+            _driveSync?.Tick(Time.unscaledTime);
             if (_clock.Now.Ticks < _nextAlarmTicks)
             {
                 return;
@@ -205,6 +231,18 @@ namespace DesktopSchedule.App
         public void PushToGoogle()
         {
             PushToGoogleAsync().Forget();
+        }
+
+        /// <summary>드라이브 자동 동기화를 켜고 끕니다. syncNow 면 바로 맞추고 필요하면 로그인합니다.</summary>
+        public void SetDriveSyncEnabled(bool isEnabled, bool syncNow)
+        {
+            _driveSync?.SetEnabled(isEnabled, syncNow);
+        }
+
+        /// <summary>드라이브와 지금 한 번 맞춥니다. 로그인이 없으면 브라우저를 엽니다.</summary>
+        public void SyncDriveNow()
+        {
+            _driveSync?.SyncNow();
         }
 
         /// <summary>휴식 모드 동안 모아 둔 알람을 results 에 옮기고 비웁니다. 옮긴 수.</summary>
@@ -310,6 +348,11 @@ namespace DesktopSchedule.App
             }
 
             GooglePushCompleted?.Invoke(result);
+        }
+
+        private void OnDriveSyncCompleted(DriveSyncResult result, bool isManual)
+        {
+            DriveSyncCompleted?.Invoke(result, isManual);
         }
 
         private void OnAlarmTriggered(ScheduleEntry entry)

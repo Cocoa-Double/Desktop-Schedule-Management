@@ -5,6 +5,7 @@ using Cocoa.Lib.Util;
 using UnityEngine;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Sync;
 
 namespace DesktopSchedule.Data
 {
@@ -130,6 +131,12 @@ namespace DesktopSchedule.Data
         public bool Remove(long id)
         {
             return RejectIfReadOnly() == false && _book.Remove(id);
+        }
+
+        /// <summary>다른 기기와 합친 결과(SyncEngine)를 반영하고 바뀐 수를 돌려줍니다. 파일을 읽지 못한 상태면 반영하지 않고 -1.</summary>
+        public int ApplySync(IReadOnlyList<MemoEntry> merged, IReadOnlyList<SyncTombstone> deleted)
+        {
+            return RejectIfReadOnly() ? -1 : _book.ApplySync(merged, deleted);
         }
 
         /// <summary>지금 내용의 깊은 복사본. 백업에 씁니다.</summary>

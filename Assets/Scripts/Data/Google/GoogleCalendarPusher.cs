@@ -167,14 +167,15 @@ namespace DesktopSchedule.Data.Google
 
         #region Private Helpers
 
+        //== 드라이브 동기화로만 로그인했으면 캘린더 범위가 없으므로 캘린더 범위로 다시 로그인한다
         private async UniTask<bool> EnsureLoginAsync(CancellationToken cancellationToken)
         {
-            if (await _auth.EnsureValidAsync(cancellationToken))
+            if (_auth.HasScope(GoogleAuthProvider.CalendarEventsScope) && await _auth.EnsureValidAsync(cancellationToken))
             {
                 return true;
             }
 
-            return await _auth.LoginAsync(cancellationToken);
+            return await _auth.LoginAsync(cancellationToken, GoogleAuthProvider.CalendarEventsScope);
         }
 
         private async UniTask PushEntriesAsync(GooglePushResult result, CancellationToken cancellationToken)

@@ -5,6 +5,7 @@ using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data.Google;
+using DesktopSchedule.Data.Sync;
 using DesktopSchedule.UI.Bubble;
 using UnityEngine;
 
@@ -97,6 +98,7 @@ namespace DesktopSchedule.App
             {
                 _app.AlarmTriggered += OnAlarm;
                 _app.GooglePushCompleted += OnGooglePushed;
+                _app.DriveSyncCompleted += OnDriveSynced;
             }
 
             if (_focus != null && _focus.Timer != null)
@@ -126,6 +128,7 @@ namespace DesktopSchedule.App
             {
                 _app.AlarmTriggered -= OnAlarm;
                 _app.GooglePushCompleted -= OnGooglePushed;
+                _app.DriveSyncCompleted -= OnDriveSynced;
             }
 
             if (_focus != null && _focus.Timer != null)
@@ -459,6 +462,30 @@ namespace DesktopSchedule.App
                     Say(title, Texts.Get("bubble.google.error"), null, null, 10f);
                     break;
             }
+        }
+
+        //== 자동 동기화는 조용히 하고, '지금 맞추기'를 눌렀을 때만 결과를 말한다
+        private void OnDriveSynced(DriveSyncResult result, bool isManual)
+        {
+            if (isManual == false)
+            {
+                return;
+            }
+
+            string title = Texts.Get("bubble.sync.title");
+            if (result.Status != DriveSyncResult.Kind.Completed)
+            {
+                Say(title, DriveSyncRunner.Describe(result, null), null, null, 10f);
+                return;
+            }
+
+            string body = result.Changes > 0 ? Texts.Format("bubble.sync.done", result.Changes, result.Devices) : Texts.Format("bubble.sync.nothing", result.Devices);
+            if (result.Unreadable > 0)
+            {
+                body += "\n" + Texts.Format("sync.status.unreadable", result.Unreadable);
+            }
+
+            Say(title, body);
         }
 
         private void BriefWhenReady()

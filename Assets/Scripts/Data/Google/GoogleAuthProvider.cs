@@ -10,7 +10,7 @@ using UnityEngine;
 namespace DesktopSchedule.Data.Google
 {
     /// <summary>
-    /// 구글 OAuth 토큰을 공급합니다. CocoaLib NetworkClient 의 IAuthProvider 로 넣어 Calendar API 요청에 Bearer 토큰을 붙입니다.
+    /// 구글 OAuth 토큰을 공급합니다. CocoaLib NetworkClient 의 IAuthProvider 로 넣어 Calendar·Drive API 요청에 Bearer 토큰을 붙입니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -20,6 +20,9 @@ namespace DesktopSchedule.Data.Google
     /// <para>
     /// 리프레시 토큰이 없거나 갱신이 거절되면(앱이 테스트 상태면 7일마다 만료) LoginAsync 로 다시 로그인합니다.
     /// 로그인은 브라우저를 열어 구글 동의 화면을 띄우고, 127.0.0.1 의 임시 포트로 돌아온 인증 코드를 PKCE 와 함께 토큰으로 바꿉니다.
+    /// </para>
+    /// <para>
+    /// 캘린더 올리기와 드라이브 동기화가 같은 로그인을 나눠 씁니다. 필요한 범위가 없으면(HasScope) 그 범위로 다시 로그인하고, 이미 허락받은 범위는 함께 남깁니다.
     /// </para>
     /// <para>메인 스레드에서만 씁니다. 연동은 한 번에 하나씩 하므로 동시 갱신을 합치지 않습니다.</para>
     /// </remarks>
@@ -33,6 +36,7 @@ namespace DesktopSchedule.Data.Google
             public string access_token;
             public int expires_in;
             public string refresh_token;
+            public string scope;
         }
 
         #endregion
@@ -40,6 +44,9 @@ namespace DesktopSchedule.Data.Google
         #region Constants
 
         public const string CalendarEventsScope = "https://www.googleapis.com/auth/calendar.events";
+
+        //== 앱 전용 숨김 폴더(appDataFolder)만 읽고 쓰는 범위. 사용자의 다른 드라이브 파일은 볼 수 없다
+        public const string DriveAppDataScope = "https://www.googleapis.com/auth/drive.appdata";
 
         private const string AuthorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth";
         private const string TokenUrl = "https://oauth2.googleapis.com/token";
@@ -56,7 +63,7 @@ namespace DesktopSchedule.Data.Google
         #region Fields
 
         private readonly GoogleClientSecrets _secrets;
-        private readonly ITokenStore _tokenStore;
+        private readonly GoogleTokenStore _tokenStore;
         private readonly INetworkClient _tokenClient;
 
         private string _accessToken = string.Empty;
@@ -72,6 +79,40 @@ namespace DesktopSchedule.Data.Google
             get { return string.IsNullOrEmpty(_tokenStore.GetRefreshToken()) == false; }
         }
 
+        /// <summary>
+        /// 저장된 로그인이 scope 를 허락받았는지. 범위를 기록하기 전의 로그인은 캘린더만 허락받은 것으로 봅니다.
+        /// </summary>
+        public bool HasScope(string scope)
+        {
+            if (HasRefreshToken == false || string.IsNullOrEmpty(scope))
+            {
+                return false;
+            }
+
+            string granted = _tokenStore.GetGrantedScopes();
+            if (string.IsNullOrEmpty(granted))
+            {
+                return scope == CalendarEventsScope;
+            }
+
+            string[] parts = granted.Split(' ');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i] == scope)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>허락받은 범위 기록을 지웁니다. 구글이 범위가 모자란다고 거절했을 때 다음엔 다시 로그인하게 합니다.</summary>
+        public void ForgetGrantedScopes()
+        {
+            _tokenStore.SetGrantedScopes(CalendarEventsScope);
+        }
+
         #endregion
 
         #region Initialization
@@ -79,7 +120,7 @@ namespace DesktopSchedule.Data.Google
         /// <param name="secrets">데스크톱 OAuth 클라이언트 정보.</param>
         /// <param name="tokenStore">리프레시 토큰 저장소.</param>
         /// <param name="tokenClient">토큰 엔드포인트 호출에 쓸 클라이언트. 인증 공급자 없이 만든 것을 넘깁니다.</param>
-        public GoogleAuthProvider(GoogleClientSecrets secrets, ITokenStore tokenStore, INetworkClient tokenClient)
+        public GoogleAuthProvider(GoogleClientSecrets secrets, GoogleTokenStore tokenStore, INetworkClient tokenClient)
         {
             _secrets = secrets ?? throw new ArgumentNullException(nameof(secrets));
             _tokenStore = tokenStore ?? throw new ArgumentNullException(nameof(tokenStore));
@@ -147,7 +188,8 @@ namespace DesktopSchedule.Data.Google
         /// <summary>
         /// 브라우저로 구글 로그인을 띄우고, 돌아온 인증 코드를 토큰으로 바꿔 저장합니다. 성공하면 true.
         /// </summary>
-        public async UniTask<bool> LoginAsync(CancellationToken cancellationToken)
+        /// <param name="scopes">허락받을 범위(공백으로 나눔). 이미 허락받은 범위는 함께 남습니다(include_granted_scopes).</param>
+        public async UniTask<bool> LoginAsync(CancellationToken cancellationToken, string scopes = CalendarEventsScope)
         {
             string verifier = CreateCodeVerifier();
             string state = CreateRandomToken(16);
@@ -161,7 +203,8 @@ namespace DesktopSchedule.Data.Google
                     + "?client_id=" + Uri.EscapeDataString(_secrets.ClientId)
                     + "&redirect_uri=" + Uri.EscapeDataString(receiver.RedirectUri)
                     + "&response_type=code"
-                    + "&scope=" + Uri.EscapeDataString(CalendarEventsScope)
+                    + "&scope=" + Uri.EscapeDataString(string.IsNullOrEmpty(scopes) ? CalendarEventsScope : scopes)
+                    + "&include_granted_scopes=true"
                     + "&code_challenge=" + CreateCodeChallenge(verifier)
                     + "&code_challenge_method=S256"
                     + "&state=" + state
@@ -250,6 +293,12 @@ namespace DesktopSchedule.Data.Google
             if (string.IsNullOrEmpty(response.refresh_token) == false)
             {
                 _tokenStore.SetRefreshToken(response.refresh_token);
+            }
+
+            //== 응답의 scope 는 이 토큰이 실제로 허락받은 범위다(사용자가 동의 화면에서 일부만 고를 수 있음)
+            if (string.IsNullOrEmpty(response.scope) == false && HasRefreshToken)
+            {
+                _tokenStore.SetGrantedScopes(response.scope);
             }
         }
 

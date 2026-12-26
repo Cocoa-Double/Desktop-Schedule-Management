@@ -75,6 +75,9 @@ namespace DesktopSchedule.App
         //== 하루 한 번 자동 백업(문서\Desktop Schedule\Backups)
         public bool IsAutoBackup = true;
 
+        //== 구글 드라이브 앱 전용 폴더로 다른 기기와 자동으로 맞추기. 처음에는 끔(구글 로그인이 필요)
+        public bool IsDriveSync;
+
         //== 일정 임박 연출을 시작 몇 분 전부터 할지. 0 이면 끔
         public int ImminentMinutes = 10;
 

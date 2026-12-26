@@ -125,6 +125,9 @@ namespace DesktopSchedule.App
         private AppSettings _settings;
         private DesktopWindow _window;
 
+        //== 드라이브 동기화를 켜고 끌 곳. 씬에서 찾는다
+        private AppBootstrap _app;
+
         //== 드롭다운 글. 언어나 모니터 구성이 바뀔 때만 다시 만든다
         private readonly List<string> _languageCodes = new List<string>();
         private readonly List<string> _languageOptions = new List<string>();
@@ -188,6 +191,7 @@ namespace DesktopSchedule.App
         private void Start()
         {
             _window = DesktopWindow.Current;
+            _app = FindAnyObjectByType<AppBootstrap>();
             ApplyAll();
 
             if (_view != null)
@@ -346,6 +350,11 @@ namespace DesktopSchedule.App
                 .Choice("settings.backup_pick", null, () => _backup != null ? _backup.Options : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIndex : 0, index => { if (_backup != null) { _backup.SelectedIndex = index; } }, () => _backup != null && _backup.HasBackups)
                 .Button("settings.restore", "settings.restore.desc", "settings.restore.button", () => _backup.RestoreSelected(), () => _backup != null && _backup.HasBackups)
                 .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null)
+                .Header("settings.section.sync")
+                .Toggle("settings.drive_sync", "settings.drive_sync.desc", () => _settings.IsDriveSync, SetDriveSync, () => _app != null)
+                .Button("settings.drive_sync_now", null, "settings.drive_sync_now.button", () => _app.SyncDriveNow(), () => _app != null && _app.DriveSync != null)
+                .WithDescription(() => _app != null && _app.DriveSync != null ? _app.DriveSync.DescribeStatus() : null)
+                .Note("settings.drive_sync.setup", "settings.drive_sync.setup.desc")
                 .Header("settings.section.ics")
                 .Button("settings.ics_export", "settings.ics_export.desc", "settings.ics_export.button", () => _backup.ExportIcs(), () => _backup != null)
                 .Choice("settings.ics_pick", "settings.ics_pick.desc", () => _backup != null ? _backup.IcsOptions : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIcsIndex : 0, index => { if (_backup != null) { _backup.SelectedIcsIndex = index; } }, () => _backup != null)
@@ -629,6 +638,11 @@ namespace DesktopSchedule.App
             if (_cursorCharm != null)
             {
                 _cursorCharm.IsShown = _settings.IsCursorCharm;
+            }
+
+            if (_app != null)
+            {
+                _app.SetDriveSyncEnabled(_settings.IsDriveSync, false);
             }
 
             BubblePresenter.IsGlanceEnabled = _settings.IsGlanceOnClick;
@@ -1068,6 +1082,17 @@ namespace DesktopSchedule.App
         {
             _settings.IsAutoBackup = value;
             Save();
+        }
+
+        //== 켤 때 바로 한 번 맞추며, 로그인이 없으면 브라우저로 로그인한다
+        private void SetDriveSync(bool value)
+        {
+            _settings.IsDriveSync = value;
+            Save();
+            if (_app != null)
+            {
+                _app.SetDriveSyncEnabled(value, value);
+            }
         }
 
         private void SetFontSize(int index)

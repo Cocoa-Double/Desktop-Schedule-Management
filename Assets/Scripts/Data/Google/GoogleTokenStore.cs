@@ -18,6 +18,9 @@ namespace DesktopSchedule.Data.Google
 
         private const string SaveKey = "refresh_token";
 
+        //== 리프레시 토큰이 허락받은 범위(공백으로 나눈 scope). 예전 로그인처럼 없으면 캘린더만 허락받은 것으로 본다
+        private const string ScopesKey = "granted_scopes";
+
         //== 키를 만드는 데 섞는 값. 바꾸면 저장된 토큰을 열 수 없어 다시 로그인해야 한다
         private const string AppSecret = "DesktopSchedule.GoogleToken.v1.7c1e9a52d4f84b0b9e3a6f15c2d8b471";
 
@@ -61,6 +64,25 @@ namespace DesktopSchedule.Data.Google
         public void Clear()
         {
             _saveManager.Delete(SaveKey);
+            _saveManager.Delete(ScopesKey);
+        }
+
+        /// <summary>저장된 로그인이 허락받은 범위(공백으로 나눔). 모르면 빈 글.</summary>
+        public string GetGrantedScopes()
+        {
+            LoadResult<string> result = _saveManager.Load<string>(ScopesKey);
+            return result.IsSuccess && result.Value != null ? result.Value : string.Empty;
+        }
+
+        public void SetGrantedScopes(string scopes)
+        {
+            if (string.IsNullOrEmpty(scopes))
+            {
+                _saveManager.Delete(ScopesKey);
+                return;
+            }
+
+            _saveManager.Save(ScopesKey, scopes);
         }
 
         #endregion

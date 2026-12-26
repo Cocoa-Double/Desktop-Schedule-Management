@@ -35,6 +35,7 @@ namespace DesktopSchedule.Data.Secret
         //== 암호화한 백업 파일의 첫 줄
         public const string BackupMarker = "DSENC1";
         private static readonly byte[] BackupAssociatedData = Encoding.UTF8.GetBytes("DesktopSchedule.Backup");
+        private static readonly byte[] SyncAssociatedData = Encoding.UTF8.GetBytes("DesktopSchedule.Sync");
 
         #endregion
 
@@ -180,17 +181,49 @@ namespace DesktopSchedule.Data.Secret
         /// <summary>백업 파일에 쓸 글. 잠금을 푼 비밀 모드면 암호화하고, 아니면 그대로.</summary>
         public static string ProtectBackup(string json)
         {
+            return Seal(json, BackupAssociatedData);
+        }
+
+        /// <summary>백업 파일 글을 JSON 으로. 암호화된 것을 풀 키가 없거나 맞지 않으면 false.</summary>
+        public static bool TryUnprotectBackup(string text, out string json)
+        {
+            return TryOpen(text, BackupAssociatedData, out json);
+        }
+
+        /// <summary>드라이브에 올릴 동기화 파일 글. 잠금을 푼 비밀 모드면 백업과 같은 키로 암호화하고, 아니면 그대로.</summary>
+        public static string ProtectSync(string json)
+        {
+            return Seal(json, SyncAssociatedData);
+        }
+
+        /// <summary>받은 동기화 파일 글을 JSON 으로. 암호화된 것을 풀 키가 없거나 맞지 않으면(다른 비밀번호·다른 PC 의 키) false.</summary>
+        public static bool TryUnprotectSync(string text, out string json)
+        {
+            return TryOpen(text, SyncAssociatedData, out json);
+        }
+
+        /// <summary>백업 파일 글이 암호화된 것인지.</summary>
+        public static bool IsProtectedBackup(string text)
+        {
+            return text != null && text.StartsWith(BackupMarker, StringComparison.Ordinal);
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private static string Seal(string json, byte[] associatedData)
+        {
             if (_backupCipher == null)
             {
                 return json;
             }
 
-            byte[] sealedData = _backupCipher.Encrypt(Encoding.UTF8.GetBytes(json), BackupAssociatedData);
+            byte[] sealedData = _backupCipher.Encrypt(Encoding.UTF8.GetBytes(json), associatedData);
             return BackupMarker + "\n" + Convert.ToBase64String(sealedData);
         }
 
-        /// <summary>백업 파일 글을 JSON 으로. 암호화된 것을 풀 키가 없거나 맞지 않으면 false.</summary>
-        public static bool TryUnprotectBackup(string text, out string json)
+        private static bool TryOpen(string text, byte[] associatedData, out string json)
         {
             json = null;
             if (text == null)
@@ -212,7 +245,7 @@ namespace DesktopSchedule.Data.Secret
             try
             {
                 byte[] sealedData = Convert.FromBase64String(text.Substring(BackupMarker.Length).Trim());
-                if (_backupCipher.TryDecrypt(sealedData, out byte[] plain, BackupAssociatedData) == false)
+                if (_backupCipher.TryDecrypt(sealedData, out byte[] plain, associatedData) == false)
                 {
                     return false;
                 }
@@ -225,16 +258,6 @@ namespace DesktopSchedule.Data.Secret
                 return false;
             }
         }
-
-        /// <summary>백업 파일 글이 암호화된 것인지.</summary>
-        public static bool IsProtectedBackup(string text)
-        {
-            return text != null && text.StartsWith(BackupMarker, StringComparison.Ordinal);
-        }
-
-        #endregion
-
-        #region Private Helpers
 
         private static SecretRecord Load(string key)
         {
