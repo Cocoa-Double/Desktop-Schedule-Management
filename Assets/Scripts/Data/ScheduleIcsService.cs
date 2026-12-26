@@ -14,11 +14,12 @@ namespace DesktopSchedule.Data
     /// <remarks>
     /// <para>
     /// 내보내기: 문서\Desktop Schedule\Exports\schedules_yyyyMMdd_HHmmss.ics (UTF-8, BOM 없음 — 캘린더 앱들이 BOM 을 싫어한다).
-    /// 가져오기 후보: 문서\Desktop Schedule\Imports 와 사용자 다운로드 폴더의 .ics, 최근 것부터 MaxCandidates 개.
+    /// 보내기(남에게): 같은 폴더에 일정 하나면 '제목_yyyyMMdd.ics', 여럿이면 shared_yyyyMMdd_HHmmss.ics. 메모·알람·D-Day 는 뺀다(IcsCalendar forSharing).
+    /// 가져오기 후보: 문서\Desktop Schedule\Imports, 다운로드, 바탕화면, 카카오톡 받은 파일(문서\카카오톡 받은 파일)의 .ics, 최근 것부터 MaxCandidates 개.
     /// </para>
     /// <para>
-    /// 가져올 때 제목·시작 시각·종일 여부가 같은 일정이 이미 있으면 건너뛴다(같은 파일을 두 번 가져와도 겹치지 않게).
-    /// 가져온 일정은 새 일정으로 저장되며 구글 연동 정보는 없다.
+    /// 가져올 때 이 앱이 쓴 UID 로 같은 일정(SyncId)이 있으면 그 일정을 고친다(받은 쪽에 없는 메모·알람은 지킴, IcsCalendar.MergeInto). 바뀐 게 없으면 중복으로 센다.
+    /// 그 밖에는 제목·시작 시각·종일 여부가 같은 일정이 이미 있으면 건너뛴다(같은 파일을 두 번 가져와도 겹치지 않게). 새 일정에는 구글 연동 정보가 없다.
     /// </para>
     /// </remarks>
     public static class ScheduleIcsService
@@ -28,6 +29,7 @@ namespace DesktopSchedule.Data
         public struct ImportSummary
         {
             public int Added;
+            public int Updated;
             public int Duplicates;
             public int Unsupported;
             public int Skipped;
@@ -38,6 +40,8 @@ namespace DesktopSchedule.Data
         #region Constants
 
         public const int MaxCandidates = 20;
+
+        private const string KakaoTalkFolderName = "카카오톡 받은 파일";
 
         #endregion
 
@@ -51,12 +55,27 @@ namespace DesktopSchedule.Data
         public static bool TryExport(IReadOnlyList<ScheduleEntry> entries, out string path)
         {
             DateTime now = DateTime.Now;
+            return TryWrite(entries, now, "schedules_" + now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture), false, out path);
+        }
+
+        /// <summary>남에게 보낼 .ics 를 씁니다(메모·알람·D-Day 없음). 하나면 제목을 파일 이름에 씁니다.</summary>
+        public static bool TryExportForSharing(IReadOnlyList<ScheduleEntry> entries, out string path)
+        {
+            DateTime now = DateTime.Now;
+            string name = entries != null && entries.Count == 1 && entries[0] != null
+                ? SafeFileName(entries[0].Title) + "_" + entries[0].StartAt.ToString("yyyyMMdd", CultureInfo.InvariantCulture)
+                : "shared_" + now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+            return TryWrite(entries, now, name, true, out path);
+        }
+
+        private static bool TryWrite(IReadOnlyList<ScheduleEntry> entries, DateTime now, string fileName, bool forSharing, out string path)
+        {
             string folder = MemoExportService.GetFolder();
-            path = Path.Combine(folder, "schedules_" + now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture) + ".ics");
+            path = Path.Combine(folder, fileName + ".ics");
             try
             {
                 Directory.CreateDirectory(folder);
-                File.WriteAllText(path, IcsCalendar.Export(entries, now), new UTF8Encoding(false));
+                File.WriteAllText(path, IcsCalendar.Export(entries, now, forSharing), new UTF8Encoding(false));
                 Log.Info($"[Ics] 일정 {entries?.Count ?? 0}개를 내보냈다: {path}");
                 return true;
             }
@@ -76,6 +95,15 @@ namespace DesktopSchedule.Data
             if (string.IsNullOrEmpty(profile) == false)
             {
                 AddFiles(Path.Combine(profile, "Downloads"), files);
+            }
+
+            AddFiles(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), files);
+
+            //== PC 카카오톡이 받은 파일을 두는 기본 폴더
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrEmpty(documents) == false)
+            {
+                AddFiles(Path.Combine(documents, KakaoTalkFolderName), files);
             }
 
             files.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
@@ -103,10 +131,15 @@ namespace DesktopSchedule.Data
             }
 
             HashSet<string> existing = new HashSet<string>(StringComparer.Ordinal);
+            Dictionary<string, long> idBySyncId = new Dictionary<string, long>(StringComparer.Ordinal);
             IReadOnlyList<ScheduleEntry> all = repository.GetAll();
             for (int i = 0; i < all.Count; i++)
             {
                 existing.Add(Key(all[i]));
+                if (string.IsNullOrEmpty(all[i].SyncId) == false)
+                {
+                    idBySyncId[all[i].SyncId] = all[i].Id;
+                }
             }
 
             summary.Unsupported = result.Unsupported;
@@ -114,6 +147,26 @@ namespace DesktopSchedule.Data
             for (int i = 0; i < result.Entries.Count; i++)
             {
                 ScheduleEntry entry = result.Entries[i];
+
+                //== 이 앱이 보낸 같은 일정이면 고친다(받은 사람이 다시 보낸 파일, 내 일정을 고친 파일)
+                if (string.IsNullOrEmpty(entry.SyncId) == false && idBySyncId.TryGetValue(entry.SyncId, out long id) && repository.TryGet(id, out ScheduleEntry current))
+                {
+                    if (IcsCalendar.MergeInto(current, entry, out ScheduleEntry merged) == false)
+                    {
+                        summary.Duplicates++;
+                    }
+                    else if (repository.Upsert(merged) > 0)
+                    {
+                        summary.Updated++;
+                    }
+                    else
+                    {
+                        summary.Skipped++;
+                    }
+
+                    continue;
+                }
+
                 if (existing.Add(Key(entry)) == false)
                 {
                     summary.Duplicates++;
@@ -130,13 +183,29 @@ namespace DesktopSchedule.Data
                 }
             }
 
-            Log.Info($"[Ics] {Path.GetFileName(path)}: 추가 {summary.Added}, 중복 {summary.Duplicates}, 반복 일부 {summary.Unsupported}, 건너뜀 {summary.Skipped}");
+            Log.Info($"[Ics] {Path.GetFileName(path)}: 추가 {summary.Added}, 고침 {summary.Updated}, 중복 {summary.Duplicates}, 반복 일부 {summary.Unsupported}, 건너뜀 {summary.Skipped}");
             return true;
         }
 
         #endregion
 
         #region Private Helpers
+
+        //== 파일 이름에 못 쓰는 글자를 빼고 길이를 줄인다. 비면 schedule
+        private static string SafeFileName(string title)
+        {
+            StringBuilder builder = new StringBuilder();
+            char[] invalid = Path.GetInvalidFileNameChars();
+            string text = string.IsNullOrWhiteSpace(title) ? string.Empty : title.Trim();
+            for (int i = 0; i < text.Length && builder.Length < 40; i++)
+            {
+                char c = text[i];
+                builder.Append(Array.IndexOf(invalid, c) >= 0 || char.IsControl(c) ? '_' : c);
+            }
+
+            string name = builder.ToString().Trim().TrimEnd('.');
+            return name.Length == 0 ? "schedule" : name;
+        }
 
         private static string Key(ScheduleEntry entry)
         {
