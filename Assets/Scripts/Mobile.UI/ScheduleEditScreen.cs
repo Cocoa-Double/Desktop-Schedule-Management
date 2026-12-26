@@ -40,12 +40,14 @@ namespace DesktopSchedule.Mobile.UI
         private InputField _memoField;
         private Button _allDayButton;
         private Button _alarmButton;
+        private Button _sharedButton;
         private Button _deleteButton;
         private Text _error;
         private GameObject _timeRow;
 
         private ScheduleEntry _source;
         private bool _isAllDay;
+        private bool _isShared;
         private int _alarmMinutes;
         private float _deleteArmedUntil = float.NegativeInfinity;
 
@@ -140,6 +142,7 @@ namespace DesktopSchedule.Mobile.UI
             DateTime end = isNew ? start.AddHours(1) : entry.EndAt;
             _isAllDay = isNew == false && entry.IsAllDay;
             _alarmMinutes = isNew ? 10 : entry.AlarmMinutesBefore;
+            _isShared = isNew == false && entry.IsShared;
 
             _titleField = AddField("schedule.field.title", isNew ? string.Empty : entry.Title, false);
             _dateField = AddField("schedule.field.date", DateTimeInput.FormatDate(start), false);
@@ -157,6 +160,7 @@ namespace DesktopSchedule.Mobile.UI
             _endField = AddFieldTo(_timeRow.transform, "schedule.field.end", DateTimeInput.FormatTime(end));
 
             _alarmButton = AddChoice("Alarm", CycleAlarm);
+            _sharedButton = AddChoice("Shared", ToggleShared);
             _memoField = AddField("schedule.field.memo", isNew ? string.Empty : entry.Memo ?? string.Empty, true);
 
             _error = MobileUi.CreateText("Error", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Error);
@@ -242,6 +246,13 @@ namespace DesktopSchedule.Mobile.UI
             RefreshChoices();
         }
 
+        //== 공유 캘린더는 PC 가 올린다(휴대폰은 켜고 끄기만 하고 동기화로 PC 에 전함)
+        private void ToggleShared()
+        {
+            _isShared = _isShared == false;
+            RefreshChoices();
+        }
+
         private void CycleAlarm()
         {
             int index = Array.IndexOf(AlarmChoices, _alarmMinutes);
@@ -253,6 +264,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             MobileUi.SetLabel(_allDayButton, Texts.Get("schedule.field.all_day") + " : " + Texts.Get(_isAllDay ? "common.on" : "common.off"));
             MobileUi.SetLabel(_alarmButton, Texts.Get("schedule.field.alarm") + " : " + FormatAlarm(_alarmMinutes));
+            MobileUi.SetLabel(_sharedButton, Texts.Get("schedule.field.shared") + " : " + Texts.Get(_isShared ? "common.on" : "common.off"));
             _timeRow.SetActive(_isAllDay == false);
         }
 
@@ -276,6 +288,7 @@ namespace DesktopSchedule.Mobile.UI
             entry.Title = title;
             entry.IsAllDay = _isAllDay;
             entry.AlarmMinutesBefore = _alarmMinutes;
+            entry.IsShared = _isShared;
             string memo = _memoField.text.Trim();
             entry.Memo = memo.Length > 0 ? memo : null;
             if (_isAllDay)

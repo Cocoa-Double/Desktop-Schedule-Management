@@ -85,6 +85,7 @@ namespace DesktopSchedule.UI.Dashboard
         private bool _isLunar;
         private string _color = string.Empty;
         private bool _isDDay;
+        private bool _isShared;
         private string _location = string.Empty;
         private string _link = string.Empty;
 
@@ -622,6 +623,18 @@ namespace DesktopSchedule.UI.Dashboard
             if (isLunar != _isLunar)
             {
                 _deferred.Add(() => _isLunar = isLunar);
+            }
+
+            //== 공유: 켜면 공유 캘린더에 올라간다(메모·알람은 빠짐)
+            bool isShared = SwitchRow(styles, Texts.Get("schedule.field.shared"), _isShared, labelWidth, h);
+            if (isShared != _isShared)
+            {
+                _deferred.Add(() => _isShared = isShared);
+            }
+
+            if (_isShared)
+            {
+                FieldHint(Texts.Get("schedule.shared_hint"), labelWidth);
             }
 
             DrawSeparator(styles);
@@ -1233,6 +1246,7 @@ namespace DesktopSchedule.UI.Dashboard
                 IsLunar = _isLunar,
                 Color = _color,
                 IsDDay = _isDDay,
+                IsShared = _isShared,
                 Location = _location,
                 Link = _link,
                 ShowRepeat = _showRepeat,
@@ -1257,6 +1271,7 @@ namespace DesktopSchedule.UI.Dashboard
             _isLunar = draft.IsLunar;
             _color = draft.Color;
             _isDDay = draft.IsDDay;
+            _isShared = draft.IsShared;
             _location = draft.Location;
             _link = draft.Link;
             _showRepeat = draft.ShowRepeat;
@@ -1550,7 +1565,7 @@ namespace DesktopSchedule.UI.Dashboard
             float width = styles.Px(48f);
             string[] keys =
             {
-                "schedule.field.all_day", "schedule.field.start", "schedule.field.end", "schedule.field.lunar", "schedule.field.color", "schedule.field.alarm",
+                "schedule.field.all_day", "schedule.field.start", "schedule.field.end", "schedule.field.lunar", "schedule.field.shared", "schedule.field.color", "schedule.field.alarm",
                 "schedule.field.alarm_sound", "schedule.field.repeat", "schedule.field.repeat_until", "schedule.field.dday", "schedule.field.location",
                 "schedule.field.link", "schedule.field.memo"
             };
@@ -1828,6 +1843,7 @@ namespace DesktopSchedule.UI.Dashboard
                 _isLunar = false;
                 _color = string.Empty;
                 _isDDay = false;
+                _isShared = false;
                 _location = string.Empty;
                 _link = string.Empty;
                 _showRepeat = false;
@@ -1854,6 +1870,7 @@ namespace DesktopSchedule.UI.Dashboard
             _isLunar = entry.IsLunar;
             _color = entry.Color ?? string.Empty;
             _isDDay = entry.IsDDay;
+            _isShared = entry.IsShared;
             _location = entry.Location ?? string.Empty;
             _link = entry.Link ?? string.Empty;
             _showRepeat = entry.IsRepeating;
@@ -1945,6 +1962,7 @@ namespace DesktopSchedule.UI.Dashboard
             entry.IsLunar = _isLunar;
             entry.Color = string.IsNullOrEmpty(_color) ? null : _color;
             entry.IsDDay = _isDDay;
+            entry.IsShared = _isShared;
             entry.Location = _showLocation && string.IsNullOrWhiteSpace(_location) == false ? _location.Trim() : null;
             entry.Link = _showLink && string.IsNullOrWhiteSpace(_link) == false ? _link.Trim() : null;
 
@@ -2036,6 +2054,7 @@ namespace DesktopSchedule.UI.Dashboard
             public bool IsLunar;
             public string Color;
             public bool IsDDay;
+            public bool IsShared;
             public string Location;
             public string Link;
             public bool ShowRepeat;
@@ -2061,6 +2080,7 @@ namespace DesktopSchedule.UI.Dashboard
                     && IsLunar == other.IsLunar
                     && (Color ?? string.Empty) == (other.Color ?? string.Empty)
                     && IsDDay == other.IsDDay
+                    && IsShared == other.IsShared
                     && (Location ?? string.Empty) == (other.Location ?? string.Empty)
                     && (Link ?? string.Empty) == (other.Link ?? string.Empty);
             }
