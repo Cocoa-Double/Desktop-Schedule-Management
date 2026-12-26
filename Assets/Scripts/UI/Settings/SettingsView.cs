@@ -772,6 +772,11 @@ namespace DesktopSchedule.UI.Settings
                 return "⚠ " + Texts.Get(_hotkeyErrorKey);
             }
 
+            if (row.DescriptionGetter != null)
+            {
+                return row.DescriptionGetter();
+            }
+
             return string.IsNullOrEmpty(row.DescriptionKey) ? null : Texts.Get(row.DescriptionKey);
         }
 

@@ -80,6 +80,17 @@ namespace DesktopSchedule.UI.Settings
             return this;
         }
 
+        /// <summary>바로 앞에 더한 줄의 설명을 매번 get 으로 받아 보입니다(동기화 상태처럼 바뀌는 글). 고정 설명 키보다 먼저 씁니다.</summary>
+        public SettingsPage WithDescription(Func<string> get)
+        {
+            if (_rows.Count > 0)
+            {
+                _rows[_rows.Count - 1].DescriptionGetter = get;
+            }
+
+            return this;
+        }
+
         /// <summary>"▶ 시스템" 같은 묶음 제목.</summary>
         public SettingsPage Header(string labelKey)
         {
@@ -162,6 +173,9 @@ namespace DesktopSchedule.UI.Settings
 
         /// <summary>이름 아래 작은 설명. 비우면 없음.</summary>
         public string DescriptionKey { get; }
+
+        /// <summary>바뀌는 설명. 있으면 DescriptionKey 대신 씁니다.</summary>
+        public Func<string> DescriptionGetter { get; set; }
 
         public bool IsEnabled
         {
