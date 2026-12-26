@@ -3,7 +3,7 @@
 A schedule manager that puts a character on the Windows desktop. The user interacts with the character, and it collects, sorts, and shows the notifications that come into Windows.
 
 ## Environment
-- Unity 6000.3.19f1, 2D URP, Input System. Windows only (Win11).
+- Unity 6000.3.19f1, 2D URP, Input System. Desktop app: Windows (Win11). Companion mobile app (Android, iOS) for viewing and sharing schedules is planned in the same project; see `docs/ARCHITECTURE.md` "모바일 연동".
 - The git repo root is this folder (the Unity project root).
 - Work style: mostly driven from a phone on the commute, connecting to this PC (Remote Control). Keep each task small enough to finish and verify in one commute.
 
@@ -19,4 +19,5 @@ A schedule manager that puts a character on the Windows desktop. The user intera
 
 ## Rules
 - Never record user activity automatically: no per-day logs of input/idle time, away status, foreground apps or window titles, or focus time, and no counts or statistics built from them. At work this could be read as attendance or performance data. Momentary use (e.g. putting the character to sleep when idle) is fine as long as nothing is stored. The one exception is what the user writes and checks off themselves: a to-do they mark done keeps its done time and stays viewable by day in the Day tab, and they can delete it. Don't add totals, streaks or reports on top of it. See `docs/ARCHITECTURE.md` §0.
-- Platform-specific code goes in `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR` or behind a separate adapter, so the Editor still works.
+- Platform-specific code goes in `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR` (mobile: `UNITY_ANDROID` / `UNITY_IOS`) or behind a separate adapter, so the Editor still works. Core, Data, Sync and Character are shared by desktop and mobile: no Windows-only APIs there.
+- No developer-run server: devices sync through the user's own Google Drive appDataFolder or a direct same-Wi-Fi connection. Never ship OAuth client secrets, FCM server keys or service-account keys in a build (mobile uses PKCE).

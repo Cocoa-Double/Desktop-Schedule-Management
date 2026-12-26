@@ -1,6 +1,6 @@
 # 아키텍처
 
-캐릭터가 Windows 바탕화면 위에 떠서 일정·알람·안 읽은 알림(Slack, PC 카카오톡 등)을 알려주는 앱의 전체 구조. 세부 결정은 만들면서 확정하고 이 문서를 갱신한다.
+캐릭터가 Windows 바탕화면 위에 떠서 일정·알람·안 읽은 알림(Slack, PC 카카오톡 등)을 알려주는 앱의 전체 구조. 같은 프로젝트에서 일정 보기·공유용 모바일 앱(안드로이드·아이폰, 캐릭터는 돌아다니지 않음)을 함께 빌드하고, PC와 휴대폰은 서버 없이 사용자 본인의 구글 드라이브와 같은 Wi‑Fi 직접 연결로 일정을 주고받는다(2장 '모바일 연동'). 세부 결정은 만들면서 확정하고 이 문서를 갱신한다.
 
 ## 0. 설계 원칙
 
@@ -28,8 +28,11 @@ Assets/
 │  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
 │  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (wpndatabase)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
-│  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI)
-│  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결)
+│  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI, PC 전용)
+│  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결, PC 전용)
+│  ├─ Sync/              DesktopSchedule.Sync              (계획) 기기별 동기화 파일 주고받기: 구글 드라이브 appDataFolder, 같은 Wi‑Fi 직접 연결
+│  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         (계획) 모바일 화면 (UGUI + TextMeshPro, Safe Area)
+│  ├─ Mobile/            DesktopSchedule.Mobile            (계획) 모바일 컴포지션 루트 (저장소·동기화·로컬 알림 조립)
 │  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
@@ -47,6 +50,11 @@ App ──► Data ─────────────┐
  └────► CocoaLib.Localization + Unity.Localization (문자열 조회)
 Editor ──► Core, Unity.Localization.Editor
 Tests.EditMode ──► Core
+
+(계획) 모바일 연동
+App ─────► Sync ──► Data ──► Core
+Mobile ──► Sync, Data, Mobile.UI, Character(그림·짧은 반응만) ──► Core
+Mobile.UI ──► Core
 ```
 
 - **Core**는 아무것도 참조하지 않는다. 도메인 모델과 인터페이스(계약)만 둔다. UnityEngine도 참조하지 않으므로 EditMode 테스트로 전부 검증 가능하다.
@@ -54,6 +62,7 @@ Tests.EditMode ──► Core
 - **Character / UI / Data / Platform.Windows**는 서로 참조하지 않는다. 서로 알아야 할 일은 Core 모델 + CocoaLib `EventBus` 메시지로 주고받는다.
 - **App**만 구현체를 알고 조립한다. 씬에 배치된 부트스트랩 하나가 모든 서비스를 생성·연결한다.
 - 모든 asmdef는 `autoReferenced: false`. Assembly-CSharp에 코드를 두지 않는다.
+- PC 전용 어셈블리(UI, App, Platform.Windows)는 asmdef 플랫폼을 Windows(Editor 포함)로 제한하고, Mobile·Mobile.UI 는 Android·iOS(Editor 포함)로 제한한다. Core·Data·Sync·Character 는 양쪽에서 쓰므로 Windows 전용 API 를 넣지 않는다.
 
 ## 2. 모듈별 책임
 
@@ -109,7 +118,7 @@ Tests.EditMode ──► Core
 - `Secret/SecretVault` — 잠금 기록(persistentDataPath/secret, 평문이지만 비밀번호·키 없음), `Unlock`(Default 저장소를 키로 암호화된 `EncryptedSaveStorage` 로 바꿈), `Enable`·`ChangeKey`·`Disable`(모든 키를 옮겨 두 번 써 .bak 까지 같은 형식으로), `ResetEverything`(비밀번호 분실), 백업 파일 암호화(`DSENC1` 첫 줄 + AuthenticatedCipher). 비밀번호를 바꿀 때는 lock_next 에 먼저 쓰고 옮긴 뒤 lock 으로 바꾼다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
-- 일정은 PC 로컬에만 저장한다. 모바일 연동(Drive 동기화 등)은 하지 않는다.
+- 일정·할 일·메모의 원본은 각 기기의 로컬 저장소다. 모바일 연동(아래 '모바일 연동')은 이 저장소를 바꾸지 않고, 기기별 동기화 파일을 주고받아 합친 결과를 `Replace`·`Upsert` 로 반영한다.
 
 ### 구글 캘린더 (Data/Google)
 - 사용자가 우클릭 메뉴 '구글 캘린더에 올리기'를 눌렀을 때만 로컬 일정을 구글 기본 캘린더에 올린다(한쪽 방향, 로컬이 기준). 구글에서 받아 오지는 않는다.
@@ -122,6 +131,22 @@ Tests.EditMode ──► Core
 - 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
 - OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
 - 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과 표시(말풍선, 캐릭터 반응)는 아직 없다.
+
+### 모바일 연동 (계획)
+- 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
+- 동기화 파일: 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 만들거나 고친 일정·할 일·메모와 지운 표시(전역 ID, 지운 시각)뿐이다.
+- 전역 항목 ID: 지금의 `long` ID 는 기기마다 겹칠 수 있으므로 일정·할 일·메모에 GUID `SyncId` 를 더한다. 화면·저장소 안에서는 기존 `long` ID 를 그대로 쓴다.
+- 병합(Core `SyncMerge`, EditMode 테스트): 전역 ID 별로 모아 `UpdatedTicks` 가 늦은 쪽(같으면 기기 ID 순), 지운 표시가 마지막 수정보다 늦으면 삭제, 지운 표시는 90일 뒤 정리. 합친 뒤 알람 재계산.
+- 길 두 가지, 같은 파일:
+  - 구글 드라이브 appDataFolder(`drive.appdata`, 민감하지 않은 권한). PC 는 저장 뒤 30초 모아 올리고 10분마다 받는다. 폰은 앱을 열 때·저장할 때·OS 백그라운드 작업 때.
+  - 같은 Wi‑Fi 직접 연결: PC 가 로컬 HTTP 를 열고 폰이 QR(주소 + 일회용 키)로 짝지어 주고받는다. 내용은 그 키로 암호화한다.
+- 암호화: 비밀 모드면 동기화 파일을 비밀번호 유도 키(지금 PBKDF2 방식)로 암호화해 올린다. 폰에서도 같은 비밀번호가 있어야 읽힌다.
+- 공유: 고른 일정만 앱 전용 구글 캘린더('공유 캘린더')에 올리고(지금 `GoogleEventBody` 재사용) 구글 캘린더 공유로 초대한다. 구글 계정이 없는 상대에게는 .ics(`IcsCalendar`)를 보낸다. 할 일·메모는 공유하지 않는다.
+- 모바일 화면: UGUI + TextMeshPro. 데스크톱의 높이 상수·색·용어 규칙을 프리팹 스타일로 옮긴다. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
+- 모바일 알람: Unity Mobile Notifications 로 기기에서 직접 예약. iOS 는 앱당 예약 64개 한도라 가까운 64개만 예약하고, 열 때·동기화 때·백그라운드 작업 때 다시 채운다.
+- 모바일 로그인: 비밀 키 없는 공개 클라이언트(PKCE). 앱 빌드에 OAuth 비밀·FCM 서버 키·서비스 계정 키를 넣지 않는다.
+- 배포: 스토어 없이 릴리즈 빌드 직접 배포. 안드로이드는 서명한 APK, 아이폰은 애플 개발자 프로그램 Ad Hoc(등록 기기만). 구글 검증은 받지 않고 쓰는 사람을 OAuth 테스트 사용자로 등록한다.
+- 모바일에서 하지 않는 것: 메신저 알림 수집, 자리 비움 수면·자동 잠금(OS 잠금과 생체 인증으로 대신), 위치 기반 알림, 바탕화면을 돌아다니는 캐릭터, 개발자 서버 푸시.
 
 ### Platform.Windows
 - 창 제어(예전 `WindowsDesktopOverlay`, `NativeMethods`, `NullDesktopOverlay`, `DesktopOverlayFactory`, Core 의 `IDesktopOverlay`)는 CocoaLib `DesktopWindow` 로 바꾸고 지웠다.
@@ -290,6 +315,11 @@ Tests.EditMode ──► Core
 18. 설정 창(언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 자율 행동, 캐릭터 크기, 작업 표시줄에 붙이기, 볼륨, 백그라운드 음소거, UI 크기) — 코드 완료, 검증 대기
 19. 알림 수집 B안(wpndatabase) — 코드 완료(`ToastPayloadTests`, `NotificationInboxTests` SyncRead), 슬랙·카카오톡이 잡히는지 실제 PC 검증 대기
 20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
+21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`) + EditMode 테스트
+22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화). PC 두 대 사이에서 검증
+23. 모바일 연동 3 — 모바일 1차(Android·iOS 빌드, UGUI 화면: 하루·월 달력·편집·할 일·빠른 입력, 로컬 알림, 드라이브 동기화)
+24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
+25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
 ## 7. 컨벤션
 
