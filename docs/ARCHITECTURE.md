@@ -31,8 +31,8 @@ Assets/
 │  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI, PC 전용)
 │  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결, PC 전용)
 │  ├─ Sync/              DesktopSchedule.Sync              (계획) 같은 Wi‑Fi 직접 연결. 드라이브 동기화는 지금 Data/Sync 에 있고, 직접 연결을 만들 때 함께 옮긴다
-│  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         (계획) 모바일 화면 (UGUI + TextMeshPro, Safe Area)
-│  ├─ Mobile/            DesktopSchedule.Mobile            (계획) 모바일 컴포지션 루트 (저장소·동기화·로컬 알림 조립)
+│  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         모바일 화면 (UGUI 를 코드로 생성, OS 글꼴, Safe Area)
+│  ├─ Mobile/            DesktopSchedule.Mobile            모바일 컴포지션 루트 (부트, 현지화, 저장소 조립. 동기화·로컬 알림은 23-2·23-4)
 │  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
@@ -53,7 +53,7 @@ Tests.EditMode ──► Core
 
 (계획) 모바일 연동
 App ─────► Sync ──► Data ──► Core
-Mobile ──► Sync, Data, Mobile.UI, Character(그림·짧은 반응만) ──► Core
+Mobile ──► Data, Mobile.UI (뒤에 Sync, Character 그림·짧은 반응) ──► Core
 Mobile.UI ──► Core
 ```
 
@@ -62,7 +62,7 @@ Mobile.UI ──► Core
 - **Character / UI / Data / Platform.Windows**는 서로 참조하지 않는다. 서로 알아야 할 일은 Core 모델 + CocoaLib `EventBus` 메시지로 주고받는다.
 - **App**만 구현체를 알고 조립한다. 씬에 배치된 부트스트랩 하나가 모든 서비스를 생성·연결한다.
 - 모든 asmdef는 `autoReferenced: false`. Assembly-CSharp에 코드를 두지 않는다.
-- PC 전용 어셈블리(UI, App, Platform.Windows)는 asmdef 플랫폼을 Windows(Editor 포함)로 제한하고, Mobile·Mobile.UI 는 Android·iOS(Editor 포함)로 제한한다. Core·Data·Sync·Character 는 양쪽에서 쓰므로 Windows 전용 API 를 넣지 않는다.
+- PC 전용 어셈블리(UI, App, Platform.Windows)는 asmdef 플랫폼을 Editor·WindowsStandalone64 로 제한하고, Mobile·Mobile.UI 는 Android·iOS·Editor 로 제한한다. Core·Data·Sync·Character 는 양쪽에서 쓰므로 Windows 전용 API 를 넣지 않는다.
 
 ## 2. 모듈별 책임
 
@@ -152,7 +152,8 @@ Mobile.UI ──► Core
   - 같은 Wi‑Fi 직접 연결: PC 가 로컬 HTTP 를 열고 폰이 QR(주소 + 일회용 키)로 짝지어 주고받는다. 내용은 그 키로 암호화한다.
 - 암호화: 비밀 모드 비밀번호는 PC·폰이 각자 정한다. 드라이브 파일은 모든 기기에 같게 넣는 동기화 비밀번호로 암호화한다(위 '드라이브 동기화'). 폰도 같은 `SyncEnvelope` 형식을 쓴다.
 - 공유: 고른 일정만 앱 전용 구글 캘린더('공유 캘린더')에 올리고(지금 `GoogleEventBody` 재사용) 구글 캘린더 공유로 초대한다. 구글 계정이 없는 상대에게는 .ics(`IcsCalendar`)를 보낸다. 할 일·메모는 공유하지 않는다.
-- 모바일 화면: UGUI + TextMeshPro. 데스크톱의 높이 상수·색·용어 규칙을 프리팹 스타일로 옮긴다. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
+- 모바일 화면: UGUI 를 코드로 만든다(`MobileUi` 도우미, 프리팹 없음 — 에디터 없이 고칠 수 있게). 기준 해상도 1080×1920(`CanvasScaler`, 가로세로 0.5), 색은 데스크톱 `UiTheme` 값(`MobileTheme`), 글꼴은 OS 글꼴(`Font.CreateDynamicFontFromOSFont`, 언어별 목록)이라 한글 글꼴 파일을 넣지 않는다. 노치는 `SafeAreaFitter`. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
+- 모바일 시작: 빌드에는 빈 씬 `Assets/Scenes/Mobile.unity` 하나만 넣는다(`Tools > Desktop Schedule > 모바일` 의 씬 만들기·안드로이드/iOS 빌드, 빌드 설정의 씬 목록은 데스크톱용 그대로). 씬 이름이 Mobile 이면 `MobileBoot` 가 `MobileLocalization`·`MobileApp` 을 만든다. 하루 화면 내용은 Core `DayAgenda`(데스크톱 하루 탭과 같은 규칙, EditMode 테스트).
 - 모바일 알람: Unity Mobile Notifications 로 기기에서 직접 예약. iOS 는 앱당 예약 64개 한도라 가까운 64개만 예약하고, 열 때·동기화 때·백그라운드 작업 때 다시 채운다.
 - 모바일 로그인: 비밀 키 없는 공개 클라이언트(PKCE). 앱 빌드에 OAuth 비밀·FCM 서버 키·서비스 계정 키를 넣지 않는다.
 - 배포: 스토어 없이 릴리즈 빌드 직접 배포. 안드로이드는 서명한 APK, 아이폰은 애플 개발자 프로그램 Ad Hoc(등록 기기만). 구글 검증은 받지 않고 쓰는 사람을 OAuth 테스트 사용자로 등록한다.
@@ -328,7 +329,11 @@ Mobile.UI ──► Core
 20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
 21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`, `ApplySync`, `SyncDocument`) + EditMode 테스트(`SyncMergeTests`, `SyncBookTests`) ✅
 22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화, 백업 되돌리기 보정) + EditMode 테스트(`SyncEngineTests`, `SyncRestoreTests`) ✅ — PC 두 대 사이 실제 검증은 남음
-23. 모바일 연동 3 — 모바일 1차(Android·iOS 빌드, UGUI 화면: 하루·월 달력·편집·할 일·빠른 입력, 로컬 알림, 드라이브 동기화)
+23. 모바일 연동 3 — 모바일 1차. 네 단계로 나눈다
+    - 23-1 뼈대: 어셈블리 플랫폼 분리, Mobile·Mobile.UI, 모바일 씬·빌드 메뉴, 하루 화면(보기 + 할 일 끝내기), Core `DayAgenda` ✅
+    - 23-2 모바일 구글 로그인(PKCE, 비밀 키 없음) + 드라이브 동기화(동기화 비밀번호 포함): PC 일정이 폰에 보임
+    - 23-3 월 달력·일정 편집·할 일·빠른 입력
+    - 23-4 로컬 알림(Unity Mobile Notifications, iOS 64개 한도)
 24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
