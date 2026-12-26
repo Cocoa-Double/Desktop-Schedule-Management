@@ -107,6 +107,25 @@ namespace DesktopSchedule.Tests.Schedule
             Assert.AreEqual("오늘 회의", agenda.Schedules[0].Entry.Title);
         }
 
+        [Test]
+        public void Schedules_AllDayFirstThenByStart()
+        {
+            List<ScheduleEntry> schedules = new List<ScheduleEntry>
+            {
+                new ScheduleEntry { Title = "오후", StartAt = Today.AddHours(15), EndAt = Today.AddHours(16) },
+                new ScheduleEntry { Title = "오전", StartAt = Today.AddHours(10), EndAt = Today.AddHours(11) },
+                new ScheduleEntry { Title = "종일", StartAt = Today, EndAt = Today, IsAllDay = true }
+            };
+            DayAgenda agenda = new DayAgenda();
+
+            agenda.Build(schedules, null, Today, Today);
+
+            Assert.AreEqual(3, agenda.Schedules.Count);
+            Assert.AreEqual("종일", agenda.Schedules[0].Entry.Title);
+            Assert.AreEqual("오전", agenda.Schedules[1].Entry.Title);
+            Assert.AreEqual("오후", agenda.Schedules[2].Entry.Title);
+        }
+
         #endregion
     }
 }

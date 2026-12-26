@@ -9,7 +9,7 @@ namespace DesktopSchedule.Core.Schedule
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>일정: 반복을 펼친 그날의 발생, 시작 순(ScheduleRecurrence.Collect).</item>
+    /// <item>일정: 반복을 펼친 그날의 발생. 종일이 먼저, 그다음 시작 시각 순(같으면 제목 순).</item>
     /// <item>할 일: 오늘이면 기한이 오늘이거나 지났거나 없는 것(오늘 할 일을 놓치지 않게), 다른 날이면 그날이 기한인 것. 끝낸 것은 빼고, 저장소 순서를 지킨다.</item>
     /// <item>한 일: 그날 끝낸 할 일, 끝낸 시각 순. 하루 탭으로 옮긴 것(IsArchived)도 들어간다.</item>
     /// </list>
@@ -71,6 +71,7 @@ namespace DesktopSchedule.Core.Schedule
             if (schedules != null)
             {
                 ScheduleRecurrence.Collect(schedules, Day, Day.AddDays(1), _schedules);
+                _schedules.Sort(CompareOccurrence);
             }
 
             if (todos == null)
@@ -113,6 +114,22 @@ namespace DesktopSchedule.Core.Schedule
             }
 
             _done.Sort((a, b) => a.DoneTicks.CompareTo(b.DoneTicks));
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private static int CompareOccurrence(ScheduleOccurrence a, ScheduleOccurrence b)
+        {
+            int byAllDay = b.Entry.IsAllDay.CompareTo(a.Entry.IsAllDay);
+            if (byAllDay != 0)
+            {
+                return byAllDay;
+            }
+
+            int byStart = a.StartAt.CompareTo(b.StartAt);
+            return byStart != 0 ? byStart : string.CompareOrdinal(a.Entry.Title, b.Entry.Title);
         }
 
         #endregion
