@@ -32,7 +32,7 @@ Assets/
 │  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결, PC 전용)
 │  ├─ Sync/              DesktopSchedule.Sync              (계획) 같은 Wi‑Fi 직접 연결. 드라이브 동기화는 지금 Data/Sync 에 있고, 직접 연결을 만들 때 함께 옮긴다
 │  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         모바일 화면 (UGUI 를 코드로 생성, OS 글꼴, Safe Area)
-│  ├─ Mobile/            DesktopSchedule.Mobile            모바일 컴포지션 루트 (부트, 현지화, 저장소 조립. 동기화·로컬 알림은 23-2·23-4)
+│  ├─ Mobile/            DesktopSchedule.Mobile            모바일 컴포지션 루트 (부트, 현지화, 저장소 조립, 드라이브 동기화 실행, 로컬 알림 예약)
 │  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
@@ -155,7 +155,7 @@ Mobile.UI ──► Core
 - 공유: 고른 일정만 앱 전용 구글 캘린더('공유 캘린더')에 올리고(지금 `GoogleEventBody` 재사용) 구글 캘린더 공유로 초대한다. 구글 계정이 없는 상대에게는 .ics(`IcsCalendar`)를 보낸다. 할 일·메모는 공유하지 않는다.
 - 모바일 화면: UGUI 를 코드로 만든다(`MobileUi` 도우미, 프리팹 없음 — 에디터 없이 고칠 수 있게). 기준 해상도 1080×1920(`CanvasScaler`, 가로세로 0.5), 색은 데스크톱 `UiTheme` 값(`MobileTheme`), 글꼴은 OS 글꼴(`Font.CreateDynamicFontFromOSFont`, 언어별 목록)이라 한글 글꼴 파일을 넣지 않는다. 노치는 `SafeAreaFitter`. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
 - 모바일 시작: 빌드에는 빈 씬 `Assets/Scenes/Mobile.unity` 하나만 넣는다(`Tools > Desktop Schedule > 모바일` 의 씬 만들기·안드로이드/iOS 빌드, 빌드 설정의 씬 목록은 데스크톱용 그대로). 씬 이름이 Mobile 이면 `MobileBoot` 가 `MobileLocalization`·`MobileApp` 을 만든다. 하루 화면 내용은 Core `DayAgenda`(데스크톱 하루 탭과 같은 규칙, EditMode 테스트).
-- 모바일 알람: Unity Mobile Notifications 로 기기에서 직접 예약. iOS 는 앱당 예약 64개 한도라 가까운 64개만 예약하고, 열 때·동기화 때·백그라운드 작업 때 다시 채운다.
+- 모바일 알람: Unity Mobile Notifications(통합 API `Unity.Notifications`)로 기기에서 직접 예약하고 푸시 서버는 쓰지 않는다. Core `AlarmSchedule` 이 앞으로 14일 안의 알람(반복 일정은 발생마다, 할 일은 `TodoAlarms`)을 이른 순으로 펼치고, `MobileAlarmNotifier` 가 예약을 모두 지운 뒤 최대 60개를 다시 예약한다(iOS 앱당 64개 한도에 여유). 다시 예약하는 때: 앱을 열 때, 일정·할 일이 바뀔 때(동기화로 바뀐 것 포함, 1초 모아서), 언어가 바뀔 때, 앱을 내릴 때. 오래 열지 않으면 14일 뒤·61번째부터는 울리지 않을 수 있다(백그라운드 작업은 나중에). 권한은 처음 예약할 때 묻는다(안드로이드 13+·iOS). 알림 글에는 제목과 시각만 넣는다. 에디터에서는 예약하지 않고 개수만 로그로 남긴다.
 - 모바일 로그인: 비밀 키 없는 공개 클라이언트(PKCE). 앱 빌드에 OAuth 비밀·FCM 서버 키·서비스 계정 키를 넣지 않는다.
 - 배포: 스토어 없이 릴리즈 빌드 직접 배포. 안드로이드는 서명한 APK, 아이폰은 애플 개발자 프로그램 Ad Hoc(등록 기기만). 구글 검증은 받지 않고 쓰는 사람을 OAuth 테스트 사용자로 등록한다.
 - 모바일에서 하지 않는 것: 메신저 알림 수집, 자리 비움 수면·자동 잠금(OS 잠금과 생체 인증으로 대신), 위치 기반 알림, 바탕화면을 돌아다니는 캐릭터, 개발자 서버 푸시.
@@ -334,7 +334,7 @@ Mobile.UI ──► Core
     - 23-1 뼈대: 어셈블리 플랫폼 분리, Mobile·Mobile.UI, 모바일 씬·빌드 메뉴, 하루 화면(보기 + 할 일 끝내기), Core `DayAgenda` ✅
     - 23-2 모바일 구글 로그인(PKCE, 비밀 키 없음) + 드라이브 동기화(동기화 비밀번호 포함), 설정 화면, 여러 날 일정 시각 표시: PC 일정이 폰에 보임 — 코드 완료, 구글 클라이언트·딥링크 설정과 기기 확인 남음
     - 23-3 아래 탭(하루·달력·할 일), 월 달력(칸마다 일정 제목, 누르면 그날), 일정 쓰기·고치기·삭제(두 번 눌러 삭제), 할 일 화면(추가·끝내기·하루 탭으로 옮기기), 하루 화면 한 줄 입력(날짜·시각 있으면 일정, 없으면 그날 할 일) — 코드 완료, 확인 남음
-    - 23-4 로컬 알림(Unity Mobile Notifications, iOS 64개 한도)
+    - 23-4 로컬 알림(Unity Mobile Notifications 2.4.3, `MobileAlarmNotifier` + Core `AlarmSchedule`) — 코드 완료, 기기 확인 남음
 24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
