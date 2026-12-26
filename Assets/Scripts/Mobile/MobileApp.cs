@@ -33,6 +33,9 @@ namespace DesktopSchedule.Mobile
 
         private const float DateCheckSeconds = 5f;
 
+        //== 연달아 바뀌어도(동기화로 여러 개) 한 번만 다시 예약하도록 잠깐 모은다
+        private const float AlarmRescheduleDelay = 1f;
+
         //== 한 줄 입력으로 넣은 시간 일정의 알람(데스크톱 빠른 입력과 같음)
         private const int QuickAlarmMinutes = 10;
 
@@ -64,6 +67,8 @@ namespace DesktopSchedule.Mobile
         private float _nextDateCheckAt;
         private bool _isDirty;
         private bool _scrollToTop = true;
+        private readonly MobileAlarmNotifier _notifier = new MobileAlarmNotifier();
+        private float _rescheduleAt = -1f;
 
         #endregion
 
@@ -154,6 +159,7 @@ namespace DesktopSchedule.Mobile
             _todos.Changed += MarkDirty;
             Texts.Changed += OnTextsChanged;
             _isDirty = true;
+            _rescheduleAt = 0f;
             Log.Info("[Mobile] 앱을 시작했다.");
         }
 
@@ -204,6 +210,11 @@ namespace DesktopSchedule.Mobile
                 _isDirty = false;
                 Refresh();
             }
+
+            if (_rescheduleAt >= 0f && Time.unscaledTime >= _rescheduleAt)
+            {
+                RescheduleAlarms();
+            }
         }
 
         //== 다시 열었을 때 날짜가 바뀌었을 수 있다
@@ -213,6 +224,16 @@ namespace DesktopSchedule.Mobile
             {
                 CheckDateRollover();
                 _sync?.SyncSoon();
+                RequestReschedule();
+            }
+        }
+
+        //== 내려갈 때 바로 예약해 둔다(바뀐 뒤 모으는 중이었어도 놓치지 않게)
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused && _schedules != null)
+            {
+                RescheduleAlarms();
             }
         }
 
@@ -337,6 +358,28 @@ namespace DesktopSchedule.Mobile
         private void MarkDirty()
         {
             _isDirty = true;
+            RequestReschedule();
+        }
+
+        private void RequestReschedule()
+        {
+            if (_rescheduleAt < 0f)
+            {
+                _rescheduleAt = Time.unscaledTime + AlarmRescheduleDelay;
+            }
+        }
+
+        private void RescheduleAlarms()
+        {
+            _rescheduleAt = -1f;
+            try
+            {
+                _notifier.Reschedule(_schedules.GetAll(), _todos.GetAll(), _clock.Now);
+            }
+            catch (Exception e)
+            {
+                Log.Warning($"[Mobile] 알림을 예약하지 못했다: {e.Message}");
+            }
         }
 
         private void CheckDateRollover()
@@ -387,6 +430,7 @@ namespace DesktopSchedule.Mobile
         {
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
             _isDirty = true;
+            RequestReschedule();
             if (_settingsScreen.IsOpen)
             {
                 _settingsScreen.Rebuild();
