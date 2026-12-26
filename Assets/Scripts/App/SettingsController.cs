@@ -7,6 +7,7 @@ using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data.Backup;
+using DesktopSchedule.Data.Sync;
 using DesktopSchedule.Data.Secret;
 using DesktopSchedule.UI.Onboarding;
 using DesktopSchedule.UI.Settings;
@@ -127,6 +128,10 @@ namespace DesktopSchedule.App
 
         //== 드라이브 동기화를 켜고 끌 곳. 씬에서 찾는다
         private AppBootstrap _app;
+
+        //== 동기화 비밀번호(암호화 파일)와 입력 칸에 보일 값. 입력 칸이 매 프레임 묻으므로 한 번 읽어 둔다
+        private SyncPasswordStore _syncPasswords;
+        private string _syncPassword;
 
         //== 드롭다운 글. 언어나 모니터 구성이 바뀔 때만 다시 만든다
         private readonly List<string> _languageCodes = new List<string>();
@@ -354,6 +359,7 @@ namespace DesktopSchedule.App
                 .Toggle("settings.drive_sync", "settings.drive_sync.desc", () => _settings.IsDriveSync, SetDriveSync, () => _app != null)
                 .Button("settings.drive_sync_now", null, "settings.drive_sync_now.button", () => _app.SyncDriveNow(), () => _app != null && _app.DriveSync != null)
                 .WithDescription(() => _app != null && _app.DriveSync != null ? _app.DriveSync.DescribeStatus() : null)
+                .Text("settings.drive_sync_password", "settings.drive_sync_password.desc", GetSyncPassword, SetSyncPassword, true)
                 .Note("settings.drive_sync.setup", "settings.drive_sync.setup.desc")
                 .Header("settings.section.ics")
                 .Button("settings.ics_export", "settings.ics_export.desc", "settings.ics_export.button", () => _backup.ExportIcs(), () => _backup != null)
@@ -1082,6 +1088,29 @@ namespace DesktopSchedule.App
         {
             _settings.IsAutoBackup = value;
             Save();
+        }
+
+        private string GetSyncPassword()
+        {
+            if (_syncPassword == null)
+            {
+                _syncPasswords = _syncPasswords ?? new SyncPasswordStore();
+                _syncPassword = _syncPasswords.GetPassword();
+            }
+
+            return _syncPassword;
+        }
+
+        //== 기기마다 따로인 비밀 모드 비밀번호와 별개. 모든 기기에 같은 값을 넣어야 서로 읽힌다
+        private void SetSyncPassword(string value)
+        {
+            _syncPasswords = _syncPasswords ?? new SyncPasswordStore();
+            _syncPassword = value ?? string.Empty;
+            _syncPasswords.SetPassword(_syncPassword);
+            if (_app != null && _app.DriveSync != null)
+            {
+                _app.DriveSync.OnSyncPasswordChanged();
+            }
         }
 
         //== 켤 때 바로 한 번 맞추며, 로그인이 없으면 브라우저로 로그인한다

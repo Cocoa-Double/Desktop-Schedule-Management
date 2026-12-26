@@ -21,6 +21,10 @@ namespace DesktopSchedule.Data.Sync
             ApiDisabled,
             //== 비밀 모드로 잠겨 있어 읽고 쓰지 않음
             Locked,
+            //== 비밀 모드인데 동기화 비밀번호가 없어 올리지 않음(기기 안 데이터를 평문으로 내보내지 않게)
+            NeedsSyncPassword,
+            //== 동기화 비밀번호가 너무 짧음
+            SyncPasswordTooShort,
             //== 저장 파일을 읽지 못한 상태라 덮어쓰지 않음
             ReadOnly,
             //== 중간에 취소됨(앱 종료 등)
@@ -42,7 +46,7 @@ namespace DesktopSchedule.Data.Sync
         //== 이 PC 파일을 올렸는지(바뀐 게 없으면 올리지 않음)
         public bool Uploaded;
 
-        //== 읽지 못한 다른 기기 파일 수(다른 비밀번호로 암호화, 더 새 버전, 받기 실패)
+        //== 읽지 못한 다른 기기 파일 수(동기화 비밀번호가 다르거나 없음, 더 새 버전, 받기 실패)
         public int Unreadable;
 
         #endregion

@@ -127,6 +127,16 @@ namespace DesktopSchedule.App
             RunAsync(true).Forget();
         }
 
+        /// <summary>동기화 비밀번호를 바꾼 뒤. 받은 파일을 다시 읽고 이 PC 파일을 새 비밀번호로 다시 올립니다(연달아 고치면 마지막 뒤 30초).</summary>
+        public void OnSyncPasswordChanged()
+        {
+            _service?.ResetState();
+            if (_isEnabled)
+            {
+                _nextAt = Time.unscaledTime + ChangeDelaySeconds;
+            }
+        }
+
         public void Tick(float now)
         {
             if (_isEnabled && _isRunning == false && now >= _nextAt)
@@ -167,6 +177,10 @@ namespace DesktopSchedule.App
                     return Texts.Get("sync.status.api_disabled");
                 case DriveSyncResult.Kind.Locked:
                     return Texts.Get("sync.status.locked");
+                case DriveSyncResult.Kind.NeedsSyncPassword:
+                    return Texts.Get("sync.status.needs_password");
+                case DriveSyncResult.Kind.SyncPasswordTooShort:
+                    return Texts.Get("sync.status.password_short");
                 case DriveSyncResult.Kind.ReadOnly:
                     return Texts.Get("sync.status.read_only");
                 default:

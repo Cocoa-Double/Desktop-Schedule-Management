@@ -6,6 +6,7 @@ using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using Cysharp.Threading.Tasks;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Secret;
 using DesktopSchedule.Core.Sync;
 using DesktopSchedule.Data.Google;
 using DesktopSchedule.Data.Secret;
@@ -23,8 +24,9 @@ namespace DesktopSchedule.Data.Sync
     /// 올릴 내용이 지난번과 같으면 올리지 않습니다. 받은 파일은 수정 시각(modifiedTime)이 같으면 다시 받지 않습니다.
     /// </para>
     /// <para>
-    /// 비밀 모드면 잠금을 푼 동안만 동기화하고, 올리는 파일을 비밀번호 키로 암호화합니다(SecretVault.ProtectSync). 다른 PC 는 소금이 달라 같은 비밀번호여도 키가 달라
-    /// 그 파일을 읽지 못합니다(Unreadable 로 셉니다). 여러 기기의 비밀 모드 동기화는 모바일 앱 때 키 나누기와 함께 다룹니다.
+    /// 동기화 비밀번호(SyncPasswordStore)를 정해 두면 올리는 파일을 그 비밀번호로 암호화합니다(SyncCipher, SyncEnvelope). 모든 기기에 같은 동기화 비밀번호를 넣어야
+    /// 서로 읽히고, 다르면 그 기기 파일은 읽지 못한 것으로 셉니다. 기기마다 따로 정하는 비밀 모드 비밀번호와는 별개입니다.
+    /// 비밀 모드면 잠금을 푼 동안만 맞추고, 동기화 비밀번호가 없으면 기기 안 데이터를 평문으로 내보내지 않도록 맞추지 않습니다(NeedsSyncPassword).
     /// </para>
     /// <para>
     /// 로그인은 캘린더 올리기와 같은 구글 로그인을 나눠 쓰고 drive.appdata 범위만 더합니다. 자동 동기화(allowLogin=false)는 브라우저를 열지 않고 NeedsLogin 으로 끝냅니다.
@@ -60,6 +62,10 @@ namespace DesktopSchedule.Data.Sync
         private readonly GoogleAuthProvider _auth;
         private readonly DriveAppDataClient _drive;
         private readonly string _deviceId;
+        private readonly SyncPasswordStore _passwords = new SyncPasswordStore();
+
+        //== 지금 동기화 비밀번호의 암호기. 비밀번호가 없으면 null(평문)
+        private SyncCipher _cipher;
 
         //== 파일 ID → 받은 내용. 수정 시각이 같으면 다시 받지 않는다
         private readonly Dictionary<string, CachedFile> _cache = new Dictionary<string, CachedFile>();
@@ -67,9 +73,9 @@ namespace DesktopSchedule.Data.Sync
         private readonly HashSet<string> _seen = new HashSet<string>();
         private string _ownFileId;
 
-        //== 지난번에 올린 내용(쓴 시각을 뺀 JSON)과 그때 암호화했는지. 같으면 다시 올리지 않는다
+        //== 지난번에 올린 내용(쓴 시각을 뺀 JSON)과 그때 쓴 키(소금, 평문이면 빈 글). 같으면 다시 올리지 않는다
         private string _lastUploaded;
-        private bool _wasLastUploadProtected;
+        private string _lastUploadKey;
 
         //== UploadIfChangedAsync 가 이번에 올렸는지
         private bool _lastUploadedThisRun;
@@ -149,6 +155,12 @@ namespace DesktopSchedule.Data.Sync
                 return DriveSyncResult.Of(DriveSyncResult.Kind.ReadOnly);
             }
 
+            DriveSyncResult.Kind passwordStatus = PrepareCipher();
+            if (passwordStatus != DriveSyncResult.Kind.Completed)
+            {
+                return DriveSyncResult.Of(passwordStatus);
+            }
+
             _isSyncing = true;
             try
             {
@@ -201,6 +213,7 @@ namespace DesktopSchedule.Data.Sync
         {
             _cache.Clear();
             _lastUploaded = null;
+            _cipher = null;
         }
 
         public void Dispose()
@@ -212,6 +225,40 @@ namespace DesktopSchedule.Data.Sync
         #endregion
 
         #region Private Helpers
+
+        //== 동기화 비밀번호를 읽어 암호기를 맞춘다. 비밀번호가 바뀌었으면 받은 파일을 다시 읽고 이 PC 파일을 다시 올린다
+        private DriveSyncResult.Kind PrepareCipher()
+        {
+            string password = _passwords.GetPassword();
+            if (string.IsNullOrEmpty(password))
+            {
+                if (SecretVault.IsEnabled)
+                {
+                    return DriveSyncResult.Kind.NeedsSyncPassword;
+                }
+
+                if (_cipher != null)
+                {
+                    ResetState();
+                }
+
+                return DriveSyncResult.Kind.Completed;
+            }
+
+            if (SecretLock.IsAcceptable(password) == false)
+            {
+                return DriveSyncResult.Kind.SyncPasswordTooShort;
+            }
+
+            if (_cipher == null || _cipher.Password != password)
+            {
+                _cache.Clear();
+                _lastUploaded = null;
+                _cipher = new SyncCipher(password);
+            }
+
+            return DriveSyncResult.Kind.Completed;
+        }
 
         private async UniTask<bool> EnsureLoginAsync(bool allowLogin, CancellationToken cancellationToken)
         {
@@ -263,7 +310,7 @@ namespace DesktopSchedule.Data.Sync
                         continue;
                     }
 
-                    cached = new CachedFile { ModifiedTime = file.modifiedTime, Document = Parse(file.name, downloaded.Value) };
+                    cached = new CachedFile { ModifiedTime = file.modifiedTime, Document = await ParseAsync(file.name, downloaded.Value, cancellationToken) };
                     _cache[file.id] = cached;
                 }
 
@@ -298,11 +345,27 @@ namespace DesktopSchedule.Data.Sync
             return unreadable;
         }
 
-        private static SyncDocument Parse(string name, string text)
+        private async UniTask<SyncDocument> ParseAsync(string name, string text, CancellationToken cancellationToken)
         {
-            if (SecretVault.TryUnprotectSync(text, out string json) == false)
+            string json = text;
+            if (SyncEnvelope.IsSealed(text))
             {
-                Log.Warning($"[Sync] {name} 은 다른 비밀번호로 암호화돼 읽지 못한다.");
+                if (_cipher == null)
+                {
+                    Log.Warning($"[Sync] {name} 은 동기화 비밀번호로 암호화돼 있다. 이 PC 에도 같은 동기화 비밀번호를 넣어야 읽는다.");
+                    return null;
+                }
+
+                json = await _cipher.OpenAsync(text, cancellationToken);
+                if (json == null)
+                {
+                    Log.Warning($"[Sync] {name} 을 풀지 못했다. 동기화 비밀번호가 다른 기기와 다르다.");
+                    return null;
+                }
+            }
+            else if (text == null || text.TrimStart().StartsWith("{", StringComparison.Ordinal) == false)
+            {
+                Log.Warning($"[Sync] {name} 은 알 수 없는 형식이다.");
                 return null;
             }
 
@@ -352,14 +415,16 @@ namespace DesktopSchedule.Data.Sync
             long writtenTicks = mine.WrittenTicks;
             mine.WrittenTicks = 0;
             string comparable = JsonUtility.ToJson(mine);
-            bool isProtected = SecretVault.IsUnlocked;
-            if (_ownFileId != null && comparable == _lastUploaded && isProtected == _wasLastUploadProtected)
+            byte[] salt = _cipher != null ? _passwords.GetOrCreateSalt() : null;
+            string uploadKey = salt != null ? Convert.ToBase64String(salt) : string.Empty;
+            if (_ownFileId != null && comparable == _lastUploaded && uploadKey == _lastUploadKey)
             {
                 return DriveSyncResult.Kind.Completed;
             }
 
             mine.WrittenTicks = writtenTicks;
-            string text = SecretVault.ProtectSync(JsonUtility.ToJson(mine));
+            string json = JsonUtility.ToJson(mine);
+            string text = _cipher != null ? await _cipher.SealAsync(json, salt, cancellationToken) : json;
             if (_ownFileId != null)
             {
                 NetworkResult<DriveAppDataClient.DriveFile> updated = await _drive.UpdateAsync(_ownFileId, text, cancellationToken);
@@ -386,7 +451,7 @@ namespace DesktopSchedule.Data.Sync
             }
 
             _lastUploaded = comparable;
-            _wasLastUploadProtected = isProtected;
+            _lastUploadKey = uploadKey;
             _lastUploadedThisRun = true;
             return DriveSyncResult.Kind.Completed;
         }
