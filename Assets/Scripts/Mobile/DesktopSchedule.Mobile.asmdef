@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.Mobile",
     "rootNamespace": "DesktopSchedule.Mobile",
-    "references": ["DesktopSchedule.Core", "DesktopSchedule.Data", "DesktopSchedule.Mobile.UI", "CocoaLib", "CocoaLib.Localization", "Unity.Localization", "UniTask"],
+    "references": ["DesktopSchedule.Core", "DesktopSchedule.Data", "DesktopSchedule.Mobile.UI", "CocoaLib", "CocoaLib.Localization", "Unity.Localization", "UniTask", "Unity.Notifications.Unified"],
     "includePlatforms": ["Android", "Editor", "iOS"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
