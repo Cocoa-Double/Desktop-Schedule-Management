@@ -22,6 +22,9 @@ namespace DesktopSchedule.Mobile
     /// 자동 동기화는 늘 켜 두고(로그인 전이면 '로그인 필요'만 남김) 앱을 다시 열 때 몇 초 뒤 맞춥니다. 처음 로그인은 설정의 [지금 동기화]로 합니다.
     /// </para>
     /// <para>
+    /// 일정 고치기의 [보내기]는 공유 시트로 .ics 를 보내고, 다른 앱에서 .ics 를 이 앱으로 열면 돌아올 때(포커스) 일정에 넣고 아래 알림으로 알립니다(안드로이드, MobileIcsShare).
+    /// </para>
+    /// <para>
     /// 자정을 넘기면(앱을 켜 둔 채이거나 다시 열었을 때) 오늘을 보고 있었다면 새 오늘로 옮깁니다. 화면은 세로로 고정합니다.
     /// 씬에는 아무것도 두지 않고 MobileBoot 가 이 컴포넌트를 만듭니다.
     /// </para>
@@ -57,6 +60,7 @@ namespace DesktopSchedule.Mobile
         private MonthScreen _monthScreen;
         private TodoScreen _todoScreen;
         private ScheduleEditScreen _editScreen;
+        private MobileToast _toast;
         private TabBar _tabBar;
         private DateTime _month;
         private DriveSyncRunner _sync;
@@ -144,6 +148,10 @@ namespace DesktopSchedule.Mobile
             _editScreen = new ScheduleEditScreen(safe);
             _editScreen.SaveRequested += OnScheduleSaved;
             _editScreen.DeleteRequested += OnScheduleDeleted;
+            if (MobileIcsShare.IsSupported)
+            {
+                _editScreen.SendRequested += OnScheduleSend;
+            }
 
             _syncPasswords = new SyncPasswordStore();
             _settingsScreen = new SettingsScreen(safe);
@@ -154,6 +162,8 @@ namespace DesktopSchedule.Mobile
             _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
             _sync.SetEnabled(true, false);
             SelectTab(TabDay);
+
+            _toast = new MobileToast(safe);
 
             _schedules.Changed += MarkDirty;
             _todos.Changed += MarkDirty;
@@ -200,6 +210,7 @@ namespace DesktopSchedule.Mobile
             }
 
             _sync?.Tick(Time.unscaledTime);
+            _toast?.Tick(Time.unscaledTime);
             if (_settingsScreen.IsOpen)
             {
                 _settingsScreen.SetStatus(_sync.DescribeStatus());
@@ -222,6 +233,7 @@ namespace DesktopSchedule.Mobile
         {
             if (hasFocus && _settingsScreen != null)
             {
+                ImportIncomingIcs();
                 CheckDateRollover();
                 _sync?.SyncSoon();
                 RequestReschedule();
@@ -313,6 +325,55 @@ namespace DesktopSchedule.Mobile
         {
             _schedules.Remove(id);
             _editScreen.Close();
+        }
+
+        //== 저장된 일정을 남에게 보낼 .ics(메모·알람 없음)로 만들어 공유 시트를 연다
+        private void OnScheduleSend(long id)
+        {
+            if (_schedules.TryGet(id, out ScheduleEntry entry) == false)
+            {
+                return;
+            }
+
+            ScheduleEntry[] entries = { entry };
+            DateTime now = _clock.Now;
+            string text = IcsCalendar.Export(entries, now, true);
+            if (MobileIcsShare.Share(ScheduleIcsService.SharingFileName(entries, now), text, Texts.Get("mobile.ics.chooser")) == false)
+            {
+                _toast.Show(Texts.Get("mobile.ics.share_failed"));
+            }
+        }
+
+        //== 카톡·메일·파일 앱에서 .ics 를 이 앱으로 열었으면 일정에 넣는다(이 앱이 보낸 같은 일정은 고침)
+        private void ImportIncomingIcs()
+        {
+            string text = MobileIcsShare.TakeIncoming();
+            if (text == null)
+            {
+                return;
+            }
+
+            if (ScheduleIcsService.TryImportText(text, "shared", _schedules, out ScheduleIcsService.ImportSummary summary) == false)
+            {
+                _toast.Show(Texts.Get("mobile.ics.failed"));
+                return;
+            }
+
+            string message;
+            if (summary.Added == 0 && summary.Updated == 0)
+            {
+                message = Texts.Get(summary.Duplicates > 0 ? "mobile.ics.nothing_new" : "mobile.ics.empty");
+            }
+            else
+            {
+                message = Texts.Format("mobile.ics.imported", summary.Added);
+                if (summary.Updated > 0)
+                {
+                    message += " " + Texts.Format("mobile.ics.updated", summary.Updated);
+                }
+            }
+
+            _toast.Show(message);
         }
 
         //== 날짜·시각이 있으면 일정(시간 일정은 10분 전 알람), 아니면 그날 할 일("할일" 로 시작해도 할 일)

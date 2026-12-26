@@ -61,6 +61,9 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>[삭제]를 두 번 눌렀습니다. 일정 Id.</summary>
         public event Action<long> DeleteRequested;
 
+        /// <summary>[보내기]를 눌렀습니다(저장된 일정을 .ics 로 공유). 일정 Id.</summary>
+        public event Action<long> SendRequested;
+
         public event Action Closed;
 
         #endregion
@@ -178,6 +181,11 @@ namespace DesktopSchedule.Mobile.UI
             if (isNew == false)
             {
                 _deleteButton = MobileUi.CreateButton("Delete", buttons, Texts.Get("common.delete"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
+                if (SendRequested != null)
+                {
+                    long id = entry.Id;
+                    MobileUi.CreateButton("Send", buttons, Texts.Get("schedule.send"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => SendRequested?.Invoke(id));
+                }
             }
 
             MobileUi.CreateButton("Save", buttons, Texts.Get("common.save"), MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSave);
