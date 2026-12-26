@@ -126,6 +126,30 @@ namespace DesktopSchedule.Tests.Schedule
             Assert.AreEqual("오후", agenda.Schedules[2].Entry.Title);
         }
 
+        [Test]
+        public void MultiDay_ComesFirstWithFittingLabel()
+        {
+            List<ScheduleEntry> schedules = new List<ScheduleEntry>
+            {
+                new ScheduleEntry { Title = "오전", StartAt = Today.AddHours(10), EndAt = Today.AddHours(11) },
+                new ScheduleEntry { Title = "어제부터", StartAt = Today.AddDays(-1).AddHours(13), EndAt = Today.AddHours(12) },
+                new ScheduleEntry { Title = "내일까지", StartAt = Today.AddHours(20), EndAt = Today.AddDays(1).AddHours(2) },
+                new ScheduleEntry { Title = "여행", StartAt = Today.AddDays(-1), EndAt = Today.AddDays(2) }
+            };
+            DayAgenda agenda = new DayAgenda();
+
+            agenda.Build(schedules, null, Today, Today);
+
+            Assert.AreEqual(4, agenda.Schedules.Count);
+            Assert.AreEqual("여행", agenda.Schedules[0].Entry.Title);
+            Assert.AreEqual("어제부터", agenda.Schedules[1].Entry.Title);
+            Assert.AreEqual("오전", agenda.Schedules[2].Entry.Title);
+            Assert.AreEqual(DayTimeLabel.AllDay, agenda.TimeLabelOf(agenda.Schedules[0]));
+            Assert.AreEqual(DayTimeLabel.Until, agenda.TimeLabelOf(agenda.Schedules[1]));
+            Assert.AreEqual(DayTimeLabel.Start, agenda.TimeLabelOf(agenda.Schedules[2]));
+            Assert.AreEqual(DayTimeLabel.From, agenda.TimeLabelOf(agenda.Schedules[3]));
+        }
+
         #endregion
     }
 }

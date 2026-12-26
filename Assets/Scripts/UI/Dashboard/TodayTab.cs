@@ -324,7 +324,7 @@ namespace DesktopSchedule.UI.Dashboard
                 ScheduleOccurrence occurrence = _occurrences[i];
                 ScheduleEntry entry = occurrence.Entry;
                 bool isPast = entry.IsAllDay ? occurrence.StartAt.Date < now.Date : occurrence.EndAt <= now;
-                string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(occurrence.StartAt);
+                string when = FormatWhen(occurrence);
                 string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
                 if (UiControls.LayoutButton(when + "   " + title, isPast ? _pastRow : styles.Row, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
                 {
@@ -531,6 +531,8 @@ namespace DesktopSchedule.UI.Dashboard
             if (_schedules != null)
             {
                 ScheduleRecurrence.Collect(_schedules.GetAll(), _day, _day.AddDays(1), _occurrences);
+                DateTime sortDay = _day;
+                _occurrences.Sort((a, b) => DayAgenda.Compare(a, b, sortDay));
                 if (_day == today)
                 {
                     _hasNext = UpcomingSchedule.TryFindNext(_schedules.GetAll(), now, TimeSpan.FromHours(24), _upcomingBuffer, out _next);
@@ -593,6 +595,22 @@ namespace DesktopSchedule.UI.Dashboard
             if (_todos.Upsert(copy) > 0 && copy.IsDone)
             {
                 UiControls.Play(UiSound.Done);
+            }
+        }
+
+        //== 여러 날 일정은 다른 날 시각이 섞이지 않게 '종일', '~ 12:00', '20:00 ~' 로(DayAgenda.TimeLabelOf)
+        private string FormatWhen(ScheduleOccurrence occurrence)
+        {
+            switch (DayAgenda.TimeLabelOf(occurrence, _day))
+            {
+                case DayTimeLabel.AllDay:
+                    return Texts.Get("schedule.field.all_day");
+                case DayTimeLabel.Until:
+                    return "~ " + DateTimeInput.FormatTime(occurrence.EndAt);
+                case DayTimeLabel.From:
+                    return DateTimeInput.FormatTime(occurrence.StartAt) + " ~";
+                default:
+                    return DateTimeInput.FormatTime(occurrence.StartAt);
             }
         }
 

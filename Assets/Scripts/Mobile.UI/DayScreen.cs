@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace DesktopSchedule.Mobile.UI
 {
     /// <summary>
-    /// 모바일 하루 화면. 위에 [◀] 날짜 [오늘] [▶], 아래에 일정·할 일·한 일 목록(데스크톱 하루 탭과 같은 구성)을 그립니다.
+    /// 모바일 하루 화면. 위에 [◀] 날짜 [오늘] [▶] [설정], 아래에 일정·할 일·한 일 목록(데스크톱 하루 탭과 같은 구성)을 그립니다.
     /// </summary>
     /// <remarks>
     /// 내용은 DayAgenda 로 받아 Show 할 때마다 목록을 다시 만듭니다(하루 치라 몇십 줄). 할 일의 네모를 누르면 TodoToggled 로 알립니다.
@@ -23,6 +23,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly ScrollRect _scroll;
         private readonly Text _title;
         private readonly Button _todayButton;
+        private readonly Button _settingsButton;
 
         #endregion
 
@@ -33,6 +34,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>[오늘]을 눌렀습니다.</summary>
         public event Action TodayRequested;
+
+        /// <summary>[설정]을 눌렀습니다.</summary>
+        public event Action SettingsRequested;
 
         /// <summary>할 일의 네모를 눌렀습니다. 할 일 Id.</summary>
         public event Action<long> TodoToggled;
@@ -81,6 +85,9 @@ namespace DesktopSchedule.Mobile.UI
             Button next = MobileUi.CreateButton("Next", header.transform, "▶", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DayMoved?.Invoke(1));
             MobileUi.SetSize(next, buttonHeight, MobileTheme.HeaderButtonWidth);
 
+            _settingsButton = MobileUi.CreateButton("Settings", header.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => SettingsRequested?.Invoke());
+            MobileUi.SetSize(_settingsButton, buttonHeight, MobileTheme.HeaderButtonWidth);
+
             //== 목록: 머리줄 아래를 채운다
             _list = MobileUi.CreateScrollList("List", _root, out _scroll);
             RectTransform listRect = (RectTransform)_scroll.transform;
@@ -102,6 +109,9 @@ namespace DesktopSchedule.Mobile.UI
             todayLabel.font = MobileUi.Font;
             todayLabel.text = Texts.Get("common.today");
             _todayButton.gameObject.SetActive(agenda.IsToday == false);
+            Text settingsLabel = _settingsButton.GetComponentInChildren<Text>();
+            settingsLabel.font = MobileUi.Font;
+            settingsLabel.text = Texts.Get("menu.settings");
 
             MobileUi.Clear(_list);
             AddSection(Texts.Get("day.section.schedule"));
@@ -112,7 +122,7 @@ namespace DesktopSchedule.Mobile.UI
 
             for (int i = 0; i < agenda.Schedules.Count; i++)
             {
-                AddSchedule(agenda.Schedules[i]);
+                AddSchedule(agenda, agenda.Schedules[i]);
             }
 
             AddSection(Texts.Get("day.section.todo"));
@@ -162,11 +172,27 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(label, MobileTheme.RowHeight * 0.7f);
         }
 
-        //== [시각] 제목. 종일이면 '종일'
-        private void AddSchedule(ScheduleOccurrence occurrence)
+        //== [시각] 제목. 종일·여러 날 일정은 DayAgenda.TimeLabelOf 에 따라 '종일', '~ 12:00', '20:00 ~'
+        private void AddSchedule(DayAgenda agenda, ScheduleOccurrence occurrence)
         {
             ScheduleEntry entry = occurrence.Entry;
-            string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(occurrence.StartAt);
+            string when;
+            switch (agenda.TimeLabelOf(occurrence))
+            {
+                case DayTimeLabel.AllDay:
+                    when = Texts.Get("schedule.field.all_day");
+                    break;
+                case DayTimeLabel.Until:
+                    when = "~ " + DateTimeInput.FormatTime(occurrence.EndAt);
+                    break;
+                case DayTimeLabel.From:
+                    when = DateTimeInput.FormatTime(occurrence.StartAt) + " ~";
+                    break;
+                default:
+                    when = DateTimeInput.FormatTime(occurrence.StartAt);
+                    break;
+            }
+
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
 
             Image row = MobileUi.CreateImage("Schedule", _list, MobileTheme.Row);

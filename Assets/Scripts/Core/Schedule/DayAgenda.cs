@@ -9,7 +9,7 @@ namespace DesktopSchedule.Core.Schedule
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>일정: 반복을 펼친 그날의 발생. 종일이 먼저, 그다음 시작 시각 순(같으면 제목 순).</item>
+    /// <item>일정: 반복을 펼친 그날의 발생. 종일과 전날부터 이어지는 일정이 먼저, 그다음 시작 시각 순(같으면 제목 순). 보일 시각은 TimeLabelOf.</item>
     /// <item>할 일: 오늘이면 기한이 오늘이거나 지났거나 없는 것(오늘 할 일을 놓치지 않게), 다른 날이면 그날이 기한인 것. 끝낸 것은 빼고, 저장소 순서를 지킨다.</item>
     /// <item>한 일: 그날 끝낸 할 일, 끝낸 시각 순. 하루 탭으로 옮긴 것(IsArchived)도 들어간다.</item>
     /// </list>
@@ -71,7 +71,8 @@ namespace DesktopSchedule.Core.Schedule
             if (schedules != null)
             {
                 ScheduleRecurrence.Collect(schedules, Day, Day.AddDays(1), _schedules);
-                _schedules.Sort(CompareOccurrence);
+                DateTime sortDay = Day;
+                _schedules.Sort((a, b) => Compare(a, b, sortDay));
             }
 
             if (todos == null)
@@ -116,13 +117,49 @@ namespace DesktopSchedule.Core.Schedule
             _done.Sort((a, b) => a.DoneTicks.CompareTo(b.DoneTicks));
         }
 
+        /// <summary>
+        /// 이 날 목록에서 일정 앞에 보일 시각의 모양. 여러 날에 걸친 일정은 시작 시각만 보이면 다른 날 시각이 섞여 헷갈리므로 나눈다.
+        /// </summary>
+        public DayTimeLabel TimeLabelOf(ScheduleOccurrence occurrence)
+        {
+            return TimeLabelOf(occurrence, Day);
+        }
+
+        /// <summary>day 목록에서 보일 시각 모양(데스크톱 하루 탭도 씀).</summary>
+        public static DayTimeLabel TimeLabelOf(ScheduleOccurrence occurrence, DateTime day)
+        {
+            day = day.Date;
+            if (occurrence.Entry.IsAllDay)
+            {
+                return DayTimeLabel.AllDay;
+            }
+
+            bool startsBefore = occurrence.StartAt < day;
+            bool endsAfter = occurrence.EndAt > day.AddDays(1);
+            if (startsBefore && endsAfter)
+            {
+                return DayTimeLabel.AllDay;
+            }
+
+            if (startsBefore)
+            {
+                return DayTimeLabel.Until;
+            }
+
+            return endsAfter ? DayTimeLabel.From : DayTimeLabel.Start;
+        }
+
         #endregion
 
-        #region Private Helpers
+        #region Public API - Static
 
-        private static int CompareOccurrence(ScheduleOccurrence a, ScheduleOccurrence b)
+        /// <summary>day 목록의 일정 순서: 종일·전날부터 이어지는 일정(이 날 0시부터)이 먼저, 그다음 시작 시각, 같으면 제목.</summary>
+        public static int Compare(ScheduleOccurrence a, ScheduleOccurrence b, DateTime day)
         {
-            int byAllDay = b.Entry.IsAllDay.CompareTo(a.Entry.IsAllDay);
+            day = day.Date;
+            bool aWhole = a.Entry.IsAllDay || a.StartAt < day;
+            bool bWhole = b.Entry.IsAllDay || b.StartAt < day;
+            int byAllDay = bWhole.CompareTo(aWhole);
             if (byAllDay != 0)
             {
                 return byAllDay;
@@ -133,5 +170,18 @@ namespace DesktopSchedule.Core.Schedule
         }
 
         #endregion
+    }
+
+    /// <summary>하루 목록에서 일정 시각을 보이는 모양.</summary>
+    public enum DayTimeLabel
+    {
+        //== 시작 시각("10:00")
+        Start = 0,
+        //== 이 날 내내(종일이거나 전날 시작해 다음 날 끝남): "종일"
+        AllDay,
+        //== 전날 시작해 이 날 끝남: "~ 끝 시각"
+        Until,
+        //== 이 날 시작해 다음 날 이후 끝남: "시작 시각 ~"
+        From
     }
 }
