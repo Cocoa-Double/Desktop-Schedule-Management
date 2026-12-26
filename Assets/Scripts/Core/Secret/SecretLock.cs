@@ -114,6 +114,35 @@ namespace DesktopSchedule.Core.Secret
             return string.IsNullOrEmpty(password) == false && password.Length >= MinPasswordLength;
         }
 
+        /// <summary>무작위 소금(16바이트).</summary>
+        public static byte[] NewSalt()
+        {
+            byte[] salt = new byte[SaltLength];
+            using (RandomNumberGenerator random = RandomNumberGenerator.Create())
+            {
+                random.GetBytes(salt);
+            }
+
+            return salt;
+        }
+
+        /// <summary>
+        /// 비밀번호와 소금으로 32바이트 키를 만듭니다(잠금 기록과 같은 PBKDF2-HMAC-SHA256). 기기마다 따로 정한 비밀 모드 비밀번호와 별개인
+        /// 동기화 비밀번호 키에 씁니다. 반복 횟수가 커서 오래 걸리므로 메인 스레드 밖에서 부릅니다.
+        /// </summary>
+        public static byte[] DeriveKey(string password, byte[] salt, int iterations)
+        {
+            if (string.IsNullOrEmpty(password) || salt == null || salt.Length == 0 || iterations <= 0)
+            {
+                throw new ArgumentException("비밀번호·소금·반복 횟수가 올바르지 않다.");
+            }
+
+            byte[] derived = Derive(password, salt, iterations);
+            byte[] key = Slice(derived, 0, KeyLength);
+            Array.Clear(derived, 0, derived.Length);
+            return key;
+        }
+
         #endregion
 
         #region Private Helpers
