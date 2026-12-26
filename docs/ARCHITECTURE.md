@@ -94,7 +94,7 @@ Mobile.UI ──► Core
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
 | Schedule | `IAlarmSounds`, `AlarmSounds` | 알람 소리 목록·이름·미리 듣기 계약(App 의 `AppAudio` 가 구현, 일정 편집이 씀). 특별한 값 Default("")·None("none"), 선택지 순환 |
 | Schedule | `UpcomingSchedule` | now 이후 정한 시간 안에 시작하는 가장 이른 시간 일정(종일 제외, 반복은 발생으로) — 임박 연출용 |
-| Schedule | `IcsCalendar` | iCalendar(.ics) 쓰기·읽기. 시간 일정은 UTC, 종일은 날짜(끝은 다음 날), 반복은 RRULE, 알람은 VALARM. 읽을 때 TZID·떠 있는 시각은 PC 시각으로, 앱에 없는 반복은 첫 발생만(Unsupported), 취소·예외 일정은 건너뜀 |
+| Schedule | `IcsCalendar` | iCalendar(.ics) 쓰기·읽기. 시간 일정은 UTC, 종일은 날짜(끝은 다음 날), 반복은 RRULE, 알람은 VALARM. UID 는 전역 ID(`desktop-schedule-{SyncId}@local`)라 읽을 때 SyncId 를 되살리고 `MergeInto` 로 같은 일정을 고친다. 남에게 보낼 파일(forSharing)은 메모·알람·D-Day 를 뺀다. 읽을 때 TZID·떠 있는 시각은 PC 시각으로, 앱에 없는 반복은 첫 발생만(Unsupported), 취소·예외 일정은 건너뜀 |
 | Schedule | `CalendarGrid` | 월간 달력 6주(42칸) 시작일(주 시작 요일 기준), 칸마다 걸친 일정 수(여러 날 일정은 걸친 날마다, 0시 정각 끝은 그날 제외) |
 | Schedule | `MonthEventLayout` | 달력 칸 안 막대 배치. 주마다 먼저 시작 → 긴 것 → 종일 → 이른 시각 순으로 걸친 칸이 빈 가장 위 줄에 놓고, 칸에 보일 줄 수를 넘는 날은 마지막 줄을 '+n' 으로(그 줄의 여러 날 막대는 그날을 빼고 토막) |
 | Schedule | `AlarmPlanner` | 다음 알람 시각·지연 계산, 도래 알람 수집. 울린 알람은 (Id, 시각)으로 기억, 꺼져 있던 동안 지난 알람은 유예 10분 이내만 울림. 반복 일정은 다음 발생 하나만 기다리고 울리면 그다음을 잇는다(이벤트에는 그 발생 시각의 복사본). `Snooze` 로 N분 뒤 한 번 더(메모리에만, 일정이 지워지거나 알람이 꺼지면 버림, 일정당 하나) |
@@ -341,7 +341,7 @@ Mobile.UI ──► Core
     - 23-4 로컬 알림(Unity Mobile Notifications 2.4.3, `MobileAlarmNotifier` + Core `AlarmSchedule`) — 코드 완료, 기기 확인 남음
 24. 모바일 연동 4 — 공유. 세 단계로 나눈다
     - 24-1 일정마다 공유 스위치(PC·휴대폰) + 공유 캘린더 올리기(`calendar.app.created`, 자동 30초) + 초대는 구글 캘린더 설정 열기 — 코드 완료, 확인 남음
-    - 24-2 PC .ics 보내기·받기(고른 일정 → 파일, 받은 파일 → 가져오기)
+    - 24-2 PC .ics 보내기·받기: 일정 편집 [보내기]·설정 '공유 일정 보내기' → 메모·알람 뺀 .ics 를 만들고 탐색기에서 골라 보여 줌(`App/IcsSender`, 카톡·메일에 끌어다 놓기). 가져오기 후보에 바탕화면·카카오톡 받은 파일 추가, 이 앱이 보낸 같은 일정(UID)은 새로 늘지 않고 고침 — 코드 완료, 확인 남음
     - 24-3 안드로이드 공유 시트(보내기 `ACTION_SEND`, 받기 intent-filter). 아이폰은 하지 않음
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
