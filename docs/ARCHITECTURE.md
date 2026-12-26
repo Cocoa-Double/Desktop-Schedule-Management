@@ -139,7 +139,8 @@ Mobile.UI ──► Core
 - `SyncDeviceStore` — 기기 ID(무작위 GUID)를 persistentDataPath/sync 에 평문으로 한 번 만든다(비밀 모드로 잠겨도 읽히게 앱 데이터와 따로).
 - 비밀번호 두 가지: 비밀 모드 비밀번호는 기기마다 따로 정하고 그 기기 안 데이터만 잠근다(PC·휴대폰이 달라도 됨). 드라이브 파일은 따로 정하는 **동기화 비밀번호**로 암호화한다(`SyncPasswordStore` 에 구글 토큰처럼 PC 에 묶어 암호화 저장, `SyncCipher` = PBKDF2 600,000회를 스레드 풀에서 + AuthenticatedCipher, 겉모양은 Core `SyncEnvelope`: `DSSYNC1`·소금·반복 횟수·암호문). 소금이 파일에 있으므로 같은 동기화 비밀번호를 넣은 기기는 어느 기기 파일이든 연다. 다르면 읽지 못한 파일로 센다.
 - 동기화 비밀번호가 없으면 평문으로 올린다. 단 비밀 모드면 기기 안 데이터를 평문으로 내보내지 않도록 맞추지 않는다(`NeedsSyncPassword`). 비밀 모드는 잠금을 푼 동안만 맞춘다.
-- 언제 돌릴지는 App `DriveSyncRunner`(설정 '자동 동기화' 스위치, 시작 5초 뒤·10분마다·이 PC 에서 바꾼 뒤 30초, '지금 맞추기'). 자동은 브라우저를 열지 않는다.
+- 언제 돌릴지는 `DriveSyncRunner`(Data/Sync, 데스크톱·모바일 공용): 시작 5초 뒤·10분마다·이 기기에서 바꾼 뒤 30초, '지금 맞추기'. 자동은 브라우저를 열지 않는다. 데스크톱은 설정 '자동 동기화' 스위치로 켜고, 모바일은 늘 켜 두고 앱을 다시 열 때(`SyncSoon`)도 맞춘다. 서비스는 만들 함수를 받아(데스크톱: google_client.json, 모바일: `MobileGoogleClient`) 만든다.
+- 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음)이고 응답 스킴은 클라이언트 ID 를 거꾸로 쓴 `com.googleusercontent.apps.<ID>:/oauth2redirect`. 클라이언트 ID 는 `Assets/Resources/google_mobile.json`(저장소에 올리지 않음), 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드 매니페스트 intent-filter·iOS URL scheme 에 같은 스킴을 넣는다.
 
 ### 모바일 연동 (계획)
 - 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
@@ -331,7 +332,7 @@ Mobile.UI ──► Core
 22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화, 백업 되돌리기 보정) + EditMode 테스트(`SyncEngineTests`, `SyncRestoreTests`) ✅ — PC 두 대 사이 실제 검증은 남음
 23. 모바일 연동 3 — 모바일 1차. 네 단계로 나눈다
     - 23-1 뼈대: 어셈블리 플랫폼 분리, Mobile·Mobile.UI, 모바일 씬·빌드 메뉴, 하루 화면(보기 + 할 일 끝내기), Core `DayAgenda` ✅
-    - 23-2 모바일 구글 로그인(PKCE, 비밀 키 없음) + 드라이브 동기화(동기화 비밀번호 포함): PC 일정이 폰에 보임
+    - 23-2 모바일 구글 로그인(PKCE, 비밀 키 없음) + 드라이브 동기화(동기화 비밀번호 포함), 설정 화면, 여러 날 일정 시각 표시: PC 일정이 폰에 보임 — 코드 완료, 구글 클라이언트·딥링크 설정과 기기 확인 남음
     - 23-3 월 달력·일정 편집·할 일·빠른 입력
     - 23-4 로컬 알림(Unity Mobile Notifications, iOS 64개 한도)
 24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
