@@ -12,7 +12,9 @@ namespace DesktopSchedule.Core.Schedule
     /// <remarks>
     /// <para>
     /// 쓰기: 일정마다 VEVENT 하나. 시간 일정은 UTC(…Z), 종일 일정은 날짜(VALUE=DATE, 끝은 다음 날). 반복은 RRULE(구글 연동과 같은 규칙),
-    /// 알람은 VALARM(TRIGGER:-PT{n}M). UID 는 "desktop-schedule-{Id}@local" 로 같은 일정을 다시 내보내도 같다.
+    /// 알람은 VALARM(TRIGGER:-PT{n}M). UID 는 "desktop-schedule-{전역 ID}@local"(전역 ID 가 없으면 Id)로 같은 일정을 다시 내보내도 같고,
+    /// 다른 사람이 보낸 파일과도 겹치지 않는다. 그래서 받은 사람이 고친 파일을 다시 가져오면 캘린더 앱이 같은 일정으로 고친다.
+    /// 남에게 보내는 파일(forSharing)은 메모·알람·이 앱만 아는 값(D-Day)을 뺀다(공유 캘린더와 같은 기준).
     /// 장소는 LOCATION, 링크는 URL, 색은 COLOR(RFC 7986, CSS 색 이름). 음력 반복은 RRULE 로 적을 수 없어 앞으로의 날짜를 RDATE 로 쓴다.
     /// 이 앱만 아는 값은 X-DESKTOP-SCHEDULE-LUNAR(음력), X-DESKTOP-SCHEDULE-REPEAT(음력 반복 MONTHLY·YEARLY), X-DESKTOP-SCHEDULE-DDAY 로 남긴다(다른 앱은 무시).
     /// </para>
@@ -20,6 +22,7 @@ namespace DesktopSchedule.Core.Schedule
     /// 읽기: VEVENT 의 SUMMARY·DESCRIPTION·LOCATION·URL·COLOR·DTSTART·DTEND(또는 DURATION)·RRULE·VALARM 과 위의 X- 값을 읽는다(RDATE 는 읽지 않음). 시각은 …Z 는 UTC, TZID 가 붙거나 붙지 않은 시각은 PC 시각으로 본다
     /// (시간대 변환은 하지 않는다). 이 앱에 없는 반복(INTERVAL 2 이상, 주 여러 요일 등)은 첫 발생만 가져오고 Unsupported 로 센다.
     /// 취소된 일정(STATUS:CANCELLED)과 반복의 예외(RECURRENCE-ID)는 건너뛴다. 읽은 일정의 Id 는 0 이다(저장할 때 발급).
+    /// 이 앱이 쓴 UID(desktop-schedule-{전역 ID}@local)면 SyncId 를 되살려, 가져올 때 같은 일정을 고치게 한다(MergeInto).
     /// </para>
     /// </remarks>
     public static class IcsCalendar
@@ -50,7 +53,8 @@ namespace DesktopSchedule.Core.Schedule
 
         #region Public API - Export
 
-        public static string Export(IReadOnlyList<ScheduleEntry> entries, DateTime now)
+        /// <param name="forSharing">남에게 보낼 파일이면 메모·알람·D-Day 를 뺍니다.</param>
+        public static string Export(IReadOnlyList<ScheduleEntry> entries, DateTime now, bool forSharing = false)
         {
             StringBuilder builder = new StringBuilder();
             AppendLine(builder, "BEGIN:VCALENDAR");
@@ -64,7 +68,7 @@ namespace DesktopSchedule.Core.Schedule
                 ScheduleEntry entry = entries[i];
                 if (entry != null)
                 {
-                    AppendEvent(builder, entry, stamp);
+                    AppendEvent(builder, entry, stamp, forSharing);
                 }
             }
 
@@ -158,6 +162,81 @@ namespace DesktopSchedule.Core.Schedule
             return result;
         }
 
+        /// <summary>
+        /// 가져온 일정(incoming)으로 이미 있는 같은 일정(existing, 같은 SyncId)을 고친 복사본을 만듭니다. 바뀐 게 없으면 false.
+        /// 남에게 보낸 파일은 메모·알람·D-Day 가 빠져 있으므로, 받은 쪽에 없으면 지금 값을 지킵니다. 공유·구글 연동 정보도 지킵니다.
+        /// </summary>
+        public static bool MergeInto(ScheduleEntry existing, ScheduleEntry incoming, out ScheduleEntry merged)
+        {
+            merged = existing.Clone();
+            merged.Title = incoming.Title;
+            merged.IsAllDay = incoming.IsAllDay;
+            merged.StartTicks = incoming.StartTicks;
+            merged.EndTicks = incoming.EndTicks;
+            merged.Location = incoming.Location;
+            merged.Link = incoming.Link;
+            merged.Color = incoming.Color;
+            merged.Repeat = incoming.Repeat;
+            merged.RepeatUntilTicks = incoming.RepeatUntilTicks;
+            merged.IsLunar = incoming.IsLunar;
+            if (incoming.Memo != null)
+            {
+                merged.Memo = incoming.Memo;
+            }
+
+            if (incoming.HasAlarm)
+            {
+                merged.AlarmMinutesBefore = incoming.AlarmMinutesBefore;
+            }
+
+            if (incoming.IsDDay)
+            {
+                merged.IsDDay = true;
+            }
+
+            return merged.Title != existing.Title
+                || merged.IsAllDay != existing.IsAllDay
+                || merged.StartTicks != existing.StartTicks
+                || merged.EndTicks != existing.EndTicks
+                || merged.Location != existing.Location
+                || merged.Link != existing.Link
+                || merged.Color != existing.Color
+                || merged.Repeat != existing.Repeat
+                || merged.RepeatUntilTicks != existing.RepeatUntilTicks
+                || merged.IsLunar != existing.IsLunar
+                || merged.Memo != existing.Memo
+                || merged.AlarmMinutesBefore != existing.AlarmMinutesBefore
+                || merged.IsDDay != existing.IsDDay;
+        }
+
+        /// <summary>이 앱이 쓴 UID 면 전역 ID, 아니면 null. 옛 형식(숫자 Id)은 기기마다 겹치므로 쓰지 않습니다.</summary>
+        public static string SyncIdFromUid(string uid)
+        {
+            const string prefix = "desktop-schedule-";
+            const string suffix = "@local";
+            if (string.IsNullOrEmpty(uid))
+            {
+                return null;
+            }
+
+            uid = uid.Trim();
+            if (uid.StartsWith(prefix, StringComparison.Ordinal) == false || uid.EndsWith(suffix, StringComparison.Ordinal) == false || uid.Length <= prefix.Length + suffix.Length)
+            {
+                return null;
+            }
+
+            string id = uid.Substring(prefix.Length, uid.Length - prefix.Length - suffix.Length);
+            for (int i = 0; i < id.Length; i++)
+            {
+                if (char.IsDigit(id[i]) == false)
+                {
+                    return id;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>글 값 이스케이프 풀기.</summary>
         public static string Unescape(string text)
         {
@@ -187,10 +266,11 @@ namespace DesktopSchedule.Core.Schedule
 
         #region Private Helpers - Export
 
-        private static void AppendEvent(StringBuilder builder, ScheduleEntry entry, string stamp)
+        private static void AppendEvent(StringBuilder builder, ScheduleEntry entry, string stamp, bool forSharing)
         {
             AppendLine(builder, "BEGIN:VEVENT");
-            AppendLine(builder, "UID:desktop-schedule-" + entry.Id.ToString(CultureInfo.InvariantCulture) + "@local");
+            string uid = string.IsNullOrEmpty(entry.SyncId) ? entry.Id.ToString(CultureInfo.InvariantCulture) : entry.SyncId;
+            AppendLine(builder, "UID:desktop-schedule-" + uid + "@local");
             AppendLine(builder, "DTSTAMP:" + stamp);
             if (entry.IsAllDay)
             {
@@ -207,7 +287,7 @@ namespace DesktopSchedule.Core.Schedule
             }
 
             AppendLine(builder, "SUMMARY:" + Escape(entry.Title));
-            if (string.IsNullOrEmpty(entry.Memo) == false)
+            if (string.IsNullOrEmpty(entry.Memo) == false && forSharing == false)
             {
                 AppendLine(builder, "DESCRIPTION:" + Escape(entry.Memo));
             }
@@ -234,7 +314,7 @@ namespace DesktopSchedule.Core.Schedule
                 AppendLine(builder, "X-DESKTOP-SCHEDULE-LUNAR:TRUE");
             }
 
-            if (entry.IsDDay)
+            if (entry.IsDDay && forSharing == false)
             {
                 AppendLine(builder, "X-DESKTOP-SCHEDULE-DDAY:TRUE");
             }
@@ -255,7 +335,7 @@ namespace DesktopSchedule.Core.Schedule
                 AppendLine(builder, rule);
             }
 
-            if (entry.HasAlarm)
+            if (entry.HasAlarm && forSharing == false)
             {
                 AppendLine(builder, "BEGIN:VALARM");
                 AppendLine(builder, "ACTION:DISPLAY");
@@ -373,6 +453,7 @@ namespace DesktopSchedule.Core.Schedule
             bool isLunar = false;
             bool isDDay = false;
             string lunarRepeat = null;
+            string uid = null;
 
             for (int i = 0; i < props.Count; i++)
             {
@@ -383,6 +464,9 @@ namespace DesktopSchedule.Core.Schedule
                 string value = props[i].Value;
                 switch (name)
                 {
+                    case "UID":
+                        uid = value;
+                        break;
                     case "SUMMARY":
                         summary = Unescape(value);
                         break;
@@ -467,6 +551,7 @@ namespace DesktopSchedule.Core.Schedule
             entry.Color = ScheduleColors.FromCssName(color);
             entry.IsLunar = isLunar;
             entry.IsDDay = isDDay;
+            entry.SyncId = SyncIdFromUid(uid);
 
             if (isLunar && (lunarRepeat == "MONTHLY" || lunarRepeat == "YEARLY"))
             {

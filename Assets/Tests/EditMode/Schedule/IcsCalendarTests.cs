@@ -104,5 +104,56 @@ namespace DesktopSchedule.Tests.Schedule
             Assert.AreEqual("a\\;b\\,c\\\\d\\ne", IcsCalendar.Escape("a;b,c\\d\ne"));
             Assert.AreEqual("a;b,c\\d\ne", IcsCalendar.Unescape("a\\;b\\,c\\\\d\\ne"));
         }
+
+        [Test]
+        public void Export_ForSharing_DropsMemoAlarmDDay_UsesSyncIdUid()
+        {
+            ScheduleEntry entry = Timed(3, "점심", new DateTime(2026, 12, 21, 12, 0, 0));
+            entry.SyncId = "abc123";
+            entry.Memo = "개인 메모";
+            entry.AlarmMinutesBefore = 10;
+            entry.IsDDay = true;
+            entry.Link = "https://example.com";
+
+            string ics = IcsCalendar.Export(new[] { entry }, Now, true);
+
+            StringAssert.Contains("UID:desktop-schedule-abc123@local\r\n", ics);
+            StringAssert.DoesNotContain("개인 메모", ics);
+            StringAssert.DoesNotContain("VALARM", ics);
+            StringAssert.DoesNotContain("DDAY", ics);
+            StringAssert.Contains("URL:https://example.com\r\n", ics);
+
+            IcsCalendar.ImportResult result = IcsCalendar.Import(ics);
+            Assert.AreEqual("abc123", result.Entries[0].SyncId);
+        }
+
+        [Test]
+        public void SyncIdFromUid_OnlyAppUidsWithGlobalId()
+        {
+            Assert.AreEqual("abc123", IcsCalendar.SyncIdFromUid("desktop-schedule-abc123@local"));
+            Assert.IsNull(IcsCalendar.SyncIdFromUid("desktop-schedule-42@local"));
+            Assert.IsNull(IcsCalendar.SyncIdFromUid("xyz@google.com"));
+            Assert.IsNull(IcsCalendar.SyncIdFromUid(null));
+        }
+
+        [Test]
+        public void MergeInto_UpdatesTime_KeepsMissingMemoAndAlarm()
+        {
+            ScheduleEntry existing = Timed(5, "점심", new DateTime(2026, 12, 21, 12, 0, 0));
+            existing.Memo = "내 메모";
+            existing.AlarmMinutesBefore = 10;
+            existing.IsShared = true;
+            existing.SharedEventId = "s1";
+            ScheduleEntry incoming = Timed(0, "점심", new DateTime(2026, 12, 21, 13, 0, 0));
+
+            Assert.IsTrue(IcsCalendar.MergeInto(existing, incoming, out ScheduleEntry merged));
+            Assert.AreEqual(5L, merged.Id);
+            Assert.AreEqual(incoming.StartAt, merged.StartAt);
+            Assert.AreEqual("내 메모", merged.Memo);
+            Assert.AreEqual(10, merged.AlarmMinutesBefore);
+            Assert.AreEqual("s1", merged.SharedEventId);
+
+            Assert.IsFalse(IcsCalendar.MergeInto(merged, incoming, out _));
+        }
     }
 }
