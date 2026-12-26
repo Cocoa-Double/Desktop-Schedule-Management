@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Sync;
 
 namespace DesktopSchedule.Core.Memo
 {
@@ -57,7 +58,13 @@ namespace DesktopSchedule.Core.Memo
                 _data.Entries = new List<MemoEntry>();
             }
 
+            if (_data.Deleted == null)
+            {
+                _data.Deleted = new List<SyncTombstone>();
+            }
+
             _data.Entries.RemoveAll(entry => entry == null);
+            SyncIds.CleanTombstones(_data.Deleted, (_clock.Now - SyncMerge.TombstoneLifetime).Ticks);
 
             long maxId = 0;
             for (int i = 0; i < _data.Entries.Count; i++)
@@ -65,6 +72,12 @@ namespace DesktopSchedule.Core.Memo
                 MemoEntry entry = _data.Entries[i];
                 entry.Tags = MemoTags.Merge(entry.Tags, null);
                 maxId = Math.Max(maxId, entry.Id);
+
+                //== 동기화 전에 만든 메모에도 전역 ID 를 준다(다음 저장 때 기록됨)
+                if (string.IsNullOrEmpty(entry.SyncId))
+                {
+                    entry.SyncId = SyncIds.NewItemId();
+                }
             }
 
             _data.NextId = Math.Max(Math.Max(_data.NextId, 1), maxId + 1);
@@ -155,6 +168,18 @@ namespace DesktopSchedule.Core.Memo
 
             entry.Tags = MemoTags.Merge(entry.Tags, null);
 
+            //== 전역 ID 는 한 번 정하면 바꾸지 않는다. 넘겨받은 복사본에 없으면 지금 것을, 처음이면 새로 만든다
+            if (string.IsNullOrEmpty(entry.SyncId))
+            {
+                entry.SyncId = index >= 0 && string.IsNullOrEmpty(_data.Entries[index].SyncId) == false ? _data.Entries[index].SyncId : SyncIds.NewItemId();
+            }
+
+            //== 다른 항목을 복사해 만든 새 항목은 전역 ID 까지 복사돼 온다. 같은 ID 가 둘이면 합칠 때 하나로 뭉치므로 새로 준다
+            if (IsSyncIdTaken(entry.SyncId, entry.Id))
+            {
+                entry.SyncId = SyncIds.NewItemId();
+            }
+
             MemoEntry stored = entry.Clone();
             if (index >= 0)
             {
@@ -178,14 +203,65 @@ namespace DesktopSchedule.Core.Memo
                 return false;
             }
 
+            MemoEntry removed = _data.Entries[index];
             _data.Entries.RemoveAt(index);
+
+            //== 다른 기기에서도 지워지도록 표시를 남긴다(마지막 수정보다 늦은 시각)
+            SyncIds.AddTombstone(_data.Deleted, removed.SyncId, Math.Max(_clock.Now.Ticks, removed.UpdatedTicks));
             Changed?.Invoke();
             return true;
+        }
+
+        /// <summary>
+        /// 다른 기기와 합친 결과(SyncMerge)를 반영한다. 로컬 Id 는 지키고 수정 시각은 그대로 둔다.
+        /// 바뀐 메모 수를 돌려주고, 무엇이든 바뀌었으면 Changed 를 한 번 보낸다.
+        /// </summary>
+        public int ApplySync(IReadOnlyList<MemoEntry> merged, IReadOnlyList<SyncTombstone> deleted)
+        {
+            long nextId = _data.NextId;
+            int changes = SyncApply.Apply(_data.Entries, merged, deleted, Access, ref nextId);
+            _data.NextId = nextId;
+            bool isTombstoneChanged = SyncApply.ReplaceTombstones(_data.Deleted, deleted);
+            if (changes > 0 || isTombstoneChanged)
+            {
+                _data.Entries.Sort(Compare);
+                Changed?.Invoke();
+            }
+
+            return changes;
         }
 
         #endregion
 
         #region Private Helpers
+
+        private static readonly SyncApply.Access<MemoEntry> Access = new SyncApply.Access<MemoEntry>
+        {
+            GetSyncId = e => e.SyncId,
+            GetUpdatedTicks = e => e.UpdatedTicks,
+            GetId = e => e.Id,
+            SetId = (e, id) => e.Id = id,
+            Clone = e =>
+            {
+                MemoEntry copy = e.Clone();
+                copy.Tags = MemoTags.Merge(copy.Tags, null);
+                return copy;
+            }
+        };
+
+        private bool IsSyncIdTaken(string syncId, long id)
+        {
+            List<MemoEntry> entries = _data.Entries;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                if (entries[i].Id != id && entries[i].SyncId == syncId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
 
         private int IndexOf(long id)
         {

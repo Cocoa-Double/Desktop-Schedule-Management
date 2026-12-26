@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Sync;
 
 namespace DesktopSchedule.Core.Memo
 {
@@ -16,6 +17,9 @@ namespace DesktopSchedule.Core.Memo
 
         //== 고정 먼저, 최근 수정 순
         public List<MemoEntry> Entries = new List<MemoEntry>();
+
+        //== 지운 항목의 표시(전역 ID, 지운 시각). 다른 기기와 합칠 때 그쪽에서도 지우게 한다. 90일 지나면 정리
+        public List<SyncTombstone> Deleted = new List<SyncTombstone>();
 
         #endregion
     }

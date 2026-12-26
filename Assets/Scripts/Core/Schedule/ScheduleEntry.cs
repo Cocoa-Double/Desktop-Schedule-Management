@@ -19,6 +19,9 @@ namespace DesktopSchedule.Core.Schedule
 
         public long Id;
 
+        //== 기기 사이에서 같은 항목을 찾는 전역 ID(SyncIds.NewItemId). 한 번 정하면 바뀌지 않고, 비어 있으면 저장소가 채운다
+        public string SyncId;
+
         public string Title;
 
         public string Memo;
