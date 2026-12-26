@@ -105,7 +105,7 @@ Mobile.UI ──► Core
 | Todo | `TodoTidy` | AI 없는 기본 정리(무료·기본값, 글이 밖으로 나가지 않음). 카카오톡·슬랙 복사 머리(이름·시각)·날짜 구분선·주소만 있는 줄·인사/맞장구를 빼고, 문장 끝에서도 나눈 뒤 `TodoInput` 규칙으로 기한을 읽어 "12/24 15:00 할 일" 줄로. 중복 제거, 최대 20개 |
 | Common | `MiniJson` | 엔진 없는 작은 JSON 읽기(객체·배열·문자열·숫자)와 문자열 따옴표 처리, 글 안의 첫 JSON 객체 찾기 |
 | Secret | `SecretLock`, `SecretRecord` | 비밀 모드 비밀번호 → PBKDF2-HMAC-SHA256(소금 16바이트, 60만 번) 64바이트. 앞 32바이트 = 데이터 키(메모리에만), 뒤 32바이트의 SHA-256 = 확인값(저장). 고정 시간 비교 |
-| Sync | `SyncIds`, `SyncTombstone`, `SyncSet`, `SyncMerge`, `SyncApply`, `SyncDocument`, `SyncEngine`, `SyncRestore` | 기기 사이 동기화. 일정·할 일·메모의 전역 ID(`SyncId`, 무작위 GUID)와 지운 표시(`SaveData.Deleted`, 90일 뒤 정리). `SyncMerge` = 기기별 묶음을 SyncId 로 합침(늦게 고친 쪽, 같으면 기기 ID 순, 지운 표시가 마지막 수정 이상이면 삭제). 각 Book 의 `ApplySync` = 합친 결과를 로컬 Id 는 지키고 수정 시각은 그대로 반영(일정은 구글 연동 정보를 지키고, 동기화로 지운 구글 일정은 삭제 대기). `SyncDocument` = 기기 파일 형식(버전 1). `SyncEngine` = 이 기기 파일과 다른 기기 파일들을 세 종류별로 합침(읽을 수 없는 파일·같은 기기 ID 는 건너뜀). `SyncRestore` = 백업 되돌리기 전에 되돌릴 항목의 수정 시각을 지금으로(순서는 지킴) 올리고 백업에 없는 지금 항목에 지운 표시를 남김. EditMode 테스트 있음 |
+| Sync | `SyncIds`, `SyncTombstone`, `SyncSet`, `SyncMerge`, `SyncApply`, `SyncDocument`, `SyncEngine`, `SyncRestore`, `SyncEnvelope` | 기기 사이 동기화. 일정·할 일·메모의 전역 ID(`SyncId`, 무작위 GUID)와 지운 표시(`SaveData.Deleted`, 90일 뒤 정리). `SyncMerge` = 기기별 묶음을 SyncId 로 합침(늦게 고친 쪽, 같으면 기기 ID 순, 지운 표시가 마지막 수정 이상이면 삭제). 각 Book 의 `ApplySync` = 합친 결과를 로컬 Id 는 지키고 수정 시각은 그대로 반영(일정은 구글 연동 정보를 지키고, 동기화로 지운 구글 일정은 삭제 대기). `SyncDocument` = 기기 파일 형식(버전 1). `SyncEngine` = 이 기기 파일과 다른 기기 파일들을 세 종류별로 합침(읽을 수 없는 파일·같은 기기 ID 는 건너뜀). `SyncRestore` = 백업 되돌리기 전에 되돌릴 항목의 수정 시각을 지금으로(순서는 지킴) 올리고 백업에 없는 지금 항목에 지운 표시를 남김. `SyncEnvelope` = 동기화 비밀번호로 암호화한 파일의 겉모양(`SecretLock.DeriveKey` 로 키). EditMode 테스트 있음 |
 
 ### Data
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
@@ -137,7 +137,8 @@ Mobile.UI ──► Core
 - `DriveSyncService` — 한 번 맞추기: appDataFolder 파일 목록 → 수정 시각(modifiedTime)이 바뀐 다른 기기 파일만 받기 → `SyncEngine` 으로 합치기 → 세 저장소 `ApplySync` → 이 PC 파일(`device-<기기 ID>.json`) 올리기(지난번과 같으면 건너뜀, 없어졌으면 새로 만듦). 결과는 `DriveSyncResult`(기기 수, 바뀐 수, 올렸는지, 읽지 못한 파일 수, 또는 로그인 필요·로그인 실패·Drive API 꺼짐·잠김·읽기 전용·오류).
 - `DriveAppDataClient` — Drive API v3: 목록(`spaces=appDataFolder`), 받기(`alt=media`), 만들기(multipart, 재시도 안 함), 고치기(PATCH, `uploadType=media`). CocoaLib `HttpVerb` 에 PATCH 가 없어 `DriveTransport` 가 `X-HTTP-Method-Override` 머리글을 실제 메서드로 바꿔 보낸다.
 - `SyncDeviceStore` — 기기 ID(무작위 GUID)를 persistentDataPath/sync 에 평문으로 한 번 만든다(비밀 모드로 잠겨도 읽히게 앱 데이터와 따로).
-- 비밀 모드: 잠금을 푼 동안만 맞추고, 올리는 파일을 백업과 같은 키로 암호화한다(`SecretVault.ProtectSync`, 연결 데이터는 백업과 다름). 다른 PC 는 소금이 달라 키가 달라 읽지 못한다(읽지 못한 파일로 셈). 여러 기기의 비밀 모드 동기화는 모바일 1차 때 키 나누기와 함께 정한다.
+- 비밀번호 두 가지: 비밀 모드 비밀번호는 기기마다 따로 정하고 그 기기 안 데이터만 잠근다(PC·휴대폰이 달라도 됨). 드라이브 파일은 따로 정하는 **동기화 비밀번호**로 암호화한다(`SyncPasswordStore` 에 구글 토큰처럼 PC 에 묶어 암호화 저장, `SyncCipher` = PBKDF2 600,000회를 스레드 풀에서 + AuthenticatedCipher, 겉모양은 Core `SyncEnvelope`: `DSSYNC1`·소금·반복 횟수·암호문). 소금이 파일에 있으므로 같은 동기화 비밀번호를 넣은 기기는 어느 기기 파일이든 연다. 다르면 읽지 못한 파일로 센다.
+- 동기화 비밀번호가 없으면 평문으로 올린다. 단 비밀 모드면 기기 안 데이터를 평문으로 내보내지 않도록 맞추지 않는다(`NeedsSyncPassword`). 비밀 모드는 잠금을 푼 동안만 맞춘다.
 - 언제 돌릴지는 App `DriveSyncRunner`(설정 '자동 동기화' 스위치, 시작 5초 뒤·10분마다·이 PC 에서 바꾼 뒤 30초, '지금 맞추기'). 자동은 브라우저를 열지 않는다.
 
 ### 모바일 연동 (계획)
@@ -149,7 +150,7 @@ Mobile.UI ──► Core
 - 길 두 가지, 같은 파일:
   - 구글 드라이브 appDataFolder(`drive.appdata`, 민감하지 않은 권한). PC 는 저장 뒤 30초 모아 올리고 10분마다 받는다. 폰은 앱을 열 때·저장할 때·OS 백그라운드 작업 때.
   - 같은 Wi‑Fi 직접 연결: PC 가 로컬 HTTP 를 열고 폰이 QR(주소 + 일회용 키)로 짝지어 주고받는다. 내용은 그 키로 암호화한다.
-- 암호화: 비밀 모드면 동기화 파일을 비밀번호 유도 키(지금 PBKDF2 방식)로 암호화해 올린다. 폰에서도 같은 비밀번호가 있어야 읽힌다.
+- 암호화: 비밀 모드 비밀번호는 PC·폰이 각자 정한다. 드라이브 파일은 모든 기기에 같게 넣는 동기화 비밀번호로 암호화한다(위 '드라이브 동기화'). 폰도 같은 `SyncEnvelope` 형식을 쓴다.
 - 공유: 고른 일정만 앱 전용 구글 캘린더('공유 캘린더')에 올리고(지금 `GoogleEventBody` 재사용) 구글 캘린더 공유로 초대한다. 구글 계정이 없는 상대에게는 .ics(`IcsCalendar`)를 보낸다. 할 일·메모는 공유하지 않는다.
 - 모바일 화면: UGUI + TextMeshPro. 데스크톱의 높이 상수·색·용어 규칙을 프리팹 스타일로 옮긴다. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
 - 모바일 알람: Unity Mobile Notifications 로 기기에서 직접 예약. iOS 는 앱당 예약 64개 한도라 가까운 64개만 예약하고, 열 때·동기화 때·백그라운드 작업 때 다시 채운다.
