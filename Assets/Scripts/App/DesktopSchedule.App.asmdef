@@ -2,7 +2,7 @@
     "name": "DesktopSchedule.App",
     "rootNamespace": "DesktopSchedule.App",
     "references": ["DesktopSchedule.Core", "DesktopSchedule.Data", "DesktopSchedule.Platform.Windows", "DesktopSchedule.Character", "DesktopSchedule.UI", "CocoaLib", "CocoaLib.Desktop", "CocoaLib.Localization", "Unity.Localization", "UniTask", "Unity.InputSystem"],
-    "includePlatforms": [],
+    "includePlatforms": ["Editor", "WindowsStandalone64"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,
