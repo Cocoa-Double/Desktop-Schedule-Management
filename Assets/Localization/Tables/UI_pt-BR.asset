@@ -2998,6 +2998,22 @@ MonoBehaviour:
     m_Localized: "Nova tarefa (relat\xF3rio amanh\xE3 15h)"
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Alarmes de eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: "Toca no hor\xE1rio dos eventos e tarefas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: "Come\xE7a \xE0s {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: "Tarefa at\xE9 {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

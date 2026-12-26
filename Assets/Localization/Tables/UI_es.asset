@@ -2993,6 +2993,22 @@ MonoBehaviour:
     m_Localized: "Nueva tarea (informe ma\xF1ana 15:00)"
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Alarmas de eventos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: Suena a la hora de tus eventos y tareas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: Empieza a las {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: Tarea para las {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

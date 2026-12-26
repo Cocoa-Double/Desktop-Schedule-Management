@@ -3016,6 +3016,22 @@ MonoBehaviour:
     m_Localized: "Nouvelle t\xE2che (rapport demain 15h)"
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: "Alarmes d'\xE9v\xE9nements"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: "Sonne \xE0 l'heure de vos \xE9v\xE9nements et t\xE2ches."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: "Commence \xE0 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: "T\xE2che pour {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

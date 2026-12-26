@@ -2986,6 +2986,22 @@ MonoBehaviour:
     m_Localized: "Nuova attivit\xE0 (relazione domani 15:00)"
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Promemoria eventi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: "Suona all'ora di eventi e attivit\xE0."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: Inizia alle {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: "Attivit\xE0 entro le {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

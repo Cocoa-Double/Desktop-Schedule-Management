@@ -2980,6 +2980,22 @@ MonoBehaviour:
     m_Localized: Tambah tugas (laporan besok 15.00)
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Alarm jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: Berbunyi pada waktu jadwal dan tugas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: Mulai {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: Tugas sebelum {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

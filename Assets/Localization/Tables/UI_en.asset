@@ -2979,6 +2979,22 @@ MonoBehaviour:
     m_Localized: Add a to-do (report tomorrow 3pm)
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Schedule alarms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: Rings at the time of your events and to-dos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: Starts at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: To-do due {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

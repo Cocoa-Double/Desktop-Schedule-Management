@@ -2995,6 +2995,22 @@ MonoBehaviour:
     m_Localized: Neue Aufgabe (Bericht morgen 15 Uhr)
     m_Metadata:
       m_Items: []
+  - m_Id: 3035365592477696
+    m_Localized: Terminwecker
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866304
+    m_Localized: Erinnert zur Zeit Ihrer Termine und Aufgaben.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866305
+    m_Localized: Beginnt um {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3035365600866306
+    m_Localized: Aufgabe bis {0}
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
