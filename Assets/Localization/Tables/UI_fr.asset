@@ -3032,6 +3032,43 @@ MonoBehaviour:
     m_Localized: "T\xE2che pour {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: "Envoyer vers l'agenda partag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "Envoi vers l'agenda partag\xE9\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: "Inviter \xE0 l'agenda partag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: Partager
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: "Va dans l'agenda partag\xE9 (sans note ni alarme)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: "Desktop Schedule partag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: "\xC9v\xE9nements partag\xE9s depuis Desktop Schedule"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: "Agenda partag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "J'ai cr\xE9\xE9 l'agenda partag\xE9 et ajout\xE9 {0}. Utilise \xAB
+      Inviter \xE0 l'agenda partag\xE9 \xBB pour ajouter des gens."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

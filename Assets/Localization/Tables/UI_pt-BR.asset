@@ -3014,6 +3014,43 @@ MonoBehaviour:
     m_Localized: "Tarefa at\xE9 {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: "Enviar \xE0 agenda compartilhada"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "Enviando \xE0 agenda compartilhada\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: Convidar para a agenda compartilhada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: Compartilhar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: Vai para a agenda compartilhada (sem nota nem alarme)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: Desktop Schedule compartilhado
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: Eventos compartilhados do Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: Agenda compartilhada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: Criei a agenda compartilhada e adicionei {0}. Use "Convidar para
+      a agenda compartilhada" para chamar pessoas.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

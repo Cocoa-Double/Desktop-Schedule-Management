@@ -3153,6 +3153,44 @@ MonoBehaviour:
     m_Localized: "Vi\u1EC7c c\u1EA7n l\xE0m tr\u01B0\u1EDBc {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: "T\u1EA3i l\xEAn l\u1ECBch chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "\u0110ang t\u1EA3i l\xEAn l\u1ECBch chia s\u1EBB\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: "M\u1EDDi v\xE0o l\u1ECBch chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: "Chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: "\u0110\u01B0\u1EE3c \u0111\u01B0a l\xEAn l\u1ECBch chia s\u1EBB
+      (kh\xF4ng k\xE8m ghi ch\xFA, b\xE1o th\u1EE9c)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: "Desktop Schedule chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: "L\u1ECBch \u0111\u01B0\u1EE3c chia s\u1EBB t\u1EEB Desktop Schedule"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: "L\u1ECBch chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "\u0110\xE3 t\u1EA1o l\u1ECBch chia s\u1EBB v\xE0 th\xEAm {0}. D\xF9ng
+      'M\u1EDDi v\xE0o l\u1ECBch chia s\u1EBB' \u0111\u1EC3 m\u1EDDi m\u1ECDi ng\u01B0\u1EDDi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

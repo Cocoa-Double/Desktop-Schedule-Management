@@ -3002,6 +3002,43 @@ MonoBehaviour:
     m_Localized: "Attivit\xE0 entro le {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: Carica sul calendario condiviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "Caricamento sul calendario condiviso\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: Invita al calendario condiviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: Condividi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: "Va sul calendario condiviso (senza nota n\xE9 promemoria)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: Desktop Schedule condiviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: Eventi condivisi da Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: Calendario condiviso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "Ho creato il calendario condiviso e aggiunto {0}. Usa \xABInvita
+      al calendario condiviso\xBB per aggiungere persone."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

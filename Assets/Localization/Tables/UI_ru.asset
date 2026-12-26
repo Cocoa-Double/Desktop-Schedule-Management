@@ -3600,6 +3600,52 @@ MonoBehaviour:
     m_Localized: "\u0417\u0430\u0434\u0430\u0447\u0430 \u0434\u043E {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: "\u0417\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044C \u0432 \u043E\u0431\u0449\u0438\u0439
+      \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "\u0417\u0430\u0433\u0440\u0443\u0437\u043A\u0430 \u0432 \u043E\u0431\u0449\u0438\u0439
+      \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: "\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C \u0432
+      \u043E\u0431\u0449\u0438\u0439 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: "\u041E\u0431\u0449\u0438\u0439 \u0434\u043E\u0441\u0442\u0443\u043F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: "\u041F\u043E\u043F\u0430\u0434\u0451\u0442 \u0432 \u043E\u0431\u0449\u0438\u0439
+      \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C (\u0431\u0435\u0437
+      \u0437\u0430\u043C\u0435\u0442\u043A\u0438 \u0438 \u043D\u0430\u043F\u043E\u043C\u0438\u043D\u0430\u043D\u0438\u044F)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: "Desktop Schedule \u2014 \u043E\u0431\u0449\u0438\u0439"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: "\u0421\u043E\u0431\u044B\u0442\u0438\u044F \u0438\u0437 Desktop
+      Schedule"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: "\u041E\u0431\u0449\u0438\u0439 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "\u0421\u043E\u0437\u0434\u0430\u043B \u043E\u0431\u0449\u0438\u0439
+      \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C \u0438 \u0434\u043E\u0431\u0430\u0432\u0438\u043B
+      {0}. \u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438 \u043B\u044E\u0434\u0435\u0439
+      \u0447\u0435\u0440\u0435\u0437 \xAB\u041F\u0440\u0438\u0433\u043B\u0430\u0441\u0438\u0442\u044C
+      \u0432 \u043E\u0431\u0449\u0438\u0439 \u043A\u0430\u043B\u0435\u043D\u0434\u0430\u0440\u044C\xBB."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

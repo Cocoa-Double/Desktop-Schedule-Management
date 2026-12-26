@@ -3009,6 +3009,43 @@ MonoBehaviour:
     m_Localized: Tarea para las {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: Subir al calendario compartido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "Subiendo al calendario compartido\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: Invitar al calendario compartido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: Compartir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: Se sube al calendario compartido (sin nota ni alarma)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: Desktop Schedule compartido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: Eventos compartidos desde Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: Calendario compartido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "Cre\xE9 el calendario compartido y a\xF1ad\xED {0}. Usa \xABInvitar
+      al calendario compartido\xBB para a\xF1adir personas."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

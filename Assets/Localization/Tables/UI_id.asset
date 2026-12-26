@@ -2996,6 +2996,43 @@ MonoBehaviour:
     m_Localized: Tugas sebelum {0}
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: Unggah ke kalender bersama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "Mengunggah ke kalender bersama\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: Undang ke kalender bersama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: Bagikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: Masuk ke kalender bersama (tanpa catatan dan alarm)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: Desktop Schedule bersama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: Jadwal yang dibagikan dari Desktop Schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: Kalender bersama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: Kalender bersama sudah dibuat dan {0} ditambahkan. Pakai 'Undang
+      ke kalender bersama' untuk mengajak orang.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

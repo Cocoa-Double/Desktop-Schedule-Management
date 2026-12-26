@@ -2975,6 +2975,43 @@ MonoBehaviour:
     m_Localized: "{0} \u524D\u7684\u5F85\u529E"
     m_Metadata:
       m_Items: []
+  - m_Id: 3052155500441600
+    m_Localized: "\u4E0A\u4F20\u5230\u5171\u4EAB\u65E5\u5386"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830208
+    m_Localized: "\u6B63\u5728\u4E0A\u4F20\u5230\u5171\u4EAB\u65E5\u5386\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830209
+    m_Localized: "\u9080\u8BF7\u52A0\u5165\u5171\u4EAB\u65E5\u5386"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830210
+    m_Localized: "\u5171\u4EAB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830211
+    m_Localized: "\u4F1A\u4E0A\u4F20\u5230\u5171\u4EAB\u65E5\u5386(\u4E0D\u542B\u5907\u6CE8\u548C\u63D0\u9192)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830212
+    m_Localized: "Desktop Schedule \u5171\u4EAB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830213
+    m_Localized: "\u4ECE Desktop Schedule \u5171\u4EAB\u7684\u65E5\u7A0B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830214
+    m_Localized: "\u5171\u4EAB\u65E5\u5386"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3052155508830215
+    m_Localized: "\u5EFA\u597D\u5171\u4EAB\u65E5\u5386\u5E76\u4E0A\u4F20\u4E86 {0}
+      \u4E2A\u3002\u7528\u300C\u9080\u8BF7\u52A0\u5165\u5171\u4EAB\u65E5\u5386\u300D\u6765\u9080\u8BF7\u522B\u4EBA\u5427\u3002"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
