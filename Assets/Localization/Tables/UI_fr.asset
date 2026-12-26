@@ -2899,6 +2899,96 @@ MonoBehaviour:
     m_Localized: "Rien de termin\xE9 ce jour-l\xE0."
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: Synchroniser les appareils
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: Synchro auto avec Google Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: "Synchronise \xE9v\xE9nements, t\xE2ches et notes via un dossier
+      cach\xE9 de l'app dans votre propre Google Drive. Aucun serveur du d\xE9veloppeur."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: Synchroniser maintenant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: Synchro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: "Premi\xE8re configuration"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: "Utilise le m\xEAme google_client.json que l'envoi vers Google Agenda.
+      Dans Google Cloud Console, activez l'API Google Drive et ajoutez le champ drive.appdata
+      \xE0 l'\xE9cran de consentement."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: "Pas encore synchronis\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: Synchronisation imminente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "Synchronisation\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "Synchronis\xE9 \xE0 {0} \xB7 {1} autre(s) appareil(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: '{0} fichier(s) d''appareil illisible(s)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: Connexion Google requise. Appuyez sur Synchro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: "\xC9chec de connexion. V\xE9rifiez google_client.json et l'autorisation
+      d'acc\xE8s \xE0 Drive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: "L'API Google Drive est d\xE9sactiv\xE9e. Activez-la dans Google
+      Cloud Console."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: "Synchronisation apr\xE8s d\xE9verrouillage du mode secret."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: 'Pas de synchro : fichier de sauvegarde illisible.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: "Un probl\xE8me est survenu pendant la synchro. Nouvel essai plus
+      tard."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: Synchro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "Synchronis\xE9. {0} modification(s) \xB7 {1} autre(s) appareil(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "Synchronis\xE9. Aucun changement \xB7 {0} autre(s) appareil(s)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

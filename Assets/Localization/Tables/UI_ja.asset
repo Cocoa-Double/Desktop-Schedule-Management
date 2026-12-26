@@ -2812,6 +2812,100 @@ MonoBehaviour:
     m_Localized: "\u3053\u306E\u65E5\u306B\u7D42\u3048\u305F\u3053\u3068\u306F\u3042\u308A\u307E\u305B\u3093\u3002"
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: "\u30C7\u30D0\u30A4\u30B9\u9593\u306E\u540C\u671F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: "Google \u30C9\u30E9\u30A4\u30D6\u3067\u81EA\u52D5\u540C\u671F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: "\u4E88\u5B9A\u30FBToDo\u30FB\u30E1\u30E2\u3092\u81EA\u5206\u306E
+      Google \u30C9\u30E9\u30A4\u30D6\u306E\u30A2\u30D7\u30EA\u5C02\u7528\u30D5\u30A9\u30EB\u30C0\u7D4C\u7531\u3067\u4ED6\u306E\u30C7\u30D0\u30A4\u30B9\u3068\u5408\u308F\u305B\u307E\u3059\u3002\u958B\u767A\u8005\u306E\u30B5\u30FC\u30D0\u30FC\u306F\u901A\u308A\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: "\u4ECA\u3059\u3050\u540C\u671F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: "\u540C\u671F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: "\u521D\u56DE\u8A2D\u5B9A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: "Google \u30AB\u30EC\u30F3\u30C0\u30FC\u9001\u4FE1\u3068\u540C\u3058
+      google_client.json \u3092\u4F7F\u3044\u307E\u3059\u3002Google Cloud Console
+      \u3067 Google Drive API \u3092\u6709\u52B9\u306B\u3057\u3001\u540C\u610F\u753B\u9762\u306B
+      drive.appdata \u30B9\u30B3\u30FC\u30D7\u3092\u8FFD\u52A0\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: "\u307E\u3060\u540C\u671F\u3057\u3066\u3044\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: "\u307E\u3082\u306A\u304F\u540C\u671F\u3057\u307E\u3059\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "\u540C\u671F\u4E2D\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "{0} \u306B\u540C\u671F \xB7 \u4ED6\u306E\u30C7\u30D0\u30A4\u30B9
+      {1} \u53F0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: "\u8AAD\u3081\u306A\u3044\u30C7\u30D0\u30A4\u30B9\u30D5\u30A1\u30A4\u30EB
+      {0} \u4EF6"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: "Google \u3078\u306E\u30ED\u30B0\u30A4\u30F3\u304C\u5FC5\u8981\u3067\u3059\u3002\u300C\u540C\u671F\u300D\u3092\u62BC\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: "\u30ED\u30B0\u30A4\u30F3\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002google_client.json
+      \u3068\u30C9\u30E9\u30A4\u30D6\u3078\u306E\u30A2\u30AF\u30BB\u30B9\u8A31\u53EF\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: "Google Drive API \u304C\u7121\u52B9\u3067\u3059\u3002Google Cloud
+      Console \u3067\u6709\u52B9\u306B\u3057\u3066\u304F\u3060\u3055\u3044\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: "\u30B7\u30FC\u30AF\u30EC\u30C3\u30C8\u30E2\u30FC\u30C9\u306E\u30ED\u30C3\u30AF\u3092\u89E3\u9664\u3059\u308B\u3068\u540C\u671F\u3057\u307E\u3059\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: "\u4FDD\u5B58\u30D5\u30A1\u30A4\u30EB\u3092\u8AAD\u3081\u306A\u3044\u305F\u3081\u540C\u671F\u3057\u307E\u305B\u3093\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: "\u540C\u671F\u4E2D\u306B\u554F\u984C\u304C\u8D77\u304D\u307E\u3057\u305F\u3002\u3057\u3070\u3089\u304F\u3057\u3066\u518D\u8A66\u884C\u3057\u307E\u3059\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: "\u30C7\u30D0\u30A4\u30B9\u540C\u671F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "\u540C\u671F\u3057\u305F\u3088\u3002\u5909\u66F4 {0} \u4EF6 \xB7
+      \u4ED6\u306E\u30C7\u30D0\u30A4\u30B9 {1} \u53F0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "\u540C\u671F\u3057\u305F\u3088\u3002\u5909\u66F4\u306A\u3057 \xB7
+      \u4ED6\u306E\u30C7\u30D0\u30A4\u30B9 {0} \u53F0"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

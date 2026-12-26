@@ -2779,6 +2779,90 @@ MonoBehaviour:
     m_Key: day.done.empty
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Key: settings.section.sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Key: settings.drive_sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Key: settings.drive_sync.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Key: settings.drive_sync_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Key: settings.drive_sync_now.button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Key: settings.drive_sync.setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Key: settings.drive_sync.setup.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Key: sync.status.never
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Key: sync.status.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Key: sync.status.running
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Key: sync.status.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Key: sync.status.unreadable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Key: sync.status.needs_login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Key: sync.status.login_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Key: sync.status.api_disabled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Key: sync.status.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Key: sync.status.read_only
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Key: sync.status.error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Key: bubble.sync.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Key: bubble.sync.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Key: bubble.sync.nothing
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

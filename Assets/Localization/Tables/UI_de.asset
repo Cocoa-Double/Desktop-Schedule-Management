@@ -2879,6 +2879,96 @@ MonoBehaviour:
     m_Localized: An diesem Tag nichts erledigt.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: "Zwischen Ger\xE4ten synchronisieren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: "Automatisch \xFCber Google Drive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: "H\xE4lt Termine, Aufgaben und Notizen \xFCber einen versteckten
+      App-Ordner in deinem eigenen Google Drive synchron. Ohne Server des Entwicklers."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: Jetzt synchronisieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: Ersteinrichtung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: "Nutzt dieselbe google_client.json wie der Kalender-Upload. Aktiviere
+      in der Google Cloud Console die Google Drive API und f\xFCge dem Zustimmungsbildschirm
+      den Bereich drive.appdata hinzu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: Noch nicht synchronisiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: Wird gleich synchronisiert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "Wird synchronisiert \u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "Um {0} synchronisiert \xB7 {1} weitere(s) Ger\xE4t(e)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: "{0} Ger\xE4tedatei(en) nicht lesbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: "Google-Anmeldung n\xF6tig. Tippe auf Sync."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: "Anmeldung fehlgeschlagen. Pr\xFCfe google_client.json und ob du
+      den Drive-Zugriff erlaubt hast."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: Die Google Drive API ist aus. Aktiviere sie in der Google Cloud
+      Console.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: Synchronisiert, sobald der Geheimmodus entsperrt ist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: 'Keine Synchronisierung: Speicherdatei nicht lesbar.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: "Beim Synchronisieren ist etwas schiefgelaufen. Sp\xE4ter neuer
+      Versuch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: "Ger\xE4tesync"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "Synchronisiert. {0} \xC4nderung(en) \xB7 {1} weitere(s) Ger\xE4t(e)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "Synchronisiert. Keine \xC4nderungen \xB7 {0} weitere(s) Ger\xE4t(e)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

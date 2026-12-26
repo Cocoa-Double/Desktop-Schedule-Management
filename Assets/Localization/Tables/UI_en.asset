@@ -2865,6 +2865,94 @@ MonoBehaviour:
     m_Localized: Nothing finished this day.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: Sync between devices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: Auto-sync with Google Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: Keeps events, to-dos and notes in sync through a hidden app folder
+      in your own Google Drive. No developer server involved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: Sync now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: Sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: First-time setup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: Uses the same google_client.json as Google Calendar upload. In Google
+      Cloud Console, enable the Google Drive API and add the drive.appdata scope
+      to the consent screen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: Not synced yet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: Syncing shortly.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "Syncing\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "Synced at {0} \xB7 {1} other device(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: '{0} device file(s) unreadable'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: Google sign-in needed. Press Sync.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: Sign-in failed. Check google_client.json and that you allowed Drive
+      access.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: Google Drive API is off. Enable it in Google Cloud Console.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: Will sync once secret mode is unlocked.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: 'Not syncing: couldn''t read the save file.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: Something went wrong while syncing. Will retry later.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: Device sync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "Synced. {0} change(s) \xB7 {1} other device(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "Synced. Nothing changed \xB7 {0} other device(s)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

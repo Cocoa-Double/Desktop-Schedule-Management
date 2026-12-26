@@ -2867,6 +2867,93 @@ MonoBehaviour:
     m_Localized: Tidak ada yang selesai di hari ini.
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: Sinkronkan antar perangkat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: Sinkron otomatis lewat Google Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: Menyinkronkan jadwal, tugas, dan catatan lewat folder aplikasi tersembunyi
+      di Google Drive Anda sendiri. Tanpa server pengembang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: Sinkronkan sekarang
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: Sinkron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: Pengaturan awal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: Memakai google_client.json yang sama dengan unggah ke Google Kalender.
+      Di Google Cloud Console, aktifkan Google Drive API dan tambahkan cakupan drive.appdata
+      ke layar izin.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: Belum pernah disinkronkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: Segera disinkronkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "Menyinkronkan\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "Disinkronkan pukul {0} \xB7 {1} perangkat lain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: '{0} file perangkat tidak terbaca'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: Perlu masuk ke Google. Tekan Sinkron.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: Gagal masuk. Periksa google_client.json dan izin akses Drive.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: Google Drive API nonaktif. Aktifkan di Google Cloud Console.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: Akan disinkronkan setelah mode rahasia dibuka.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: 'Tidak disinkronkan: file simpanan tidak terbaca.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: Terjadi masalah saat sinkronisasi. Akan dicoba lagi nanti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: Sinkron perangkat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "Sudah sinkron. {0} perubahan \xB7 {1} perangkat lain"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "Sudah sinkron. Tidak ada perubahan \xB7 {0} perangkat lain"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

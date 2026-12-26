@@ -3006,6 +3006,105 @@ MonoBehaviour:
     m_Localized: "Ng\xE0y n\xE0y ch\u01B0a xong vi\u1EC7c n\xE0o."
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: "\u0110\u1ED3ng b\u1ED9 gi\u1EEFa c\xE1c thi\u1EBFt b\u1ECB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: "T\u1EF1 \u0111\u1ED3ng b\u1ED9 qua Google Drive"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: "\u0110\u1ED3ng b\u1ED9 l\u1ECBch, vi\u1EC7c c\u1EA7n l\xE0m v\xE0
+      ghi ch\xFA qua th\u01B0 m\u1EE5c \u1EA9n c\u1EE7a \u1EE9ng d\u1EE5ng trong
+      Google Drive c\u1EE7a b\u1EA1n. Kh\xF4ng qua m\xE1y ch\u1EE7 c\u1EE7a nh\xE0
+      ph\xE1t tri\u1EC3n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: "\u0110\u1ED3ng b\u1ED9 ngay"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: "\u0110\u1ED3ng b\u1ED9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: "Thi\u1EBFt l\u1EADp l\u1EA7n \u0111\u1EA7u"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: "D\xF9ng c\xF9ng t\u1EC7p google_client.json nh\u01B0 khi t\u1EA3i
+      l\xEAn Google L\u1ECBch. Trong Google Cloud Console, h\xE3y b\u1EADt Google
+      Drive API v\xE0 th\xEAm ph\u1EA1m vi drive.appdata v\xE0o m\xE0n h\xECnh \u0111\u1ED3ng
+      \xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: "Ch\u01B0a \u0111\u1ED3ng b\u1ED9 l\u1EA7n n\xE0o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: "S\u1EAFp \u0111\u1ED3ng b\u1ED9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "\u0110ang \u0111\u1ED3ng b\u1ED9\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "\u0110\xE3 \u0111\u1ED3ng b\u1ED9 l\xFAc {0} \xB7 {1} thi\u1EBFt
+      b\u1ECB kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: "{0} t\u1EC7p thi\u1EBFt b\u1ECB kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: "C\u1EA7n \u0111\u0103ng nh\u1EADp Google. H\xE3y nh\u1EA5n \u0110\u1ED3ng
+      b\u1ED9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: "\u0110\u0103ng nh\u1EADp kh\xF4ng th\xE0nh c\xF4ng. H\xE3y ki\u1EC3m
+      tra google_client.json v\xE0 quy\u1EC1n truy c\u1EADp Drive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: "Google Drive API \u0111ang t\u1EAFt. H\xE3y b\u1EADt trong Google
+      Cloud Console."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: "S\u1EBD \u0111\u1ED3ng b\u1ED9 khi m\u1EDF kh\xF3a ch\u1EBF \u0111\u1ED9
+      b\xED m\u1EADt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: "Kh\xF4ng \u0111\u1ED3ng b\u1ED9: kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c
+      t\u1EC7p l\u01B0u."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: "C\xF3 l\u1ED7i khi \u0111\u1ED3ng b\u1ED9. S\u1EBD th\u1EED l\u1EA1i
+      sau."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: "\u0110\u1ED3ng b\u1ED9 thi\u1EBFt b\u1ECB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "\u0110\xE3 \u0111\u1ED3ng b\u1ED9. {0} thay \u0111\u1ED5i \xB7
+      {1} thi\u1EBFt b\u1ECB kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "\u0110\xE3 \u0111\u1ED3ng b\u1ED9. Kh\xF4ng c\xF3 thay \u0111\u1ED5i
+      \xB7 {0} thi\u1EBFt b\u1ECB kh\xE1c"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

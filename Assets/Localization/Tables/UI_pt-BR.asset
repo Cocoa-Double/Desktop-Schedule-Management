@@ -2882,6 +2882,95 @@ MonoBehaviour:
     m_Localized: "Nada conclu\xEDdo neste dia."
     m_Metadata:
       m_Items: []
+  - m_Id: 3000678941667328
+    m_Localized: Sincronizar entre dispositivos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804672
+    m_Localized: Sincronizar com o Google Drive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804673
+    m_Localized: "Sincroniza eventos, tarefas e notas por uma pasta oculta do app
+      no seu pr\xF3prio Google Drive. Sem servidor do desenvolvedor."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804674
+    m_Localized: Sincronizar agora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804675
+    m_Localized: Sincronizar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804676
+    m_Localized: "Configura\xE7\xE3o inicial"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804677
+    m_Localized: "Usa o mesmo google_client.json do envio para o Google Agenda. No
+      Google Cloud Console, ative a API do Google Drive e adicione o escopo drive.appdata
+      \xE0 tela de consentimento."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804678
+    m_Localized: "Ainda n\xE3o sincronizado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804679
+    m_Localized: Sincronizando em breve.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804680
+    m_Localized: "Sincronizando\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804681
+    m_Localized: "Sincronizado \xE0s {0} \xB7 {1} outro(s) dispositivo(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804682
+    m_Localized: "{0} arquivo(s) de dispositivo ileg\xEDvel(is)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804683
+    m_Localized: "\xC9 preciso entrar no Google. Toque em Sincronizar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804684
+    m_Localized: "Falha ao entrar. Verifique o google_client.json e se voc\xEA permitiu
+      o acesso ao Drive."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804685
+    m_Localized: "A API do Google Drive est\xE1 desativada. Ative-a no Google Cloud
+      Console."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804686
+    m_Localized: Sincroniza quando o modo secreto for desbloqueado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804687
+    m_Localized: "Sem sincronizar: n\xE3o foi poss\xEDvel ler o arquivo salvo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804688
+    m_Localized: "Algo deu errado ao sincronizar. Tentar\xE1 de novo mais tarde."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678987804689
+    m_Localized: "Sincroniza\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998976
+    m_Localized: "Sincronizado. {0} altera\xE7\xE3o(\xF5es) \xB7 {1} outro(s) dispositivo(s)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3000678991998977
+    m_Localized: "Sincronizado. Nada mudou \xB7 {0} outro(s) dispositivo(s)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
