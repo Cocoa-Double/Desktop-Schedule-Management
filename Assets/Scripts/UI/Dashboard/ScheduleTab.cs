@@ -176,6 +176,9 @@ namespace DesktopSchedule.UI.Dashboard
         /// <summary>하루 목록의 할 일을 눌렀다(Id). 할 일 탭에서 열도록 DashboardView 가 받습니다.</summary>
         public event Action<long> TodoOpened;
 
+        /// <summary>편집 중인 일정의 [보내기]. 저장된 일정을 남에게 보낼 .ics 로 만들도록 App 이 받습니다.</summary>
+        public event Action<ScheduleEntry> SendRequested;
+
         #endregion
 
         #region Initialization
@@ -821,11 +824,27 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            //== [저장] (+ 있던 일정이면 [삭제]). 취소는 위의 ×
+            //== [저장] (+ 있던 일정이면 [보내기] [삭제]). 취소는 위의 ×
             GUILayout.BeginHorizontal(GUILayout.Width(formWidth));
             if (UiControls.LayoutButton(Texts.Get("common.save"), _formPrimary, GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(Save);
+            }
+
+            if (editing != null && SendRequested != null && UiControls.LayoutButton(Texts.Get("schedule.send"), _formButton, GUILayout.Width(styles.Px(72f)), GUILayout.Height(buttonHeight)))
+            {
+                _deferred.Add(() =>
+                {
+                    if (_repository.TryGet(editing.Id, out ScheduleEntry saved))
+                    {
+                        SendRequested?.Invoke(saved);
+                    }
+                });
+            }
+
+            if (editing != null && SendRequested != null)
+            {
+                UiTooltip.Register(GUILayoutUtility.GetLastRect(), Texts.Get("tooltip.schedule_send"));
             }
 
             if (editing != null && UiControls.LayoutButton(Texts.Get("common.delete"), DangerSecondaryButton(styles), GUILayout.Width(styles.Px(72f)), GUILayout.Height(buttonHeight)))

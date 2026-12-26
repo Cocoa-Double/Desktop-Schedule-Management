@@ -363,6 +363,7 @@ namespace DesktopSchedule.App
                 .Note("settings.drive_sync.setup", "settings.drive_sync.setup.desc")
                 .Header("settings.section.ics")
                 .Button("settings.ics_export", "settings.ics_export.desc", "settings.ics_export.button", () => _backup.ExportIcs(), () => _backup != null)
+                .Button("settings.ics_send_shared", "settings.ics_send_shared.desc", "settings.ics_send_shared.button", () => _backup.SendSharedIcs(), () => _backup != null)
                 .Choice("settings.ics_pick", "settings.ics_pick.desc", () => _backup != null ? _backup.IcsOptions : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIcsIndex : 0, index => { if (_backup != null) { _backup.SelectedIcsIndex = index; } }, () => _backup != null)
                 .Button("settings.ics_import", null, "settings.ics_import.button", () => _backup.ImportSelectedIcs(), () => _backup != null)
                 .Button("settings.ics_folder", null, "settings.ics_folder.button", () => _backup.OpenImportFolder(), () => _backup != null);

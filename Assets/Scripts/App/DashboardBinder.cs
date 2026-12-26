@@ -6,6 +6,7 @@ using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data;
 using DesktopSchedule.UI.Dashboard;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace DesktopSchedule.App
     /// <remarks>
     /// UI 는 App 을 모르므로 여기서 이어 줍니다. 메뉴는 이 컴포넌트의 Open 함수들을 부릅니다.
     /// 창을 열 때 바탕화면 창에 포커스를 가져와 바로 글을 칠 수 있게 합니다. 앱이 잠겨 있으면(AppLock) 열지 않고 잠금 화면을 부릅니다.
-    /// 메모 내보내기 요청은 MemoExportService 로 파일을 쓰고 결과를 말풍선으로 알립니다(누르면 폴더 열기).
+    /// 메모 내보내기 요청은 MemoExportService 로 파일을 쓰고 결과를 말풍선으로 알립니다(누르면 폴더 열기). 일정 [보내기]는 IcsSender 로 넘깁니다.
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class DashboardBinder : MonoBehaviour
@@ -93,6 +94,7 @@ namespace DesktopSchedule.App
                 _notifications != null ? new Func<bool>(() => _notifications.IsEnabled) : null,
                 _audio);
             _view.MemoExportRequested += ExportMemos;
+            _view.ScheduleSendRequested += SendSchedule;
             if (_notifications != null)
             {
                 _view.SetNotificationDiagnosis(_notifications.Diagnose);
@@ -109,6 +111,7 @@ namespace DesktopSchedule.App
             if (_view != null)
             {
                 _view.MemoExportRequested -= ExportMemos;
+                _view.ScheduleSendRequested -= SendSchedule;
             }
         }
 
@@ -230,6 +233,12 @@ namespace DesktopSchedule.App
 
             _view.Open(tab);
             FocusDesktopWindow();
+        }
+
+        //== 일정 편집의 [보내기]: 남에게 보낼 .ics 를 만들고 탐색기에서 보여 준다
+        private void SendSchedule(ScheduleEntry entry)
+        {
+            IcsSender.Send(new[] { entry }, _bubbles);
         }
 
         private void ExportMemos(IReadOnlyList<MemoEntry> memos, MemoExportFormat format)

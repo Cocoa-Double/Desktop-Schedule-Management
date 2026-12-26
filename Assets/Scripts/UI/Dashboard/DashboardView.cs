@@ -119,6 +119,9 @@ namespace DesktopSchedule.UI.Dashboard
         /// <summary>메모 탭에서 내보내기를 눌렀습니다. 파일 쓰기는 앱(DashboardBinder)이 합니다.</summary>
         public event Action<IReadOnlyList<MemoEntry>, MemoExportFormat> MemoExportRequested;
 
+        /// <summary>일정 편집의 [보내기]. 남에게 보낼 .ics 를 만들도록 App 이 받습니다.</summary>
+        public event Action<ScheduleEntry> ScheduleSendRequested;
+
         /// <summary>창이 열리거나 닫혔습니다.</summary>
         public event Action<bool> OpenChanged;
 
@@ -206,6 +209,11 @@ namespace DesktopSchedule.UI.Dashboard
             if (_memoTab != null)
             {
                 _memoTab.ExportRequested += (list, format) => MemoExportRequested?.Invoke(list, format);
+            }
+
+            if (_scheduleTab != null)
+            {
+                _scheduleTab.SendRequested += entry => ScheduleSendRequested?.Invoke(entry);
             }
 
 

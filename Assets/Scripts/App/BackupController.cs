@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data;
 using DesktopSchedule.Data.Backup;
 using UnityEngine;
@@ -216,7 +217,28 @@ namespace DesktopSchedule.App
             SayIcs(isExported ? Texts.Format("bubble.ics.exported", _app.Schedules.GetAll().Count, Path.GetFileName(path)) : Texts.Get("bubble.ics.failed"), OpenExportFolder);
         }
 
-        /// <summary>고른 .ics 를 가져옵니다. 이미 있는 일정(제목·시작·종일이 같음)은 건너뜁니다.</summary>
+        /// <summary>공유를 켠 일정을 모두 남에게 보낼 .ics 로 만듭니다(메모·알람 없음).</summary>
+        public void SendSharedIcs()
+        {
+            if (_app == null || _app.Schedules == null)
+            {
+                return;
+            }
+
+            List<ScheduleEntry> shared = new List<ScheduleEntry>();
+            IReadOnlyList<ScheduleEntry> all = _app.Schedules.GetAll();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (all[i].IsShared)
+                {
+                    shared.Add(all[i]);
+                }
+            }
+
+            IcsSender.Send(shared, _bubbles);
+        }
+
+        /// <summary>고른 .ics 를 가져옵니다. 이 앱이 보낸 같은 일정은 고치고, 이미 있는 일정(제목·시작·종일이 같음)은 건너뜁니다.</summary>
         public void ImportSelectedIcs()
         {
             RefreshIcsIfStale();
@@ -239,6 +261,10 @@ namespace DesktopSchedule.App
             }
 
             string body = Texts.Format("bubble.ics.imported", summary.Added, summary.Duplicates);
+            if (summary.Updated > 0)
+            {
+                body += " " + Texts.Format("bubble.ics.updated", summary.Updated);
+            }
             if (summary.Unsupported > 0)
             {
                 body += " " + Texts.Format("bubble.ics.unsupported", summary.Unsupported);
