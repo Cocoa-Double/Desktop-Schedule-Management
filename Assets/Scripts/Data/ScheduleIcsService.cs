@@ -62,10 +62,15 @@ namespace DesktopSchedule.Data
         public static bool TryExportForSharing(IReadOnlyList<ScheduleEntry> entries, out string path)
         {
             DateTime now = DateTime.Now;
-            string name = entries != null && entries.Count == 1 && entries[0] != null
+            return TryWrite(entries, now, SharingFileName(entries, now), true, out path);
+        }
+
+        /// <summary>보낼 파일 이름(확장자 없음). 일정 하나면 '제목_yyyyMMdd', 여럿이면 'shared_yyyyMMdd_HHmmss'. 휴대폰 공유 시트도 씁니다.</summary>
+        public static string SharingFileName(IReadOnlyList<ScheduleEntry> entries, DateTime now)
+        {
+            return entries != null && entries.Count == 1 && entries[0] != null
                 ? SafeFileName(entries[0].Title) + "_" + entries[0].StartAt.ToString("yyyyMMdd", CultureInfo.InvariantCulture)
                 : "shared_" + now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
-            return TryWrite(entries, now, name, true, out path);
         }
 
         private static bool TryWrite(IReadOnlyList<ScheduleEntry> entries, DateTime now, string fileName, bool forSharing, out string path)
@@ -119,14 +124,32 @@ namespace DesktopSchedule.Data
         public static bool TryImport(string path, IScheduleRepository repository, out ImportSummary summary)
         {
             summary = default;
-            IcsCalendar.ImportResult result;
+            string text;
             try
             {
-                result = IcsCalendar.Import(File.ReadAllText(path));
+                text = File.ReadAllText(path);
             }
             catch (Exception exception)
             {
                 Log.Error($"[Ics] 파일을 읽지 못했다: {exception.Message}");
+                return false;
+            }
+
+            return TryImportText(text, Path.GetFileName(path), repository, out summary);
+        }
+
+        /// <summary>.ics 글을 가져옵니다(휴대폰 공유 시트로 받은 파일 등). sourceName 은 로그용.</summary>
+        public static bool TryImportText(string text, string sourceName, IScheduleRepository repository, out ImportSummary summary)
+        {
+            summary = default;
+            IcsCalendar.ImportResult result;
+            try
+            {
+                result = IcsCalendar.Import(text);
+            }
+            catch (Exception exception)
+            {
+                Log.Error($"[Ics] .ics 를 읽지 못했다({sourceName}): {exception.Message}");
                 return false;
             }
 
@@ -183,7 +206,7 @@ namespace DesktopSchedule.Data
                 }
             }
 
-            Log.Info($"[Ics] {Path.GetFileName(path)}: 추가 {summary.Added}, 고침 {summary.Updated}, 중복 {summary.Duplicates}, 반복 일부 {summary.Unsupported}, 건너뜀 {summary.Skipped}");
+            Log.Info($"[Ics] {sourceName}: 추가 {summary.Added}, 고침 {summary.Updated}, 중복 {summary.Duplicates}, 반복 일부 {summary.Unsupported}, 건너뜀 {summary.Skipped}");
             return true;
         }
 
