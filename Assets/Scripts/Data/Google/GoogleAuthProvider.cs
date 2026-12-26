@@ -48,6 +48,9 @@ namespace DesktopSchedule.Data.Google
 
         public const string CalendarEventsScope = "https://www.googleapis.com/auth/calendar.events";
 
+        //== 이 앱이 만든 캘린더(공유 캘린더)만 만들고 그 안 일정을 고치는 범위. 사용자의 다른 캘린더는 건드리지 못한다
+        public const string CalendarAppCreatedScope = "https://www.googleapis.com/auth/calendar.app.created";
+
         //== 앱 전용 숨김 폴더(appDataFolder)만 읽고 쓰는 범위. 사용자의 다른 드라이브 파일은 볼 수 없다
         public const string DriveAppDataScope = "https://www.googleapis.com/auth/drive.appdata";
 
