@@ -5,6 +5,10 @@ using System.IO;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Backup;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Sync;
+using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data.Secret;
 using UnityEngine;
 
@@ -20,6 +24,7 @@ namespace DesktopSchedule.Data.Backup
     /// </para>
     /// <para>
     /// 되돌리기 전에는 지금 상태를 자동 백업으로 한 번 남겨, 잘못 되돌려도 다시 돌아올 수 있게 한다.
+    /// 되돌릴 내용은 수정 시각을 지금으로 올리고, 백업에 없는 지금 항목에는 지운 표시를 남겨 드라이브 동기화가 다른 기기의 옛 내용으로 덮어쓰지 않게 한다(SyncRestore).
     /// </para>
     /// <para>
     /// 비밀 모드에서는 파일 내용을 비밀번호 키로 암호화한다(SecretVault.ProtectBackup). 암호화된 백업은 잠금을 푼 같은 비밀번호로만 되돌릴 수 있다.
@@ -202,6 +207,7 @@ namespace DesktopSchedule.Data.Backup
                 return false;
             }
 
+            PrepareForSync(data, _clock.Now.Ticks);
             bool isSaved = _schedules.Replace(data.Schedules);
             isSaved &= _todos.Replace(data.Todos);
             isSaved &= _memos.Replace(data.Memos);
@@ -262,6 +268,21 @@ namespace DesktopSchedule.Data.Backup
         #endregion
 
         #region Private Helpers
+
+        //== 드라이브 동기화가 다른 기기에 남은 옛 내용으로 되돌린 것을 다시 덮어쓰지 않게, 되돌릴 내용이 이기도록 고친다(SyncRestore)
+        private void PrepareForSync(BackupData data, long nowTicks)
+        {
+            data.Schedules.Entries = data.Schedules.Entries ?? new List<ScheduleEntry>();
+            data.Schedules.Deleted = data.Schedules.Deleted ?? new List<SyncTombstone>();
+            data.Todos.Entries = data.Todos.Entries ?? new List<TodoEntry>();
+            data.Todos.Deleted = data.Todos.Deleted ?? new List<SyncTombstone>();
+            data.Memos.Entries = data.Memos.Entries ?? new List<MemoEntry>();
+            data.Memos.Deleted = data.Memos.Deleted ?? new List<SyncTombstone>();
+
+            SyncRestore.Prepare(_schedules.GetAll(), data.Schedules.Entries, data.Schedules.Deleted, e => e.SyncId, (e, id) => e.SyncId = id, e => e.UpdatedTicks, (e, t) => e.UpdatedTicks = t, nowTicks);
+            SyncRestore.Prepare(_todos.GetAll(), data.Todos.Entries, data.Todos.Deleted, e => e.SyncId, (e, id) => e.SyncId = id, e => e.UpdatedTicks, (e, t) => e.UpdatedTicks = t, nowTicks);
+            SyncRestore.Prepare(_memos.GetAll(), data.Memos.Entries, data.Memos.Deleted, e => e.SyncId, (e, id) => e.SyncId = id, e => e.UpdatedTicks, (e, t) => e.UpdatedTicks = t, nowTicks);
+        }
 
         private void PruneAuto()
         {
