@@ -105,6 +105,7 @@ Mobile.UI ──► Core
 | Todo | `TodoTidy` | AI 없는 기본 정리(무료·기본값, 글이 밖으로 나가지 않음). 카카오톡·슬랙 복사 머리(이름·시각)·날짜 구분선·주소만 있는 줄·인사/맞장구를 빼고, 문장 끝에서도 나눈 뒤 `TodoInput` 규칙으로 기한을 읽어 "12/24 15:00 할 일" 줄로. 중복 제거, 최대 20개 |
 | Common | `MiniJson` | 엔진 없는 작은 JSON 읽기(객체·배열·문자열·숫자)와 문자열 따옴표 처리, 글 안의 첫 JSON 객체 찾기 |
 | Secret | `SecretLock`, `SecretRecord` | 비밀 모드 비밀번호 → PBKDF2-HMAC-SHA256(소금 16바이트, 60만 번) 64바이트. 앞 32바이트 = 데이터 키(메모리에만), 뒤 32바이트의 SHA-256 = 확인값(저장). 고정 시간 비교 |
+| Sync | `SyncIds`, `SyncTombstone`, `SyncSet`, `SyncMerge`, `SyncApply`, `SyncDocument` | 기기 사이 동기화. 일정·할 일·메모의 전역 ID(`SyncId`, 무작위 GUID)와 지운 표시(`SaveData.Deleted`, 90일 뒤 정리). `SyncMerge` = 기기별 묶음을 SyncId 로 합침(늦게 고친 쪽, 같으면 기기 ID 순, 지운 표시가 마지막 수정 이상이면 삭제). 각 Book 의 `ApplySync` = 합친 결과를 로컬 Id 는 지키고 수정 시각은 그대로 반영(일정은 구글 연동 정보를 지키고, 동기화로 지운 구글 일정은 삭제 대기). `SyncDocument` = 기기 파일 형식(버전 1). EditMode 테스트 있음 |
 
 ### Data
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
@@ -134,9 +135,10 @@ Mobile.UI ──► Core
 
 ### 모바일 연동 (계획)
 - 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
-- 동기화 파일: 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 만들거나 고친 일정·할 일·메모와 지운 표시(전역 ID, 지운 시각)뿐이다.
+- 동기화 파일(Core `SyncDocument`): 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 가진 일정·할 일·메모 전체와 지운 표시(전역 ID, 지운 시각)뿐이다.
 - 전역 항목 ID: 지금의 `long` ID 는 기기마다 겹칠 수 있으므로 일정·할 일·메모에 GUID `SyncId` 를 더한다. 화면·저장소 안에서는 기존 `long` ID 를 그대로 쓴다.
-- 병합(Core `SyncMerge`, EditMode 테스트): 전역 ID 별로 모아 `UpdatedTicks` 가 늦은 쪽(같으면 기기 ID 순), 지운 표시가 마지막 수정보다 늦으면 삭제, 지운 표시는 90일 뒤 정리. 합친 뒤 알람 재계산.
+- 병합(Core `SyncMerge` → 각 Book `ApplySync`, EditMode 테스트): 전역 ID 별로 모아 `UpdatedTicks` 가 늦은 쪽(같으면 기기 ID 순), 지운 표시가 마지막 수정 이상이면 삭제, 지운 표시는 90일 뒤 정리. 반영할 때 수정 시각을 올리지 않는다(올리면 기기끼리 끝없이 주고받음). 합친 뒤 알람 재계산.
+- 주의(2단계에서 처리): 백업 되돌리기는 옛 수정 시각을 되살리므로, 동기화가 켜져 있으면 다른 기기의 더 새 내용이 다시 들어온다. 되돌릴 때 수정 시각을 지금으로 올리거나 동기화를 잠시 멈춰야 한다.
 - 길 두 가지, 같은 파일:
   - 구글 드라이브 appDataFolder(`drive.appdata`, 민감하지 않은 권한). PC 는 저장 뒤 30초 모아 올리고 10분마다 받는다. 폰은 앱을 열 때·저장할 때·OS 백그라운드 작업 때.
   - 같은 Wi‑Fi 직접 연결: PC 가 로컬 HTTP 를 열고 폰이 QR(주소 + 일회용 키)로 짝지어 주고받는다. 내용은 그 키로 암호화한다.
@@ -315,7 +317,7 @@ Mobile.UI ──► Core
 18. 설정 창(언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 자율 행동, 캐릭터 크기, 작업 표시줄에 붙이기, 볼륨, 백그라운드 음소거, UI 크기) — 코드 완료, 검증 대기
 19. 알림 수집 B안(wpndatabase) — 코드 완료(`ToastPayloadTests`, `NotificationInboxTests` SyncRead), 슬랙·카카오톡이 잡히는지 실제 PC 검증 대기
 20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
-21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`) + EditMode 테스트
+21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`, `ApplySync`, `SyncDocument`) + EditMode 테스트(`SyncMergeTests`, `SyncBookTests`) ✅
 22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화). PC 두 대 사이에서 검증
 23. 모바일 연동 3 — 모바일 1차(Android·iOS 빌드, UGUI 화면: 하루·월 달력·편집·할 일·빠른 입력, 로컬 알림, 드라이브 동기화)
 24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
