@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Quick;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data;
@@ -13,7 +14,7 @@ using UnityEngine;
 namespace DesktopSchedule.Mobile
 {
     /// <summary>
-    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소와 드라이브 동기화를 만들고, 하루·설정 화면을 그리고, 바뀌면 다시 그립니다.
+    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소와 드라이브 동기화를 만들고, 아래 탭(하루·달력·할 일)과 일정 고치기·설정 화면을 그리고, 바뀌면 다시 그립니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -32,6 +33,13 @@ namespace DesktopSchedule.Mobile
 
         private const float DateCheckSeconds = 5f;
 
+        //== 한 줄 입력으로 넣은 시간 일정의 알람(데스크톱 빠른 입력과 같음)
+        private const int QuickAlarmMinutes = 10;
+
+        private const int TabDay = 0;
+        private const int TabMonth = 1;
+        private const int TabTodo = 2;
+
         #endregion
 
         #region Fields
@@ -43,6 +51,11 @@ namespace DesktopSchedule.Mobile
         private readonly DayAgenda _agenda = new DayAgenda();
         private DayScreen _dayScreen;
         private SettingsScreen _settingsScreen;
+        private MonthScreen _monthScreen;
+        private TodoScreen _todoScreen;
+        private ScheduleEditScreen _editScreen;
+        private TabBar _tabBar;
+        private DateTime _month;
         private DriveSyncRunner _sync;
         private SyncPasswordStore _syncPasswords;
         private CancellationTokenSource _lifetime;
@@ -87,6 +100,7 @@ namespace DesktopSchedule.Mobile
             _memos = new JsonMemoRepository(_clock);
             _today = _clock.Now.Date;
             _day = _today;
+            _month = new DateTime(_today.Year, _today.Month, 1);
 
             EnsureCamera();
             MobileUi.EnsureEventSystem();
@@ -97,11 +111,34 @@ namespace DesktopSchedule.Mobile
             MobileUi.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
 
-            _dayScreen = new DayScreen(safe);
+            //== 탭 화면은 아래 탭 줄 위를 채우고, 고치기·설정 화면은 탭 줄까지 덮는다
+            RectTransform pages = MobileUi.CreateRect("Pages", safe);
+            MobileUi.Stretch(pages);
+            pages.offsetMin = new Vector2(0f, MobileTheme.TabBarHeight);
+            _tabBar = new TabBar(safe, 3);
+            _tabBar.Selected += SelectTab;
+
+            _dayScreen = new DayScreen(pages);
             _dayScreen.DayMoved += OnDayMoved;
             _dayScreen.TodayRequested += OnTodayRequested;
             _dayScreen.TodoToggled += OnTodoToggled;
             _dayScreen.SettingsRequested += OpenSettings;
+            _dayScreen.ScheduleOpened += OnScheduleOpened;
+            _dayScreen.NewScheduleRequested += OnNewSchedule;
+            _dayScreen.QuickSubmitted += OnQuickSubmitted;
+
+            _monthScreen = new MonthScreen(pages);
+            _monthScreen.MonthMoved += OnMonthMoved;
+            _monthScreen.DaySelected += OnMonthDaySelected;
+
+            _todoScreen = new TodoScreen(pages);
+            _todoScreen.TodoToggled += OnTodoToggled;
+            _todoScreen.AddRequested += OnTodoAdded;
+            _todoScreen.ArchiveRequested += OnArchiveDone;
+
+            _editScreen = new ScheduleEditScreen(safe);
+            _editScreen.SaveRequested += OnScheduleSaved;
+            _editScreen.DeleteRequested += OnScheduleDeleted;
 
             _syncPasswords = new SyncPasswordStore();
             _settingsScreen = new SettingsScreen(safe);
@@ -111,6 +148,7 @@ namespace DesktopSchedule.Mobile
 
             _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
             _sync.SetEnabled(true, false);
+            SelectTab(TabDay);
 
             _schedules.Changed += MarkDirty;
             _todos.Changed += MarkDirty;
@@ -171,7 +209,7 @@ namespace DesktopSchedule.Mobile
         //== 다시 열었을 때 날짜가 바뀌었을 수 있다
         private void OnApplicationFocus(bool hasFocus)
         {
-            if (hasFocus)
+            if (hasFocus && _settingsScreen != null)
             {
                 CheckDateRollover();
                 _sync?.SyncSoon();
@@ -182,11 +220,118 @@ namespace DesktopSchedule.Mobile
 
         #region Private Helpers
 
+        //== 보이는 탭만 다시 그린다(다른 탭은 고를 때 그림)
         private void Refresh()
         {
-            _agenda.Build(_schedules.GetAll(), _todos.GetAll(), _day, _clock.Now.Date);
-            _dayScreen.Show(_agenda, _scrollToTop);
-            _scrollToTop = false;
+            _tabBar.SetLabel(TabDay, Texts.Get("dashboard.tab.day"));
+            _tabBar.SetLabel(TabMonth, Texts.Get("schedule.view.month"));
+            _tabBar.SetLabel(TabTodo, Texts.Get("dashboard.tab.todo"));
+            switch (_tabBar.SelectedIndex)
+            {
+                case TabMonth:
+                    _monthScreen.Show(_month, _clock.Now.Date, _schedules.GetAll());
+                    break;
+                case TabTodo:
+                    _todoScreen.Show(_todos.GetAll());
+                    break;
+                default:
+                    _agenda.Build(_schedules.GetAll(), _todos.GetAll(), _day, _clock.Now.Date);
+                    _dayScreen.Show(_agenda, _scrollToTop);
+                    _scrollToTop = false;
+                    break;
+            }
+        }
+
+        private void SelectTab(int index)
+        {
+            _tabBar.Select(index);
+            _dayScreen.IsVisible = index == TabDay;
+            _monthScreen.IsVisible = index == TabMonth;
+            _todoScreen.IsVisible = index == TabTodo;
+            _isDirty = true;
+        }
+
+        private void OnMonthMoved(int months)
+        {
+            _month = _month.AddMonths(months);
+            _isDirty = true;
+        }
+
+        private void OnMonthDaySelected(DateTime day)
+        {
+            _day = day.Date;
+            _scrollToTop = true;
+            SelectTab(TabDay);
+        }
+
+        private void OnScheduleOpened(long id, DateTime startAt)
+        {
+            if (_schedules.TryGet(id, out ScheduleEntry entry))
+            {
+                _editScreen.Open(entry, startAt.Date);
+            }
+        }
+
+        private void OnNewSchedule()
+        {
+            _editScreen.Open(null, _day);
+        }
+
+        private void OnScheduleSaved(ScheduleEntry entry)
+        {
+            if (_schedules.Upsert(entry) <= 0)
+            {
+                _editScreen.ShowError(Texts.Get("schedule.error.save"));
+                return;
+            }
+
+            _editScreen.Close();
+        }
+
+        private void OnScheduleDeleted(long id)
+        {
+            _schedules.Remove(id);
+            _editScreen.Close();
+        }
+
+        //== 날짜·시각이 있으면 일정(시간 일정은 10분 전 알람), 아니면 그날 할 일("할일" 로 시작해도 할 일)
+        private void OnQuickSubmitted(string text)
+        {
+            DateTime now = _clock.Now;
+            QuickEntry parsed = QuickEntryParser.Parse(text, now);
+            if (parsed.IsSchedule)
+            {
+                ScheduleEntry schedule = new ScheduleEntry
+                {
+                    Title = parsed.Title,
+                    StartAt = parsed.StartAt,
+                    EndAt = parsed.EndAt,
+                    IsAllDay = parsed.IsAllDay,
+                    Repeat = parsed.Repeat,
+                    AlarmMinutesBefore = parsed.IsAllDay ? -1 : QuickAlarmMinutes
+                };
+                if (_schedules.Upsert(schedule) > 0 && schedule.StartAt.Date != _day)
+                {
+                    //== 다른 날 일정이면 그날로 옮겨 넣은 것을 보여 준다
+                    _day = schedule.StartAt.Date;
+                    _scrollToTop = true;
+                }
+
+                return;
+            }
+
+            DateTime? due = _day == now.Date ? (DateTime?)null : _day;
+            _todos.Upsert(TodoInput.CreateOne(parsed.IsTodo ? parsed.TodoText : text, now, due));
+        }
+
+        private void OnTodoAdded(string text)
+        {
+            _todos.Upsert(TodoInput.CreateOne(text, _clock.Now, null));
+        }
+
+        private void OnArchiveDone()
+        {
+            _todos.ArchiveDone();
         }
 
         private void MarkDirty()

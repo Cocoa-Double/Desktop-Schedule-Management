@@ -147,6 +147,110 @@ namespace DesktopSchedule.Mobile.UI
             return field;
         }
 
+        /// <summary>화면 위에 붙는 머리줄(높이 HeaderHeight, 가로로 단추·제목을 늘어놓음).</summary>
+        public static Image CreateHeader(Transform parent)
+        {
+            Image header = CreateImage("Header", parent, MobileTheme.TitleBar);
+            RectTransform rect = header.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(0f, MobileTheme.HeaderHeight);
+            rect.anchoredPosition = Vector2.zero;
+            HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Gap);
+            row.padding = new RectOffset(padding, padding, padding, padding);
+            row.spacing = MobileTheme.Gap;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+            return header;
+        }
+
+        /// <summary>머리줄 안 단추의 높이.</summary>
+        public static float HeaderButtonHeight
+        {
+            get { return MobileTheme.HeaderHeight - MobileTheme.Gap * 2f; }
+        }
+
+        /// <summary>머리줄의 흰 단추(◀, ▶ 등). widthScale 로 너비를 늘입니다.</summary>
+        public static Button CreateHeaderButton(Transform header, string name, string label, Action onClick, float widthScale = 1f)
+        {
+            Button button = CreateButton(name, header, label, MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            SetSize(button, HeaderButtonHeight, MobileTheme.HeaderButtonWidth * widthScale);
+            return button;
+        }
+
+        /// <summary>머리줄 가운데를 채우는 굵은 제목.</summary>
+        public static Text CreateHeaderTitle(Transform header)
+        {
+            Text title = CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
+            title.fontStyle = FontStyle.Bold;
+            SetSize(title, HeaderButtonHeight);
+            return title;
+        }
+
+        /// <summary>머리줄 아래부터 아래쪽 bottom 만큼을 남기고 채웁니다.</summary>
+        public static void FillBelowHeader(RectTransform rect, float bottom = 0f)
+        {
+            Stretch(rect);
+            rect.offsetMin = new Vector2(0f, bottom);
+            rect.offsetMax = new Vector2(0f, -MobileTheme.HeaderHeight);
+        }
+
+        /// <summary>아래에 붙는 입력 줄: [입력 칸][단추]. 단추를 누르거나 키보드 완료를 누르면 submit(글). 보낸 뒤 칸을 비웁니다.</summary>
+        public static InputField CreateInputBar(Transform parent, string placeholder, string buttonLabel, Action<string> submit, out Button button)
+        {
+            Image bar = CreateImage("InputBar", parent, MobileTheme.TitleBar);
+            RectTransform rect = bar.rectTransform;
+            rect.anchorMin = new Vector2(0f, 0f);
+            rect.anchorMax = new Vector2(1f, 0f);
+            rect.pivot = new Vector2(0.5f, 0f);
+            rect.sizeDelta = new Vector2(0f, MobileTheme.InputBarHeight);
+            rect.anchoredPosition = Vector2.zero;
+            HorizontalLayoutGroup row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Gap);
+            row.padding = new RectOffset(padding, padding, padding, padding);
+            row.spacing = MobileTheme.Gap;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+
+            float height = MobileTheme.InputBarHeight - MobileTheme.Gap * 2f;
+            InputField field = CreateInputField("Input", bar.transform, placeholder, MobileTheme.BodySize, false);
+            SetSize(field, height);
+            void Send()
+            {
+                string text = field.text;
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    return;
+                }
+
+                field.text = string.Empty;
+                submit?.Invoke(text.Trim());
+            }
+
+            field.onSubmit.AddListener(_ => Send());
+            button = CreateButton("Add", bar.transform, buttonLabel, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, Send);
+            SetSize(button, height, MobileTheme.HeaderButtonWidth * 1.4f);
+            return field;
+        }
+
+        /// <summary>글 단추의 글을 지금 글꼴로 바꿉니다.</summary>
+        public static void SetLabel(Button button, string text)
+        {
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.font = Font;
+                label.text = text;
+            }
+        }
+
         /// <summary>레이아웃 그룹 안에서의 높이(고정). width 가 0 보다 크면 너비도 고정합니다.</summary>
         public static LayoutElement SetSize(Component target, float height, float width = -1f)
         {

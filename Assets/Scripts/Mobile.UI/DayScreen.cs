@@ -12,7 +12,7 @@ namespace DesktopSchedule.Mobile.UI
     /// </summary>
     /// <remarks>
     /// 내용은 DayAgenda 로 받아 Show 할 때마다 목록을 다시 만듭니다(하루 치라 몇십 줄). 할 일의 네모를 누르면 TodoToggled 로 알립니다.
-    /// 날짜 옮기기와 할 일 끝내기 말고는 아직 보기만 합니다(편집은 23-3).
+    /// 일정 줄을 누르면 고치기, [+ 새 일정]은 새로 쓰기, 아래 한 줄 입력은 "내일 3시 회의"(일정)·"장보기"(할 일)로 바로 넣습니다.
     /// </remarks>
     public sealed class DayScreen
     {
@@ -24,6 +24,8 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Text _title;
         private readonly Button _todayButton;
         private readonly Button _settingsButton;
+        private readonly InputField _quick;
+        private readonly Button _quickButton;
 
         #endregion
 
@@ -37,6 +39,15 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>[설정]을 눌렀습니다.</summary>
         public event Action SettingsRequested;
+
+        /// <summary>일정 줄을 눌렀습니다. 일정 Id 와 그 발생의 시작 시각.</summary>
+        public event Action<long, DateTime> ScheduleOpened;
+
+        /// <summary>[+ 새 일정]을 눌렀습니다.</summary>
+        public event Action NewScheduleRequested;
+
+        /// <summary>아래 한 줄 입력에서 [추가]를 눌렀습니다(일정 또는 할 일).</summary>
+        public event Action<string> QuickSubmitted;
 
         /// <summary>할 일의 네모를 눌렀습니다. 할 일 Id.</summary>
         public event Action<long> TodoToggled;
@@ -88,11 +99,21 @@ namespace DesktopSchedule.Mobile.UI
             _settingsButton = MobileUi.CreateButton("Settings", header.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => SettingsRequested?.Invoke());
             MobileUi.SetSize(_settingsButton, buttonHeight, MobileTheme.HeaderButtonWidth);
 
-            //== 목록: 머리줄 아래를 채운다
+            //== 목록: 머리줄과 아래 입력 줄 사이를 채운다
             _list = MobileUi.CreateScrollList("List", _root, out _scroll);
-            RectTransform listRect = (RectTransform)_scroll.transform;
-            MobileUi.Stretch(listRect);
-            listRect.offsetMax = new Vector2(0f, -MobileTheme.HeaderHeight);
+            MobileUi.FillBelowHeader((RectTransform)_scroll.transform, MobileTheme.InputBarHeight);
+
+            _quick = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => QuickSubmitted?.Invoke(text), out _quickButton);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public bool IsVisible
+        {
+            get { return _root.gameObject.activeSelf; }
+            set { _root.gameObject.SetActive(value); }
         }
 
         #endregion
@@ -112,6 +133,14 @@ namespace DesktopSchedule.Mobile.UI
             Text settingsLabel = _settingsButton.GetComponentInChildren<Text>();
             settingsLabel.font = MobileUi.Font;
             settingsLabel.text = Texts.Get("menu.settings");
+            MobileUi.SetLabel(_quickButton, Texts.Get("todo.add"));
+            if (_quick.placeholder is Text hint)
+            {
+                hint.font = MobileUi.Font;
+                hint.text = Texts.Get("mobile.quick.placeholder");
+            }
+
+            _quick.textComponent.font = MobileUi.Font;
 
             MobileUi.Clear(_list);
             AddSection(Texts.Get("day.section.schedule"));
@@ -124,6 +153,9 @@ namespace DesktopSchedule.Mobile.UI
             {
                 AddSchedule(agenda, agenda.Schedules[i]);
             }
+
+            Button add = MobileUi.CreateButton("NewSchedule", _list, Texts.Get("schedule.new_button"), MobileTheme.SmallSize, MobileTheme.Panel, MobileTheme.RowPressed, MobileTheme.Accent, () => NewScheduleRequested?.Invoke());
+            MobileUi.SetSize(add, MobileTheme.RowHeight * 0.75f);
 
             AddSection(Texts.Get("day.section.todo"));
             if (agenda.Todos.Count == 0)
@@ -195,9 +227,13 @@ namespace DesktopSchedule.Mobile.UI
 
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
 
-            Image row = MobileUi.CreateImage("Schedule", _list, MobileTheme.Row);
+            long id = entry.Id;
+            DateTime startAt = occurrence.StartAt;
+            Button row = MobileUi.CreateButton("Schedule", _list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => ScheduleOpened?.Invoke(id, startAt));
             MobileUi.SetSize(row, MobileTheme.RowHeight);
-            Text label = MobileUi.CreateText("Label", row.transform, when + "   " + title, MobileTheme.BodySize, MobileTheme.Ink);
+            Text label = row.GetComponentInChildren<Text>();
+            label.text = when + "   " + title;
+            label.alignment = TextAnchor.MiddleLeft;
             Inset(label.rectTransform, MobileTheme.Padding * 0.75f);
         }
 

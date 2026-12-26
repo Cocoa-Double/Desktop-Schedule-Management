@@ -16,6 +16,7 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color Ink = Hex(0x1F3A5F);
         public static readonly Color InkMuted = Hex(0x4A6582);
         public static readonly Color InkOnAccent = Color.white;
+        public static readonly Color Error = Hex(0xB53A36);
         public static readonly Color Accent = Hex(0x2B76C0);
         public static readonly Color AccentPressed = Hex(0x1E5A96);
         public static readonly Color Frame = Hex(0x7CC4EE);
@@ -34,6 +35,8 @@ namespace DesktopSchedule.Mobile.UI
         public const float ReferenceHeight = 1920f;
 
         public const float HeaderHeight = 168f;
+        public const float TabBarHeight = 150f;
+        public const float InputBarHeight = 150f;
         public const float HeaderButtonWidth = 150f;
         public const float SectionHeight = 96f;
         public const float RowHeight = 128f;
