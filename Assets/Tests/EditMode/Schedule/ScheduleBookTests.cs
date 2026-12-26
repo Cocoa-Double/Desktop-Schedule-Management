@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Sync;
 using DesktopSchedule.Tests.Common;
 using NUnit.Framework;
 
@@ -177,6 +178,83 @@ namespace DesktopSchedule.Tests.Schedule
             Assert.IsTrue(book.MarkGoogleDeleted("g1"));
             Assert.IsFalse(book.MarkGoogleDeleted("g1"));
             Assert.AreEqual(0, book.PendingGoogleDeleteIds.Count);
+        }
+
+        [Test]
+        public void Shared_PushThenUnshare_NeedsRemove_ThenCleared()
+        {
+            ScheduleBook book = CreateBook(out FakeClock clock);
+            ScheduleEntry entry = Create(0);
+            long id = book.Upsert(entry);
+            book.TryGet(id, out ScheduleEntry stored);
+            Assert.IsFalse(stored.NeedsSharedPush);
+
+            clock.Advance(TimeSpan.FromMinutes(1));
+            ScheduleEntry edit = stored.Clone();
+            edit.IsShared = true;
+            book.Upsert(edit);
+            book.TryGet(id, out stored);
+            Assert.IsTrue(stored.NeedsSharedPush);
+
+            book.MarkSharedPushed(id, "s1", stored.UpdatedTicks);
+            book.TryGet(id, out stored);
+            Assert.IsFalse(stored.NeedsSharedPush);
+            Assert.IsTrue(stored.NeedsGooglePush);
+
+            clock.Advance(TimeSpan.FromMinutes(1));
+            edit = stored.Clone();
+            edit.IsShared = false;
+            book.Upsert(edit);
+            book.TryGet(id, out stored);
+            Assert.IsTrue(stored.NeedsSharedRemove);
+
+            book.MarkSharedPushed(id, null, 0);
+            book.TryGet(id, out stored);
+            Assert.IsFalse(stored.NeedsSharedRemove);
+            Assert.IsFalse(stored.HasSharedEvent);
+        }
+
+        [Test]
+        public void Remove_SharedEntry_QueuesSharedDelete()
+        {
+            ScheduleBook book = CreateBook(out _);
+            ScheduleEntry entry = Create(0);
+            entry.IsShared = true;
+            long id = book.Upsert(entry);
+            book.TryGet(id, out ScheduleEntry stored);
+            book.MarkSharedPushed(id, "s1", stored.UpdatedTicks);
+
+            book.Remove(id);
+
+            Assert.AreEqual(1, book.PendingSharedDeleteIds.Count);
+            Assert.AreEqual("s1", book.PendingSharedDeleteIds[0]);
+            Assert.AreEqual(0, book.PendingGoogleDeleteIds.Count);
+            Assert.IsTrue(book.MarkSharedDeleted("s1"));
+            Assert.AreEqual(0, book.PendingSharedDeleteIds.Count);
+        }
+
+        [Test]
+        public void ApplySync_KeepsLocalSharedEventId()
+        {
+            ScheduleBook book = CreateBook(out FakeClock clock);
+            ScheduleEntry entry = Create(0);
+            entry.IsShared = true;
+            long id = book.Upsert(entry);
+            book.TryGet(id, out ScheduleEntry stored);
+            book.MarkSharedPushed(id, "s1", stored.UpdatedTicks);
+
+            //== 다른 기기가 제목을 고쳤다(그 기기 복사본에는 공유 캘린더 ID 가 없음)
+            ScheduleEntry incoming = stored.Clone();
+            incoming.SharedEventId = null;
+            incoming.SharedSyncedTicks = 0;
+            incoming.Title = "고침";
+            incoming.UpdatedTicks = stored.UpdatedTicks + 100;
+            book.ApplySync(new[] { incoming }, new SyncTombstone[0]);
+
+            book.TryGet(id, out stored);
+            Assert.AreEqual("고침", stored.Title);
+            Assert.AreEqual("s1", stored.SharedEventId);
+            Assert.IsTrue(stored.NeedsSharedPush);
         }
 
         #endregion

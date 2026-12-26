@@ -8,6 +8,8 @@ namespace DesktopSchedule.Core.Schedule
     /// <remarks>
     /// 저장소에서 받은 일정을 고쳤으면 반드시 IScheduleRepository.Upsert 로 다시 넣는다. 그래야 저장되고 수정 시각이 갱신된다.
     /// 구글 캘린더에는 사용자가 연동 메뉴를 눌렀을 때만 올린다. 올린 적 없거나 올린 뒤 고친 일정이 대상이다(NeedsGooglePush).
+    /// 공유(IsShared)를 켠 일정은 앱 전용 '공유 캘린더'에 따로 올린다(NeedsSharedPush). 공유를 끄면 공유 캘린더에서 지운다(NeedsSharedRemove).
+    /// 구글·공유 캘린더 일정 ID 는 그 기기에서 올린 기록이라 동기화로 다른 기기 값이 들어와도 이 기기 것을 지킨다(ScheduleBook.ApplySync).
     /// 반복 일정은 StartTicks·EndTicks 가 첫 번째 반복이고, 날짜마다의 시각은 ScheduleRecurrence 가 펼친다. 고치면 모든 반복이 함께 바뀐다.
     /// 시작과 끝은 다른 날이어도 된다(여러 날 일정). 종일 일정의 끝은 마지막 날 23:59 다.
     /// 음력(IsLunar)이면 날짜는 양력으로 저장하고, 매월·매년 반복만 음력 날짜를 따른다(LunarCalendar). 반복이 없으면 화면에 음력 날짜를 함께 보일 뿐이다.
@@ -67,6 +69,15 @@ namespace DesktopSchedule.Core.Schedule
 
         //== 구글에 올린 내용이 어느 수정 시각(UpdatedTicks) 기준인지. UpdatedTicks 와 같으면 최신 상태로 올라가 있음
         public long GoogleSyncedTicks;
+
+        //== 공유 캘린더에 올릴지. 사용자가 고르고 다른 기기와 동기화된다
+        public bool IsShared;
+
+        //== 공유 캘린더 일정 ID. 비어 있으면 올라가 있지 않음
+        public string SharedEventId;
+
+        //== 공유 캘린더에 올린 내용이 어느 수정 시각 기준인지
+        public long SharedSyncedTicks;
 
         #endregion
 
@@ -134,6 +145,24 @@ namespace DesktopSchedule.Core.Schedule
         public bool NeedsGooglePush
         {
             get { return HasGoogleEvent == false || GoogleSyncedTicks != UpdatedTicks; }
+        }
+
+        /// <summary>공유 캘린더에 올라가 있는지.</summary>
+        public bool HasSharedEvent
+        {
+            get { return string.IsNullOrEmpty(SharedEventId) == false; }
+        }
+
+        /// <summary>공유 캘린더에 올려야 하는지. 공유를 켰고 올린 적 없거나 올린 뒤에 고쳤으면 true.</summary>
+        public bool NeedsSharedPush
+        {
+            get { return IsShared && (HasSharedEvent == false || SharedSyncedTicks != UpdatedTicks); }
+        }
+
+        /// <summary>공유를 껐는데 공유 캘린더에 남아 있어 지워야 하는지.</summary>
+        public bool NeedsSharedRemove
+        {
+            get { return IsShared == false && HasSharedEvent; }
         }
 
         #endregion

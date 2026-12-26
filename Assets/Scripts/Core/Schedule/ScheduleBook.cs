@@ -12,7 +12,7 @@ namespace DesktopSchedule.Core.Schedule
     /// 저장은 하지 않는다. 파일 저장소(JsonScheduleRepository)가 이 클래스를 감싸 Changed 때마다 SaveData 를 기록한다.
     /// Upsert 는 넘겨받은 일정의 복사본을 보관하므로, 호출한 쪽이 그 객체를 계속 고쳐도 목록은 바뀌지 않는다.
     /// 넘겨받은 객체에도 발급된 Id 와 수정 시각을 적어 준다.
-    /// 구글에 올린 일정을 지우면 구글 일정 ID 를 PendingGoogleDeleteIds 에 남겨, 다음 연동 때 구글에서도 지우게 한다.
+    /// 구글에 올린 일정을 지우면 구글 일정 ID 를 PendingGoogleDeleteIds 에 남겨, 다음 연동 때 구글에서도 지우게 한다. 공유 캘린더도 같은 방식(PendingSharedDeleteIds).
     /// 일정마다 전역 ID(SyncId)를 두고, 지우면 지운 표시(Deleted)를 남긴다. 다른 기기와 합친 결과는 ApplySync 로 반영한다.
     /// </remarks>
     public sealed class ScheduleBook : IScheduleRepository
@@ -43,6 +43,11 @@ namespace DesktopSchedule.Core.Schedule
             get { return _data.PendingGoogleDeleteIds; }
         }
 
+        public IReadOnlyList<string> PendingSharedDeleteIds
+        {
+            get { return _data.PendingSharedDeleteIds; }
+        }
+
         #endregion
 
         #region Initialization
@@ -71,6 +76,11 @@ namespace DesktopSchedule.Core.Schedule
             if (_data.PendingGoogleDeleteIds == null)
             {
                 _data.PendingGoogleDeleteIds = new List<string>();
+            }
+
+            if (_data.PendingSharedDeleteIds == null)
+            {
+                _data.PendingSharedDeleteIds = new List<string>();
             }
 
             if (_data.Deleted == null)
@@ -196,12 +206,8 @@ namespace DesktopSchedule.Core.Schedule
             //== 다른 기기에서도 지워지도록 표시를 남긴다(마지막 수정보다 늦은 시각)
             SyncIds.AddTombstone(_data.Deleted, removed.SyncId, Math.Max(_clock.Now.Ticks, removed.UpdatedTicks));
 
-            //== 구글에 올라가 있던 일정은 다음 연동 때 구글에서도 지운다
-            if (removed.HasGoogleEvent && _data.PendingGoogleDeleteIds.Contains(removed.GoogleEventId) == false)
-            {
-                _data.PendingGoogleDeleteIds.Add(removed.GoogleEventId);
-            }
-
+            //== 구글·공유 캘린더에 올라가 있던 일정은 다음에 올릴 때 거기서도 지운다
+            QueueCalendarDeletes(removed);
             Changed?.Invoke();
             return true;
         }
@@ -232,9 +238,35 @@ namespace DesktopSchedule.Core.Schedule
             return true;
         }
 
+        public bool MarkSharedPushed(long id, string sharedEventId, long pushedUpdatedTicks)
+        {
+            int index = IndexOf(id);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            ScheduleEntry entry = _data.Entries[index];
+            entry.SharedEventId = string.IsNullOrEmpty(sharedEventId) ? null : sharedEventId;
+            entry.SharedSyncedTicks = entry.SharedEventId == null ? 0 : pushedUpdatedTicks;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool MarkSharedDeleted(string sharedEventId)
+        {
+            if (_data.PendingSharedDeleteIds.Remove(sharedEventId) == false)
+            {
+                return false;
+            }
+
+            Changed?.Invoke();
+            return true;
+        }
+
         /// <summary>
         /// 다른 기기와 합친 결과(SyncMerge)를 반영한다. 로컬 Id·구글 연동 정보는 지키고 수정 시각은 그대로 둔다.
-        /// 동기화로 지운 일정이 구글에 올라가 있었으면 구글 삭제 대기에 넣는다. 바뀐 일정 수를 돌려주고, 무엇이든 바뀌었으면 Changed 를 한 번 보낸다.
+        /// 동기화로 지운 일정이 구글·공유 캘린더에 올라가 있었으면 삭제 대기에 넣는다. 바뀐 일정 수를 돌려주고, 무엇이든 바뀌었으면 Changed 를 한 번 보낸다.
         /// </summary>
         public int ApplySync(IReadOnlyList<ScheduleEntry> merged, IReadOnlyList<SyncTombstone> deleted)
         {
@@ -244,10 +276,7 @@ namespace DesktopSchedule.Core.Schedule
             _data.NextId = nextId;
             for (int i = 0; i < removed.Count; i++)
             {
-                if (removed[i].HasGoogleEvent && _data.PendingGoogleDeleteIds.Contains(removed[i].GoogleEventId) == false)
-                {
-                    _data.PendingGoogleDeleteIds.Add(removed[i].GoogleEventId);
-                }
+                QueueCalendarDeletes(removed[i]);
             }
 
             bool isTombstoneChanged = SyncApply.ReplaceTombstones(_data.Deleted, deleted);
@@ -264,7 +293,7 @@ namespace DesktopSchedule.Core.Schedule
 
         #region Private Helpers
 
-        //== 다른 기기 복사본에 구글 연동 정보가 없으면(그 기기가 올린 적 없음) 이 기기의 것을 지킨다
+        //== 다른 기기 복사본에 구글·공유 캘린더 정보가 없으면(그 기기가 올린 적 없음) 이 기기의 것을 지킨다
         private static readonly SyncApply.Access<ScheduleEntry> Access = new SyncApply.Access<ScheduleEntry>
         {
             GetSyncId = e => e.SyncId,
@@ -279,8 +308,27 @@ namespace DesktopSchedule.Core.Schedule
                     incoming.GoogleEventId = local.GoogleEventId;
                     incoming.GoogleSyncedTicks = local.GoogleSyncedTicks;
                 }
+
+                if (string.IsNullOrEmpty(incoming.SharedEventId) && string.IsNullOrEmpty(local.SharedEventId) == false)
+                {
+                    incoming.SharedEventId = local.SharedEventId;
+                    incoming.SharedSyncedTicks = local.SharedSyncedTicks;
+                }
             }
         };
+
+        private void QueueCalendarDeletes(ScheduleEntry removed)
+        {
+            if (removed.HasGoogleEvent && _data.PendingGoogleDeleteIds.Contains(removed.GoogleEventId) == false)
+            {
+                _data.PendingGoogleDeleteIds.Add(removed.GoogleEventId);
+            }
+
+            if (removed.HasSharedEvent && _data.PendingSharedDeleteIds.Contains(removed.SharedEventId) == false)
+            {
+                _data.PendingSharedDeleteIds.Add(removed.SharedEventId);
+            }
+        }
 
         private bool IsSyncIdTaken(string syncId, long id)
         {

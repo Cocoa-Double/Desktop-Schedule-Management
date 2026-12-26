@@ -24,6 +24,9 @@ namespace DesktopSchedule.Core.Google
     /// <para>
     /// 장소는 location, 색은 colorId(ScheduleColors), 링크는 구글에 따로 둘 칸이 없어 설명(메모) 끝에 한 줄로 붙인다. D-Day 는 이 앱에서만 보인다.
     /// </para>
+    /// <para>
+    /// 공유 캘린더용(isShared)은 남에게 보이므로 메모를 빼고 링크만 설명에 넣으며, 알람도 넣지 않는다(알림은 받는 사람이 정함).
+    /// </para>
     /// </remarks>
     public static class GoogleEventBody
     {
@@ -37,7 +40,8 @@ namespace DesktopSchedule.Core.Google
         #region Public API
 
         /// <param name="timeZone">반복하는 시간 일정의 시간대(IANA). 구글 캘린더의 시간대를 넘깁니다. 비우면 UTC.</param>
-        public static string Build(ScheduleEntry entry, string timeZone = null)
+        /// <param name="isShared">공유 캘린더용이면 메모와 알람을 뺍니다.</param>
+        public static string Build(ScheduleEntry entry, string timeZone = null, bool isShared = false)
         {
             if (entry == null)
             {
@@ -50,7 +54,7 @@ namespace DesktopSchedule.Core.Google
             AppendString(builder, "summary", string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
             builder.Append(',');
 
-            string description = BuildDescription(entry);
+            string description = isShared ? BuildSharedDescription(entry) : BuildDescription(entry);
             if (string.IsNullOrEmpty(description) == false)
             {
                 AppendString(builder, "description", description);
@@ -97,7 +101,7 @@ namespace DesktopSchedule.Core.Google
             }
 
             builder.Append(",\"reminders\":{\"useDefault\":false");
-            if (entry.HasAlarm)
+            if (entry.HasAlarm && isShared == false)
             {
                 builder.Append(",\"overrides\":[{\"method\":\"popup\",\"minutes\":");
                 builder.Append(entry.AlarmMinutesBefore.ToString(CultureInfo.InvariantCulture));
@@ -119,6 +123,12 @@ namespace DesktopSchedule.Core.Google
             }
 
             return memo == null ? link : memo.TrimEnd() + "\n\n" + link;
+        }
+
+        /// <summary>공유 캘린더용 설명: 링크만. 없으면 null.</summary>
+        public static string BuildSharedDescription(ScheduleEntry entry)
+        {
+            return string.IsNullOrWhiteSpace(entry.Link) ? null : entry.Link.Trim();
         }
 
         /// <summary>

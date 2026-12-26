@@ -34,5 +34,14 @@ namespace DesktopSchedule.Core.Schedule
 
         //== 구글에서 지웠다고 기록(이미 구글에 없던 경우 포함). 지울 목록에서 뺀다
         bool MarkGoogleDeleted(string googleEventId);
+
+        //== 공유 캘린더에서 지울 일정 ID. 공유 캘린더에 올린 뒤 로컬에서 지운 일정이 쌓인다
+        IReadOnlyList<string> PendingSharedDeleteIds { get; }
+
+        //== 공유 캘린더에 올린 결과를 기록. sharedEventId 가 비면 공유 캘린더에서 뺀 것(공유를 끔)
+        bool MarkSharedPushed(long id, string sharedEventId, long pushedUpdatedTicks);
+
+        //== 공유 캘린더에서 지웠다고 기록. 지울 목록에서 뺀다
+        bool MarkSharedDeleted(string sharedEventId);
     }
 }

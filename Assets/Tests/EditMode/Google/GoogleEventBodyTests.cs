@@ -47,6 +47,21 @@ namespace DesktopSchedule.Tests.Google
         }
 
         [Test]
+        public void Build_Shared_DropsMemoAndAlarm_KeepsLink()
+        {
+            DateTime start = new DateTime(2026, 12, 18, 9, 0, 0);
+            ScheduleEntry entry = Create(start, start.AddHours(1), alarmBefore: 10);
+            entry.Memo = "개인 메모";
+            entry.Link = "https://example.com";
+
+            string json = GoogleEventBody.Build(entry, null, true);
+
+            StringAssert.DoesNotContain("개인 메모", json);
+            StringAssert.Contains("\"description\":\"https://example.com\"", json);
+            StringAssert.Contains("\"reminders\":{\"useDefault\":false}", json);
+        }
+
+        [Test]
         public void Build_Timed_EndBeforeStart_ClampsToStart()
         {
             DateTime start = new DateTime(2026, 12, 18, 9, 0, 0);

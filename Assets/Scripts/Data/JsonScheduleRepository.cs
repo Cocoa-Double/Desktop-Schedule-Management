@@ -64,6 +64,11 @@ namespace DesktopSchedule.Data
             get { return _book.PendingGoogleDeleteIds; }
         }
 
+        public IReadOnlyList<string> PendingSharedDeleteIds
+        {
+            get { return _book.PendingSharedDeleteIds; }
+        }
+
         #endregion
 
         #region Initialization
@@ -149,6 +154,16 @@ namespace DesktopSchedule.Data
             return RejectIfReadOnly() == false && _book.MarkGoogleDeleted(googleEventId);
         }
 
+        public bool MarkSharedPushed(long id, string sharedEventId, long pushedUpdatedTicks)
+        {
+            return RejectIfReadOnly() == false && _book.MarkSharedPushed(id, sharedEventId, pushedUpdatedTicks);
+        }
+
+        public bool MarkSharedDeleted(string sharedEventId)
+        {
+            return RejectIfReadOnly() == false && _book.MarkSharedDeleted(sharedEventId);
+        }
+
         /// <summary>다른 기기와 합친 결과(SyncEngine)를 반영하고 바뀐 수를 돌려줍니다. 파일을 읽지 못한 상태면 반영하지 않고 -1.</summary>
         public int ApplySync(IReadOnlyList<ScheduleEntry> merged, IReadOnlyList<SyncTombstone> deleted)
         {
@@ -169,34 +184,19 @@ namespace DesktopSchedule.Data
         {
             ScheduleSaveData copy = JsonUtility.FromJson<ScheduleSaveData>(JsonUtility.ToJson(data ?? new ScheduleSaveData()));
 
-            //== 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정은 다음 연동 때 구글에서도 지운다
-            HashSet<string> kept = new HashSet<string>();
-            for (int i = 0; i < copy.Entries.Count; i++)
+            //== 지금 구글·공유 캘린더에 올라가 있는데 되돌릴 내용에 없는 일정은 다음에 올릴 때 거기서도 지운다
+            if (copy.PendingGoogleDeleteIds == null)
             {
-                if (copy.Entries[i] != null && copy.Entries[i].HasGoogleEvent)
-                {
-                    kept.Add(copy.Entries[i].GoogleEventId);
-                }
+                copy.PendingGoogleDeleteIds = new List<string>();
             }
 
-            IReadOnlyList<ScheduleEntry> current = _book.GetAll();
-            for (int i = 0; i < current.Count; i++)
+            if (copy.PendingSharedDeleteIds == null)
             {
-                string googleId = current[i].GoogleEventId;
-                if (current[i].HasGoogleEvent && kept.Contains(googleId) == false && copy.PendingGoogleDeleteIds.Contains(googleId) == false)
-                {
-                    copy.PendingGoogleDeleteIds.Add(googleId);
-                }
+                copy.PendingSharedDeleteIds = new List<string>();
             }
 
-            for (int i = 0; i < _book.PendingGoogleDeleteIds.Count; i++)
-            {
-                string googleId = _book.PendingGoogleDeleteIds[i];
-                if (kept.Contains(googleId) == false && copy.PendingGoogleDeleteIds.Contains(googleId) == false)
-                {
-                    copy.PendingGoogleDeleteIds.Add(googleId);
-                }
-            }
+            KeepPendingDeletes(copy.Entries, copy.PendingGoogleDeleteIds, _book.PendingGoogleDeleteIds, e => e.GoogleEventId);
+            KeepPendingDeletes(copy.Entries, copy.PendingSharedDeleteIds, _book.PendingSharedDeleteIds, e => e.SharedEventId);
 
             _book.Load(copy);
             _loadStatus = SaveStatus.Success;
@@ -213,6 +213,39 @@ namespace DesktopSchedule.Data
         #endregion
 
         #region Private Helpers
+
+        //== 지금 올라가 있거나 지울 대기 중인 캘린더 일정 가운데 되돌릴 내용에 없는 것을 pending 에 더한다
+        private void KeepPendingDeletes(List<ScheduleEntry> restored, List<string> pending, IReadOnlyList<string> currentPending, Func<ScheduleEntry, string> getEventId)
+        {
+            HashSet<string> kept = new HashSet<string>();
+            for (int i = 0; i < restored.Count; i++)
+            {
+                string eventId = restored[i] != null ? getEventId(restored[i]) : null;
+                if (string.IsNullOrEmpty(eventId) == false)
+                {
+                    kept.Add(eventId);
+                }
+            }
+
+            IReadOnlyList<ScheduleEntry> current = _book.GetAll();
+            for (int i = 0; i < current.Count; i++)
+            {
+                AddIfDropped(getEventId(current[i]), kept, pending);
+            }
+
+            for (int i = 0; i < currentPending.Count; i++)
+            {
+                AddIfDropped(currentPending[i], kept, pending);
+            }
+        }
+
+        private static void AddIfDropped(string eventId, HashSet<string> kept, List<string> pending)
+        {
+            if (string.IsNullOrEmpty(eventId) == false && kept.Contains(eventId) == false && pending.Contains(eventId) == false)
+            {
+                pending.Add(eventId);
+            }
+        }
 
         private bool RejectIfReadOnly()
         {
