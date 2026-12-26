@@ -118,6 +118,35 @@ namespace DesktopSchedule.Mobile.UI
             return button;
         }
 
+        /// <summary>한 줄 입력 칸(흰 바탕, 회색 안내 글). isPassword 면 ● 로 가립니다.</summary>
+        public static InputField CreateInputField(string name, Transform parent, string placeholder, int size, bool isPassword)
+        {
+            Image background = CreateImage(name, parent, MobileTheme.Field);
+            InputField field = background.gameObject.AddComponent<InputField>();
+            field.targetGraphic = background;
+
+            float inset = MobileTheme.Padding * 0.6f;
+            Text hint = CreateText("Placeholder", background.transform, placeholder, size, MobileTheme.InkMuted);
+            hint.fontStyle = FontStyle.Italic;
+            Stretch(hint.rectTransform);
+            hint.rectTransform.offsetMin = new Vector2(inset, 0f);
+            hint.rectTransform.offsetMax = new Vector2(-inset, 0f);
+
+            Text text = CreateText("Text", background.transform, string.Empty, size, MobileTheme.Ink);
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(text.rectTransform);
+            text.rectTransform.offsetMin = new Vector2(inset, 0f);
+            text.rectTransform.offsetMax = new Vector2(-inset, 0f);
+
+            field.textComponent = text;
+            field.placeholder = hint;
+            field.lineType = InputField.LineType.SingleLine;
+            field.contentType = isPassword ? InputField.ContentType.Password : InputField.ContentType.Standard;
+            field.asteriskChar = '●';
+            return field;
+        }
+
         /// <summary>레이아웃 그룹 안에서의 높이(고정). width 가 0 보다 크면 너비도 고정합니다.</summary>
         public static LayoutElement SetSize(Component target, float height, float width = -1f)
         {

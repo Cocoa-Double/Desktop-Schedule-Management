@@ -1,21 +1,24 @@
 using System;
+using System.Threading;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data;
+using DesktopSchedule.Data.Google;
+using DesktopSchedule.Data.Sync;
 using DesktopSchedule.Mobile.UI;
 using UnityEngine;
 
 namespace DesktopSchedule.Mobile
 {
     /// <summary>
-    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소를 만들고, 하루 화면을 그리고, 바뀌면 다시 그립니다.
+    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소와 드라이브 동기화를 만들고, 하루·설정 화면을 그리고, 바뀌면 다시 그립니다.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 저장소는 데스크톱과 같은 JSON 저장소(앱 저장 공간 persistentDataPath)입니다. 23-1 에서는 이 폰에서 만든 내용만 보이고,
-    /// PC 내용은 23-2 의 드라이브 동기화로 들어옵니다.
+    /// 저장소는 데스크톱과 같은 JSON 저장소(앱 저장 공간 persistentDataPath)입니다. PC 내용은 드라이브 동기화(DriveSyncRunner)로 들어옵니다:
+    /// 자동 동기화는 늘 켜 두고(로그인 전이면 '로그인 필요'만 남김) 앱을 다시 열 때 몇 초 뒤 맞춥니다. 처음 로그인은 설정의 [지금 동기화]로 합니다.
     /// </para>
     /// <para>
     /// 자정을 넘기면(앱을 켜 둔 채이거나 다시 열었을 때) 오늘을 보고 있었다면 새 오늘로 옮깁니다. 화면은 세로로 고정합니다.
@@ -39,6 +42,10 @@ namespace DesktopSchedule.Mobile
         private JsonMemoRepository _memos;
         private readonly DayAgenda _agenda = new DayAgenda();
         private DayScreen _dayScreen;
+        private SettingsScreen _settingsScreen;
+        private DriveSyncRunner _sync;
+        private SyncPasswordStore _syncPasswords;
+        private CancellationTokenSource _lifetime;
         private DateTime _day;
         private DateTime _today;
         private float _nextDateCheckAt;
@@ -74,6 +81,7 @@ namespace DesktopSchedule.Mobile
             Screen.orientation = ScreenOrientation.Portrait;
 
             _clock = SystemClock.Default;
+            _lifetime = new CancellationTokenSource();
             _schedules = new JsonScheduleRepository(_clock);
             _todos = new JsonTodoRepository(_clock);
             _memos = new JsonMemoRepository(_clock);
@@ -93,6 +101,16 @@ namespace DesktopSchedule.Mobile
             _dayScreen.DayMoved += OnDayMoved;
             _dayScreen.TodayRequested += OnTodayRequested;
             _dayScreen.TodoToggled += OnTodoToggled;
+            _dayScreen.SettingsRequested += OpenSettings;
+
+            _syncPasswords = new SyncPasswordStore();
+            _settingsScreen = new SettingsScreen(safe);
+            _settingsScreen.BackRequested += CloseSettings;
+            _settingsScreen.SyncRequested += OnSyncRequested;
+            _settingsScreen.PasswordChanged += OnSyncPasswordChanged;
+
+            _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
+            _sync.SetEnabled(true, false);
 
             _schedules.Changed += MarkDirty;
             _todos.Changed += MarkDirty;
@@ -114,6 +132,15 @@ namespace DesktopSchedule.Mobile
             }
 
             Texts.Changed -= OnTextsChanged;
+            if (_lifetime != null)
+            {
+                _lifetime.Cancel();
+                _lifetime.Dispose();
+                _lifetime = null;
+            }
+
+            _sync?.Dispose();
+            _sync = null;
         }
 
         #endregion
@@ -126,6 +153,12 @@ namespace DesktopSchedule.Mobile
             {
                 _nextDateCheckAt = Time.unscaledTime + DateCheckSeconds;
                 CheckDateRollover();
+            }
+
+            _sync?.Tick(Time.unscaledTime);
+            if (_settingsScreen.IsOpen)
+            {
+                _settingsScreen.SetStatus(_sync.DescribeStatus());
             }
 
             if (_isDirty)
@@ -141,6 +174,7 @@ namespace DesktopSchedule.Mobile
             if (hasFocus)
             {
                 CheckDateRollover();
+                _sync?.SyncSoon();
             }
         }
 
@@ -208,6 +242,45 @@ namespace DesktopSchedule.Mobile
         {
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
             _isDirty = true;
+            if (_settingsScreen.IsOpen)
+            {
+                _settingsScreen.Rebuild();
+            }
+        }
+
+        private void OpenSettings()
+        {
+            _settingsScreen.SetPassword(_syncPasswords.GetPassword());
+            _settingsScreen.SetStatus(_sync.DescribeStatus());
+            _settingsScreen.Open();
+        }
+
+        private void CloseSettings()
+        {
+            _settingsScreen.Close();
+        }
+
+        //== 로그인이 없으면 브라우저로 구글 로그인부터 한다
+        private void OnSyncRequested()
+        {
+            _sync.SyncNow();
+        }
+
+        //== 데스크톱과 같은 값이어야 서로 읽힌다. 바꾸면 30초 뒤 새 비밀번호로 다시 올린다
+        private void OnSyncPasswordChanged(string password)
+        {
+            _syncPasswords.SetPassword(password);
+            _sync.OnSyncPasswordChanged();
+        }
+
+        private DriveSyncService CreateSyncService()
+        {
+            if (MobileGoogleClient.TryCreate(out GoogleClientSecrets secrets, out Func<IAuthRedirectReceiver> receiverFactory) == false)
+            {
+                return null;
+            }
+
+            return new DriveSyncService(_schedules, _todos, _memos, secrets, _clock, receiverFactory);
         }
 
         //== 오버레이 Canvas 만 있으면 화면 밖이 지워지지 않으므로 배경색 카메라를 둔다

@@ -136,3 +136,7 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# 모바일 구글 로그인 클라이언트 ID(개인 프로젝트 값)
+/Assets/Resources/google_mobile.json
+/Assets/Resources/google_mobile.json.meta
