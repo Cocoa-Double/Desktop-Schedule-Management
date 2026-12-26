@@ -131,7 +131,11 @@ Mobile.UI ──► Core
 - 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`, 드라이브 동기화는 `drive.appdata` 를 더한다(`include_granted_scopes`). 토큰 응답의 허락받은 범위를 함께 저장해(`HasScope`) 없는 범위가 필요할 때만 다시 로그인한다.
 - 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
 - OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
-- 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과 표시(말풍선, 캐릭터 반응)는 아직 없다.
+- 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과는 말풍선으로 알린다.
+- 공유 캘린더: 일정마다 '공유' 스위치(`ScheduleEntry.IsShared`, 동기화됨)를 켠 일정만 앱이 만든 '공유 캘린더'에 올린다. 같은 `GoogleCalendarPusher` 를 `GoogleCalendarTarget.Shared` 로 쓰고, 범위는 이 앱이 만든 캘린더만 다루는 `calendar.app.created`. 공유 캘린더 ID 는 `SharedCalendarStore`(persistentDataPath/share, 평문, 동기화 안 함). 구글에서 캘린더를 지웠으면 새로 만들고 다시 올린다.
+- 공유 캘린더 일정 ID(`SharedEventId`·`SharedSyncedTicks`)는 구글 일정 ID 처럼 올린 기기의 기록이라 `ApplySync` 에서 이 기기 값을 지킨다. 공유를 끄면(`NeedsSharedRemove`) 공유 캘린더에서 지우고, 일정을 지우면 `PendingSharedDeleteIds` 로 지운다. 공유 캘린더 일정에는 메모·알람을 넣지 않고 링크만 설명에 둔다(`GoogleEventBody` isShared).
+- 공유 캘린더는 PC 한 대가 올린다(`App/SharedCalendarRunner`). 처음에는 캐릭터 우클릭 '공유 캘린더에 올리기'·'공유 캘린더에 초대하기'로 로그인하고 만든다. 그 뒤로는 일정이 바뀔 때(휴대폰에서 바꿔 동기화로 들어온 것 포함) 30초 모아 브라우저 없이 올린다. 휴대폰은 스위치만 바꾼다.
+- 초대는 앱이 하지 않는다(사람을 넣는 ACL 은 `calendar.acls` 민감 권한이 필요). '초대하기'는 그 캘린더의 구글 캘린더 웹 설정 화면(`/calendar/r/settings/calendar/<base64 캘린더 ID>`)을 열고, 사용자가 '특정 사용자와 공유'에서 넣는다. 구글 계정이 없는 사람에게는 .ics(24-2).
 
 ### 드라이브 동기화 (Data/Sync)
 - `DriveSyncService` — 한 번 맞추기: appDataFolder 파일 목록 → 수정 시각(modifiedTime)이 바뀐 다른 기기 파일만 받기 → `SyncEngine` 으로 합치기 → 세 저장소 `ApplySync` → 이 PC 파일(`device-<기기 ID>.json`) 올리기(지난번과 같으면 건너뜀, 없어졌으면 새로 만듦). 결과는 `DriveSyncResult`(기기 수, 바뀐 수, 올렸는지, 읽지 못한 파일 수, 또는 로그인 필요·로그인 실패·Drive API 꺼짐·잠김·읽기 전용·오류).
@@ -335,7 +339,10 @@ Mobile.UI ──► Core
     - 23-2 모바일 구글 로그인(PKCE, 비밀 키 없음) + 드라이브 동기화(동기화 비밀번호 포함), 설정 화면, 여러 날 일정 시각 표시: PC 일정이 폰에 보임 — 코드 완료, 구글 클라이언트·딥링크 설정과 기기 확인 남음
     - 23-3 아래 탭(하루·달력·할 일), 월 달력(칸마다 일정 제목, 누르면 그날), 일정 쓰기·고치기·삭제(두 번 눌러 삭제), 할 일 화면(추가·끝내기·하루 탭으로 옮기기), 하루 화면 한 줄 입력(날짜·시각 있으면 일정, 없으면 그날 할 일) — 코드 완료, 확인 남음
     - 23-4 로컬 알림(Unity Mobile Notifications 2.4.3, `MobileAlarmNotifier` + Core `AlarmSchedule`) — 코드 완료, 기기 확인 남음
-24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
+24. 모바일 연동 4 — 공유. 세 단계로 나눈다
+    - 24-1 일정마다 공유 스위치(PC·휴대폰) + 공유 캘린더 올리기(`calendar.app.created`, 자동 30초) + 초대는 구글 캘린더 설정 열기 — 코드 완료, 확인 남음
+    - 24-2 PC .ics 보내기·받기(고른 일정 → 파일, 받은 파일 → 가져오기)
+    - 24-3 안드로이드 공유 시트(보내기 `ACTION_SEND`, 받기 intent-filter). 아이폰은 하지 않음
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
 ## 7. 컨벤션
