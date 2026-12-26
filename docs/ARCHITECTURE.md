@@ -25,12 +25,12 @@ Assets/
 │  └─ LocalizationSettings, Locales/, Tables/   UI.csv 에서 자동 생성 (손으로 고치지 않음)
 ├─ Scripts/
 │  ├─ Core/              DesktopSchedule.Core              순수 C# (noEngineReferences)
-│  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기 (CocoaLib Network + UniTask)
+│  ├─ Data/              DesktopSchedule.Data              일정·메모 저장소 (CocoaLib Save), 구글 캘린더 올리기·드라이브 동기화 (CocoaLib Network + UniTask)
 │  ├─ Platform.Windows/  DesktopSchedule.Platform.Windows  자리 비움 감지, 전역 단축키, 창 앞으로 가져오기, 알림 수집 (wpndatabase)
 │  ├─ Character/         DesktopSchedule.Character         캐릭터 상태·애니메이션
 │  ├─ UI/                DesktopSchedule.UI                하늘색 테마, 우클릭 메뉴, 일정·메모·집중 창, 설정 창, 말풍선, 빠른 입력창 (IMGUI, PC 전용)
 │  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결, PC 전용)
-│  ├─ Sync/              DesktopSchedule.Sync              (계획) 기기별 동기화 파일 주고받기: 구글 드라이브 appDataFolder, 같은 Wi‑Fi 직접 연결
+│  ├─ Sync/              DesktopSchedule.Sync              (계획) 같은 Wi‑Fi 직접 연결. 드라이브 동기화는 지금 Data/Sync 에 있고, 직접 연결을 만들 때 함께 옮긴다
 │  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         (계획) 모바일 화면 (UGUI + TextMeshPro, Safe Area)
 │  ├─ Mobile/            DesktopSchedule.Mobile            (계획) 모바일 컴포지션 루트 (저장소·동기화·로컬 알림 조립)
 │  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
@@ -105,7 +105,7 @@ Mobile.UI ──► Core
 | Todo | `TodoTidy` | AI 없는 기본 정리(무료·기본값, 글이 밖으로 나가지 않음). 카카오톡·슬랙 복사 머리(이름·시각)·날짜 구분선·주소만 있는 줄·인사/맞장구를 빼고, 문장 끝에서도 나눈 뒤 `TodoInput` 규칙으로 기한을 읽어 "12/24 15:00 할 일" 줄로. 중복 제거, 최대 20개 |
 | Common | `MiniJson` | 엔진 없는 작은 JSON 읽기(객체·배열·문자열·숫자)와 문자열 따옴표 처리, 글 안의 첫 JSON 객체 찾기 |
 | Secret | `SecretLock`, `SecretRecord` | 비밀 모드 비밀번호 → PBKDF2-HMAC-SHA256(소금 16바이트, 60만 번) 64바이트. 앞 32바이트 = 데이터 키(메모리에만), 뒤 32바이트의 SHA-256 = 확인값(저장). 고정 시간 비교 |
-| Sync | `SyncIds`, `SyncTombstone`, `SyncSet`, `SyncMerge`, `SyncApply`, `SyncDocument` | 기기 사이 동기화. 일정·할 일·메모의 전역 ID(`SyncId`, 무작위 GUID)와 지운 표시(`SaveData.Deleted`, 90일 뒤 정리). `SyncMerge` = 기기별 묶음을 SyncId 로 합침(늦게 고친 쪽, 같으면 기기 ID 순, 지운 표시가 마지막 수정 이상이면 삭제). 각 Book 의 `ApplySync` = 합친 결과를 로컬 Id 는 지키고 수정 시각은 그대로 반영(일정은 구글 연동 정보를 지키고, 동기화로 지운 구글 일정은 삭제 대기). `SyncDocument` = 기기 파일 형식(버전 1). EditMode 테스트 있음 |
+| Sync | `SyncIds`, `SyncTombstone`, `SyncSet`, `SyncMerge`, `SyncApply`, `SyncDocument`, `SyncEngine`, `SyncRestore` | 기기 사이 동기화. 일정·할 일·메모의 전역 ID(`SyncId`, 무작위 GUID)와 지운 표시(`SaveData.Deleted`, 90일 뒤 정리). `SyncMerge` = 기기별 묶음을 SyncId 로 합침(늦게 고친 쪽, 같으면 기기 ID 순, 지운 표시가 마지막 수정 이상이면 삭제). 각 Book 의 `ApplySync` = 합친 결과를 로컬 Id 는 지키고 수정 시각은 그대로 반영(일정은 구글 연동 정보를 지키고, 동기화로 지운 구글 일정은 삭제 대기). `SyncDocument` = 기기 파일 형식(버전 1). `SyncEngine` = 이 기기 파일과 다른 기기 파일들을 세 종류별로 합침(읽을 수 없는 파일·같은 기기 ID 는 건너뜀). `SyncRestore` = 백업 되돌리기 전에 되돌릴 항목의 수정 시각을 지금으로(순서는 지킴) 올리고 백업에 없는 지금 항목에 지운 표시를 남김. EditMode 테스트 있음 |
 
 ### Data
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
@@ -113,13 +113,13 @@ Mobile.UI ──► Core
 - 세 저장소 모두 `Export()`(깊은 복사)와 `Replace(data)`(통째로 바꾸고 바로 기록, 읽기 전용 해제)를 둔다. 일정 `Replace` 는 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정을 `PendingGoogleDeleteIds` 에 넣어, 다음 연동 때 구글에서도 지운다.
 - `ScheduleIcsService` — 모든 일정을 Exports 에 `schedules_*.ics`(UTF-8, BOM 없음)로 내보내고, 문서\Desktop Schedule\Imports 와 다운로드 폴더의 .ics 를 골라 가져온다. 제목·시작·종일이 같은 일정은 건너뛴다.
 - `MemoExportService` — 메모를 문서\Desktop Schedule\Exports 에 `memos_yyyyMMdd_HHmmss.md/.txt` 로 쓴다(UTF-8 BOM, Windows 줄바꿈).
-- `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남긴다.
+- `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남기고, 되돌릴 내용은 `SyncRestore` 로 동기화에서 이기게 고친다.
 - `Ai/AiTodoClient`, `AiProvider`, `AiKeyStore` — Claude(messages)·OpenAI(chat/completions)·Gemini(generateContent) 를 한 번 불러 답 글을 받는다. 키는 헤더로만 보내고, 실패는 이유 글 키(키 틀림·모델 없음·한도·네트워크)로. API 키는 persistentDataPath/ai 에 AI 마다 암호화(구글 토큰과 같은 방식).
 - `Ai/ClaudeCodeClient`, `Ai/CodexClient`, `Ai/CliRunner` — 이 PC 의 claude·codex 명령줄(구독 로그인)을 찾아 한 번 실행한다. `Ai/OllamaClient` — 이 PC 의 Ollama 모델 목록(/api/tags)과 정리(/api/chat, format json).
 - `Secret/SecretVault` — 잠금 기록(persistentDataPath/secret, 평문이지만 비밀번호·키 없음), `Unlock`(Default 저장소를 키로 암호화된 `EncryptedSaveStorage` 로 바꿈), `Enable`·`ChangeKey`·`Disable`(모든 키를 옮겨 두 번 써 .bak 까지 같은 형식으로), `ResetEverything`(비밀번호 분실), 백업 파일 암호화(`DSENC1` 첫 줄 + AuthenticatedCipher). 비밀번호를 바꿀 때는 lock_next 에 먼저 쓰고 옮긴 뒤 lock 으로 바꾼다.
 - `JsonScheduleRepository : IScheduleRepository` — `ScheduleBook` 을 감싸 CocoaLib `SaveManager.Default`(파일)에 키 `schedules` 로 저장. 바뀔 때마다 즉시 기록한다.
 - 파일이 없으면 빈 목록, 파일은 있는데 못 읽으면(손상·새 버전) 덮어쓰지 않도록 읽기 전용(`IsReadOnly`, `LoadStatus`).
-- 일정·할 일·메모의 원본은 각 기기의 로컬 저장소다. 모바일 연동(아래 '모바일 연동')은 이 저장소를 바꾸지 않고, 기기별 동기화 파일을 주고받아 합친 결과를 `Replace`·`Upsert` 로 반영한다.
+- 일정·할 일·메모의 원본은 각 기기의 로컬 저장소다. 동기화(아래 '모바일 연동')는 기기별 동기화 파일을 주고받아 합친 결과를 세 저장소의 `ApplySync` 로 반영한다(읽기 전용이면 반영하지 않음).
 
 ### 구글 캘린더 (Data/Google)
 - 사용자가 우클릭 메뉴 '구글 캘린더에 올리기'를 눌렀을 때만 로컬 일정을 구글 기본 캘린더에 올린다(한쪽 방향, 로컬이 기준). 구글에서 받아 오지는 않는다.
@@ -128,17 +128,24 @@ Mobile.UI ──► Core
 - 이벤트 JSON 은 Core `GoogleEventBody` 가 만든다(시간 일정은 PC 시간대 오프셋, 종일 일정은 다음 날을 끝으로, 알람은 팝업 하나 또는 기본 알림 끔). EditMode 테스트 있음.
 - 반복 일정은 `recurrence` 에 RRULE 하나(FREQ=DAILY / WEEKLY;BYDAY=MO..FR / WEEKLY / MONTHLY / YEARLY, 끝 날짜는 UNTIL — 종일은 날짜, 시간 일정은 그날 끝을 UTC 로). 구글은 반복하는 시간 일정에 시간대 이름을 요구하므로, 처음 한 번 `GET /calendars/{id}` 로 캘린더 `timeZone` 을 받아 start·end 에 넣는다(못 받으면 UTC).
 - 통신은 CocoaLib `NetworkClient`(재시도, 401 이면 토큰 갱신 후 재요청). 추가(POST)는 중복을 막으려고 재시도하지 않는다.
-- 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`.
+- 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`, 드라이브 동기화는 `drive.appdata` 를 더한다(`include_granted_scopes`). 토큰 응답의 허락받은 범위를 함께 저장해(`HasScope`) 없는 범위가 필요할 때만 다시 로그인한다.
 - 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
 - OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
 - 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과 표시(말풍선, 캐릭터 반응)는 아직 없다.
+
+### 드라이브 동기화 (Data/Sync)
+- `DriveSyncService` — 한 번 맞추기: appDataFolder 파일 목록 → 수정 시각(modifiedTime)이 바뀐 다른 기기 파일만 받기 → `SyncEngine` 으로 합치기 → 세 저장소 `ApplySync` → 이 PC 파일(`device-<기기 ID>.json`) 올리기(지난번과 같으면 건너뜀, 없어졌으면 새로 만듦). 결과는 `DriveSyncResult`(기기 수, 바뀐 수, 올렸는지, 읽지 못한 파일 수, 또는 로그인 필요·로그인 실패·Drive API 꺼짐·잠김·읽기 전용·오류).
+- `DriveAppDataClient` — Drive API v3: 목록(`spaces=appDataFolder`), 받기(`alt=media`), 만들기(multipart, 재시도 안 함), 고치기(PATCH, `uploadType=media`). CocoaLib `HttpVerb` 에 PATCH 가 없어 `DriveTransport` 가 `X-HTTP-Method-Override` 머리글을 실제 메서드로 바꿔 보낸다.
+- `SyncDeviceStore` — 기기 ID(무작위 GUID)를 persistentDataPath/sync 에 평문으로 한 번 만든다(비밀 모드로 잠겨도 읽히게 앱 데이터와 따로).
+- 비밀 모드: 잠금을 푼 동안만 맞추고, 올리는 파일을 백업과 같은 키로 암호화한다(`SecretVault.ProtectSync`, 연결 데이터는 백업과 다름). 다른 PC 는 소금이 달라 키가 달라 읽지 못한다(읽지 못한 파일로 셈). 여러 기기의 비밀 모드 동기화는 모바일 1차 때 키 나누기와 함께 정한다.
+- 언제 돌릴지는 App `DriveSyncRunner`(설정 '자동 동기화' 스위치, 시작 5초 뒤·10분마다·이 PC 에서 바꾼 뒤 30초, '지금 맞추기'). 자동은 브라우저를 열지 않는다.
 
 ### 모바일 연동 (계획)
 - 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
 - 동기화 파일(Core `SyncDocument`): 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 가진 일정·할 일·메모 전체와 지운 표시(전역 ID, 지운 시각)뿐이다.
 - 전역 항목 ID: 지금의 `long` ID 는 기기마다 겹칠 수 있으므로 일정·할 일·메모에 GUID `SyncId` 를 더한다. 화면·저장소 안에서는 기존 `long` ID 를 그대로 쓴다.
 - 병합(Core `SyncMerge` → 각 Book `ApplySync`, EditMode 테스트): 전역 ID 별로 모아 `UpdatedTicks` 가 늦은 쪽(같으면 기기 ID 순), 지운 표시가 마지막 수정 이상이면 삭제, 지운 표시는 90일 뒤 정리. 반영할 때 수정 시각을 올리지 않는다(올리면 기기끼리 끝없이 주고받음). 합친 뒤 알람 재계산.
-- 주의(2단계에서 처리): 백업 되돌리기는 옛 수정 시각을 되살리므로, 동기화가 켜져 있으면 다른 기기의 더 새 내용이 다시 들어온다. 되돌릴 때 수정 시각을 지금으로 올리거나 동기화를 잠시 멈춰야 한다.
+- 백업 되돌리기는 옛 수정 시각을 되살리므로 그대로면 다른 기기의 더 새 내용이 다시 들어온다. 그래서 되돌릴 때 `SyncRestore` 로 수정 시각을 지금으로 올리고, 백업에 없는 항목에는 지운 표시를 남긴다.
 - 길 두 가지, 같은 파일:
   - 구글 드라이브 appDataFolder(`drive.appdata`, 민감하지 않은 권한). PC 는 저장 뒤 30초 모아 올리고 10분마다 받는다. 폰은 앱을 열 때·저장할 때·OS 백그라운드 작업 때.
   - 같은 Wi‑Fi 직접 연결: PC 가 로컬 HTTP 를 열고 폰이 QR(주소 + 일회용 키)로 짝지어 주고받는다. 내용은 그 키로 암호화한다.
@@ -214,7 +221,7 @@ Mobile.UI ──► Core
 - `ContextMenuHitTester`: CocoaLib `DesktopHitTesterBehaviour`. 메뉴가 열린 동안 화면 어디든 Hit 이라 창이 클릭을 받는다(메뉴 항목 클릭, 바깥 클릭으로 닫기). 닫혀 있으면 판정에서 빠진다.
 
 ### App
-- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonTodoRepository`·`JsonMemoRepository`·`BackupService`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Todos`·`Memos`·`Backup` 으로 받는다. 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
+- `AppBootstrap` (씬에 하나): `JsonScheduleRepository`·`JsonTodoRepository`·`JsonMemoRepository`·`BackupService`·`AlarmPlanner` 생성, 저장소 `Changed` 때 알람 재계산, 다음 알람 시각을 기억해 매 프레임 비교 → 시각이 되면 `Rebuild`(오래 지난 알람 거르기) 후 `CollectDue` → 캐릭터 `Alarm`. 다른 컴포넌트는 `Schedules`·`Todos`·`Memos`·`Backup` 으로 받는다. 드라이브 동기화(`DriveSyncRunner`)도 만들고 매 프레임 `Tick`, 설정이 `SetDriveSyncEnabled`·`SyncDriveNow` 로 다루며 결과는 `DriveSyncCompleted`('지금 맞추기'만 말풍선). 인스펙터 메뉴 '테스트 알람 일정 추가 (1분 뒤)'로 확인. 메시지 알림 폴링은 알림 수집 작업 때 붙인다.
 - 폴링 주기·알람 타이머는 CocoaLib `Scheduler`, 종료 시 저장은 `AppLifecycle`에 연결한다.
 - `AppLocalization`(씬에 하나, 가장 먼저): CocoaLib `Localizer` 를 미리 읽기 모드로 시작(테이블 "UI", 대체 언어 영어)하고 `Texts` 의 공급자가 된다. 시작 언어는 고른 언어(저장) → Windows 언어 → 영어. 준비 전에는 키가 보이므로 시작 인사 등은 `Texts.IsReady` 를 기다린다.
 - `SettingsController` + `AppSettings`: 설정 창의 줄을 만들고 적용·저장한다. 언어(Localizer 저장), 모니터·시작 시 실행·항상 위(DesktopWindow 저장), 위치 초기화, 자율 행동, 일정 임박 연출, 작업 표시줄에 붙이기, 캐릭터 크기, UI 크기, 글자 크기, 백그라운드 음소거, 알림(수집·앱·내용·집중 중 조용히·재촉 간격), 자동 백업(SaveManager `app_settings`), 볼륨(SoundManager 저장). 트레이 메뉴 글을 현재 언어로 바꾸고 '설정'·'위치 초기화'를 단다(라이브러리 기본 위치 초기화는 주 모니터 가운데라 숨김). 첫 실행 안내: `HasSeenOnboarding` 이 false 면 시작할 때 5쪽(인사·언어 / 캐릭터 다루기 / 한 줄 입력·단축키 / 메시지 알림 / 시작 시 실행·자동 백업)을 열고, 끝내거나 건너뛰면 기록한다. 설정 > 일반의 '안내 다시 보기' 로 다시 연다.
@@ -263,7 +270,8 @@ Mobile.UI ──► Core
         캐릭터 우클릭 → CharacterPointer.RightClicked → CharacterMenuPresenter → ContextMenuView → DashboardBinder(창) / FocusController / AppBootstrap(구글)
 
 [할 일] TodoTab·빠른 입력 → ITodoRepository.Upsert → 즉시 파일 저장 → Changed → 목록 갱신
-[백업]  BackupController(시작·매시) → BackupService.TryCreate(auto) / 설정 '되돌리기' → 지금 상태 자동 백업 → 세 저장소 Replace → Changed → 알람·화면 갱신
+[백업]  BackupController(시작·매시) → BackupService.TryCreate(auto) / 설정 '되돌리기' → 지금 상태 자동 백업 → SyncRestore(수정 시각 올리기·지운 표시) → 세 저장소 Replace → Changed → 알람·화면 갱신
+[동기화] DriveSyncRunner(시작 5초·10분마다·변경 30초 뒤·'지금 맞추기') → DriveSyncService: 목록 → 바뀐 기기 파일 받기 → SyncEngine → 세 저장소 ApplySync → Changed → 알람·화면 갱신 → 이 PC 파일 올리기
 [메모]  MemoTab 저장 → IMemoRepository.Upsert(태그 정리) → 즉시 파일 저장 → Changed → 목록·태그 버튼 갱신
 [집중]  FocusController.Update → FocusTimer.Tick → 휴식 시작: CharacterDirector.SetFocusResting(true) → doze_start → Doze
                                               → 휴식 끝·중지: SetFocusResting(false) → doze_end → Idle
@@ -318,7 +326,7 @@ Mobile.UI ──► Core
 19. 알림 수집 B안(wpndatabase) — 코드 완료(`ToastPayloadTests`, `NotificationInboxTests` SyncRead), 슬랙·카카오톡이 잡히는지 실제 PC 검증 대기
 20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
 21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`, `ApplySync`, `SyncDocument`) + EditMode 테스트(`SyncMergeTests`, `SyncBookTests`) ✅
-22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화). PC 두 대 사이에서 검증
+22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화, 백업 되돌리기 보정) + EditMode 테스트(`SyncEngineTests`, `SyncRestoreTests`) ✅ — PC 두 대 사이 실제 검증은 남음
 23. 모바일 연동 3 — 모바일 1차(Android·iOS 빌드, UGUI 화면: 하루·월 달력·편집·할 일·빠른 입력, 로컬 알림, 드라이브 동기화)
 24. 모바일 연동 4 — 공유 캘린더(구글 캘린더), .ics 보내기·받기, 공유 시트
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
