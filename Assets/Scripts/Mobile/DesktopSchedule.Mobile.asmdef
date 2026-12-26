@@ -1,0 +1,14 @@
+{
+    "name": "DesktopSchedule.Mobile",
+    "rootNamespace": "DesktopSchedule.Mobile",
+    "references": ["DesktopSchedule.Core", "DesktopSchedule.Data", "DesktopSchedule.Mobile.UI", "CocoaLib", "CocoaLib.Localization", "Unity.Localization", "UniTask"],
+    "includePlatforms": ["Android", "Editor", "iOS"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

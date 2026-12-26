@@ -1,0 +1,226 @@
+using System;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Todo;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DesktopSchedule.Mobile.UI
+{
+    /// <summary>
+    /// 모바일 하루 화면. 위에 [◀] 날짜 [오늘] [▶], 아래에 일정·할 일·한 일 목록(데스크톱 하루 탭과 같은 구성)을 그립니다.
+    /// </summary>
+    /// <remarks>
+    /// 내용은 DayAgenda 로 받아 Show 할 때마다 목록을 다시 만듭니다(하루 치라 몇십 줄). 할 일의 네모를 누르면 TodoToggled 로 알립니다.
+    /// 날짜 옮기기와 할 일 끝내기 말고는 아직 보기만 합니다(편집은 23-3).
+    /// </remarks>
+    public sealed class DayScreen
+    {
+        #region Fields
+
+        private readonly RectTransform _root;
+        private readonly RectTransform _list;
+        private readonly ScrollRect _scroll;
+        private readonly Text _title;
+        private readonly Button _todayButton;
+
+        #endregion
+
+        #region Events
+
+        /// <summary>◀(-1) 또는 ▶(+1)을 눌렀습니다.</summary>
+        public event Action<int> DayMoved;
+
+        /// <summary>[오늘]을 눌렀습니다.</summary>
+        public event Action TodayRequested;
+
+        /// <summary>할 일의 네모를 눌렀습니다. 할 일 Id.</summary>
+        public event Action<long> TodoToggled;
+
+        #endregion
+
+        #region Initialization
+
+        /// <param name="parent">화면을 놓을 곳(안전 영역).</param>
+        public DayScreen(RectTransform parent)
+        {
+            _root = MobileUi.CreateRect("DayScreen", parent);
+            MobileUi.Stretch(_root);
+            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
+            MobileUi.Stretch(background.rectTransform);
+
+            //== 머리줄: 위에 붙고 높이 고정
+            Image header = MobileUi.CreateImage("Header", _root, MobileTheme.TitleBar);
+            RectTransform headerRect = header.rectTransform;
+            headerRect.anchorMin = new Vector2(0f, 1f);
+            headerRect.anchorMax = new Vector2(1f, 1f);
+            headerRect.pivot = new Vector2(0.5f, 1f);
+            headerRect.sizeDelta = new Vector2(0f, MobileTheme.HeaderHeight);
+            headerRect.anchoredPosition = Vector2.zero;
+            HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Gap);
+            row.padding = new RectOffset(padding, padding, padding, padding);
+            row.spacing = MobileTheme.Gap;
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = true;
+            row.childControlHeight = true;
+            row.childForceExpandWidth = false;
+            row.childForceExpandHeight = true;
+
+            float buttonHeight = MobileTheme.HeaderHeight - MobileTheme.Gap * 2f;
+            Button prev = MobileUi.CreateButton("Prev", header.transform, "◀", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DayMoved?.Invoke(-1));
+            MobileUi.SetSize(prev, buttonHeight, MobileTheme.HeaderButtonWidth);
+
+            _title = MobileUi.CreateText("Title", header.transform, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
+            _title.fontStyle = FontStyle.Bold;
+            MobileUi.SetSize(_title, buttonHeight);
+
+            _todayButton = MobileUi.CreateButton("Today", header.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => TodayRequested?.Invoke());
+            MobileUi.SetSize(_todayButton, buttonHeight, MobileTheme.HeaderButtonWidth * 1.3f);
+
+            Button next = MobileUi.CreateButton("Next", header.transform, "▶", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DayMoved?.Invoke(1));
+            MobileUi.SetSize(next, buttonHeight, MobileTheme.HeaderButtonWidth);
+
+            //== 목록: 머리줄 아래를 채운다
+            _list = MobileUi.CreateScrollList("List", _root, out _scroll);
+            RectTransform listRect = (RectTransform)_scroll.transform;
+            MobileUi.Stretch(listRect);
+            listRect.offsetMax = new Vector2(0f, -MobileTheme.HeaderHeight);
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <summary>내용을 그립니다. 날짜가 바뀌었으면 목록을 맨 위로 올립니다.</summary>
+        public void Show(DayAgenda agenda, bool scrollToTop)
+        {
+            string title = Texts.FormatDate(agenda.Day, "format.day_title");
+            _title.font = MobileUi.Font;
+            _title.text = agenda.IsToday ? title + " · " + Texts.Get("common.today") : title;
+            Text todayLabel = _todayButton.GetComponentInChildren<Text>();
+            todayLabel.font = MobileUi.Font;
+            todayLabel.text = Texts.Get("common.today");
+            _todayButton.gameObject.SetActive(agenda.IsToday == false);
+
+            MobileUi.Clear(_list);
+            AddSection(Texts.Get("day.section.schedule"));
+            if (agenda.Schedules.Count == 0)
+            {
+                AddEmpty(Texts.Get("day.schedule.empty"));
+            }
+
+            for (int i = 0; i < agenda.Schedules.Count; i++)
+            {
+                AddSchedule(agenda.Schedules[i]);
+            }
+
+            AddSection(Texts.Get("day.section.todo"));
+            if (agenda.Todos.Count == 0)
+            {
+                AddEmpty(Texts.Get("day.todo.empty"));
+            }
+
+            for (int i = 0; i < agenda.Todos.Count; i++)
+            {
+                AddTodo(agenda.Todos[i], false);
+            }
+
+            AddSection(Texts.Get("day.section.done"));
+            if (agenda.Done.Count == 0)
+            {
+                AddEmpty(Texts.Get("day.done.empty"));
+            }
+
+            for (int i = 0; i < agenda.Done.Count; i++)
+            {
+                AddTodo(agenda.Done[i], true);
+            }
+
+            if (scrollToTop)
+            {
+                Canvas.ForceUpdateCanvases();
+                _scroll.verticalNormalizedPosition = 1f;
+            }
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void AddSection(string text)
+        {
+            Text label = MobileUi.CreateText("Section", _list, text, MobileTheme.BodySize, MobileTheme.Ink);
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.LowerLeft;
+            MobileUi.SetSize(label, MobileTheme.SectionHeight);
+        }
+
+        private void AddEmpty(string text)
+        {
+            Text label = MobileUi.CreateText("Empty", _list, text, MobileTheme.SmallSize, MobileTheme.InkMuted);
+            MobileUi.SetSize(label, MobileTheme.RowHeight * 0.7f);
+        }
+
+        //== [시각] 제목. 종일이면 '종일'
+        private void AddSchedule(ScheduleOccurrence occurrence)
+        {
+            ScheduleEntry entry = occurrence.Entry;
+            string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(occurrence.StartAt);
+            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+
+            Image row = MobileUi.CreateImage("Schedule", _list, MobileTheme.Row);
+            MobileUi.SetSize(row, MobileTheme.RowHeight);
+            Text label = MobileUi.CreateText("Label", row.transform, when + "   " + title, MobileTheme.BodySize, MobileTheme.Ink);
+            Inset(label.rectTransform, MobileTheme.Padding * 0.75f);
+        }
+
+        //== [□] 시각 내용. 안 끝낸 할 일은 기한 시각, 한 일은 끝낸 시각을 앞에 쓴다
+        private void AddTodo(TodoEntry todo, bool isDoneList)
+        {
+            Image row = MobileUi.CreateImage("Todo", _list, MobileTheme.Row);
+            MobileUi.SetSize(row, MobileTheme.RowHeight);
+
+            long id = todo.Id;
+            float inset = MobileTheme.Padding * 0.75f;
+            Button check = MobileUi.CreateButton("Check", row.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => TodoToggled?.Invoke(id));
+            RectTransform checkRect = check.image.rectTransform;
+            checkRect.anchorMin = new Vector2(0f, 0.5f);
+            checkRect.anchorMax = new Vector2(0f, 0.5f);
+            checkRect.pivot = new Vector2(0f, 0.5f);
+            checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
+            checkRect.anchoredPosition = new Vector2(inset, 0f);
+            if (todo.IsDone)
+            {
+                Image mark = MobileUi.CreateImage("Mark", check.transform, MobileTheme.Accent);
+                MobileUi.Stretch(mark.rectTransform);
+                mark.rectTransform.offsetMin = new Vector2(10f, 10f);
+                mark.rectTransform.offsetMax = new Vector2(-10f, -10f);
+                mark.raycastTarget = false;
+            }
+
+            string text = todo.OneLineText;
+            if (isDoneList && todo.DoneTicks > 0)
+            {
+                text = DateTimeInput.FormatTime(new DateTime(todo.DoneTicks)) + "   " + text;
+            }
+            else if (isDoneList == false && todo.DueTime.HasValue)
+            {
+                text = DateTimeInput.FormatTime(new DateTime(todo.DueTicks)) + "   " + text;
+            }
+
+            Text label = MobileUi.CreateText("Label", row.transform, text, MobileTheme.BodySize, todo.IsDone ? MobileTheme.InkMuted : MobileTheme.Ink);
+            Inset(label.rectTransform, inset);
+            label.rectTransform.offsetMin = new Vector2(inset * 2f + MobileTheme.CheckSize, 0f);
+        }
+
+        private static void Inset(RectTransform rect, float horizontal)
+        {
+            MobileUi.Stretch(rect);
+            rect.offsetMin = new Vector2(horizontal, 0f);
+            rect.offsetMax = new Vector2(-horizontal, 0f);
+        }
+
+        #endregion
+    }
+}

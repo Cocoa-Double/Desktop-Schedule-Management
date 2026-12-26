@@ -1,0 +1,199 @@
+using System;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+namespace DesktopSchedule.Mobile.UI
+{
+    /// <summary>
+    /// 모바일 화면을 코드로 만드는 도우미(UGUI). 프리팹 없이 Canvas·글·단추·스크롤 목록을 만듭니다.
+    /// </summary>
+    /// <remarks>
+    /// 크기는 MobileTheme 의 기준 해상도 픽셀입니다. 글꼴은 Font 에 넣은 것을 쓰므로 언어가 바뀌면 먼저 Font 를 바꾸고 화면을 다시 만듭니다.
+    /// 나중에 프리팹으로 옮길 때도 이 함수들이 만드는 구조(이름·레이아웃 그룹)를 그대로 따르면 됩니다.
+    /// </remarks>
+    public static class MobileUi
+    {
+        #region Properties
+
+        /// <summary>새로 만드는 글에 쓸 글꼴.</summary>
+        public static Font Font { get; set; }
+
+        #endregion
+
+        #region Public API - Root
+
+        /// <summary>화면 전체를 덮는 Canvas(1080×1920 기준으로 늘이고 줄임).</summary>
+        public static Canvas CreateCanvas(string name)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            Canvas canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            CanvasScaler scaler = go.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(MobileTheme.ReferenceWidth, MobileTheme.ReferenceHeight);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+            return canvas;
+        }
+
+        /// <summary>터치·클릭을 UI 로 보내는 EventSystem 이 없으면 만듭니다(Input System 모듈).</summary>
+        public static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null || UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null)
+            {
+                return;
+            }
+
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+        }
+
+        #endregion
+
+        #region Public API - Elements
+
+        public static RectTransform CreateRect(string name, Transform parent)
+        {
+            GameObject go = new GameObject(name, typeof(RectTransform));
+            RectTransform rect = (RectTransform)go.transform;
+            rect.SetParent(parent, false);
+            return rect;
+        }
+
+        /// <summary>부모를 꽉 채웁니다.</summary>
+        public static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        public static Image CreateImage(string name, Transform parent, Color color)
+        {
+            RectTransform rect = CreateRect(name, parent);
+            Image image = rect.gameObject.AddComponent<Image>();
+            image.color = color;
+            return image;
+        }
+
+        public static Text CreateText(string name, Transform parent, string text, int size, Color color, TextAnchor alignment = TextAnchor.MiddleLeft)
+        {
+            RectTransform rect = CreateRect(name, parent);
+            Text label = rect.gameObject.AddComponent<Text>();
+            label.font = Font;
+            label.text = text;
+            label.fontSize = size;
+            label.color = color;
+            label.alignment = alignment;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            label.raycastTarget = false;
+            return label;
+        }
+
+        /// <summary>배경색 단추와 가운데 글. 눌린 색은 pressed.</summary>
+        public static Button CreateButton(string name, Transform parent, string label, int size, Color background, Color pressed, Color ink, Action onClick)
+        {
+            Image image = CreateImage(name, parent, Color.white);
+            Button button = image.gameObject.AddComponent<Button>();
+            ColorBlock colors = button.colors;
+            colors.normalColor = background;
+            colors.highlightedColor = background;
+            colors.selectedColor = background;
+            colors.pressedColor = pressed;
+            colors.disabledColor = new Color(background.r, background.g, background.b, 0.4f);
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+            button.targetGraphic = image;
+            if (onClick != null)
+            {
+                button.onClick.AddListener(() => onClick());
+            }
+
+            Text text = CreateText("Label", image.transform, label, size, ink, TextAnchor.MiddleCenter);
+            Stretch(text.rectTransform);
+            return button;
+        }
+
+        /// <summary>레이아웃 그룹 안에서의 높이(고정). width 가 0 보다 크면 너비도 고정합니다.</summary>
+        public static LayoutElement SetSize(Component target, float height, float width = -1f)
+        {
+            LayoutElement element = target.GetComponent<LayoutElement>();
+            if (element == null)
+            {
+                element = target.gameObject.AddComponent<LayoutElement>();
+            }
+
+            element.minHeight = height;
+            element.preferredHeight = height;
+            if (width > 0f)
+            {
+                element.minWidth = width;
+                element.preferredWidth = width;
+                element.flexibleWidth = 0f;
+            }
+            else
+            {
+                element.flexibleWidth = 1f;
+            }
+
+            return element;
+        }
+
+        /// <summary>세로 스크롤 목록. 돌려주는 content 에 줄을 차례로 붙이면 위에서부터 쌓입니다.</summary>
+        public static RectTransform CreateScrollList(string name, Transform parent, out ScrollRect scroll)
+        {
+            RectTransform root = CreateRect(name, parent);
+            scroll = root.gameObject.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Elastic;
+            scroll.scrollSensitivity = 40f;
+
+            RectTransform viewport = CreateRect("Viewport", root);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            //== 빈 곳을 끌어도 스크롤되도록 투명한 그림을 깐다
+            Image hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = new Color(1f, 1f, 1f, 0f);
+
+            RectTransform content = CreateRect("Content", viewport);
+            content.anchorMin = new Vector2(0f, 1f);
+            content.anchorMax = new Vector2(1f, 1f);
+            content.pivot = new Vector2(0.5f, 1f);
+            content.offsetMin = Vector2.zero;
+            content.offsetMax = Vector2.zero;
+            VerticalLayoutGroup layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Padding);
+            layout.padding = new RectOffset(padding, padding, Mathf.RoundToInt(MobileTheme.Gap), padding);
+            layout.spacing = MobileTheme.Gap;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            ContentSizeFitter fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+            scroll.viewport = viewport;
+            scroll.content = content;
+            return content;
+        }
+
+        /// <summary>자식을 모두 지웁니다(목록 다시 만들기).</summary>
+        public static void Clear(Transform parent)
+        {
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                Transform child = parent.GetChild(i);
+                child.SetParent(null, false);
+                UnityEngine.Object.Destroy(child.gameObject);
+            }
+        }
+
+        #endregion
+    }
+}
