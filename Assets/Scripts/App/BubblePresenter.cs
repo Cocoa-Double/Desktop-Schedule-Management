@@ -99,6 +99,10 @@ namespace DesktopSchedule.App
                 _app.AlarmTriggered += OnAlarm;
                 _app.GooglePushCompleted += OnGooglePushed;
                 _app.DriveSyncCompleted += OnDriveSynced;
+                if (_app.SharedCalendar != null)
+                {
+                    _app.SharedCalendar.Completed += OnSharedPushed;
+                }
             }
 
             if (_focus != null && _focus.Timer != null)
@@ -129,6 +133,10 @@ namespace DesktopSchedule.App
                 _app.AlarmTriggered -= OnAlarm;
                 _app.GooglePushCompleted -= OnGooglePushed;
                 _app.DriveSyncCompleted -= OnDriveSynced;
+                if (_app.SharedCalendar != null)
+                {
+                    _app.SharedCalendar.Completed -= OnSharedPushed;
+                }
             }
 
             if (_focus != null && _focus.Timer != null)
@@ -437,7 +445,29 @@ namespace DesktopSchedule.App
 
         private void OnGooglePushed(GooglePushResult result)
         {
-            string title = Texts.Get("bubble.google.title");
+            SayPushResult(Texts.Get("bubble.google.title"), result);
+        }
+
+        //== 자동으로 올린 것은 조용히 하고, 사용자가 눌렀을 때만 결과를 말한다
+        private void OnSharedPushed(GooglePushResult result, bool isManual)
+        {
+            if (isManual == false)
+            {
+                return;
+            }
+
+            string title = Texts.Get("bubble.shared.title");
+            if (result.Status == GooglePushResult.Kind.Completed && result.IsCalendarCreated && result.Failed == 0)
+            {
+                Say(title, Texts.Format("bubble.shared.created", result.Inserted), null, null, 10f);
+                return;
+            }
+
+            SayPushResult(title, result);
+        }
+
+        private void SayPushResult(string title, GooglePushResult result)
+        {
             switch (result.Status)
             {
                 case GooglePushResult.Kind.Completed:

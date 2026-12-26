@@ -34,6 +34,7 @@ namespace DesktopSchedule.App
     /// </para>
     /// <para>
     /// 구글 드라이브 기기 간 동기화(DriveSyncRunner)도 여기서 만들고 매 프레임 돌립니다. 켜고 끄기는 설정(SettingsController)이 SetDriveSyncEnabled 로 알려 줍니다.
+    /// 공유 캘린더(SharedCalendarRunner)도 여기서 만들고 매 프레임 돌립니다.
     /// </para>
     /// </remarks>
     [DefaultExecutionOrder(-100)]
@@ -78,6 +79,9 @@ namespace DesktopSchedule.App
 
         //== 구글 드라이브 기기 간 동기화
         private DriveSyncRunner _driveSync;
+
+        //== 공유를 켠 일정을 공유 캘린더에 올림
+        private SharedCalendarRunner _sharedCalendar;
 
         #endregion
 
@@ -140,6 +144,12 @@ namespace DesktopSchedule.App
             get { return _driveSync; }
         }
 
+        /// <summary>공유 캘린더 올리기·초대. Awake 이후부터 쓸 수 있습니다.</summary>
+        public SharedCalendarRunner SharedCalendar
+        {
+            get { return _sharedCalendar; }
+        }
+
         #endregion
 
         #region Initialization
@@ -166,6 +176,7 @@ namespace DesktopSchedule.App
 
             _driveSync = new DriveSyncRunner(_repository, _todos, _memos, _clock, _lifetime.Token, CreateDriveSyncService);
             _driveSync.Completed += OnDriveSyncCompleted;
+            _sharedCalendar = new SharedCalendarRunner(_repository, _lifetime.Token);
         }
 
         private void OnDestroy()
@@ -200,6 +211,9 @@ namespace DesktopSchedule.App
                 _driveSync.Dispose();
                 _driveSync = null;
             }
+
+            _sharedCalendar?.Dispose();
+            _sharedCalendar = null;
         }
 
         #endregion
@@ -209,6 +223,7 @@ namespace DesktopSchedule.App
         private void Update()
         {
             _driveSync?.Tick(Time.unscaledTime);
+            _sharedCalendar?.Tick(Time.unscaledTime);
             if (_clock.Now.Ticks < _nextAlarmTicks)
             {
                 return;

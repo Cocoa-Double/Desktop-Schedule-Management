@@ -280,6 +280,15 @@ namespace DesktopSchedule.App
                 _items.Add(_app.IsGooglePushing
                     ? new ContextMenuItem(Texts.Get("menu.google_pushing"), null)
                     : new ContextMenuItem(Texts.Get("menu.google_push"), _app.PushToGoogle));
+
+                SharedCalendarRunner shared = _app.SharedCalendar;
+                if (shared != null)
+                {
+                    _items.Add(shared.IsPushing
+                        ? new ContextMenuItem(Texts.Get("menu.shared_pushing"), null)
+                        : new ContextMenuItem(Texts.Get("menu.shared_push"), shared.PushNow));
+                    _items.Add(new ContextMenuItem(Texts.Get("menu.shared_invite"), shared.IsPushing ? (Action)null : shared.OpenInvite));
+                }
             }
 
             if (_items.Count > before)
