@@ -2987,6 +2987,14 @@ MonoBehaviour:
     m_Localized: Das Sync-Passwort braucht mindestens 6 Zeichen.
     m_Metadata:
       m_Items: []
+  - m_Id: 3022607740252160
+    m_Localized: "Morgen 15 Uhr Meeting \xB7 Einkaufen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3022607773806592
+    m_Localized: Neue Aufgabe (Bericht morgen 15 Uhr)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -2972,6 +2972,14 @@ MonoBehaviour:
     m_Localized: Kata sandi sinkron minimal 6 karakter.
     m_Metadata:
       m_Items: []
+  - m_Id: 3022607740252160
+    m_Localized: "Rapat besok 15.00 \xB7 Belanja"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3022607773806592
+    m_Localized: Tambah tugas (laporan besok 15.00)
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

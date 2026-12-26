@@ -2990,6 +2990,14 @@ MonoBehaviour:
     m_Localized: "A senha de sincroniza\xE7\xE3o precisa ter pelo menos 6 caracteres."
     m_Metadata:
       m_Items: []
+  - m_Id: 3022607740252160
+    m_Localized: "Reuni\xE3o amanh\xE3 15h \xB7 Mercado"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3022607773806592
+    m_Localized: "Nova tarefa (relat\xF3rio amanh\xE3 15h)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

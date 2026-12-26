@@ -3197,6 +3197,14 @@ MonoBehaviour:
       \uD574\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 3022607740252160
+    m_Localized: "\uB0B4\uC77C 3\uC2DC \uD68C\uC758 \xB7 \uC7A5\uBCF4\uAE30"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3022607773806592
+    m_Localized: "\uD560 \uC77C \uC4F0\uAE30 (\uB0B4\uC77C 3\uC2DC \uBCF4\uACE0\uC11C)"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
