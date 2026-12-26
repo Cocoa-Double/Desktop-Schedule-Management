@@ -1347,7 +1347,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: Mostra i file .ics della cartella di importazione e di Download.
+    m_Localized: Mostra i file .ics delle cartelle di importazione, Download, Desktop
+      e file ricevuti di KakaoTalk.
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3037,6 +3038,40 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: "Ho creato il calendario condiviso e aggiunto {0}. Usa \xABInvita
       al calendario condiviso\xBB per aggiungere persone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Invia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: "Crea un file .ics dell'evento salvato. Trascinalo in una chat o
+      email (senza nota n\xE9 promemoria)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Ho creato un file con {0} eventi. Trascina {1} in una chat o email.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: Nessun evento con condivisione attiva.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: Ho aggiornato {0} con le modifiche.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Invia eventi condivisi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: "Crea un .ics degli eventi condivisi, per chi non ha un account
+      Google (senza nota n\xE9 promemoria)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Crea file
     m_Metadata:
       m_Items: []
   references:

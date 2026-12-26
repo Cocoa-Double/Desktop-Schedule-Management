@@ -1343,7 +1343,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: Shows .ics files in the import and Downloads folders.
+    m_Localized: Shows .ics files in the import, Downloads, Desktop and KakaoTalk
+      received files folders.
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3030,6 +3031,40 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: Made the shared calendar and added {0}. Use 'Invite to shared calendar'
       to add people.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: Makes an .ics file of the saved event. Drag it into a chat or email
+      (memo and alarm are left out).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Made a file with {0} events. Drag {1} into a chat or email.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: No events have sharing on.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: Updated {0} with the new details.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Send shared events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: Makes an .ics file of events with sharing on, for people without
+      a Google account (memo and alarm are left out).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Make file
     m_Metadata:
       m_Items: []
   references:

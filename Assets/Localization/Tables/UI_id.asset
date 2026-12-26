@@ -1344,7 +1344,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: Menampilkan file .ics di folder impor dan Unduhan.
+    m_Localized: Menampilkan file .ics di folder impor, Unduhan, Desktop, dan file
+      diterima KakaoTalk.
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3031,6 +3032,40 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: Kalender bersama sudah dibuat dan {0} ditambahkan. Pakai 'Undang
       ke kalender bersama' untuk mengajak orang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Kirim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: Membuat file .ics dari jadwal tersimpan. Seret ke chat atau email
+      (tanpa catatan dan alarm).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Sudah dibuat file berisi {0} jadwal. Seret {1} ke chat atau email.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: Belum ada jadwal yang dibagikan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: '{0} diperbarui dengan isi baru.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Kirim jadwal bersama
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: Membuat .ics dari jadwal yang dibagikan, untuk orang tanpa akun
+      Google (tanpa catatan dan alarm).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Buat file
     m_Metadata:
       m_Items: []
   references:

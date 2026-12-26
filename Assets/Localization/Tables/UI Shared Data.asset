@@ -2939,6 +2939,38 @@ MonoBehaviour:
     m_Key: bubble.shared.created
     m_Metadata:
       m_Items: []
+  - m_Id: 3103176985620480
+    m_Key: schedule.send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Key: tooltip.schedule_send
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Key: bubble.ics.sent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Key: bubble.ics.send_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Key: bubble.ics.updated
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Key: settings.ics_send_shared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Key: settings.ics_send_shared.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Key: settings.ics_send_shared.button
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

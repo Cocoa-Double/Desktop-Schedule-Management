@@ -1347,7 +1347,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: "Mostra os .ics da pasta de importa\xE7\xE3o e de Downloads."
+    m_Localized: "Mostra os .ics das pastas de importa\xE7\xE3o, Downloads, \xC1rea
+      de Trabalho e arquivos recebidos do KakaoTalk."
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3049,6 +3050,40 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: Criei a agenda compartilhada e adicionei {0}. Use "Convidar para
       a agenda compartilhada" para chamar pessoas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Enviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: Cria um arquivo .ics do evento salvo. Arraste para um chat ou e-mail
+      (sem nota nem alarme).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Criei um arquivo com {0} eventos. Arraste {1} para um chat ou e-mail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: Nenhum evento com compartilhamento ativado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: "Atualizei {0} com as mudan\xE7as."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Enviar eventos compartilhados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: "Cria um .ics dos eventos compartilhados, para quem n\xE3o tem conta
+      Google (sem nota nem alarme)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Criar arquivo
     m_Metadata:
       m_Items: []
   references:

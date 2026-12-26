@@ -1346,7 +1346,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: Zeigt .ics-Dateien aus dem Import- und Download-Ordner.
+    m_Localized: Zeigt .ics-Dateien aus Import-, Download-, Desktop- und KakaoTalk-Empfangsordner.
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3046,6 +3046,41 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: "Geteilten Kalender erstellt und {0} hinzugef\xFCgt. Mit \u201EZum
       geteilten Kalender einladen\u201C l\xE4dst du Leute ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Senden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: Erstellt eine .ics-Datei des gespeicherten Termins. In Chat oder
+      E-Mail ziehen (ohne Notiz und Wecker).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Datei mit {0} Terminen erstellt. Zieh {1} in einen Chat oder eine
+      E-Mail.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: Keine Termine mit aktivierter Freigabe.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: '{0} mit den neuen Angaben aktualisiert.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Geteilte Termine senden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: "Erstellt eine .ics-Datei der geteilten Termine f\xFCr Leute ohne
+      Google-Konto (ohne Notiz und Wecker)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Datei erstellen
     m_Metadata:
       m_Items: []
   references:

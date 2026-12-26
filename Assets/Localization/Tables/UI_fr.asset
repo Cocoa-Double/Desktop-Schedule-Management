@@ -1356,7 +1356,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: "Affiche les .ics du dossier d'import et des T\xE9l\xE9chargements."
+    m_Localized: "Affiche les .ics des dossiers d'import, T\xE9l\xE9chargements,
+      Bureau et fichiers re\xE7us KakaoTalk."
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3067,6 +3068,41 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: "J'ai cr\xE9\xE9 l'agenda partag\xE9 et ajout\xE9 {0}. Utilise \xAB
       Inviter \xE0 l'agenda partag\xE9 \xBB pour ajouter des gens."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Envoyer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: "Cr\xE9e un fichier .ics de l'\xE9v\xE9nement enregistr\xE9. Glisse-le
+      dans un chat ou un e-mail (sans note ni alarme)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: "J'ai cr\xE9\xE9 un fichier avec {0} \xE9v\xE9nements. Glisse {1}
+      dans un chat ou un e-mail."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: "Aucun \xE9v\xE9nement n'est partag\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: "J'en ai mis {0} \xE0 jour."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: "Envoyer les \xE9v\xE9nements partag\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: "Cr\xE9e un .ics des \xE9v\xE9nements partag\xE9s, pour ceux qui
+      n'ont pas de compte Google (sans note ni alarme)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: "Cr\xE9er le fichier"
     m_Metadata:
       m_Items: []
   references:

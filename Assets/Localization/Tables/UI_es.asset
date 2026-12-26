@@ -1346,7 +1346,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: "Muestra los .ics de la carpeta de importaci\xF3n y de Descargas."
+    m_Localized: "Muestra los .ics de las carpetas de importaci\xF3n, Descargas,
+      Escritorio y archivos recibidos de KakaoTalk."
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3044,6 +3045,40 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: "Cre\xE9 el calendario compartido y a\xF1ad\xED {0}. Usa \xABInvitar
       al calendario compartido\xBB para a\xF1adir personas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: Enviar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: "Crea un archivo .ics del evento guardado. Arr\xE1stralo a un chat
+      o correo (sin nota ni alarma)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: Hice un archivo con {0} eventos. Arrastra {1} a un chat o correo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: No hay eventos con compartir activado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: "Actualic\xE9 {0} con los cambios."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: Enviar eventos compartidos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: Crea un .ics con los eventos compartidos, para quien no tiene cuenta
+      de Google (sin nota ni alarma).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: Crear archivo
     m_Metadata:
       m_Items: []
   references:

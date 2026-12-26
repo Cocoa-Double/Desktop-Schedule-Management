@@ -1389,8 +1389,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487111
-    m_Localized: "Hi\u1EC7n t\u1EC7p .ics trong th\u01B0 m\u1EE5c nh\u1EADp v\xE0
-      T\u1EA3i xu\u1ED1ng."
+    m_Localized: "Hi\u1EC7n t\u1EC7p .ics trong th\u01B0 m\u1EE5c nh\u1EADp, T\u1EA3i
+      xu\u1ED1ng, M\xE0n h\xECnh n\u1EC1n v\xE0 t\u1EC7p nh\u1EADn t\u1EEB KakaoTalk."
     m_Metadata:
       m_Items: []
   - m_Id: 149137885487112
@@ -3189,6 +3189,42 @@ MonoBehaviour:
   - m_Id: 3052155508830215
     m_Localized: "\u0110\xE3 t\u1EA1o l\u1ECBch chia s\u1EBB v\xE0 th\xEAm {0}. D\xF9ng
       'M\u1EDDi v\xE0o l\u1ECBch chia s\u1EBB' \u0111\u1EC3 m\u1EDDi m\u1ECDi ng\u01B0\u1EDDi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176985620480
+    m_Localized: "G\u1EEDi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203392
+    m_Localized: "T\u1EA1o t\u1EC7p .ics t\u1EEB l\u1ECBch \u0111\xE3 l\u01B0u. K\xE9o
+      v\xE0o tin nh\u1EAFn ho\u1EB7c email (kh\xF4ng k\xE8m ghi ch\xFA, b\xE1o th\u1EE9c)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203393
+    m_Localized: "\u0110\xE3 t\u1EA1o t\u1EC7p v\u1EDBi {0} l\u1ECBch. K\xE9o {1}
+      v\xE0o tin nh\u1EAFn ho\u1EB7c email nh\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203394
+    m_Localized: "Ch\u01B0a c\xF3 l\u1ECBch n\xE0o b\u1EADt chia s\u1EBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203395
+    m_Localized: "\u0110\xE3 c\u1EADp nh\u1EADt {0} theo n\u1ED9i dung m\u1EDBi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203396
+    m_Localized: "G\u1EEDi l\u1ECBch chia s\u1EBB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203397
+    m_Localized: "T\u1EA1o t\u1EC7p .ics t\u1EEB c\xE1c l\u1ECBch b\u1EADt chia s\u1EBB,
+      cho ng\u01B0\u1EDDi kh\xF4ng c\xF3 t\xE0i kho\u1EA3n Google (kh\xF4ng k\xE8m
+      ghi ch\xFA, b\xE1o th\u1EE9c)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3103176998203398
+    m_Localized: "T\u1EA1o t\u1EC7p"
     m_Metadata:
       m_Items: []
   references:
