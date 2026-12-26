@@ -3081,6 +3081,34 @@ MonoBehaviour:
     m_Localized: Crear archivo
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: Enviar evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: No se pudo compartir.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: No se pudo leer el archivo de calendario.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: "Ya est\xE1 en tu agenda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: El archivo no tiene eventos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: "Se a\xF1adieron {0} eventos recibidos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: Se actualizaron {0} con los cambios.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3227,6 +3227,34 @@ MonoBehaviour:
     m_Localized: "T\u1EA1o t\u1EC7p"
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: "G\u1EEDi l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: "Kh\xF4ng chia s\u1EBB \u0111\u01B0\u1EE3c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: "Kh\xF4ng \u0111\u1ECDc \u0111\u01B0\u1EE3c t\u1EC7p l\u1ECBch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: "L\u1ECBch n\xE0y \u0111\xE3 c\xF3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: "T\u1EC7p kh\xF4ng c\xF3 l\u1ECBch n\xE0o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: "\u0110\xE3 th\xEAm {0} l\u1ECBch nh\u1EADn \u0111\u01B0\u1EE3c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: "\u0110\xE3 c\u1EADp nh\u1EADt {0} theo n\u1ED9i dung m\u1EDBi."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

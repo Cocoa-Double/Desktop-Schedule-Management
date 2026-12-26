@@ -3083,6 +3083,34 @@ MonoBehaviour:
     m_Localized: Datei erstellen
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: Termin senden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: Teilen fehlgeschlagen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: Kalenderdatei konnte nicht gelesen werden.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: Schon im Kalender.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: Keine Termine in der Datei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: "{0} empfangene Termine hinzugef\xFCgt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: '{0} mit den neuen Angaben aktualisiert.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

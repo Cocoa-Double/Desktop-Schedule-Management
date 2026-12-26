@@ -3068,6 +3068,34 @@ MonoBehaviour:
     m_Localized: Buat file
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: Kirim jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: Gagal membagikan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: Gagal membaca file kalender.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: Jadwal sudah ada.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: Tidak ada jadwal di file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: '{0} jadwal diterima ditambahkan.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: '{0} diperbarui dengan isi baru.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

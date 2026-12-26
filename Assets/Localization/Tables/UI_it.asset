@@ -3074,6 +3074,34 @@ MonoBehaviour:
     m_Localized: Crea file
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: Invia evento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: Impossibile condividere.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: Impossibile leggere il file del calendario.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: "Gi\xE0 presente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: Nessun evento nel file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: Aggiunti {0} eventi ricevuti.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: Aggiornati {0} con le modifiche.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

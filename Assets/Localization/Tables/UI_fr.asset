@@ -3105,6 +3105,34 @@ MonoBehaviour:
     m_Localized: "Cr\xE9er le fichier"
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: "Envoyer l'\xE9v\xE9nement"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: Impossible de partager.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: Impossible de lire le fichier d'agenda.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: "D\xE9j\xE0 dans ton agenda."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: "Aucun \xE9v\xE9nement dans le fichier."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: "{0} \xE9v\xE9nements re\xE7us ajout\xE9s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: "{0} mis \xE0 jour."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

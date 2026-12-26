@@ -2971,6 +2971,34 @@ MonoBehaviour:
     m_Key: settings.ics_send_shared.button
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Key: mobile.ics.chooser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Key: mobile.ics.share_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Key: mobile.ics.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Key: mobile.ics.nothing_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Key: mobile.ics.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Key: mobile.ics.imported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Key: mobile.ics.updated
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

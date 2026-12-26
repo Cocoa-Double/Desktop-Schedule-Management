@@ -3067,6 +3067,34 @@ MonoBehaviour:
     m_Localized: Make file
     m_Metadata:
       m_Items: []
+  - m_Id: 3162451267235840
+    m_Localized: Send event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624448
+    m_Localized: Couldn't share.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624449
+    m_Localized: Couldn't read the calendar file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624450
+    m_Localized: Already in your schedule.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624451
+    m_Localized: No events in the file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624452
+    m_Localized: Added {0} received events.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3162451275624453
+    m_Localized: Updated {0} with the new details.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
