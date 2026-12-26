@@ -144,7 +144,7 @@ Mobile.UI ──► Core
 - 비밀번호 두 가지: 비밀 모드 비밀번호는 기기마다 따로 정하고 그 기기 안 데이터만 잠근다(PC·휴대폰이 달라도 됨). 드라이브 파일은 따로 정하는 **동기화 비밀번호**로 암호화한다(`SyncPasswordStore` 에 구글 토큰처럼 PC 에 묶어 암호화 저장, `SyncCipher` = PBKDF2 600,000회를 스레드 풀에서 + AuthenticatedCipher, 겉모양은 Core `SyncEnvelope`: `DSSYNC1`·소금·반복 횟수·암호문). 소금이 파일에 있으므로 같은 동기화 비밀번호를 넣은 기기는 어느 기기 파일이든 연다. 다르면 읽지 못한 파일로 센다.
 - 동기화 비밀번호가 없으면 평문으로 올린다. 단 비밀 모드면 기기 안 데이터를 평문으로 내보내지 않도록 맞추지 않는다(`NeedsSyncPassword`). 비밀 모드는 잠금을 푼 동안만 맞춘다.
 - 언제 돌릴지는 `DriveSyncRunner`(Data/Sync, 데스크톱·모바일 공용): 시작 5초 뒤·10분마다·이 기기에서 바꾼 뒤 30초, '지금 맞추기'. 자동은 브라우저를 열지 않는다. 데스크톱은 설정 '자동 동기화' 스위치로 켜고, 모바일은 늘 켜 두고 앱을 다시 열 때(`SyncSoon`)도 맞춘다. 서비스는 만들 함수를 받아(데스크톱: google_client.json, 모바일: `MobileGoogleClient`) 만든다.
-- 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음)이고 응답 스킴은 클라이언트 ID 를 거꾸로 쓴 `com.googleusercontent.apps.<ID>:/oauth2redirect`. 클라이언트 ID 는 `Assets/Resources/google_mobile.json`(저장소에 올리지 않음), 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드 매니페스트 intent-filter·iOS URL scheme 에 같은 스킴을 넣는다.
+- 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음)이고 응답 스킴은 클라이언트 ID 를 거꾸로 쓴 `com.googleusercontent.apps.<ID>:/oauth2redirect`. 클라이언트 ID 는 `Assets/Resources/google_mobile.json`(저장소에 올리지 않음), 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드는 빌드 때 `Editor/AndroidManifestPatcher` 가 google_mobile.json 을 읽어 그 스킴의 intent-filter 를 넣는다(사용자 지정 매니페스트 없음). iOS 는 URL scheme 에 같은 스킴을 직접 넣는다.
 
 ### 모바일 연동 (계획)
 - 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
@@ -342,7 +342,7 @@ Mobile.UI ──► Core
 24. 모바일 연동 4 — 공유. 세 단계로 나눈다
     - 24-1 일정마다 공유 스위치(PC·휴대폰) + 공유 캘린더 올리기(`calendar.app.created`, 자동 30초) + 초대는 구글 캘린더 설정 열기 — 코드 완료, 확인 남음
     - 24-2 PC .ics 보내기·받기: 일정 편집 [보내기]·설정 '공유 일정 보내기' → 메모·알람 뺀 .ics 를 만들고 탐색기에서 골라 보여 줌(`App/IcsSender`, 카톡·메일에 끌어다 놓기). 가져오기 후보에 바탕화면·카카오톡 받은 파일 추가, 이 앱이 보낸 같은 일정(UID)은 새로 늘지 않고 고침 — 코드 완료, 확인 남음
-    - 24-3 안드로이드 공유 시트(보내기 `ACTION_SEND`, 받기 intent-filter). 아이폰은 하지 않음
+    - 24-3 안드로이드 공유 시트: 일정 고치기 [보내기] → 메모·알람 뺀 .ics 를 앱 캐시에 쓰고 `ACTION_SEND` 공유 시트(`Plugins/Android/IcsShare.java`, 읽기 전용 `IcsFileProvider` — androidx 없이). 받기는 VIEW·SEND(text/calendar 등) intent-filter 로 이 앱을 고르면 포커스를 받을 때 `ScheduleIcsService.TryImportText` 로 넣고 아래 알림(`MobileToast`)으로 알린다. 매니페스트 항목은 빌드 때 `AndroidManifestPatcher` 가 넣는다. 아이폰은 하지 않음 — 코드 완료, 기기 확인 남음
 25. 모바일 연동 5 — 같은 Wi‑Fi 직접 연결(QR 짝짓기), 위젯·메모·찾기·바로가기
 
 ## 7. 컨벤션
