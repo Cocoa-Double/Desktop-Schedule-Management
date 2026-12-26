@@ -24,6 +24,9 @@ namespace DesktopSchedule.Data.Google
     /// <para>
     /// 캘린더 올리기와 드라이브 동기화가 같은 로그인을 나눠 씁니다. 필요한 범위가 없으면(HasScope) 그 범위로 다시 로그인하고, 이미 허락받은 범위는 함께 남깁니다.
     /// </para>
+    /// <para>
+    /// 모바일은 비밀 키 없는 공개 클라이언트(iOS 유형)로 로그인합니다: ClientSecret 이 비어 있으면 보내지 않고, 응답은 딥링크 수신기로 받습니다(receiverFactory).
+    /// </para>
     /// <para>메인 스레드에서만 씁니다. 연동은 한 번에 하나씩 하므로 동시 갱신을 합치지 않습니다.</para>
     /// </remarks>
     public sealed class GoogleAuthProvider : IAuthProvider
@@ -65,6 +68,7 @@ namespace DesktopSchedule.Data.Google
         private readonly GoogleClientSecrets _secrets;
         private readonly GoogleTokenStore _tokenStore;
         private readonly INetworkClient _tokenClient;
+        private readonly Func<IAuthRedirectReceiver> _receiverFactory;
 
         private string _accessToken = string.Empty;
         private DateTime _accessTokenExpiresUtc = DateTime.MinValue;
@@ -120,8 +124,10 @@ namespace DesktopSchedule.Data.Google
         /// <param name="secrets">데스크톱 OAuth 클라이언트 정보.</param>
         /// <param name="tokenStore">리프레시 토큰 저장소.</param>
         /// <param name="tokenClient">토큰 엔드포인트 호출에 쓸 클라이언트. 인증 공급자 없이 만든 것을 넘깁니다.</param>
-        public GoogleAuthProvider(GoogleClientSecrets secrets, GoogleTokenStore tokenStore, INetworkClient tokenClient)
+        /// <param name="receiverFactory">로그인 응답을 받을 곳. 비우면 데스크톱 루프백(127.0.0.1 임시 포트). 모바일은 딥링크 수신기를 넘깁니다.</param>
+        public GoogleAuthProvider(GoogleClientSecrets secrets, GoogleTokenStore tokenStore, INetworkClient tokenClient, Func<IAuthRedirectReceiver> receiverFactory = null)
         {
+            _receiverFactory = receiverFactory ?? (() => new LoopbackAuthReceiver());
             _secrets = secrets ?? throw new ArgumentNullException(nameof(secrets));
             _tokenStore = tokenStore ?? throw new ArgumentNullException(nameof(tokenStore));
             _tokenClient = tokenClient ?? throw new ArgumentNullException(nameof(tokenClient));
@@ -194,7 +200,7 @@ namespace DesktopSchedule.Data.Google
             string verifier = CreateCodeVerifier();
             string state = CreateRandomToken(16);
 
-            using (LoopbackAuthReceiver receiver = new LoopbackAuthReceiver())
+            using (IAuthRedirectReceiver receiver = _receiverFactory())
             using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
             {
                 timeout.CancelAfter(TimeSpan.FromMinutes(LoginTimeoutMinutes));
@@ -307,6 +313,12 @@ namespace DesktopSchedule.Data.Google
             StringBuilder builder = new StringBuilder(256);
             for (int i = 0; i + 1 < pairs.Length; i += 2)
             {
+                //== 모바일(비밀 키 없는 공개 클라이언트)은 client_secret 을 보내지 않는다
+                if (string.IsNullOrEmpty(pairs[i + 1]))
+                {
+                    continue;
+                }
+
                 if (builder.Length > 0)
                 {
                     builder.Append('&');

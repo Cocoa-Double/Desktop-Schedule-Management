@@ -21,7 +21,7 @@ namespace DesktopSchedule.Data.Google
     /// 한 번 쓰고 버립니다(Dispose).
     /// </para>
     /// </remarks>
-    public sealed class LoopbackAuthReceiver : IDisposable
+    public sealed class LoopbackAuthReceiver : IAuthRedirectReceiver
     {
         #region Nested Types
 

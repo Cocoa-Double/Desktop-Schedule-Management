@@ -164,7 +164,7 @@ namespace DesktopSchedule.App
             _todos.Changed += RebuildAlarms;
             RebuildAlarms();
 
-            _driveSync = new DriveSyncRunner(_repository, _todos, _memos, _clock, _lifetime.Token);
+            _driveSync = new DriveSyncRunner(_repository, _todos, _memos, _clock, _lifetime.Token, CreateDriveSyncService);
             _driveSync.Completed += OnDriveSyncCompleted;
         }
 
@@ -350,7 +350,13 @@ namespace DesktopSchedule.App
             GooglePushCompleted?.Invoke(result);
         }
 
-        private void OnDriveSyncCompleted(DriveSyncResult result, bool isManual)
+        //== persistentDataPath 의 google_client.json(데스크톱 클라이언트)으로 만든다. 없으면 null
+        private DriveSyncService CreateDriveSyncService()
+        {
+            return GoogleClientSecrets.TryLoad(out GoogleClientSecrets secrets) ? new DriveSyncService(_repository, _todos, _memos, secrets, _clock) : null;
+        }
+
+                private void OnDriveSyncCompleted(DriveSyncResult result, bool isManual)
         {
             DriveSyncCompleted?.Invoke(result, isManual);
         }

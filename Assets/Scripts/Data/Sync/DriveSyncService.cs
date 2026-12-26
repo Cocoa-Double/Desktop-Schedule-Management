@@ -112,7 +112,8 @@ namespace DesktopSchedule.Data.Sync
 
         #region Initialization
 
-        public DriveSyncService(JsonScheduleRepository schedules, JsonTodoRepository todos, JsonMemoRepository memos, GoogleClientSecrets secrets, IClock clock = null)
+        /// <param name="receiverFactory">로그인 응답을 받을 곳. 비우면 데스크톱 루프백, 모바일은 딥링크 수신기.</param>
+        public DriveSyncService(JsonScheduleRepository schedules, JsonTodoRepository todos, JsonMemoRepository memos, GoogleClientSecrets secrets, IClock clock = null, Func<IAuthRedirectReceiver> receiverFactory = null)
         {
             _schedules = schedules ?? throw new ArgumentNullException(nameof(schedules));
             _todos = todos ?? throw new ArgumentNullException(nameof(todos));
@@ -125,7 +126,7 @@ namespace DesktopSchedule.Data.Sync
             _clock = clock ?? SystemClock.Default;
             _deviceId = SyncDeviceStore.GetOrCreate();
             _tokenClient = new NetworkClient(new NetworkClientConfig(), new UnityWebRequestTransport(), new JsonUtilitySerializer());
-            _auth = new GoogleAuthProvider(secrets, new GoogleTokenStore(), _tokenClient);
+            _auth = new GoogleAuthProvider(secrets, new GoogleTokenStore(), _tokenClient, receiverFactory);
             _drive = new DriveAppDataClient(_auth);
         }
 
