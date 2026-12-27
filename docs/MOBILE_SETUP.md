@@ -28,7 +28,7 @@ PC 앱에서 쓰는 같은 구글 클라우드 프로젝트에서 한다.
 1. Unity Hub에서 이 Unity 버전(6000.3.19f1)에 **Android Build Support**(OpenJDK, Android SDK & NDK 포함)를 설치한다.
 2. 폰에서 **개발자 옵션 → USB 디버깅** 을 켜고 USB로 PC에 연결한다(폰에 뜨는 'USB 디버깅 허용'을 누름).
 3. Unity 메뉴 **Tools > Neko Schedule > 모바일 > 빌드 설정 점검** 으로 고칠 것을 본다.
-   - 제품 이름 `Neko Schedule`, 안드로이드 패키지 이름 `personal.cocoa.neko_schedule`, 아이폰 번들 ID `personal.cocoa.nekoschedule` 로 맞춘다(에디터를 켤 때도 `ProjectIdentity` 가 맞춤). 이때 `ProjectSettings/ProjectSettings.asset` 이 바뀌므로 함께 커밋한다.
+   - 제품 이름 `Neko Schedule`, 회사 이름 `Cocoa`, 안드로이드 패키지 이름 `personal.cocoa.neko_schedule`, 아이폰 번들 ID `personal.cocoa.nekoschedule` 로 맞춘다(에디터를 켤 때도 `ProjectIdentity` 가 맞춤). 이때 `ProjectSettings/ProjectSettings.asset` 이 바뀌므로 함께 커밋한다.
 4. **안드로이드 빌드 후 폰에 설치** 를 누른다. 처음에는 빌드 대상을 안드로이드로 바꾸느라 오래 걸린다. 결과 APK는 `Builds/Android/` 에 남는다(저장소에 올라가지 않음).
 5. 첫 실행에서 **알림 권한** 을 허용한다.
 
@@ -51,7 +51,7 @@ PC에서 드라이브 동기화를 켜 두고, 동기화 비밀번호를 쓴다�
 
 ## 문제가 생기면
 
-- **로그 보기**: 폰을 연결한 채 `adb logcat -s Unity DesktopSchedule` (Android SDK의 platform-tools 에 adb 가 있다).
+- **로그 보기**: 폰을 연결한 채 `adb logcat -s Unity NekoSchedule` (Android SDK의 platform-tools 에 adb 가 있다).
 - **로그인 뒤 앱으로 돌아오지 않음**: `google_mobile.json` 의 `client_id` 가 `.apps.googleusercontent.com` 으로 끝나는지 본다. 빌드 콘솔에 "구글 로그인 딥링크를 넣지 않았다" 경고가 있으면 파일을 못 읽은 것이다.
 - **'액세스 차단됨'·'앱이 확인되지 않음'**: 동의 화면의 테스트 사용자에 그 계정이 있는지, 범위 세 개가 들어 있는지 본다.
 - **알림이 안 옴**: 폰 설정에서 이 앱의 알림 권한과 '일정 알람' 채널이 켜져 있는지 본다. 배터리 절약 모드가 예약 알림을 늦추기도 한다.

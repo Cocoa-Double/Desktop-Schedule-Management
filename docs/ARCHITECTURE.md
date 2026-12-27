@@ -1,6 +1,6 @@
 # 아키텍처
 
-앱 이름은 Neko Schedule(예전 Desktop Schedule). 화면·파일·폴더 이름은 Core `AppIdentity`, 제품·패키지 이름(안드로이드 `personal.cocoa.neko_schedule`, 아이폰 `personal.cocoa.nekoschedule`)은 에디터 `ProjectIdentity` 가 맞춘다. 예전 이름의 저장 폴더·문서 폴더·PlayerPrefs·자동 실행 값은 PC 앱이 처음 켜질 때 `App/LegacyDataMigration` 이 옮긴다. 코드 네임스페이스(`DesktopSchedule.*`), 암호화에 쓰는 문자열, .ics UID 앞부분(`desktop-schedule-`)은 바꾸지 않는다(바꾸면 저장된 파일을 못 열거나 보낸 일정을 못 알아봄).
+앱 이름은 Neko Schedule(예전 Desktop Schedule). 화면·파일·폴더 이름은 Core `AppIdentity`, 제품·회사(`Cocoa`, 예전 `DefaultCompany`)·패키지 이름(안드로이드 `personal.cocoa.neko_schedule`, 아이폰 `personal.cocoa.nekoschedule`)은 에디터 `ProjectIdentity` 가 맞춘다. 예전 자리(DefaultCompany·Desktop-Schedule-Management)의 저장 폴더·문서 폴더·PlayerPrefs·자동 실행 값은 PC 앱이 처음 켜질 때 `App/LegacyDataMigration` 이 옮긴다. 코드 네임스페이스(`DesktopSchedule.*`), 암호화에 쓰는 문자열, .ics UID 앞부분(`desktop-schedule-`)은 바꾸지 않는다(바꾸면 저장된 파일을 못 열거나 보낸 일정을 못 알아봄).
 
 캐릭터가 Windows 바탕화면 위에 떠서 일정·알람·안 읽은 알림(Slack, PC 카카오톡 등)을 알려주는 앱의 전체 구조. 같은 프로젝트에서 일정 보기·공유용 모바일 앱(안드로이드·아이폰, 캐릭터는 돌아다니지 않음)을 함께 빌드하고, PC와 휴대폰은 서버 없이 사용자 본인의 구글 드라이브로 일정을 주고받는다(2장 '모바일 연동'). 세부 결정은 만들면서 확정하고 이 문서를 갱신한다.
 
@@ -151,7 +151,7 @@ Mobile.UI ──► Core
 
 폰에서 처음 돌려 보는 순서(구글 클라우드 설정, 빌드 메뉴, 확인 목록)는 `docs/MOBILE_SETUP.md`.
 
-- 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
+- 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Neko Schedule 모바일 확장과 서버 비용 최소화 방안'.
 - 동기화 파일(Core `SyncDocument`): 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 가진 일정·할 일·메모 전체와 지운 표시(전역 ID, 지운 시각)뿐이다.
 - 전역 항목 ID: 지금의 `long` ID 는 기기마다 겹칠 수 있으므로 일정·할 일·메모에 GUID `SyncId` 를 더한다. 화면·저장소 안에서는 기존 `long` ID 를 그대로 쓴다.
 - 병합(Core `SyncMerge` → 각 Book `ApplySync`, EditMode 테스트): 전역 ID 별로 모아 `UpdatedTicks` 가 늦은 쪽(같으면 기기 ID 순), 지운 표시가 마지막 수정 이상이면 삭제, 지운 표시는 90일 뒤 정리. 반영할 때 수정 시각을 올리지 않는다(올리면 기기끼리 끝없이 주고받음). 합친 뒤 알람 재계산.
@@ -349,7 +349,7 @@ Mobile.UI ──► Core
     - 24-3 안드로이드 공유 시트: 일정 고치기 [보내기] → 메모·알람 뺀 .ics 를 앱 캐시에 쓰고 `ACTION_SEND` 공유 시트(`Plugins/Android/IcsShare.java`, 읽기 전용 `IcsFileProvider` — androidx 없이). 받기는 VIEW·SEND(text/calendar 등) intent-filter 로 이 앱을 고르면 포커스를 받을 때 `ScheduleIcsService.TryImportText` 로 넣고 아래 알림(`MobileToast`)으로 알린다. 매니페스트 항목은 빌드 때 `AndroidManifestPatcher` 가 넣는다. 아이폰은 하지 않음 — 코드 완료, 기기 확인 남음
 25. 모바일 연동 5 — 폰 기능 채우기. 같은 Wi‑Fi 직접 연결은 뺐다(2장 '모바일 연동')
     - 25-1 폰 메모장·찾기 탭: 아래 탭을 하루·달력·할 일·메모장·찾기 다섯으로. 메모장은 검색 줄(`MemoQuery`, #태그)과 목록(고정 먼저), `MemoEditScreen` 에서 본문·태그·고정·삭제(두 번 누름). 찾기는 데스크톱과 같은 `GlobalSearch` 로 종류별 결과, 누르면 일정 고치기·할 일 탭·메모 고치기 — 코드 완료, 확인 남음
-    - 25-2 안드로이드 홈 위젯과 바로가기: 위젯은 `Plugins/Android/DsWidget.java`(RemoteViews, 의존성 없음)가 오늘 묶음을 그리고, C# `MobileWidget` 이 알림 다시 예약과 같은 때 7일 치 글(머리줄 + 일정·할 일 6줄, 제목만)을 넘긴다. 날짜가 바뀌면 30분마다 다시 그려 다음 날 묶음으로. receiver·레이아웃·크기 정보는 빌드 때 `AndroidManifestPatcher` 가 res 에 쓴다. 바로가기는 동적 바로가기(`DsShortcuts.java`, 새 일정·새 할 일·새 메모, 앱 언어 이름)이고 그것으로 열리면 그 화면을 연다(`MobileShortcuts`) — 코드 완료, 기기 확인 남음
+    - 25-2 안드로이드 홈 위젯과 바로가기: 위젯은 `Plugins/Android/NekoWidget.java`(RemoteViews, 의존성 없음)가 오늘 묶음을 그리고, C# `MobileWidget` 이 알림 다시 예약과 같은 때 7일 치 글(머리줄 + 일정·할 일 6줄, 제목만)을 넘긴다. 날짜가 바뀌면 30분마다 다시 그려 다음 날 묶음으로. receiver·레이아웃·크기 정보는 빌드 때 `AndroidManifestPatcher` 가 res 에 쓴다. 바로가기는 동적 바로가기(`NekoShortcuts.java`, 새 일정·새 할 일·새 메모, 앱 언어 이름)이고 그것으로 열리면 그 화면을 연다(`MobileShortcuts`) — 코드 완료, 기기 확인 남음
 
 ## 7. 컨벤션
 
