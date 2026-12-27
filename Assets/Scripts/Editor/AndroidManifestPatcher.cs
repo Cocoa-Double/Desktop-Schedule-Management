@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Xml;
 using UnityEditor.Android;
 using UnityEngine;
@@ -16,6 +17,7 @@ namespace DesktopSchedule.Editor
     /// <item>.ics 받기: 시작 액티비티에 VIEW·SEND(text/calendar 등) intent-filter. 카톡·메일·파일 앱의 '열기'·'공유'로 이 앱을 고를 수 있게 합니다.</item>
     /// <item>.ics 보내기: 읽기 전용 파일 제공자(com.cocoa.desktopschedule.IcsFileProvider, exported=false, grantUriPermissions=true).</item>
     /// <item>구글 로그인: Assets/Resources/google_mobile.json 이 있으면 그 클라이언트 ID 를 뒤집은 스킴의 딥링크 intent-filter(DeepLinkAuthReceiver).</item>
+    /// <item>앱 이름: 폰에 보일 이름을 AppName(Neko Schedule) 으로(launcher 의 strings.xml app_name). 제품 이름과 같지만 직접 맞춰 둡니다.</item>
     /// <item>홈 위젯: com.cocoa.desktopschedule.DsWidget receiver 와 그 레이아웃·크기 정보·배경·이름 리소스(res 에 파일로 씀). 자바는 R 대신 이름으로 찾습니다.</item>
     /// </list>
     /// <para>그레이들 프로젝트는 빌드마다 새로 만들어지지만, 같은 항목이 이미 있으면 다시 넣지 않습니다.</para>
@@ -28,6 +30,7 @@ namespace DesktopSchedule.Editor
         private const string ProviderName = "com.cocoa.desktopschedule.IcsFileProvider";
         private const string WidgetName = "com.cocoa.desktopschedule.DsWidget";
         private const int WidgetItemCount = 6;
+        private const string AppName = "Neko Schedule";
         private const string AuthoritySuffix = ".icsfiles";
         private const string GoogleClientPath = "Assets/Resources/google_mobile.json";
         private const string GoogleSuffix = ".apps.googleusercontent.com";
@@ -59,6 +62,8 @@ namespace DesktopSchedule.Editor
 
         public void OnPostGenerateGradleAndroidProject(string path)
         {
+            SetAppName(Path.Combine(path, "..", "launcher", "src", "main", "res", "values", "strings.xml"));
+
             //== 시작 액티비티는 unityLibrary 매니페스트에 있다(버전에 따라 launcher 쪽일 수도 있어 둘 다 본다)
             string[] candidates =
             {
@@ -169,6 +174,22 @@ namespace DesktopSchedule.Editor
             return true;
         }
 
+        private static void SetAppName(string stringsPath)
+        {
+            if (File.Exists(stringsPath) == false)
+            {
+                Debug.LogWarning($"[Android] {stringsPath} 가 없어 앱 이름을 바꾸지 못했다(폰에는 제품 이름이 보임).");
+                return;
+            }
+
+            string text = File.ReadAllText(stringsPath);
+            string replaced = Regex.Replace(text, "<string name=\"app_name\">[^<]*</string>", "<string name=\"app_name\">" + AppName + "</string>");
+            if (replaced != text)
+            {
+                File.WriteAllText(stringsPath, replaced, new UTF8Encoding(false));
+            }
+        }
+
         //== 위젯 리소스. 색은 모바일 테마(MobileTheme)와 같은 하늘색 계열
         private static void WriteWidgetResources(string res)
         {
@@ -193,7 +214,7 @@ namespace DesktopSchedule.Editor
                 "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
                 "<appwidget-provider xmlns:android=\"" + AndroidNs + "\" android:minWidth=\"180dp\" android:minHeight=\"110dp\" android:targetCellWidth=\"3\" android:targetCellHeight=\"2\" android:updatePeriodMillis=\"1800000\" android:initialLayout=\"@layout/ds_widget\" android:resizeMode=\"horizontal|vertical\" android:widgetCategory=\"home_screen\"/>\n");
             Write(res, "values", "ds_widget_strings.xml",
-                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <string name=\"ds_widget_label\">Desktop Schedule</string>\n</resources>\n");
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <string name=\"ds_widget_label\">" + AppName + "</string>\n</resources>\n");
         }
 
         private static void Write(string res, string folder, string fileName, string content)

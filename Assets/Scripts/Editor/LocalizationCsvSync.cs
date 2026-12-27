@@ -42,7 +42,7 @@ namespace DesktopSchedule.Editor
         private const string LocalesFolder = "Assets/Localization/Locales";
         private const string TablesFolder = "Assets/Localization/Tables";
         private const string StampPath = "Library/DesktopSchedule.LocalizationSync.txt";
-        private const string MenuPath = "Tools/Desktop Schedule/문자열 동기화";
+        private const string MenuPath = "Tools/Neko Schedule/문자열 동기화";
         private const string LogTag = "[LocalizationCsvSync]";
 
         #endregion
