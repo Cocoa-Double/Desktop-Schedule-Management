@@ -18,7 +18,8 @@ namespace DesktopSchedule.Mobile.UI
     {
         #region Constants
 
-        private const float AccentStripWidth = 10f;
+        private const float FloatingWidth = 330f;
+        private const float FloatingHeight = 136f;
 
         #endregion
 
@@ -32,6 +33,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _settingsButton;
         private readonly InputField _quick;
         private readonly Button _quickButton;
+        private readonly Button _newButton;
 
         #endregion
 
@@ -71,46 +73,31 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
 
             //== 머리줄: 위에 붙고 높이 고정
-            Image header = MobileUi.CreateImage("Header", _root, MobileTheme.TitleBar);
-            RectTransform headerRect = header.rectTransform;
-            MobileUi.AddEdgeLine(headerRect, false);
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = new Vector2(1f, 1f);
-            headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.sizeDelta = new Vector2(0f, MobileTheme.HeaderHeight);
-            headerRect.anchoredPosition = Vector2.zero;
-            HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            int padding = Mathf.RoundToInt(MobileTheme.Gap);
-            row.padding = new RectOffset(padding, padding, padding, padding);
-            row.spacing = MobileTheme.Gap;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = true;
-
-            float buttonHeight = MobileTheme.HeaderHeight - MobileTheme.Gap * 2f;
-            Button prev = MobileUi.CreateButton("Prev", header.transform, "◀", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DayMoved?.Invoke(-1));
-            MobileUi.SetSize(prev, buttonHeight, MobileTheme.HeaderButtonWidth);
-
-            _title = MobileUi.CreateText("Title", header.transform, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
-            MobileUi.SetBold(_title);
-            MobileUi.SetSize(_title, buttonHeight);
-
-            _todayButton = MobileUi.CreateButton("Today", header.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => TodayRequested?.Invoke());
-            MobileUi.SetSize(_todayButton, buttonHeight, MobileTheme.HeaderButtonWidth * 1.3f);
-
-            Button next = MobileUi.CreateButton("Next", header.transform, "▶", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DayMoved?.Invoke(1));
-            MobileUi.SetSize(next, buttonHeight, MobileTheme.HeaderButtonWidth);
-
-            _settingsButton = MobileUi.CreateButton("Settings", header.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => SettingsRequested?.Invoke());
-            MobileUi.SetSize(_settingsButton, buttonHeight, MobileTheme.HeaderButtonWidth);
+            //== [설정][◀]  12월 28일 (월)  [▶][오늘]: 양쪽 단추 수를 같게 해 제목이 가운데에 온다
+            Image header = MobileUi.CreateHeader(_root);
+            _settingsButton = MobileUi.CreateHeaderIconButton(header.transform, "Settings", MobileIcon.Settings, () => SettingsRequested?.Invoke());
+            MobileUi.CreateHeaderButton(header.transform, "Prev", "◀", () => DayMoved?.Invoke(-1));
+            _title = MobileUi.CreateHeaderTitle(header.transform, 2);
+            MobileUi.CreateHeaderButton(header.transform, "Next", "▶", () => DayMoved?.Invoke(1));
+            _todayButton = MobileUi.CreateHeaderButton(header.transform, "Today", string.Empty, () => TodayRequested?.Invoke());
+            _todayButton.GetComponentInChildren<Text>().fontSize = MobileTheme.SmallSize;
 
             //== 목록: 머리줄과 아래 입력 줄 사이를 채운다
             _list = MobileUi.CreateScrollList("List", _root, out _scroll);
             MobileUi.FillBelowHeader((RectTransform)_scroll.transform, MobileTheme.InputBarHeight);
 
             _quick = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => QuickSubmitted?.Invoke(text), out _quickButton);
+
+            //== 떠 있는 [＋ 새 일정] 단추(입력 줄 위 오른쪽)
+            _newButton = MobileUi.CreateButton("NewSchedule", _root, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => NewScheduleRequested?.Invoke());
+            MobileUi.SetButtonColors(_newButton, MobileTheme.Accent, MobileTheme.AccentPressed, FloatingHeight * 0.5f);
+            MobileUi.SetBold(_newButton.GetComponentInChildren<Text>());
+            RectTransform newRect = (RectTransform)_newButton.transform;
+            newRect.anchorMin = new Vector2(1f, 0f);
+            newRect.anchorMax = new Vector2(1f, 0f);
+            newRect.pivot = new Vector2(1f, 0f);
+            newRect.sizeDelta = new Vector2(FloatingWidth, FloatingHeight);
+            newRect.anchoredPosition = new Vector2(-MobileTheme.Padding, MobileTheme.InputBarHeight + MobileTheme.Padding);
         }
 
         #endregion
@@ -132,14 +119,15 @@ namespace DesktopSchedule.Mobile.UI
         {
             string title = Texts.FormatDate(agenda.Day, "format.day_title");
             MobileUi.ApplyFont(_title);
-            _title.text = agenda.IsToday ? title + " · " + Texts.Get("common.today") : title;
+            _title.text = title;
             Text todayLabel = _todayButton.GetComponentInChildren<Text>();
             MobileUi.ApplyFont(todayLabel);
             todayLabel.text = Texts.Get("common.today");
-            _todayButton.gameObject.SetActive(agenda.IsToday == false);
-            Text settingsLabel = _settingsButton.GetComponentInChildren<Text>();
-            MobileUi.ApplyFont(settingsLabel);
-            settingsLabel.text = Texts.Get("menu.settings");
+            //== 오늘이면 [오늘]을 흐리게(자리는 남겨 제목이 움직이지 않게)
+            todayLabel.color = agenda.IsToday ? MobileTheme.InkMuted : MobileTheme.Accent;
+            MobileUi.SetBold(todayLabel, agenda.IsToday == false);
+            _todayButton.interactable = agenda.IsToday == false;
+            MobileUi.SetLabel(_newButton, Texts.Get("schedule.new_button"));
             MobileUi.SetLabel(_quickButton, Texts.Get("todo.add"));
             if (_quick.placeholder is Text hint)
             {
@@ -161,8 +149,6 @@ namespace DesktopSchedule.Mobile.UI
                 AddSchedule(agenda, agenda.Schedules[i]);
             }
 
-            Button add = MobileUi.CreateButton("NewSchedule", _list, Texts.Get("schedule.new_button"), MobileTheme.SmallSize, MobileTheme.Panel, MobileTheme.RowPressed, MobileTheme.Accent, () => NewScheduleRequested?.Invoke());
-            MobileUi.SetSize(add, MobileTheme.RowHeight * 0.75f);
 
             AddSection(Texts.Get("day.section.todo"));
             if (agenda.Todos.Count == 0)
@@ -185,6 +171,10 @@ namespace DesktopSchedule.Mobile.UI
             {
                 AddTodo(agenda.Done[i], true);
             }
+
+            //== 떠 있는 새 일정 단추가 마지막 줄을 가리지 않게 빈칸
+            RectTransform spacer = MobileUi.CreateRect("Spacer", _list);
+            MobileUi.SetSize(spacer, FloatingHeight + MobileTheme.Padding);
 
             if (scrollToTop)
             {
@@ -233,27 +223,18 @@ namespace DesktopSchedule.Mobile.UI
             ScheduleEntry entry = occurrence.Entry;
             string when = FormatWhen(agenda.TimeLabelOf(occurrence), occurrence);
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
-
             long id = entry.Id;
             DateTime startAt = occurrence.StartAt;
-            Button row = MobileUi.CreateButton("Schedule", _list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => ScheduleOpened?.Invoke(id, startAt));
-            MobileUi.SetSize(row, MobileTheme.RowHeight);
-            Text label = row.GetComponentInChildren<Text>();
-            label.text = when + "   " + title;
-            label.alignment = TextAnchor.MiddleLeft;
-            float inset = MobileTheme.Padding * 0.75f;
-            Inset(label.rectTransform, inset);
-            label.rectTransform.offsetMin = new Vector2(inset + AccentStripWidth + MobileTheme.Gap, 0f);
+            string dday = entry.IsDDay ? FormatDDay(occurrence.StartAt.Date, DateTime.Now.Date) : null;
+            Color color = MobileUi.FromRgb(ScheduleColors.Get(entry.Color).Rgb);
+            MobileUi.CreateScheduleRow(_list, when, title, color, dday, () => ScheduleOpened?.Invoke(id, startAt));
+        }
 
-            //== 왼쪽의 강조색 띠(데스크톱 일정 줄의 색 표시와 같은 자리)
-            Image strip = MobileUi.CreateCard("Strip", row.transform, MobileTheme.Accent, AccentStripWidth * 0.5f);
-            strip.raycastTarget = false;
-            RectTransform stripRect = strip.rectTransform;
-            stripRect.anchorMin = new Vector2(0f, 0f);
-            stripRect.anchorMax = new Vector2(0f, 1f);
-            stripRect.pivot = new Vector2(0f, 0.5f);
-            stripRect.sizeDelta = new Vector2(AccentStripWidth, -MobileTheme.Gap * 2.5f);
-            stripRect.anchoredPosition = new Vector2(inset, 0f);
+        /// <summary>D-3, D-Day, D+2(데스크톱 일정 목록과 같음).</summary>
+        public static string FormatDDay(DateTime date, DateTime today)
+        {
+            int days = (int)(date.Date - today.Date).TotalDays;
+            return days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days);
         }
 
         //== [□] 시각 내용. 안 끝낸 할 일은 기한 시각, 한 일은 끝낸 시각을 앞에 쓴다

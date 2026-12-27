@@ -46,6 +46,10 @@ namespace DesktopSchedule.Mobile.UI
         public const float InputBarHeight = 150f;
         public const float SearchBarHeight = 160f;
         public const float HeaderButtonWidth = 150f;
+        public const float IconSize = 66f;
+        public const float SwitchWidth = 230f;
+        public const float SwitchHeight = 84f;
+        public const float LabelWidth = 190f;
         public const float SectionHeight = 96f;
         public const float RowHeight = 128f;
         public const float CheckSize = 60f;

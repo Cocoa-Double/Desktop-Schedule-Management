@@ -4,6 +4,18 @@ using UnityEngine.UI;
 
 namespace DesktopSchedule.Mobile.UI
 {
+    /// <summary>탭 줄·머리줄에 쓰는 선 그림.</summary>
+    public enum MobileIcon
+    {
+        Day,
+        Month,
+        Todo,
+        Memo,
+        Search,
+        Settings,
+        Plus
+    }
+
     /// <summary>
     /// 모바일 UGUI 에 데스크톱과 같은 모양(둥근 모서리·테두리·체크 상자)을 입히는 스프라이트를 코드로 만들어 둡니다.
     /// </summary>
@@ -132,6 +144,48 @@ namespace DesktopSchedule.Mobile.UI
             return sprite;
         }
 
+        /// <summary>
+        /// 선 그림(24 칸 격자에 굵기 2 의 선으로 그린 아이콘)을 흰색으로 만듭니다. 색은 Image.color 로 입힙니다. 크게 그리고 밉맵으로 줄여 씁니다.
+        /// </summary>
+        public static Sprite Icon(MobileIcon icon)
+        {
+            string key = "icon/" + icon;
+            if (_cache.TryGetValue(key, out Sprite cached) && cached != null)
+            {
+                return cached;
+            }
+
+            const int size = 96;
+            const float scale = size / 24f;
+            const float halfStroke = 1f * scale;
+            List<IconShape> shapes = IconShapes(icon);
+            Texture2D texture = NewTexture(size, true);
+            Color32[] pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    //== 텍스처는 아래가 0, 격자는 위가 0
+                    Vector2 p = new Vector2((x + 0.5f) / scale, 24f - (y + 0.5f) / scale);
+                    float distance = float.MaxValue;
+                    for (int i = 0; i < shapes.Count; i++)
+                    {
+                        distance = Mathf.Min(distance, shapes[i].Distance(p));
+                    }
+
+                    float coverage = Mathf.Clamp01(halfStroke + 0.5f - distance * scale);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, coverage);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            _cache[key] = sprite;
+            return sprite;
+        }
+
         /// <summary>그림에 둥근 사각형을 입힙니다(색은 스프라이트에 들어가므로 Image.color 는 흰색).</summary>
         public static void Apply(Image image, Color fill, Color border, float radius, float borderWidth)
         {
@@ -157,6 +211,67 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Private Helpers
 
+        //== 아이콘의 선(격자 좌표, 위가 0). 굵기는 Icon 이 입힌다
+        private static List<IconShape> IconShapes(MobileIcon icon)
+        {
+            List<IconShape> shapes = new List<IconShape>();
+            switch (icon)
+            {
+                case MobileIcon.Day:
+                    shapes.Add(IconShape.Box(4f, 5f, 16f, 15f, 2f));
+                    shapes.Add(IconShape.Line(4f, 10f, 20f, 10f));
+                    shapes.Add(IconShape.Line(9f, 3f, 9f, 7f));
+                    shapes.Add(IconShape.Line(15f, 3f, 15f, 7f));
+                    break;
+                case MobileIcon.Month:
+                    shapes.Add(IconShape.Box(3f, 4f, 18f, 17f, 2f));
+                    shapes.Add(IconShape.Line(3f, 9f, 21f, 9f));
+                    for (int i = 0; i < 3; i++)
+                    {
+                        shapes.Add(IconShape.Line(7.5f + i * 4f, 13f, 8.5f + i * 4f, 13f));
+                        shapes.Add(IconShape.Line(7.5f + i * 4f, 17f, 8.5f + i * 4f, 17f));
+                    }
+
+                    break;
+                case MobileIcon.Todo:
+                    shapes.Add(IconShape.Box(4f, 4f, 16f, 16f, 3f));
+                    shapes.Add(IconShape.Line(8f, 12f, 11f, 15f));
+                    shapes.Add(IconShape.Line(11f, 15f, 16f, 9f));
+                    break;
+                case MobileIcon.Memo:
+                    shapes.Add(IconShape.Line(6f, 3f, 15f, 3f));
+                    shapes.Add(IconShape.Line(15f, 3f, 19f, 7f));
+                    shapes.Add(IconShape.Line(19f, 7f, 19f, 21f));
+                    shapes.Add(IconShape.Line(19f, 21f, 6f, 21f));
+                    shapes.Add(IconShape.Line(6f, 21f, 6f, 3f));
+                    shapes.Add(IconShape.Line(9f, 11f, 16f, 11f));
+                    shapes.Add(IconShape.Line(9f, 15f, 16f, 15f));
+                    break;
+                case MobileIcon.Search:
+                    shapes.Add(IconShape.Ring(11f, 11f, 7f));
+                    shapes.Add(IconShape.Line(16.5f, 16.5f, 20f, 20f));
+                    break;
+                case MobileIcon.Settings:
+                    shapes.Add(IconShape.Ring(12f, 12f, 3f));
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float angle = i * Mathf.PI / 4f;
+                        Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                        Vector2 from = new Vector2(12f, 12f) + direction * 6.5f;
+                        Vector2 to = new Vector2(12f, 12f) + direction * 9.5f;
+                        shapes.Add(IconShape.Line(from.x, from.y, to.x, to.y));
+                    }
+
+                    break;
+                case MobileIcon.Plus:
+                    shapes.Add(IconShape.Line(12f, 5f, 12f, 19f));
+                    shapes.Add(IconShape.Line(5f, 12f, 19f, 12f));
+                    break;
+            }
+
+            return shapes;
+        }
+
         private static Texture2D NewTexture(int size, bool mipmaps)
         {
             Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, mipmaps);
@@ -180,6 +295,59 @@ namespace DesktopSchedule.Mobile.UI
             Vector2 ab = b - a;
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Vector2.Dot(ab, ab));
             return (p - (a + ab * t)).magnitude;
+        }
+
+        #endregion
+
+        #region Nested Types
+
+        //== 선분, 고리(원 둘레), 둥근 사각형 테두리. Distance 는 선의 가운데까지 거리
+        private readonly struct IconShape
+        {
+            private readonly int _kind;
+            private readonly Vector2 _a;
+            private readonly Vector2 _b;
+            private readonly float _radius;
+
+            private IconShape(int kind, Vector2 a, Vector2 b, float radius)
+            {
+                _kind = kind;
+                _a = a;
+                _b = b;
+                _radius = radius;
+            }
+
+            public static IconShape Line(float x1, float y1, float x2, float y2)
+            {
+                return new IconShape(0, new Vector2(x1, y1), new Vector2(x2, y2), 0f);
+            }
+
+            public static IconShape Ring(float cx, float cy, float radius)
+            {
+                return new IconShape(1, new Vector2(cx, cy), Vector2.zero, radius);
+            }
+
+            //== 왼쪽 위 (x, y), 너비·높이, 모서리 반지름
+            public static IconShape Box(float x, float y, float width, float height, float radius)
+            {
+                return new IconShape(2, new Vector2(x + width * 0.5f, y + height * 0.5f), new Vector2(width * 0.5f, height * 0.5f), radius);
+            }
+
+            public float Distance(Vector2 p)
+            {
+                switch (_kind)
+                {
+                    case 0:
+                        return SegmentDistance(p, _a, _b);
+                    case 1:
+                        return Mathf.Abs((p - _a).magnitude - _radius);
+                    default:
+                        Vector2 d = p - _a;
+                        Vector2 q = new Vector2(Mathf.Abs(d.x) - (_b.x - _radius), Mathf.Abs(d.y) - (_b.y - _radius));
+                        Vector2 outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f));
+                        return Mathf.Abs(outside.magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - _radius);
+                }
+            }
         }
 
         #endregion

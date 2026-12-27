@@ -76,29 +76,9 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
             background.raycastTarget = true;
 
-            Image header = MobileUi.CreateImage("Header", _root, MobileTheme.TitleBar);
-            RectTransform headerRect = header.rectTransform;
-            MobileUi.AddEdgeLine(headerRect, false);
-            headerRect.anchorMin = new Vector2(0f, 1f);
-            headerRect.anchorMax = new Vector2(1f, 1f);
-            headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.sizeDelta = new Vector2(0f, MobileTheme.HeaderHeight);
-            HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            int padding = Mathf.RoundToInt(MobileTheme.Gap);
-            row.padding = new RectOffset(padding, padding, padding, padding);
-            row.spacing = MobileTheme.Gap;
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = true;
-
-            float buttonHeight = MobileTheme.HeaderHeight - MobileTheme.Gap * 2f;
-            Button back = MobileUi.CreateButton("Back", header.transform, "◀", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => BackRequested?.Invoke());
-            MobileUi.SetSize(back, buttonHeight, MobileTheme.HeaderButtonWidth);
-            _title = MobileUi.CreateText("Title", header.transform, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink);
-            MobileUi.SetBold(_title);
-            MobileUi.SetSize(_title, buttonHeight);
+            Image header = MobileUi.CreateHeader(_root);
+            MobileUi.CreateHeaderButton(header.transform, "Back", "◀", () => BackRequested?.Invoke());
+            _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
             RectTransform listRect = (RectTransform)scroll.transform;
@@ -252,9 +232,23 @@ namespace DesktopSchedule.Mobile.UI
             return button;
         }
 
+        //== [이름 ............ (스위치)] 한 줄
         private void AddToggle(string key, bool isOn, Action onClick)
         {
-            AddRowButton(Texts.Get(key) + " : " + Texts.Get(isOn ? "common.on" : "common.off"), onClick);
+            RectTransform row = MobileUi.CreateRect("Toggle", _list);
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.padding = new RectOffset(Mathf.RoundToInt(MobileTheme.Padding * 0.3f), 0, 0, 0);
+            MobileUi.SetSize(row, MobileTheme.RowHeight);
+            Text label = MobileUi.CreateText("Label", row, Texts.Get(key), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            LayoutElement labelElement = label.gameObject.AddComponent<LayoutElement>();
+            labelElement.flexibleWidth = 1f;
+            MobileSwitch toggle = MobileUi.CreateSwitch(row, _ => onClick());
+            toggle.IsOn = isOn;
         }
 
         private void OpenLanguages()

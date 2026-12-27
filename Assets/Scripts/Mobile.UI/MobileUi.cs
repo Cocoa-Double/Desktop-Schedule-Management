@@ -282,23 +282,129 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>머리줄의 흰 단추(◀, ▶ 등). widthScale 로 너비를 늘입니다.</summary>
+        /// <summary>머리줄 단추. 판 없이 글자만 보이고 누르면 옅은 판이 보입니다(데스크톱 창 제목줄 단추와 같음).</summary>
         public static Button CreateHeaderButton(Transform header, string name, string label, Action onClick, float widthScale = 1f)
         {
-            Button button = CreateButton(name, header, label, MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            Button button = CreateButton(name, header, label, MobileTheme.TitleSize, Color.clear, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
             SetSize(button, HeaderButtonHeight, MobileTheme.HeaderButtonWidth * widthScale);
             return button;
         }
 
-        /// <summary>머리줄 가운데를 채우는 굵은 제목.</summary>
-        public static Text CreateHeaderTitle(Transform header)
+        /// <summary>머리줄의 선 그림 단추(설정 등).</summary>
+        public static Button CreateHeaderIconButton(Transform header, string name, MobileIcon icon, Action onClick)
         {
+            Button button = CreateHeaderButton(header, name, string.Empty, onClick);
+            CreateIcon(button.transform, icon, MobileTheme.Ink, MobileTheme.IconSize);
+            return button;
+        }
+
+        /// <summary>가운데에 선 그림을 놓습니다(size 는 한 변의 길이).</summary>
+        public static Image CreateIcon(Transform parent, MobileIcon icon, Color color, float size)
+        {
+            Image image = CreateImage("Icon", parent, color);
+            image.sprite = MobileSkin.Icon(icon);
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            LayoutElement element = image.gameObject.AddComponent<LayoutElement>();
+            element.preferredWidth = size;
+            element.preferredHeight = size;
+            element.minHeight = size;
+            element.flexibleWidth = 0f;
+            element.flexibleHeight = 0f;
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = new Vector2(size, size);
+            rect.anchoredPosition = Vector2.zero;
+            return image;
+        }
+
+        /// <summary>
+        /// 일정 한 줄: 왼쪽에 일정 색 띠, 흐린 시각, 제목(뒤에 D-3 같은 덧붙임). 하루·달력·찾기 화면이 함께 씁니다.
+        /// </summary>
+        public static Button CreateScheduleRow(Transform parent, string when, string title, Color color, string suffix, Action onClick)
+        {
+            Button row = CreateButton("Schedule", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            SetSize(row, MobileTheme.RowHeight);
+            float inset = MobileTheme.Padding * 0.6f;
+            Image strip = CreateCard("Strip", row.transform, color, ScheduleStripWidth * 0.5f);
+            strip.raycastTarget = false;
+            RectTransform stripRect = strip.rectTransform;
+            stripRect.anchorMin = new Vector2(0f, 0f);
+            stripRect.anchorMax = new Vector2(0f, 1f);
+            stripRect.pivot = new Vector2(0f, 0.5f);
+            stripRect.sizeDelta = new Vector2(ScheduleStripWidth, -MobileTheme.Gap * 3f);
+            stripRect.anchoredPosition = new Vector2(inset, 0f);
+
+            Text whenText = row.GetComponentInChildren<Text>();
+            whenText.text = when;
+            whenText.fontSize = MobileTheme.SmallSize;
+            whenText.color = MobileTheme.InkMuted;
+            whenText.alignment = TextAnchor.MiddleLeft;
+            float whenLeft = inset + ScheduleStripWidth + MobileTheme.Gap * 1.5f;
+            RectTransform whenRect = whenText.rectTransform;
+            Stretch(whenRect);
+            whenRect.anchorMax = new Vector2(0f, 1f);
+            whenRect.pivot = new Vector2(0f, 0.5f);
+            whenRect.sizeDelta = new Vector2(ScheduleWhenWidth, 0f);
+            whenRect.anchoredPosition = new Vector2(whenLeft, 0f);
+            whenText.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            string shown = string.IsNullOrEmpty(suffix) ? title : title + "  " + suffix;
+            Text titleText = CreateText("Title", row.transform, shown, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            titleText.raycastTarget = false;
+            titleText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            titleText.verticalOverflow = VerticalWrapMode.Truncate;
+            RectTransform titleRect = titleText.rectTransform;
+            Stretch(titleRect);
+            titleRect.offsetMin = new Vector2(whenLeft + ScheduleWhenWidth + MobileTheme.Gap, 0f);
+            titleRect.offsetMax = new Vector2(-inset, 0f);
+            return row;
+        }
+
+        /// <summary>"#RRGGBB" 정수 색을 Color 로.</summary>
+        public static Color FromRgb(int rgb)
+        {
+            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
+        }
+
+        /// <summary>머리줄 가운데를 채우는 굵은 제목.</summary>
+        /// <summary>
+        /// 머리줄 제목. 제목은 줄 전체의 가운데에 놓고(양쪽 단추 수와 상관없이 가운데), 그 자리에는 늘어나는 빈칸을 넣어 앞 단추는 왼쪽 끝, 뒤 단추는 오른쪽 끝으로 밀립니다.
+        /// </summary>
+        /// <param name="buttonsPerSide">한쪽 단추 수(제목이 단추와 겹치지 않게 비울 폭).</param>
+        public static Text CreateHeaderTitle(Transform header, int buttonsPerSide = 1)
+        {
+            RectTransform spacer = CreateRect("Spacer", header);
+            LayoutElement spacerElement = spacer.gameObject.AddComponent<LayoutElement>();
+            spacerElement.flexibleWidth = 1f;
+
             Text title = CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
             SetBold(title);
-            SetSize(title, HeaderButtonHeight);
+            title.raycastTarget = false;
+            title.horizontalOverflow = HorizontalWrapMode.Wrap;
+            title.resizeTextForBestFit = true;
+            title.resizeTextMinSize = MobileTheme.SmallSize;
+            title.resizeTextMaxSize = MobileTheme.TitleSize;
+            LayoutElement element = title.gameObject.AddComponent<LayoutElement>();
+            element.ignoreLayout = true;
+            RectTransform rect = title.rectTransform;
+            Stretch(rect);
+            float side = MobileTheme.Gap + buttonsPerSide * (MobileTheme.HeaderButtonWidth + MobileTheme.Gap);
+            rect.offsetMin = new Vector2(side, 0f);
+            rect.offsetMax = new Vector2(-side, 0f);
             return title;
         }
 
         /// <summary>머리줄 아래부터 아래쪽 bottom 만큼을 남기고 채웁니다.</summary>
+        /// <summary>
+        /// 켜기/끄기 스위치(데스크톱 UiControls 스위치와 같은 모양: 둥근 판 안에 손잡이와 '켜짐/꺼짐'). 누르면 onToggle(바뀐 값).
+        /// </summary>
+        public static MobileSwitch CreateSwitch(Transform parent, Action<bool> onToggle)
+        {
+            return new MobileSwitch(parent, onToggle);
+        }
+
         public static void FillBelowHeader(RectTransform rect, float bottom = 0f)
         {
             Stretch(rect);
@@ -517,6 +623,9 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
 
         #region Private Helpers
+
+        private const float ScheduleStripWidth = 10f;
+        private const float ScheduleWhenWidth = 200f;
 
         //== 굵게 그린 글인지: 앱 굵은 글꼴이거나 FontStyle.Bold
         private static bool IsBold(Text text)

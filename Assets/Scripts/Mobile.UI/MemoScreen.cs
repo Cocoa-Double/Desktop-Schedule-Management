@@ -63,7 +63,7 @@ namespace DesktopSchedule.Mobile.UI
 
             Image header = MobileUi.CreateHeader(_root);
             _title = MobileUi.CreateHeaderTitle(header.transform);
-            MobileUi.CreateHeaderButton(header.transform, "New", "+", () => NewMemoRequested?.Invoke());
+            MobileUi.CreateHeaderIconButton(header.transform, "New", MobileIcon.Plus, () => NewMemoRequested?.Invoke());
 
             _search = MobileUi.CreateSearchBar(_root, text => QueryChanged?.Invoke(text));
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
