@@ -1,0 +1,474 @@
+using System;
+using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DesktopSchedule.Mobile.UI
+{
+    /// <summary>
+    /// 화면 아래에서 올라오는 고르기 판의 바탕. 뒤를 어둡게 덮고, 바깥을 누르면 닫힙니다.
+    /// </summary>
+    /// <remarks>
+    /// 판은 둥근 창(Panel 바탕, 창 틀 테두리 없음)이고 내용 높이만큼 자랍니다. 내용은 Content 에 위에서부터 쌓습니다.
+    /// 판을 놓을 곳(parent)은 고르기를 여는 화면의 뿌리입니다. 열 때마다 맨 앞으로 올립니다.
+    /// </remarks>
+    public class MobileSheet
+    {
+        #region Fields
+
+        private readonly RectTransform _root;
+        private readonly RectTransform _content;
+
+        #endregion
+
+        #region Initialization
+
+        protected MobileSheet(string name, RectTransform parent)
+        {
+            Image dim = MobileUi.CreateImage(name, parent, new Color(0f, 0f, 0f, 0.4f));
+            _root = dim.rectTransform;
+            MobileUi.Stretch(_root);
+            Button outside = dim.gameObject.AddComponent<Button>();
+            outside.transition = Selectable.Transition.None;
+            outside.onClick.AddListener(Close);
+
+            Image panel = MobileUi.CreateCard("Panel", _root, MobileTheme.Panel, MobileTheme.Radius);
+            RectTransform panelRect = panel.rectTransform;
+            panelRect.anchorMin = new Vector2(0f, 0f);
+            panelRect.anchorMax = new Vector2(1f, 0f);
+            panelRect.pivot = new Vector2(0.5f, 0f);
+            panelRect.offsetMin = new Vector2(MobileTheme.Gap, MobileTheme.Gap);
+            panelRect.offsetMax = new Vector2(-MobileTheme.Gap, MobileTheme.Gap);
+            VerticalLayoutGroup column = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Padding * 0.75f);
+            column.padding = new RectOffset(padding, padding, padding, padding);
+            column.spacing = MobileTheme.Gap;
+            column.childControlWidth = true;
+            column.childControlHeight = true;
+            column.childForceExpandWidth = true;
+            column.childForceExpandHeight = false;
+            ContentSizeFitter fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            _content = panelRect;
+            _root.gameObject.SetActive(false);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public bool IsOpen
+        {
+            get { return _root.gameObject.activeSelf; }
+        }
+
+        protected RectTransform Content
+        {
+            get { return _content; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void Close()
+        {
+            _root.gameObject.SetActive(false);
+        }
+
+        #endregion
+
+        #region Protected Helpers
+
+        protected void Show()
+        {
+            _root.gameObject.SetActive(true);
+            _root.SetAsLastSibling();
+        }
+
+        /// <summary>가로로 칸을 똑같이 나누는 줄.</summary>
+        protected static RectTransform CreateRow(string name, Transform parent, float height, float spacing)
+        {
+            RectTransform row = MobileUi.CreateRect(name, parent);
+            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+            MobileUi.SetSize(row, height);
+            return row;
+        }
+
+        protected static Text CreateCaption(Transform parent, string text)
+        {
+            Text caption = MobileUi.CreateText("Caption", parent, text, MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
+            MobileUi.SetSize(caption, MobileTheme.SectionHeight * 0.6f);
+            return caption;
+        }
+
+        /// <summary>고른 칸은 강조색, 아니면 흰 칸.</summary>
+        protected static Button CreateCell(Transform parent, string label, bool isSelected, Action onClick)
+        {
+            Color background = isSelected ? MobileTheme.Accent : MobileTheme.Field;
+            Color pressed = isSelected ? MobileTheme.AccentPressed : MobileTheme.RowPressed;
+            Button cell = MobileUi.CreateButton("Cell", parent, label, MobileTheme.BodySize, background, pressed, isSelected ? MobileTheme.InkOnAccent : MobileTheme.Ink, onClick);
+            if (isSelected)
+            {
+                MobileUi.SetBold(cell.GetComponentInChildren<Text>());
+            }
+
+            return cell;
+        }
+
+        protected Button CreateCloseButton(Transform parent)
+        {
+            return MobileUi.CreateButton("Close", parent, Texts.Get("picker.close"), MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 날짜 고르기(달력). ◀ ▶ 로 달을 옮기고 날짜를 누르면 고르고 닫힙니다. [오늘]은 오늘을 고릅니다.
+    /// </summary>
+    public sealed class MobileDatePicker : MobileSheet
+    {
+        #region Constants
+
+        private const int Weeks = 6;
+        private const float CellHeight = 104f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Text _title;
+        private readonly RectTransform _weekdays;
+        private readonly RectTransform _grid;
+        private readonly Button _todayButton;
+        private readonly Button _closeButton;
+        private Action<DateTime> _picked;
+        private DateTime _month;
+        private DateTime _selected;
+
+        #endregion
+
+        #region Initialization
+
+        public MobileDatePicker(RectTransform parent) : base("DatePicker", parent)
+        {
+            RectTransform header = MobileUi.CreateRect("Header", Content);
+            HorizontalLayoutGroup headerRow = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            headerRow.spacing = MobileTheme.Gap;
+            headerRow.childControlWidth = true;
+            headerRow.childControlHeight = true;
+            headerRow.childForceExpandWidth = false;
+            headerRow.childForceExpandHeight = true;
+            MobileUi.SetSize(header, MobileTheme.RowHeight);
+            Button prev = MobileUi.CreateButton("Prev", header, "◀", MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(-1));
+            MobileUi.SetSize(prev, MobileTheme.RowHeight, MobileTheme.HeaderButtonWidth);
+            _title = MobileUi.CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
+            MobileUi.SetSize(_title, MobileTheme.RowHeight);
+            Button next = MobileUi.CreateButton("Next", header, "▶", MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(1));
+            MobileUi.SetSize(next, MobileTheme.RowHeight, MobileTheme.HeaderButtonWidth);
+
+            _weekdays = CreateRow("Weekdays", Content, MobileTheme.SectionHeight * 0.7f, 0f);
+
+            _grid = MobileUi.CreateRect("Grid", Content);
+            VerticalLayoutGroup weeks = _grid.gameObject.AddComponent<VerticalLayoutGroup>();
+            weeks.spacing = 6f;
+            weeks.childControlWidth = true;
+            weeks.childControlHeight = true;
+            weeks.childForceExpandWidth = true;
+            weeks.childForceExpandHeight = false;
+
+            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            _todayButton = MobileUi.CreateButton("Today", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => Pick(DateTime.Now.Date));
+            _closeButton = CreateCloseButton(buttons);
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <param name="selected">처음 고른 날짜(그 달을 보임).</param>
+        /// <param name="picked">고른 날짜를 받습니다.</param>
+        public void Open(DateTime selected, Action<DateTime> picked)
+        {
+            _selected = selected.Date;
+            _month = new DateTime(_selected.Year, _selected.Month, 1);
+            _picked = picked;
+            MobileUi.SetLabel(_todayButton, Texts.Get("common.today"));
+            MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
+            Rebuild();
+            Show();
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void Move(int months)
+        {
+            _month = _month.AddMonths(months);
+            Rebuild();
+        }
+
+        private void Pick(DateTime date)
+        {
+            Close();
+            _picked?.Invoke(date.Date);
+        }
+
+        private void Rebuild()
+        {
+            DayOfWeek firstDay = Texts.Culture.DateTimeFormat.FirstDayOfWeek;
+            DateTime gridStart = CalendarGrid.GetGridStart(_month, firstDay);
+            DateTime today = DateTime.Now.Date;
+            MobileUi.ApplyFont(_title);
+            _title.text = Texts.FormatDate(_month, "format.month_title");
+            MobileUi.SetBold(_title);
+
+            MobileUi.Clear(_weekdays);
+            string[] names = Texts.Culture.DateTimeFormat.AbbreviatedDayNames;
+            for (int i = 0; i < 7; i++)
+            {
+                DayOfWeek day = (DayOfWeek)(((int)firstDay + i) % 7);
+                MobileUi.CreateText("Weekday", _weekdays, names[(int)day], MobileTheme.SmallSize, WeekdayColor(day, true), TextAnchor.MiddleCenter);
+            }
+
+            MobileUi.Clear(_grid);
+            for (int week = 0; week < Weeks; week++)
+            {
+                RectTransform row = CreateRow("Week", _grid, CellHeight, 6f);
+                for (int i = 0; i < 7; i++)
+                {
+                    DateTime date = gridStart.AddDays(week * 7 + i);
+                    AddCell(row, date, date == _selected, date == today, date.Month == _month.Month);
+                }
+            }
+        }
+
+        private void AddCell(Transform row, DateTime date, bool isSelected, bool isToday, bool isInMonth)
+        {
+            Color background = isSelected ? MobileTheme.Accent : isToday ? MobileTheme.Frame : isInMonth ? MobileTheme.Field : MobileTheme.Panel;
+            Color ink = isSelected ? MobileTheme.InkOnAccent : WeekdayColor(date.DayOfWeek, isInMonth);
+            Color pressed = isSelected ? MobileTheme.AccentPressed : MobileTheme.RowPressed;
+            Button cell = MobileUi.CreateButton("Day", row, date.Day.ToString(), MobileTheme.BodySize, background, pressed, ink, () => Pick(date));
+            MobileUi.SetButtonColors(cell, background, pressed, 16f);
+            if (isSelected || isToday)
+            {
+                MobileUi.SetBold(cell.GetComponentInChildren<Text>());
+            }
+        }
+
+        //== 일요일 빨강, 토요일 파랑(달력 탭과 같음). 다른 달은 흐리게
+        private static Color WeekdayColor(DayOfWeek day, bool isInMonth)
+        {
+            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.Accent : MobileTheme.Ink;
+            return isInMonth ? color : new Color(color.r, color.g, color.b, 0.35f);
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 시각 고르기(데스크톱 TimeGrid 와 같은 칸). 시(00~23)를 누르면 바로 반영되고, 분(5분 단위)을 누르면 반영하고 닫힙니다.
+    /// </summary>
+    public sealed class MobileTimePicker : MobileSheet
+    {
+        #region Constants
+
+        private const int Columns = 6;
+        private const int MinuteStep = 5;
+        private const float CellHeight = 100f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Text _hourCaption;
+        private readonly RectTransform _hours;
+        private readonly Text _minuteCaption;
+        private readonly RectTransform _minutes;
+        private readonly Button _closeButton;
+        private Action<TimeSpan> _picked;
+        private int _hour;
+        private int _minute;
+
+        #endregion
+
+        #region Initialization
+
+        public MobileTimePicker(RectTransform parent) : base("TimePicker", parent)
+        {
+            _hourCaption = CreateCaption(Content, string.Empty);
+            _hours = CreateGrid("Hours");
+            _minuteCaption = CreateCaption(Content, string.Empty);
+            _minutes = CreateGrid("Minutes");
+            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            _closeButton = CreateCloseButton(buttons);
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <param name="selected">처음 고른 시각.</param>
+        /// <param name="picked">고른 시각을 받습니다(시를 누를 때와 분을 누를 때 모두).</param>
+        public void Open(TimeSpan selected, Action<TimeSpan> picked)
+        {
+            _hour = Mathf.Clamp(selected.Hours, 0, 23);
+            _minute = Mathf.Clamp(selected.Minutes, 0, 59);
+            _picked = picked;
+            MobileUi.ApplyFont(_hourCaption);
+            _hourCaption.text = Texts.Get("picker.hour");
+            MobileUi.ApplyFont(_minuteCaption);
+            _minuteCaption.text = Texts.Get("picker.minute");
+            MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
+            Rebuild();
+            Show();
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private RectTransform CreateGrid(string name)
+        {
+            RectTransform grid = MobileUi.CreateRect(name, Content);
+            VerticalLayoutGroup rows = grid.gameObject.AddComponent<VerticalLayoutGroup>();
+            rows.spacing = 6f;
+            rows.childControlWidth = true;
+            rows.childControlHeight = true;
+            rows.childForceExpandWidth = true;
+            rows.childForceExpandHeight = false;
+            return grid;
+        }
+
+        private void Rebuild()
+        {
+            MobileUi.Clear(_hours);
+            for (int row = 0; row < 4; row++)
+            {
+                RectTransform line = CreateRow("Row", _hours, CellHeight, 6f);
+                for (int column = 0; column < Columns; column++)
+                {
+                    int value = row * Columns + column;
+                    CreateCell(line, value.ToString("00"), value == _hour, () => PickHour(value));
+                }
+            }
+
+            int snapped = _minute / MinuteStep * MinuteStep;
+            MobileUi.Clear(_minutes);
+            for (int row = 0; row < 2; row++)
+            {
+                RectTransform line = CreateRow("Row", _minutes, CellHeight, 6f);
+                for (int column = 0; column < Columns; column++)
+                {
+                    int value = (row * Columns + column) * MinuteStep;
+                    CreateCell(line, value.ToString("00"), value == snapped, () => PickMinute(value));
+                }
+            }
+        }
+
+        private void PickHour(int hour)
+        {
+            _hour = hour;
+            Rebuild();
+            _picked?.Invoke(new TimeSpan(_hour, _minute, 0));
+        }
+
+        private void PickMinute(int minute)
+        {
+            _minute = minute;
+            Close();
+            _picked?.Invoke(new TimeSpan(_hour, _minute, 0));
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 목록에서 하나 고르기(알람 시각, 언어 등). 누르면 고르고 닫힙니다. 많으면 판 안에서 스크롤됩니다.
+    /// </summary>
+    public sealed class MobileChoicePicker : MobileSheet
+    {
+        #region Constants
+
+        private const float MaxListHeight = 1100f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Text _caption;
+        private readonly RectTransform _list;
+        private readonly LayoutElement _listSize;
+        private readonly Button _closeButton;
+        private Action<int> _picked;
+
+        #endregion
+
+        #region Initialization
+
+        public MobileChoicePicker(RectTransform parent) : base("ChoicePicker", parent)
+        {
+            _caption = CreateCaption(Content, string.Empty);
+            _list = MobileUi.CreateScrollList("List", Content, out ScrollRect scroll);
+            VerticalLayoutGroup layout = _list.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            _listSize = scroll.gameObject.AddComponent<LayoutElement>();
+            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            _closeButton = CreateCloseButton(buttons);
+        }
+
+        #endregion
+
+        #region Public API
+
+        /// <param name="title">판 위의 이름.</param>
+        /// <param name="options">고를 글.</param>
+        /// <param name="selected">지금 고른 순서(-1 이면 없음).</param>
+        /// <param name="picked">고른 순서를 받습니다.</param>
+        public void Open(string title, IReadOnlyList<string> options, int selected, Action<int> picked)
+        {
+            _picked = picked;
+            MobileUi.ApplyFont(_caption);
+            _caption.text = title ?? string.Empty;
+            MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
+            MobileUi.Clear(_list);
+            int count = options != null ? options.Count : 0;
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                Button row = CreateCell(_list, options[i], i == selected, () => Pick(index));
+                Text label = row.GetComponentInChildren<Text>();
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.offsetMin = new Vector2(MobileTheme.Padding * 0.6f, 0f);
+                MobileUi.SetSize(row, MobileTheme.RowHeight);
+            }
+
+            float height = Mathf.Min(MaxListHeight, count * (MobileTheme.RowHeight + MobileTheme.Gap));
+            _listSize.minHeight = height;
+            _listSize.preferredHeight = height;
+            _listSize.flexibleHeight = 0f;
+            Show();
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void Pick(int index)
+        {
+            Close();
+            _picked?.Invoke(index);
+        }
+
+        #endregion
+    }
+}
