@@ -204,27 +204,27 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(label, MobileTheme.RowHeight * 0.7f);
         }
 
-        //== [시각] 제목. 종일·여러 날 일정은 DayAgenda.TimeLabelOf 에 따라 '종일', '~ 12:00', '20:00 ~'
+        /// <summary>하루 목록의 시각 글: '15:00', 종일·여러 날 일정은 '종일', '~ 12:00', '20:00 ~'. 홈 위젯도 씁니다.</summary>
+        public static string FormatWhen(DayTimeLabel label, ScheduleOccurrence occurrence)
+        {
+            switch (label)
+            {
+                case DayTimeLabel.AllDay:
+                    return Texts.Get("schedule.field.all_day");
+                case DayTimeLabel.Until:
+                    return "~ " + DateTimeInput.FormatTime(occurrence.EndAt);
+                case DayTimeLabel.From:
+                    return DateTimeInput.FormatTime(occurrence.StartAt) + " ~";
+                default:
+                    return DateTimeInput.FormatTime(occurrence.StartAt);
+            }
+        }
+
+        //== [시각] 제목. 시각 글은 FormatWhen
         private void AddSchedule(DayAgenda agenda, ScheduleOccurrence occurrence)
         {
             ScheduleEntry entry = occurrence.Entry;
-            string when;
-            switch (agenda.TimeLabelOf(occurrence))
-            {
-                case DayTimeLabel.AllDay:
-                    when = Texts.Get("schedule.field.all_day");
-                    break;
-                case DayTimeLabel.Until:
-                    when = "~ " + DateTimeInput.FormatTime(occurrence.EndAt);
-                    break;
-                case DayTimeLabel.From:
-                    when = DateTimeInput.FormatTime(occurrence.StartAt) + " ~";
-                    break;
-                default:
-                    when = DateTimeInput.FormatTime(occurrence.StartAt);
-                    break;
-            }
-
+            string when = FormatWhen(agenda.TimeLabelOf(occurrence), occurrence);
             string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
 
             long id = entry.Id;

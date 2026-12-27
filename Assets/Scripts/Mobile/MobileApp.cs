@@ -25,6 +25,7 @@ namespace DesktopSchedule.Mobile
     /// 자동 동기화는 늘 켜 두고(로그인 전이면 '로그인 필요'만 남김) 앱을 다시 열 때 몇 초 뒤 맞춥니다. 처음 로그인은 설정의 [지금 동기화]로 합니다.
     /// </para>
     /// <para>
+    /// 홈 위젯(MobileWidget)은 알림을 다시 예약할 때 함께 고치고, 앱 아이콘 바로가기(새 일정·새 할 일·새 메모, MobileShortcuts)로 열리면 그 화면을 엽니다.
     /// 일정 고치기의 [보내기]는 공유 시트로 .ics 를 보내고, 다른 앱에서 .ics 를 이 앱으로 열면 돌아올 때(포커스) 일정에 넣고 아래 알림으로 알립니다(안드로이드, MobileIcsShare).
     /// </para>
     /// <para>
@@ -82,6 +83,7 @@ namespace DesktopSchedule.Mobile
         private bool _isDirty;
         private bool _scrollToTop = true;
         private readonly MobileAlarmNotifier _notifier = new MobileAlarmNotifier();
+        private readonly MobileWidget _widget = new MobileWidget();
         private float _rescheduleAt = -1f;
 
         #endregion
@@ -194,6 +196,7 @@ namespace DesktopSchedule.Mobile
             Texts.Changed += OnTextsChanged;
             _isDirty = true;
             _rescheduleAt = 0f;
+            MobileShortcuts.Apply();
             Log.Info("[Mobile] 앱을 시작했다.");
         }
 
@@ -262,6 +265,7 @@ namespace DesktopSchedule.Mobile
         {
             if (hasFocus && _settingsScreen != null)
             {
+                HandleShortcut();
                 ImportIncomingIcs();
                 CheckDateRollover();
                 _sync?.SyncSoon();
@@ -534,6 +538,44 @@ namespace DesktopSchedule.Mobile
             {
                 Log.Warning($"[Mobile] 알림을 예약하지 못했다: {e.Message}");
             }
+
+            //== 홈 위젯도 같은 때(내용·언어가 바뀔 때, 열 때, 내릴 때) 고친다
+            try
+            {
+                _widget.Publish(_schedules.GetAll(), _todos.GetAll(), _clock.Now.Date);
+            }
+            catch (Exception e)
+            {
+                Log.Warning($"[Mobile] 위젯 글을 만들지 못했다: {e.Message}");
+            }
+        }
+
+        //== 앱 아이콘 바로가기로 열렸으면 그 화면을 연다
+        private void HandleShortcut()
+        {
+            string action = MobileShortcuts.TakeAction();
+            if (action == null)
+            {
+                return;
+            }
+
+            _editScreen.Close();
+            _memoEditScreen.Close();
+            switch (action)
+            {
+                case MobileShortcuts.NewSchedule:
+                    SelectTab(TabDay);
+                    _editScreen.Open(null, _day);
+                    break;
+                case MobileShortcuts.NewTodo:
+                    SelectTab(TabTodo);
+                    _todoScreen.FocusInput();
+                    break;
+                case MobileShortcuts.NewMemo:
+                    SelectTab(TabMemo);
+                    _memoEditScreen.Open(null);
+                    break;
+            }
         }
 
         private void CheckDateRollover()
@@ -585,6 +627,7 @@ namespace DesktopSchedule.Mobile
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
             _isDirty = true;
             RequestReschedule();
+            MobileShortcuts.Apply();
             if (_settingsScreen.IsOpen)
             {
                 _settingsScreen.Rebuild();

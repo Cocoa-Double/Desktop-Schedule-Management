@@ -109,7 +109,7 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Private Helpers
 
-        //== "12월 26일 · #업무 #회의"
+        //== "12/26  ·  #업무 #회의"
         private static string Describe(MemoEntry memo)
         {
             string text = Texts.FormatDate(memo.UpdatedAt, "format.month_day");

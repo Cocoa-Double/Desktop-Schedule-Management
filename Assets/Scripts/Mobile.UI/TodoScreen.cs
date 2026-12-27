@@ -70,6 +70,13 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Public API
 
+        /// <summary>입력 줄에 커서를 놓고 키보드를 엽니다(바로가기 '새 할 일').</summary>
+        public void FocusInput()
+        {
+            _input.Select();
+            _input.ActivateInputField();
+        }
+
         public void Show(IReadOnlyList<TodoEntry> todos)
         {
             _title.font = MobileUi.Font;
