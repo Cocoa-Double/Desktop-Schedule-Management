@@ -43,6 +43,10 @@ namespace DesktopSchedule.Mobile
         //== 연달아 바뀌어도(동기화로 여러 개) 한 번만 다시 예약하도록 잠깐 모은다
         private const float AlarmRescheduleDelay = 1f;
 
+        //== 설정 화면의 알람 켜기(PlayerPrefs, 1 = 켜짐). 처음에는 둘 다 켜짐
+        private const string AlarmEnabledKey = "mobile.alarm.enabled";
+        private const string TodoAlarmEnabledKey = "mobile.alarm.todo";
+
         //== 한 줄 입력으로 넣은 시간 일정의 알람(데스크톱 빠른 입력과 같음)
         private const int QuickAlarmMinutes = 10;
 
@@ -184,6 +188,10 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.BackRequested += CloseSettings;
             _settingsScreen.SyncRequested += OnSyncRequested;
             _settingsScreen.PasswordChanged += OnSyncPasswordChanged;
+            _settingsScreen.AlarmEnabledChanged += OnAlarmEnabledChanged;
+            _settingsScreen.TodoAlarmEnabledChanged += OnTodoAlarmEnabledChanged;
+            _settingsScreen.NotificationSettingsRequested += OnNotificationSettingsRequested;
+            _settingsScreen.LanguageSelected += OnLanguageSelected;
 
             _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
             _sync.SetEnabled(true, false);
@@ -533,7 +541,7 @@ namespace DesktopSchedule.Mobile
             _rescheduleAt = -1f;
             try
             {
-                _notifier.Reschedule(_schedules.GetAll(), _todos.GetAll(), _clock.Now);
+                _notifier.Reschedule(_schedules.GetAll(), _todos.GetAll(), _clock.Now, IsAlarmEnabled, IsTodoAlarmEnabled);
             }
             catch (Exception e)
             {
@@ -636,8 +644,53 @@ namespace DesktopSchedule.Mobile
             }
         }
 
+        private static bool IsAlarmEnabled
+        {
+            get { return PlayerPrefs.GetInt(AlarmEnabledKey, 1) != 0; }
+        }
+
+        private static bool IsTodoAlarmEnabled
+        {
+            get { return PlayerPrefs.GetInt(TodoAlarmEnabledKey, 1) != 0; }
+        }
+
+        private void OnAlarmEnabledChanged(bool isEnabled)
+        {
+            PlayerPrefs.SetInt(AlarmEnabledKey, isEnabled ? 1 : 0);
+            PlayerPrefs.Save();
+            RequestReschedule();
+        }
+
+        private void OnTodoAlarmEnabledChanged(bool isEnabled)
+        {
+            PlayerPrefs.SetInt(TodoAlarmEnabledKey, isEnabled ? 1 : 0);
+            PlayerPrefs.Save();
+            RequestReschedule();
+        }
+
+        private void OnNotificationSettingsRequested()
+        {
+            if (MobileSystemSettings.OpenNotificationSettings() == false)
+            {
+                _toast.Show(Texts.Get("mobile.settings.notification_system.failed"));
+            }
+        }
+
+        //== 바뀐 언어는 Texts 변경 알림(OnTextsChanged)으로 화면에 퍼진다
+        private void OnLanguageSelected(string code)
+        {
+            MobileLocalization localization = GetComponent<MobileLocalization>();
+            if (localization != null)
+            {
+                localization.SetLanguage(code);
+            }
+        }
+
         private void OpenSettings()
         {
+            MobileLocalization localization = GetComponent<MobileLocalization>();
+            _settingsScreen.SetAlarmOptions(IsAlarmEnabled, IsTodoAlarmEnabled);
+            _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
             _settingsScreen.SetStatus(_sync.DescribeStatus());
             _settingsScreen.Open();

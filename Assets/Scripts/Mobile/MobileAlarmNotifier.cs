@@ -47,16 +47,26 @@ namespace DesktopSchedule.Mobile
         #region Public API
 
         /// <summary>예약을 모두 새로 합니다. 예약한 수.</summary>
-        public int Reschedule(IReadOnlyList<ScheduleEntry> schedules, IReadOnlyList<TodoEntry> todos, DateTime now)
+        /// <param name="isEnabled">false 면 예약을 모두 지우고 아무것도 예약하지 않습니다(설정의 '알람 받기').</param>
+        /// <param name="includeTodos">할 일 기한도 알릴지(설정의 '할 일 기한 알림').</param>
+        public int Reschedule(IReadOnlyList<ScheduleEntry> schedules, IReadOnlyList<TodoEntry> todos, DateTime now, bool isEnabled, bool includeTodos)
         {
             _sources.Clear();
-            if (schedules != null)
+            _alarms.Clear();
+            if (isEnabled)
             {
-                _sources.AddRange(schedules);
-            }
+                if (schedules != null)
+                {
+                    _sources.AddRange(schedules);
+                }
 
-            TodoAlarms.Collect(todos, _sources);
-            AlarmSchedule.Collect(_sources, now, now + Horizon, MaxScheduled, _alarms);
+                if (includeTodos)
+                {
+                    TodoAlarms.Collect(todos, _sources);
+                }
+
+                AlarmSchedule.Collect(_sources, now, now + Horizon, MaxScheduled, _alarms);
+            }
 
 #if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
             EnsureInitialized();

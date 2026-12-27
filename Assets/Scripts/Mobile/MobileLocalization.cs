@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Cocoa.Lib.Localization;
 using Cocoa.Lib.Util;
@@ -12,7 +13,7 @@ namespace DesktopSchedule.Mobile
     /// 모바일의 문자열 공급자. 데스크톱 AppLocalization 과 같은 UI 표(UI.csv → String Table "UI")를 CocoaLib Localizer 로 읽어 Core Texts 에 연결합니다.
     /// </summary>
     /// <remarks>
-    /// 언어는 기기 언어를 따릅니다(Localization 설정의 시작 언어 선택기). 고르는 화면은 아직 없습니다.
+    /// 처음에는 기기 언어를 따르고(Localization 설정의 시작 언어 선택기), 설정 화면에서 고르면 Localizer 가 저장해 다음 실행에도 씁니다.
     /// 준비되면 Texts.NotifyChanged 로 알려 화면이 다시 그려지게 합니다. MobileApp 보다 먼저 만들어야 합니다(MobileBoot).
     /// </remarks>
     [DisallowMultipleComponent]
@@ -93,6 +94,23 @@ namespace DesktopSchedule.Mobile
             }
 
             return Localizer.TryGet(TableName, key, out text);
+        }
+
+        /// <summary>고를 수 있는 언어 코드. 준비 전에는 비어 있습니다.</summary>
+        public IReadOnlyList<string> AvailableCodes
+        {
+            get { return Localizer.AvailableCodes; }
+        }
+
+        /// <summary>언어를 바꿉니다. 고른 언어는 Localizer 가 저장해 다음 실행에도 씁니다.</summary>
+        public void SetLanguage(string code)
+        {
+            if (string.IsNullOrEmpty(code) || code == LanguageCode)
+            {
+                return;
+            }
+
+            Localizer.SetLanguageAsync(code).Forget();
         }
 
         #endregion
