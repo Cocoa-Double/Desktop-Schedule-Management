@@ -37,6 +37,7 @@ namespace DesktopSchedule.Mobile.UI
         public const float HeaderHeight = 168f;
         public const float TabBarHeight = 150f;
         public const float InputBarHeight = 150f;
+        public const float SearchBarHeight = 160f;
         public const float HeaderButtonWidth = 150f;
         public const float SectionHeight = 96f;
         public const float RowHeight = 128f;

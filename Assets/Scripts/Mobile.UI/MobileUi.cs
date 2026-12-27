@@ -200,6 +200,14 @@ namespace DesktopSchedule.Mobile.UI
             rect.offsetMax = new Vector2(0f, -MobileTheme.HeaderHeight);
         }
 
+        /// <summary>머리줄과 검색 줄 아래를 채웁니다.</summary>
+        public static void FillBelowSearchBar(RectTransform rect)
+        {
+            Stretch(rect);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = new Vector2(0f, -(MobileTheme.HeaderHeight + MobileTheme.SearchBarHeight));
+        }
+
         /// <summary>아래에 붙는 입력 줄: [입력 칸][단추]. 단추를 누르거나 키보드 완료를 누르면 submit(글). 보낸 뒤 칸을 비웁니다.</summary>
         public static InputField CreateInputBar(Transform parent, string placeholder, string buttonLabel, Action<string> submit, out Button button)
         {
@@ -238,6 +246,76 @@ namespace DesktopSchedule.Mobile.UI
             button = CreateButton("Add", bar.transform, buttonLabel, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, Send);
             SetSize(button, height, MobileTheme.HeaderButtonWidth * 1.4f);
             return field;
+        }
+
+        /// <summary>머리줄 바로 아래에 붙는 검색 줄(높이 SearchBarHeight). 글이 바뀔 때마다 changed(글).</summary>
+        public static InputField CreateSearchBar(Transform parent, Action<string> changed)
+        {
+            Image bar = CreateImage("SearchBar", parent, MobileTheme.Panel);
+            RectTransform rect = bar.rectTransform;
+            rect.anchorMin = new Vector2(0f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(0f, MobileTheme.SearchBarHeight);
+            rect.anchoredPosition = new Vector2(0f, -MobileTheme.HeaderHeight);
+
+            InputField field = CreateInputField("Search", bar.transform, string.Empty, MobileTheme.BodySize, false);
+            RectTransform fieldRect = (RectTransform)field.transform;
+            Stretch(fieldRect);
+            fieldRect.offsetMin = new Vector2(MobileTheme.Padding * 0.5f, MobileTheme.Gap);
+            fieldRect.offsetMax = new Vector2(-MobileTheme.Padding * 0.5f, -MobileTheme.Gap);
+            field.onValueChanged.AddListener(text => changed?.Invoke(text));
+            return field;
+        }
+
+        /// <summary>검색 줄의 안내 글과 입력 글꼴을 지금 언어에 맞춥니다.</summary>
+        public static void SetPlaceholder(InputField field, string text)
+        {
+            field.textComponent.font = Font;
+            if (field.placeholder is Text hint)
+            {
+                hint.font = Font;
+                hint.text = text;
+            }
+        }
+
+        /// <summary>목록의 두 줄 행(위: 굵은 제목, 아래: 흐린 설명). 누르면 onClick. detail 이 비면 한 줄입니다.</summary>
+        public static Button CreateTwoLineRow(Transform list, string title, string detail, Action onClick)
+        {
+            bool hasDetail = string.IsNullOrEmpty(detail) == false;
+            Button row = CreateButton("Row", list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            SetSize(row, hasDetail ? MobileTheme.RowHeight * 1.35f : MobileTheme.RowHeight);
+            Text empty = row.GetComponentInChildren<Text>(true);
+            if (empty != null)
+            {
+                empty.gameObject.SetActive(false);
+            }
+
+            float inset = MobileTheme.Padding * 0.75f;
+            Text main = CreateText("Title", row.transform, title, MobileTheme.BodySize, MobileTheme.Ink);
+            main.fontStyle = FontStyle.Bold;
+            main.horizontalOverflow = HorizontalWrapMode.Wrap;
+            main.verticalOverflow = VerticalWrapMode.Truncate;
+            RectTransform mainRect = main.rectTransform;
+            mainRect.anchorMin = new Vector2(0f, hasDetail ? 0.45f : 0f);
+            mainRect.anchorMax = new Vector2(1f, 1f);
+            mainRect.offsetMin = new Vector2(inset, 0f);
+            mainRect.offsetMax = new Vector2(-inset, 0f);
+            main.raycastTarget = false;
+            if (hasDetail)
+            {
+                Text sub = CreateText("Detail", row.transform, detail, MobileTheme.SmallSize, MobileTheme.InkMuted);
+                sub.horizontalOverflow = HorizontalWrapMode.Wrap;
+                sub.verticalOverflow = VerticalWrapMode.Truncate;
+                RectTransform subRect = sub.rectTransform;
+                subRect.anchorMin = new Vector2(0f, 0f);
+                subRect.anchorMax = new Vector2(1f, 0.45f);
+                subRect.offsetMin = new Vector2(inset, 0f);
+                subRect.offsetMax = new Vector2(-inset, 0f);
+                sub.raycastTarget = false;
+            }
+
+            return row;
         }
 
         /// <summary>글 단추의 글을 지금 글꼴로 바꿉니다.</summary>

@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Quick;
 using DesktopSchedule.Core.Schedule;
+using DesktopSchedule.Core.Search;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Data;
 using DesktopSchedule.Data.Google;
@@ -14,7 +17,7 @@ using UnityEngine;
 namespace DesktopSchedule.Mobile
 {
     /// <summary>
-    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소와 드라이브 동기화를 만들고, 아래 탭(하루·달력·할 일)과 일정 고치기·설정 화면을 그리고, 바뀌면 다시 그립니다.
+    /// 모바일 앱을 조립합니다(컴포지션 루트). 일정·할 일·메모 저장소와 드라이브 동기화를 만들고, 아래 탭(하루·달력·할 일·메모장·찾기)과 일정·메모 고치기, 설정 화면을 그리고, 바뀌면 다시 그립니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -45,6 +48,9 @@ namespace DesktopSchedule.Mobile
         private const int TabDay = 0;
         private const int TabMonth = 1;
         private const int TabTodo = 2;
+        private const int TabMemo = 3;
+        private const int TabSearch = 4;
+        private const int TabCount = 5;
 
         #endregion
 
@@ -59,6 +65,10 @@ namespace DesktopSchedule.Mobile
         private SettingsScreen _settingsScreen;
         private MonthScreen _monthScreen;
         private TodoScreen _todoScreen;
+        private MemoScreen _memoScreen;
+        private SearchScreen _searchScreen;
+        private MemoEditScreen _memoEditScreen;
+        private readonly List<SearchHit> _hits = new List<SearchHit>();
         private ScheduleEditScreen _editScreen;
         private MobileToast _toast;
         private TabBar _tabBar;
@@ -124,7 +134,7 @@ namespace DesktopSchedule.Mobile
             RectTransform pages = MobileUi.CreateRect("Pages", safe);
             MobileUi.Stretch(pages);
             pages.offsetMin = new Vector2(0f, MobileTheme.TabBarHeight);
-            _tabBar = new TabBar(safe, 3);
+            _tabBar = new TabBar(safe, TabCount);
             _tabBar.Selected += SelectTab;
 
             _dayScreen = new DayScreen(pages);
@@ -145,6 +155,15 @@ namespace DesktopSchedule.Mobile
             _todoScreen.AddRequested += OnTodoAdded;
             _todoScreen.ArchiveRequested += OnArchiveDone;
 
+            _memoScreen = new MemoScreen(pages);
+            _memoScreen.MemoOpened += OnMemoOpened;
+            _memoScreen.NewMemoRequested += OnNewMemo;
+            _memoScreen.QueryChanged += OnQueryChanged;
+
+            _searchScreen = new SearchScreen(pages);
+            _searchScreen.HitOpened += OnHitOpened;
+            _searchScreen.QueryChanged += OnQueryChanged;
+
             _editScreen = new ScheduleEditScreen(safe);
             _editScreen.SaveRequested += OnScheduleSaved;
             _editScreen.DeleteRequested += OnScheduleDeleted;
@@ -152,6 +171,10 @@ namespace DesktopSchedule.Mobile
             {
                 _editScreen.SendRequested += OnScheduleSend;
             }
+
+            _memoEditScreen = new MemoEditScreen(safe);
+            _memoEditScreen.SaveRequested += OnMemoSaved;
+            _memoEditScreen.DeleteRequested += OnMemoDeleted;
 
             _syncPasswords = new SyncPasswordStore();
             _settingsScreen = new SettingsScreen(safe);
@@ -167,6 +190,7 @@ namespace DesktopSchedule.Mobile
 
             _schedules.Changed += MarkDirty;
             _todos.Changed += MarkDirty;
+            _memos.Changed += MarkDirty;
             Texts.Changed += OnTextsChanged;
             _isDirty = true;
             _rescheduleAt = 0f;
@@ -183,6 +207,11 @@ namespace DesktopSchedule.Mobile
             if (_todos != null)
             {
                 _todos.Changed -= MarkDirty;
+            }
+
+            if (_memos != null)
+            {
+                _memos.Changed -= MarkDirty;
             }
 
             Texts.Changed -= OnTextsChanged;
@@ -259,8 +288,17 @@ namespace DesktopSchedule.Mobile
             _tabBar.SetLabel(TabDay, Texts.Get("dashboard.tab.day"));
             _tabBar.SetLabel(TabMonth, Texts.Get("schedule.view.month"));
             _tabBar.SetLabel(TabTodo, Texts.Get("dashboard.tab.todo"));
+            _tabBar.SetLabel(TabMemo, Texts.Get("dashboard.tab.memo"));
+            _tabBar.SetLabel(TabSearch, Texts.Get("dashboard.tab.search"));
             switch (_tabBar.SelectedIndex)
             {
+                case TabMemo:
+                    _memoScreen.Show(_memos.Search(_memoScreen.Query), _memos.GetAll().Count > 0);
+                    break;
+                case TabSearch:
+                    GlobalSearch.Run(_searchScreen.Query, _schedules.GetAll(), _todos.GetAll(), _memos.GetAll(), _clock.Now, _hits);
+                    _searchScreen.Show(_hits);
+                    break;
                 case TabMonth:
                     _monthScreen.Show(_month, _clock.Now.Date, _schedules.GetAll());
                     break;
@@ -281,6 +319,8 @@ namespace DesktopSchedule.Mobile
             _dayScreen.IsVisible = index == TabDay;
             _monthScreen.IsVisible = index == TabMonth;
             _todoScreen.IsVisible = index == TabTodo;
+            _memoScreen.IsVisible = index == TabMemo;
+            _searchScreen.IsVisible = index == TabSearch;
             _isDirty = true;
         }
 
@@ -325,6 +365,59 @@ namespace DesktopSchedule.Mobile
         {
             _schedules.Remove(id);
             _editScreen.Close();
+        }
+
+        //== 메모장·찾기의 검색 줄이 바뀌면 그 목록만 다시 그린다(검색 줄은 그대로 둠)
+        private void OnQueryChanged(string text)
+        {
+            _isDirty = true;
+        }
+
+        private void OnMemoOpened(long id)
+        {
+            if (_memos.TryGet(id, out MemoEntry memo))
+            {
+                _memoEditScreen.Open(memo);
+            }
+        }
+
+        private void OnNewMemo()
+        {
+            _memoEditScreen.Open(null);
+        }
+
+        private void OnMemoSaved(MemoEntry memo)
+        {
+            if (_memos.Upsert(memo) <= 0)
+            {
+                _memoEditScreen.ShowError(Texts.Get("memo.error.save"));
+                return;
+            }
+
+            _memoEditScreen.Close();
+        }
+
+        private void OnMemoDeleted(long id)
+        {
+            _memos.Remove(id);
+            _memoEditScreen.Close();
+        }
+
+        //== 찾기 결과를 누르면 그 종류의 화면으로: 일정은 고치기, 할 일은 할 일 탭(휴대폰엔 할 일 고치기 화면이 없음), 메모는 고치기
+        private void OnHitOpened(SearchHit hit)
+        {
+            switch (hit.Kind)
+            {
+                case SearchKind.Schedule:
+                    OnScheduleOpened(hit.Id, hit.Date ?? _clock.Now.Date);
+                    break;
+                case SearchKind.Todo:
+                    SelectTab(TabTodo);
+                    break;
+                case SearchKind.Memo:
+                    OnMemoOpened(hit.Id);
+                    break;
+            }
         }
 
         //== 저장된 일정을 남에게 보낼 .ics(메모·알람 없음)로 만들어 공유 시트를 연다
