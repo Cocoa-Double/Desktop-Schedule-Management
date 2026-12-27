@@ -5,11 +5,11 @@ using UnityEditor.Build;
 namespace DesktopSchedule.Editor
 {
     /// <summary>
-    /// 제품 이름과 패키지 이름을 정해 둔 값으로 맞춥니다. 에디터가 켜지거나 스크립트를 다시 읽을 때마다 확인하고, 다르면 고쳐 저장합니다(ProjectSettings 가 바뀌면 커밋).
+    /// 제품·회사·패키지 이름을 정해 둔 값으로 맞춥니다. 에디터가 켜지거나 스크립트를 다시 읽을 때마다 확인하고, 다르면 고쳐 저장합니다(ProjectSettings 가 바뀌면 커밋).
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 제품 이름 Neko Schedule 은 PC 의 exe 이름·창 제목·저장 폴더(LocalLow\회사\제품 이름)에 쓰입니다. 예전 이름(Desktop-Schedule-Management)의 저장 폴더·설정은
+    /// 제품 이름 Neko Schedule 은 PC 의 exe 이름·창 제목에, 회사 Cocoa 와 함께 저장 폴더(LocalLow\Cocoa\Neko Schedule)·PlayerPrefs 경로에 쓰입니다. 예전 자리(DefaultCompany\Desktop-Schedule-Management 등)의 저장 폴더·설정은
     /// PC 앱이 처음 켜질 때 App/LegacyDataMigration 이 옮깁니다.
     /// </para>
     /// <para>
@@ -23,6 +23,7 @@ namespace DesktopSchedule.Editor
         #region Constants
 
         public const string ProductName = "Neko Schedule";
+        public const string CompanyName = "Cocoa";
         public const string AndroidPackage = "personal.cocoa.neko_schedule";
         public const string IosBundleId = "personal.cocoa.nekoschedule";
 
@@ -59,6 +60,13 @@ namespace DesktopSchedule.Editor
             {
                 notes.Add($"제품 이름을 '{PlayerSettings.productName}' 에서 '{ProductName}' 으로 바꿨습니다(PC 저장 폴더는 앱이 처음 켜질 때 옮겨짐).");
                 PlayerSettings.productName = ProductName;
+                isChanged = true;
+            }
+
+            if (PlayerSettings.companyName != CompanyName)
+            {
+                notes.Add($"회사 이름을 '{PlayerSettings.companyName}' 에서 '{CompanyName}' 으로 바꿨습니다(PC 저장 폴더는 앱이 처음 켜질 때 옮겨짐).");
+                PlayerSettings.companyName = CompanyName;
                 isChanged = true;
             }
 
