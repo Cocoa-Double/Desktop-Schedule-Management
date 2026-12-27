@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 2158440448
-    m_Localized: Desktop Schedule
+    m_Localized: Neko Schedule
     m_Metadata:
       m_Items: []
   - m_Id: 2196189184
@@ -1074,7 +1074,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 24656268963872
     m_Localized: "\u0421\u043E\u0445\u0440\u0430\u043D\u044F\u0435\u0442\u0441\u044F
-      \u0432 \u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B\\Desktop Schedule\\Backups."
+      \u0432 \u0414\u043E\u043A\u0443\u043C\u0435\u043D\u0442\u044B\\Neko Schedule\\Backups."
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963873
@@ -3628,12 +3628,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830212
-    m_Localized: "Desktop Schedule \u2014 \u043E\u0431\u0449\u0438\u0439"
+    m_Localized: "Neko Schedule \u2014 \u043E\u0431\u0449\u0438\u0439"
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830213
-    m_Localized: "\u0421\u043E\u0431\u044B\u0442\u0438\u044F \u0438\u0437 Desktop
-      Schedule"
+    m_Localized: "\u0421\u043E\u0431\u044B\u0442\u0438\u044F \u0438\u0437 Neko Schedule"
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830214

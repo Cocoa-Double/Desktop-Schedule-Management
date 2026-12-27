@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 2158440448
-    m_Localized: Desktop Schedule
+    m_Localized: Neko Schedule
     m_Metadata:
       m_Items: []
   - m_Id: 2196189184
@@ -962,7 +962,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963872
-    m_Localized: Se guarda en Documentos\Desktop Schedule\Backups.
+    m_Localized: Se guarda en Documentos\Neko Schedule\Backups.
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963873
@@ -3031,11 +3031,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830212
-    m_Localized: Desktop Schedule compartido
+    m_Localized: Neko Schedule compartido
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830213
-    m_Localized: Eventos compartidos desde Desktop Schedule
+    m_Localized: Eventos compartidos desde Neko Schedule
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830214

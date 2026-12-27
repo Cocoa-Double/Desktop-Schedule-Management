@@ -19,7 +19,7 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 2158440448
-    m_Localized: Desktop Schedule
+    m_Localized: Neko Schedule
     m_Metadata:
       m_Items: []
   - m_Id: 2196189184
@@ -970,7 +970,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963872
-    m_Localized: "Enregistr\xE9 dans Documents\\Desktop Schedule\\Backups."
+    m_Localized: "Enregistr\xE9 dans Documents\\Neko Schedule\\Backups."
     m_Metadata:
       m_Items: []
   - m_Id: 24656268963873
@@ -3054,11 +3054,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830212
-    m_Localized: "Desktop Schedule partag\xE9"
+    m_Localized: "Neko Schedule partag\xE9"
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830213
-    m_Localized: "\xC9v\xE9nements partag\xE9s depuis Desktop Schedule"
+    m_Localized: "\xC9v\xE9nements partag\xE9s depuis Neko Schedule"
     m_Metadata:
       m_Items: []
   - m_Id: 3052155508830214
