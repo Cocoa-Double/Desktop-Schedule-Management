@@ -1,5 +1,7 @@
 # 아키텍처
 
+앱 이름은 Neko Schedule(예전 Desktop Schedule). 화면·파일·폴더 이름은 Core `AppIdentity`, 제품·패키지 이름(안드로이드 `personal.cocoa.neko_schedule`, 아이폰 `personal.cocoa.nekoschedule`)은 에디터 `ProjectIdentity` 가 맞춘다. 예전 이름의 저장 폴더·문서 폴더·PlayerPrefs·자동 실행 값은 PC 앱이 처음 켜질 때 `App/LegacyDataMigration` 이 옮긴다. 코드 네임스페이스(`DesktopSchedule.*`), 암호화에 쓰는 문자열, .ics UID 앞부분(`desktop-schedule-`)은 바꾸지 않는다(바꾸면 저장된 파일을 못 열거나 보낸 일정을 못 알아봄).
+
 캐릭터가 Windows 바탕화면 위에 떠서 일정·알람·안 읽은 알림(Slack, PC 카카오톡 등)을 알려주는 앱의 전체 구조. 같은 프로젝트에서 일정 보기·공유용 모바일 앱(안드로이드·아이폰, 캐릭터는 돌아다니지 않음)을 함께 빌드하고, PC와 휴대폰은 서버 없이 사용자 본인의 구글 드라이브로 일정을 주고받는다(2장 '모바일 연동'). 세부 결정은 만들면서 확정하고 이 문서를 갱신한다.
 
 ## 0. 설계 원칙
@@ -32,7 +34,7 @@ Assets/
 │  ├─ App/               DesktopSchedule.App               컴포지션 루트 (부트스트랩, 현지화·설정·소리 연결, PC 전용)
 │  ├─ Mobile.UI/         DesktopSchedule.Mobile.UI         모바일 화면 (UGUI 를 코드로 생성, OS 글꼴, Safe Area)
 │  ├─ Mobile/            DesktopSchedule.Mobile            모바일 컴포지션 루트 (부트, 현지화, 저장소 조립, 드라이브 동기화 실행, 로컬 알림 예약)
-│  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화 (에디터 전용)
+│  └─ Editor/            DesktopSchedule.Editor            UI.csv → String Table 동기화, 모바일 빌드 메뉴·점검, 안드로이드 매니페스트·위젯 리소스 넣기 (에디터 전용)
 └─ Tests/
    └─ EditMode/          DesktopSchedule.Tests.EditMode    Core 단위 테스트
 ```
@@ -110,9 +112,9 @@ Mobile.UI ──► Core
 - `JsonMemoRepository : IMemoRepository` — `MemoBook` 을 감싸 키 `memos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - `JsonTodoRepository : ITodoRepository` — `TodoBook` 을 감싸 키 `todos` 로 저장. 읽기 전용 규칙은 일정과 같다.
 - 세 저장소 모두 `Export()`(깊은 복사)와 `Replace(data)`(통째로 바꾸고 바로 기록, 읽기 전용 해제)를 둔다. 일정 `Replace` 는 지금 구글에 올라가 있는데 되돌릴 내용에 없는 일정을 `PendingGoogleDeleteIds` 에 넣어, 다음 연동 때 구글에서도 지운다.
-- `ScheduleIcsService` — 모든 일정을 Exports 에 `schedules_*.ics`(UTF-8, BOM 없음)로 내보내고, 문서\Desktop Schedule\Imports 와 다운로드 폴더의 .ics 를 골라 가져온다. 제목·시작·종일이 같은 일정은 건너뛴다.
-- `MemoExportService` — 메모를 문서\Desktop Schedule\Exports 에 `memos_yyyyMMdd_HHmmss.md/.txt` 로 쓴다(UTF-8 BOM, Windows 줄바꿈).
-- `Backup/BackupService` — 문서\Desktop Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남기고, 되돌릴 내용은 `SyncRestore` 로 동기화에서 이기게 고친다.
+- `ScheduleIcsService` — 모든 일정을 Exports 에 `schedules_*.ics`(UTF-8, BOM 없음)로 내보내고, 문서\Neko Schedule\Imports 와 다운로드 폴더의 .ics 를 골라 가져온다. 제목·시작·종일이 같은 일정은 건너뛴다.
+- `MemoExportService` — 메모를 문서\Neko Schedule\Exports 에 `memos_yyyyMMdd_HHmmss.md/.txt` 로 쓴다(UTF-8 BOM, Windows 줄바꿈).
+- `Backup/BackupService` — 문서\Neko Schedule\Backups 에 `backup_yyyyMMdd_HHmmss.json`(직접)·`auto_…json`(자동, 최근 7개만)을 JsonUtility 로 쓴다(임시 파일 뒤 이동). 되돌리기 전에 지금 상태를 자동 백업으로 먼저 남기고, 되돌릴 내용은 `SyncRestore` 로 동기화에서 이기게 고친다.
 - `Ai/AiTodoClient`, `AiProvider`, `AiKeyStore` — Claude(messages)·OpenAI(chat/completions)·Gemini(generateContent) 를 한 번 불러 답 글을 받는다. 키는 헤더로만 보내고, 실패는 이유 글 키(키 틀림·모델 없음·한도·네트워크)로. API 키는 persistentDataPath/ai 에 AI 마다 암호화(구글 토큰과 같은 방식).
 - `Ai/ClaudeCodeClient`, `Ai/CodexClient`, `Ai/CliRunner` — 이 PC 의 claude·codex 명령줄(구독 로그인)을 찾아 한 번 실행한다. `Ai/OllamaClient` — 이 PC 의 Ollama 모델 목록(/api/tags)과 정리(/api/chat, format json).
 - `Secret/SecretVault` — 잠금 기록(persistentDataPath/secret, 평문이지만 비밀번호·키 없음), `Unlock`(Default 저장소를 키로 암호화된 `EncryptedSaveStorage` 로 바꿈), `Enable`·`ChangeKey`·`Disable`(모든 키를 옮겨 두 번 써 .bak 까지 같은 형식으로), `ResetEverything`(비밀번호 분실), 백업 파일 암호화(`DSENC1` 첫 줄 + AuthenticatedCipher). 비밀번호를 바꿀 때는 lock_next 에 먼저 쓰고 옮긴 뒤 lock 으로 바꾼다.
@@ -145,7 +147,10 @@ Mobile.UI ──► Core
 - 언제 돌릴지는 `DriveSyncRunner`(Data/Sync, 데스크톱·모바일 공용): 시작 5초 뒤·10분마다·이 기기에서 바꾼 뒤 30초, '지금 맞추기'. 자동은 브라우저를 열지 않는다. 데스크톱은 설정 '자동 동기화' 스위치로 켜고, 모바일은 늘 켜 두고 앱을 다시 열 때(`SyncSoon`)도 맞춘다. 서비스는 만들 함수를 받아(데스크톱: google_client.json, 모바일: `MobileGoogleClient`) 만든다.
 - 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음)이고 응답 스킴은 클라이언트 ID 를 거꾸로 쓴 `com.googleusercontent.apps.<ID>:/oauth2redirect`. 클라이언트 ID 는 `Assets/Resources/google_mobile.json`(저장소에 올리지 않음), 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드는 빌드 때 `Editor/AndroidManifestPatcher` 가 google_mobile.json 을 읽어 그 스킴의 intent-filter 를 넣는다(사용자 지정 매니페스트 없음). iOS 는 URL scheme 에 같은 스킴을 직접 넣는다.
 
-### 모바일 연동 (계획)
+### 모바일 연동
+
+폰에서 처음 돌려 보는 순서(구글 클라우드 설정, 빌드 메뉴, 확인 목록)는 `docs/MOBILE_SETUP.md`.
+
 - 목표: 휴대폰에서 일정 보기·추가·알람·할 일 체크·공유. 개발자 서버는 두지 않는다(운영비 0원). 자세한 비교와 근거는 Claude 문서 'Desktop Schedule 모바일 확장과 서버 비용 최소화 방안'.
 - 동기화 파일(Core `SyncDocument`): 기기마다 `device-<기기 ID>.json` 하나만 쓰고, 다른 기기 파일은 읽기만 한다(쓰기 충돌 없음). 기기 ID 는 설치 때 만드는 무작위 값이며 기기·사용자 이름을 넣지 않는다. 내용은 그 기기가 가진 일정·할 일·메모 전체와 지운 표시(전역 ID, 지운 시각)뿐이다.
 - 전역 항목 ID: 지금의 `long` ID 는 기기마다 겹칠 수 있으므로 일정·할 일·메모에 GUID `SyncId` 를 더한다. 화면·저장소 안에서는 기존 `long` ID 를 그대로 쓴다.
@@ -157,7 +162,7 @@ Mobile.UI ──► Core
 - 암호화: 비밀 모드 비밀번호는 PC·폰이 각자 정한다. 드라이브 파일은 모든 기기에 같게 넣는 동기화 비밀번호로 암호화한다(위 '드라이브 동기화'). 폰도 같은 `SyncEnvelope` 형식을 쓴다.
 - 공유: 고른 일정만 앱 전용 구글 캘린더('공유 캘린더')에 올리고(지금 `GoogleEventBody` 재사용) 구글 캘린더 공유로 초대한다. 구글 계정이 없는 상대에게는 .ics(`IcsCalendar`)를 보낸다. 할 일·메모는 공유하지 않는다.
 - 모바일 화면: UGUI 를 코드로 만든다(`MobileUi` 도우미, 프리팹 없음 — 에디터 없이 고칠 수 있게). 기준 해상도 1080×1920(`CanvasScaler`, 가로세로 0.5), 색은 데스크톱 `UiTheme` 값(`MobileTheme`), 글꼴은 OS 글꼴(`Font.CreateDynamicFontFromOSFont`, 언어별 목록)이라 한글 글꼴 파일을 넣지 않는다. 노치는 `SafeAreaFitter`. 위젯은 네이티브(Swift WidgetKit, Kotlin Glance)로 따로.
-- 모바일 시작: 빌드에는 빈 씬 `Assets/Scenes/Mobile.unity` 하나만 넣는다(`Tools > Desktop Schedule > 모바일` 의 씬 만들기·안드로이드/iOS 빌드, 빌드 설정의 씬 목록은 데스크톱용 그대로). 씬 이름이 Mobile 이면 `MobileBoot` 가 `MobileLocalization`·`MobileApp` 을 만든다. 하루 화면 내용은 Core `DayAgenda`(데스크톱 하루 탭과 같은 규칙, EditMode 테스트).
+- 모바일 시작: 빌드에는 빈 씬 `Assets/Scenes/Mobile.unity` 하나만 넣는다(`Tools > Neko Schedule > 모바일` 의 씬 만들기·안드로이드/iOS 빌드, 빌드 설정의 씬 목록은 데스크톱용 그대로). 씬 이름이 Mobile 이면 `MobileBoot` 가 `MobileLocalization`·`MobileApp` 을 만든다. 하루 화면 내용은 Core `DayAgenda`(데스크톱 하루 탭과 같은 규칙, EditMode 테스트).
 - 모바일 알람: Unity Mobile Notifications(통합 API `Unity.Notifications`)로 기기에서 직접 예약하고 푸시 서버는 쓰지 않는다. Core `AlarmSchedule` 이 앞으로 14일 안의 알람(반복 일정은 발생마다, 할 일은 `TodoAlarms`)을 이른 순으로 펼치고, `MobileAlarmNotifier` 가 예약을 모두 지운 뒤 최대 60개를 다시 예약한다(iOS 앱당 64개 한도에 여유). 다시 예약하는 때: 앱을 열 때, 일정·할 일이 바뀔 때(동기화로 바뀐 것 포함, 1초 모아서), 언어가 바뀔 때, 앱을 내릴 때. 오래 열지 않으면 14일 뒤·61번째부터는 울리지 않을 수 있다(백그라운드 작업은 나중에). 권한은 처음 예약할 때 묻는다(안드로이드 13+·iOS). 알림 글에는 제목과 시각만 넣는다. 에디터에서는 예약하지 않고 개수만 로그로 남긴다.
 - 모바일 로그인: 비밀 키 없는 공개 클라이언트(PKCE). 앱 빌드에 OAuth 비밀·FCM 서버 키·서비스 계정 키를 넣지 않는다.
 - 배포: 스토어 없이 릴리즈 빌드 직접 배포. 안드로이드는 서명한 APK, 아이폰은 애플 개발자 프로그램 Ad Hoc(등록 기기만). 구글 검증은 받지 않고 쓰는 사람을 OAuth 테스트 사용자로 등록한다.
@@ -300,7 +305,7 @@ Mobile.UI ──► Core
 ## 5. 현지화
 
 - 패키지: `com.unity.localization`(1.5.x) + CocoaLib `Localization` 모듈. Player Settings 의 Scripting Define Symbols(Standalone)에 `COCOALIB_LOCALIZATION_PRELOAD` 를 둔다(미리 읽기 모드, `Cocoa > Lib > Localization > 조회 모드` 메뉴와 같은 기호).
-- 원본은 `Assets/Localization/UI.csv` 하나. 첫 줄 `key, ko, en, …`, 그 아래 키마다 한 줄. 저장하면 `LocalizationCsvSync`(에디터)가 Locale·Localization Settings·String Table Collection "UI" 를 만들고 키를 추가·수정·삭제한다. 손으로 돌리려면 `Tools > Desktop Schedule > 문자열 동기화`.
+- 원본은 `Assets/Localization/UI.csv` 하나. 첫 줄 `key, ko, en, …`, 그 아래 키마다 한 줄. 저장하면 `LocalizationCsvSync`(에디터)가 Locale·Localization Settings·String Table Collection "UI" 를 만들고 키를 추가·수정·삭제한다. 손으로 돌리려면 `Tools > Neko Schedule > 문자열 동기화`.
 - 새 글: CSV 에 키를 더하고 코드에서 `Texts.Get("키")` 또는 `Texts.Format("키", 값…)`. 자리 표시는 `{0}`, `{1}`(언어마다 순서를 바꿔도 된다). 날짜는 `format.*` 키에 .NET 서식(`/`, `:` 는 `'/'`, `':'` 로 감쌈)을 적고 `Texts.FormatDate`.
 - 키 이름: `영역.항목`(예: `schedule.error.title`, `bubble.alarm.now`, `settings.ambient.desc`). 말풍선(`bubble.*`)은 캐릭터 말투(도도하고 졸린 반말)로 옮긴다.
 - 한국어·영어·일본어·중국어(간체·번체)는 모든 키가 있어야 한다(`LocalizationCsvTests`). 나머지 언어의 빈 칸은 영어로 보인다.

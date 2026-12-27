@@ -1,6 +1,6 @@
 # Desktop-Schedule-Management
 
-A schedule manager that puts a character on the Windows desktop. The user interacts with the character, and it collects, sorts, and shows the notifications that come into Windows.
+Neko Schedule (formerly Desktop Schedule): a schedule manager that puts a character on the Windows desktop. The user interacts with the character, and it collects, sorts, and shows the notifications that come into Windows.
 
 ## Environment
 - Unity 6000.3.19f1, 2D URP, Input System. Desktop app: Windows (Win11). Companion mobile app (Android, iOS) for viewing and sharing schedules is planned in the same project; see `docs/ARCHITECTURE.md` "모바일 연동".
