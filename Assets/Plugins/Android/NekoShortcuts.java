@@ -1,4 +1,4 @@
-package com.cocoa.desktopschedule;
+package personal.cocoa.nekoschedule;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -17,12 +17,12 @@ import java.util.List;
  * 바로가기는 동적 바로가기(ShortcutManager, 안드로이드 7.1+)라 매니페스트나 리소스가 필요 없고, 이름은 앱 언어로 C# 이 넘깁니다.
  * 바로가기 인텐트는 이 앱 액티비티에 ACTION_PREFIX + 이름(NEW_SCHEDULE 등)을 실어 엽니다. 읽은 뒤에는 다시 처리하지 않게 인텐트를 비웁니다.
  */
-public final class DsShortcuts {
-    public static final String ACTION_PREFIX = "com.cocoa.desktopschedule.action.";
+public final class NekoShortcuts {
+    public static final String ACTION_PREFIX = "personal.cocoa.nekoschedule.action.";
 
-    private static final String TAG = "DesktopSchedule";
+    private static final String TAG = "NekoSchedule";
 
-    private DsShortcuts() {
+    private NekoShortcuts() {
     }
 
     /** ids 와 labels 는 같은 순서. 이름이 바뀌면 다시 불러 덮어씁니다. */

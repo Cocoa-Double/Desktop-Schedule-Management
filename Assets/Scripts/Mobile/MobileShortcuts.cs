@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.Mobile
 {
     /// <summary>
-    /// 앱 아이콘을 길게 누르면 나오는 바로가기(새 일정·새 할 일·새 메모)를 놓고, 그 바로가기로 앱이 열렸는지 꺼냅니다. 안드로이드만 합니다(Plugins/Android/DsShortcuts.java).
+    /// 앱 아이콘을 길게 누르면 나오는 바로가기(새 일정·새 할 일·새 메모)를 놓고, 그 바로가기로 앱이 열렸는지 꺼냅니다. 안드로이드만 합니다(Plugins/Android/NekoShortcuts.java).
     /// </summary>
     /// <remarks>
     /// 이름은 앱 언어로 넘기므로 언어가 바뀌면 다시 놓습니다(Apply). 바로가기로 연 동작은 한 번만 꺼내집니다(TakeAction). 에디터·아이폰에서는 아무것도 하지 않습니다.
@@ -22,7 +22,7 @@ namespace DesktopSchedule.Mobile
         public const string NewMemo = "NEW_MEMO";
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-        private const string JavaClass = "com.cocoa.desktopschedule.DsShortcuts";
+        private const string JavaClass = "personal.cocoa.nekoschedule.NekoShortcuts";
 #endif
 
         #endregion

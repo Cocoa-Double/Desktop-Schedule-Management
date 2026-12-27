@@ -1,4 +1,4 @@
-package com.cocoa.desktopschedule;
+package personal.cocoa.nekoschedule;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;

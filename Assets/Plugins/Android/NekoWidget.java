@@ -1,4 +1,4 @@
-package com.cocoa.desktopschedule;
+package personal.cocoa.nekoschedule;
 
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
@@ -23,8 +23,8 @@ import java.util.Locale;
  * 7일 뒤처럼 묶음이 없으면 F 글을 보입니다. 날짜가 바뀌면 updatePeriodMillis(30분)마다 다시 그려 그날 묶음으로 넘어갑니다.
  * 글을 꾸미는 일(시각 표시, 언어)은 C# 이 다 하고 여기서는 줄만 놓습니다. 레이아웃·크기 정보는 빌드 때 AndroidManifestPatcher 가 res 에 넣습니다(R 대신 이름으로 찾음).
  */
-public final class DsWidget extends AppWidgetProvider {
-    private static final String PREFS = "ds_widget";
+public final class NekoWidget extends AppWidgetProvider {
+    private static final String PREFS = "neko_widget";
     private static final String KEY = "payload";
     private static final int MAX_ITEMS = 6;
     private static final String APP_NAME = "Neko Schedule";
@@ -38,7 +38,7 @@ public final class DsWidget extends AppWidgetProvider {
 
     public static void refreshAll(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
-        int[] ids = manager.getAppWidgetIds(new ComponentName(context, DsWidget.class));
+        int[] ids = manager.getAppWidgetIds(new ComponentName(context, NekoWidget.class));
         for (int id : ids) {
             manager.updateAppWidget(id, build(context));
         }
@@ -53,7 +53,7 @@ public final class DsWidget extends AppWidgetProvider {
 
     private static RemoteViews build(Context context) {
         String pkg = context.getPackageName();
-        RemoteViews views = new RemoteViews(pkg, id(context, "layout", "ds_widget"));
+        RemoteViews views = new RemoteViews(pkg, id(context, "layout", "neko_widget"));
 
         String payload = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "");
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
@@ -76,15 +76,15 @@ public final class DsWidget extends AppWidgetProvider {
         }
 
         if (header == null) {
-            views.setTextViewText(id(context, "id", "ds_widget_header"), APP_NAME);
+            views.setTextViewText(id(context, "id", "neko_widget_header"), APP_NAME);
             items.clear();
             items.add(fallback);
         } else {
-            views.setTextViewText(id(context, "id", "ds_widget_header"), header);
+            views.setTextViewText(id(context, "id", "neko_widget_header"), header);
         }
 
         for (int i = 0; i < MAX_ITEMS; i++) {
-            int viewId = id(context, "id", "ds_widget_item" + i);
+            int viewId = id(context, "id", "neko_widget_item" + i);
             if (i < items.size()) {
                 views.setTextViewText(viewId, items.get(i));
                 views.setViewVisibility(viewId, View.VISIBLE);
@@ -96,7 +96,7 @@ public final class DsWidget extends AppWidgetProvider {
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(pkg);
         if (launch != null) {
             PendingIntent open = PendingIntent.getActivity(context, 0, launch, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            views.setOnClickPendingIntent(id(context, "id", "ds_widget_root"), open);
+            views.setOnClickPendingIntent(id(context, "id", "neko_widget_root"), open);
         }
 
         return views;

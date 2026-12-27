@@ -13,7 +13,7 @@ using UnityEngine;
 namespace DesktopSchedule.Mobile
 {
     /// <summary>
-    /// 안드로이드 홈 위젯(Plugins/Android/DsWidget.java)에 보일 글을 만들어 넘깁니다. 오늘부터 7일 치를 날마다 머리줄 + 몇 줄로 넘겨,
+    /// 안드로이드 홈 위젯(Plugins/Android/NekoWidget.java)에 보일 글을 만들어 넘깁니다. 오늘부터 7일 치를 날마다 머리줄 + 몇 줄로 넘겨,
     /// 앱을 며칠 열지 않아도 위젯이 그날 묶음으로 넘어가게 합니다(7일이 지나면 '앱을 열어 주세요').
     /// </summary>
     /// <remarks>
@@ -58,7 +58,7 @@ namespace DesktopSchedule.Mobile
             {
                 using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
                 using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass widget = new AndroidJavaClass("com.cocoa.desktopschedule.DsWidget"))
+                using (AndroidJavaClass widget = new AndroidJavaClass("personal.cocoa.nekoschedule.NekoWidget"))
                 {
                     widget.CallStatic("save", activity, payload);
                 }

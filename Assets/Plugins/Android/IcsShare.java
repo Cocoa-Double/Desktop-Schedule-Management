@@ -1,4 +1,4 @@
-package com.cocoa.desktopschedule;
+package personal.cocoa.nekoschedule;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -23,7 +23,7 @@ public final class IcsShare {
     public static final String AUTHORITY_SUFFIX = ".icsfiles";
     public static final String FOLDER = "ics";
 
-    private static final String TAG = "DesktopSchedule";
+    private static final String TAG = "NekoSchedule";
     private static final int MAX_BYTES = 2 * 1024 * 1024;
 
     private IcsShare() {

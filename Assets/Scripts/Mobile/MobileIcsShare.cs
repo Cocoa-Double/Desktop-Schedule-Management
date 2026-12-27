@@ -17,7 +17,7 @@ namespace DesktopSchedule.Mobile
         #region Constants
 
 #if UNITY_ANDROID && !UNITY_EDITOR
-        private const string JavaClass = "com.cocoa.desktopschedule.IcsShare";
+        private const string JavaClass = "personal.cocoa.nekoschedule.IcsShare";
 #endif
 
         #endregion
