@@ -1,0 +1,33 @@
+fileFormatVersion: 2
+guid: 07af2152fb6c4e5f9bd507e068230184
+TrueTypeFontImporter:
+  externalObjects: {}
+  serializedVersion: 4
+  fontSize: 16
+  forceTextureCase: -2
+  characterSpacing: 0
+  characterPadding: 1
+  includeFontData: 1
+  fontNames:
+  - Pretendard
+  - Noto Sans CJK JP
+  - NotoSansCJKjp-Regular
+  - Noto Sans CJK SC
+  - Noto Sans Thai
+  - NotoSansThai-Regular
+  - DroidSansFallback
+  - Hiragino Sans
+  - PingFang SC
+  - Thonburi
+  - Yu Gothic UI
+  - Microsoft YaHei UI
+  - Leelawadee UI
+  fallbackFontReferences: []
+  customCharacters: 
+  fontRenderingMode: 0
+  ascentCalculationMode: 1
+  useLegacyBoundsCalculation: 0
+  shouldRoundAdvanceValue: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
