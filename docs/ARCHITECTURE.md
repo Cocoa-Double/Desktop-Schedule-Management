@@ -344,7 +344,7 @@ Mobile.UI ──► Core
     - 24-3 안드로이드 공유 시트: 일정 고치기 [보내기] → 메모·알람 뺀 .ics 를 앱 캐시에 쓰고 `ACTION_SEND` 공유 시트(`Plugins/Android/IcsShare.java`, 읽기 전용 `IcsFileProvider` — androidx 없이). 받기는 VIEW·SEND(text/calendar 등) intent-filter 로 이 앱을 고르면 포커스를 받을 때 `ScheduleIcsService.TryImportText` 로 넣고 아래 알림(`MobileToast`)으로 알린다. 매니페스트 항목은 빌드 때 `AndroidManifestPatcher` 가 넣는다. 아이폰은 하지 않음 — 코드 완료, 기기 확인 남음
 25. 모바일 연동 5 — 폰 기능 채우기. 같은 Wi‑Fi 직접 연결은 뺐다(2장 '모바일 연동')
     - 25-1 폰 메모장·찾기 탭: 아래 탭을 하루·달력·할 일·메모장·찾기 다섯으로. 메모장은 검색 줄(`MemoQuery`, #태그)과 목록(고정 먼저), `MemoEditScreen` 에서 본문·태그·고정·삭제(두 번 누름). 찾기는 데스크톱과 같은 `GlobalSearch` 로 종류별 결과, 누르면 일정 고치기·할 일 탭·메모 고치기 — 코드 완료, 확인 남음
-    - 25-2 안드로이드 홈 위젯(자바 RemoteViews)과 바로가기
+    - 25-2 안드로이드 홈 위젯과 바로가기: 위젯은 `Plugins/Android/DsWidget.java`(RemoteViews, 의존성 없음)가 오늘 묶음을 그리고, C# `MobileWidget` 이 알림 다시 예약과 같은 때 7일 치 글(머리줄 + 일정·할 일 6줄, 제목만)을 넘긴다. 날짜가 바뀌면 30분마다 다시 그려 다음 날 묶음으로. receiver·레이아웃·크기 정보는 빌드 때 `AndroidManifestPatcher` 가 res 에 쓴다. 바로가기는 동적 바로가기(`DsShortcuts.java`, 새 일정·새 할 일·새 메모, 앱 언어 이름)이고 그것으로 열리면 그 화면을 연다(`MobileShortcuts`) — 코드 완료, 기기 확인 남음
 
 ## 7. 컨벤션
 
