@@ -27,6 +27,7 @@ public final class DsWidget extends AppWidgetProvider {
     private static final String PREFS = "ds_widget";
     private static final String KEY = "payload";
     private static final int MAX_ITEMS = 6;
+    private static final String APP_NAME = "Neko Schedule";
 
     /** 글을 저장하고 놓인 위젯을 모두 다시 그립니다. */
     public static void save(Context context, String payload) {
@@ -56,7 +57,7 @@ public final class DsWidget extends AppWidgetProvider {
 
         String payload = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "");
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-        String fallback = "Desktop Schedule";
+        String fallback = APP_NAME;
         String header = null;
         List<String> items = new ArrayList<>();
         boolean inToday = false;
@@ -75,7 +76,7 @@ public final class DsWidget extends AppWidgetProvider {
         }
 
         if (header == null) {
-            views.setTextViewText(id(context, "id", "ds_widget_header"), "Desktop Schedule");
+            views.setTextViewText(id(context, "id", "ds_widget_header"), APP_NAME);
             items.clear();
             items.add(fallback);
         } else {

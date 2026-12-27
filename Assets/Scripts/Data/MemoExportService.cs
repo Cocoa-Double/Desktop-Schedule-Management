@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using DesktopSchedule.Core.Common;
 using System.Text;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Memo;
@@ -10,7 +11,7 @@ using UnityEngine;
 namespace DesktopSchedule.Data
 {
     /// <summary>
-    /// 메모를 파일로 내보낸다. 문서\Desktop Schedule\Exports 에 memos_yyyyMMdd_HHmmss.md(.txt) 로 쓴다.
+    /// 메모를 파일로 내보낸다. 문서\Neko Schedule\Exports 에 memos_yyyyMMdd_HHmmss.md(.txt) 로 쓴다.
     /// </summary>
     /// <remarks>
     /// 내용은 Core MemoExporter 가 만든다. UTF-8(BOM 포함 — 메모장에서도 한글이 깨지지 않게)로 쓰고, 같은 이름이 있으면 덮어쓴다.
@@ -27,7 +28,7 @@ namespace DesktopSchedule.Data
                 documents = Application.persistentDataPath;
             }
 
-            return Path.Combine(documents, "Desktop Schedule", "Exports");
+            return Path.Combine(documents, AppIdentity.DocumentsFolderName, "Exports");
         }
 
         /// <param name="title">파일 맨 위 제목(현재 언어).</param>

@@ -172,7 +172,7 @@ namespace DesktopSchedule.App
 
             if (Localizer.IsReady == false)
             {
-                Log.Error("[Localization] 문자열 테이블을 준비하지 못해 키가 그대로 보인다. Tools > Desktop Schedule > 문자열 동기화 를 실행했는지 확인할 것.");
+                Log.Error("[Localization] 문자열 테이블을 준비하지 못해 키가 그대로 보인다. Tools > Neko Schedule > 문자열 동기화 를 실행했는지 확인할 것.");
             }
 
             _isReady = true;

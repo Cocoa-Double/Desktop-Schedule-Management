@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Google;
 
 namespace DesktopSchedule.Core.Schedule
@@ -59,7 +60,7 @@ namespace DesktopSchedule.Core.Schedule
             StringBuilder builder = new StringBuilder();
             AppendLine(builder, "BEGIN:VCALENDAR");
             AppendLine(builder, "VERSION:2.0");
-            AppendLine(builder, "PRODID:-//Desktop Schedule//KO");
+            AppendLine(builder, "PRODID:-//" + AppIdentity.Name + "//KO");
             AppendLine(builder, "CALSCALE:GREGORIAN");
 
             string stamp = ToUtc(now).ToString(UtcFormat, CultureInfo.InvariantCulture);

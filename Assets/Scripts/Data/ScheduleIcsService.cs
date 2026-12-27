@@ -13,9 +13,9 @@ namespace DesktopSchedule.Data
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 내보내기: 문서\Desktop Schedule\Exports\schedules_yyyyMMdd_HHmmss.ics (UTF-8, BOM 없음 — 캘린더 앱들이 BOM 을 싫어한다).
+    /// 내보내기: 문서\Neko Schedule\Exports\schedules_yyyyMMdd_HHmmss.ics (UTF-8, BOM 없음 — 캘린더 앱들이 BOM 을 싫어한다).
     /// 보내기(남에게): 같은 폴더에 일정 하나면 '제목_yyyyMMdd.ics', 여럿이면 shared_yyyyMMdd_HHmmss.ics. 메모·알람·D-Day 는 뺀다(IcsCalendar forSharing).
-    /// 가져오기 후보: 문서\Desktop Schedule\Imports, 다운로드, 바탕화면, 카카오톡 받은 파일(문서\카카오톡 받은 파일)의 .ics, 최근 것부터 MaxCandidates 개.
+    /// 가져오기 후보: 문서\Neko Schedule\Imports, 다운로드, 바탕화면, 카카오톡 받은 파일(문서\카카오톡 받은 파일)의 .ics, 최근 것부터 MaxCandidates 개.
     /// </para>
     /// <para>
     /// 가져올 때 이 앱이 쓴 UID 로 같은 일정(SyncId)이 있으면 그 일정을 고친다(받은 쪽에 없는 메모·알람은 지킴, IcsCalendar.MergeInto). 바뀐 게 없으면 중복으로 센다.

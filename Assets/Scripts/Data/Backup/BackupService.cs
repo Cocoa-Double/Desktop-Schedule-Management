@@ -15,7 +15,7 @@ using UnityEngine;
 namespace DesktopSchedule.Data.Backup
 {
     /// <summary>
-    /// 일정·할 일·메모를 한 JSON 파일로 백업하고 되돌린다. 파일은 문서\Desktop Schedule\Backups 에 둔다.
+    /// 일정·할 일·메모를 한 JSON 파일로 백업하고 되돌린다. 파일은 문서\Neko Schedule\Backups 에 둔다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -66,7 +66,7 @@ namespace DesktopSchedule.Data.Backup
 
         #region Initialization
 
-        /// <param name="folder">백업 폴더. null 이면 문서\Desktop Schedule\Backups.</param>
+        /// <param name="folder">백업 폴더. null 이면 문서\Neko Schedule\Backups.</param>
         public BackupService(JsonScheduleRepository schedules, JsonTodoRepository todos, JsonMemoRepository memos, IClock clock = null, string folder = null)
         {
             _schedules = schedules ?? throw new ArgumentNullException(nameof(schedules));
@@ -88,7 +88,7 @@ namespace DesktopSchedule.Data.Backup
                 documents = Application.persistentDataPath;
             }
 
-            return Path.Combine(documents, "Desktop Schedule", "Backups");
+            return Path.Combine(documents, AppIdentity.DocumentsFolderName, "Backups");
         }
 
         /// <summary>백업 목록. 최근 것이 먼저.</summary>

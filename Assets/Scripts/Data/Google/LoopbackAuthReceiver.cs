@@ -54,10 +54,10 @@ namespace DesktopSchedule.Data.Google
         //== 연결 하나가 요청 첫 줄을 보낼 때까지 기다리는 시간
         private const int ReadTimeoutSeconds = 5;
 
-        private const string DoneHtml = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Desktop Schedule</title></head>"
+        private const string DoneHtml = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Neko Schedule</title></head>"
             + "<body style=\"font-family:sans-serif;text-align:center;margin-top:20%\"><h2>구글 로그인이 끝났어요.</h2><p>이 창을 닫고 앱으로 돌아가세요.</p></body></html>";
 
-        private const string FailHtml = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Desktop Schedule</title></head>"
+        private const string FailHtml = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Neko Schedule</title></head>"
             + "<body style=\"font-family:sans-serif;text-align:center;margin-top:20%\"><h2>구글 로그인을 마치지 못했어요.</h2><p>앱에서 다시 시도하세요.</p></body></html>";
 
         #endregion
