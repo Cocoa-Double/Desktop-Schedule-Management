@@ -447,6 +447,8 @@ namespace DesktopSchedule.Mobile.UI
 
             element.minHeight = height;
             element.preferredHeight = height;
+            //== 남는 높이를 나눠 갖지 않게(부모가 childForceExpand 여도 이 높이 그대로)
+            element.flexibleHeight = 0f;
             if (width > 0f)
             {
                 element.minWidth = width;
