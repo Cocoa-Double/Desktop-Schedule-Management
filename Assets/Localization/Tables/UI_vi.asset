@@ -3255,6 +3255,22 @@ MonoBehaviour:
     m_Localized: "\u0110\xE3 c\u1EADp nh\u1EADt {0} theo n\u1ED9i dung m\u1EDBi."
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Localized: "M\u1EDF \u1EE9ng d\u1EE5ng \u0111\u1EC3 xem l\u1ECBch"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Localized: "Kh\xF4ng c\xF3 l\u1ECBch hay vi\u1EC7c c\u1EA7n l\xE0m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Localized: "+{0} m\u1EE5c n\u1EEFa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Localized: "Vi\u1EC7c c\u1EA7n l\xE0m m\u1EDBi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

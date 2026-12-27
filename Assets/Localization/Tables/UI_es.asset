@@ -3109,6 +3109,22 @@ MonoBehaviour:
     m_Localized: Se actualizaron {0} con los cambios.
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Localized: Abre la app para ver tu agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Localized: Sin eventos ni tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Localized: "+{0} m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Localized: Nueva tarea
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

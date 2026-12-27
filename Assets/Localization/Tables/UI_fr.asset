@@ -3133,6 +3133,22 @@ MonoBehaviour:
     m_Localized: "{0} mis \xE0 jour."
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Localized: Ouvre l'app pour voir ton agenda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Localized: "Aucun \xE9v\xE9nement ni t\xE2che"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Localized: +{0} autres
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Localized: "Nouvelle t\xE2che"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

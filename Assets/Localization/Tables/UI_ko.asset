@@ -3327,6 +3327,22 @@ MonoBehaviour:
     m_Localized: "{0}\uAC1C\uB294 \uBC14\uB010 \uB0B4\uC6A9\uC73C\uB85C \uACE0\uCCE4\uC5B4\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Localized: "\uC571\uC744 \uC5F4\uBA74 \uC77C\uC815\uC744 \uBCF4\uC5EC \uC918\uC694"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Localized: "\uC77C\uC815\xB7\uD560 \uC77C\uC774 \uC5C6\uC5B4\uC694"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Localized: "\uC678 {0}\uAC1C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Localized: "\uC0C8 \uD560 \uC77C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

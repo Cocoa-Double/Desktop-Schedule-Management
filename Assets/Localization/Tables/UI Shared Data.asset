@@ -2999,6 +2999,22 @@ MonoBehaviour:
     m_Key: mobile.ics.updated
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Key: mobile.widget.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Key: mobile.widget.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Key: mobile.widget.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Key: mobile.shortcut.todo
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

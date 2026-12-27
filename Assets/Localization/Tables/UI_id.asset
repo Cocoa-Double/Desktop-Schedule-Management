@@ -3096,6 +3096,22 @@ MonoBehaviour:
     m_Localized: '{0} diperbarui dengan isi baru.'
     m_Metadata:
       m_Items: []
+  - m_Id: 3342142292832256
+    m_Localized: Buka aplikasi untuk melihat jadwal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358208
+    m_Localized: Tidak ada jadwal atau tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358209
+    m_Localized: +{0} lainnya
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3342142347358210
+    m_Localized: Tugas baru
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
