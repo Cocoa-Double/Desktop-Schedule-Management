@@ -149,8 +149,10 @@ namespace DesktopSchedule.Mobile.UI
         private readonly RectTransform _weekdays;
         private readonly RectTransform _grid;
         private readonly Button _todayButton;
+        private readonly Button _clearButton;
         private readonly Button _closeButton;
         private Action<DateTime> _picked;
+        private Action _cleared;
         private DateTime _month;
         private DateTime _selected;
 
@@ -187,6 +189,7 @@ namespace DesktopSchedule.Mobile.UI
 
             RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _todayButton = MobileUi.CreateButton("Today", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => Pick(DateTime.Now.Date));
+            _clearButton = MobileUi.CreateButton("Clear", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, Clear);
             _closeButton = CreateCloseButton(buttons);
         }
 
@@ -196,11 +199,20 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <param name="selected">처음 고른 날짜(그 달을 보임).</param>
         /// <param name="picked">고른 날짜를 받습니다.</param>
-        public void Open(DateTime selected, Action<DateTime> picked)
+        /// <param name="clearLabel">[비우기] 단추 글(반복 끝처럼 날짜를 비울 수 있을 때). null 이면 단추 없음.</param>
+        /// <param name="cleared">[비우기]를 눌렀을 때.</param>
+        public void Open(DateTime selected, Action<DateTime> picked, string clearLabel = null, Action cleared = null)
         {
             _selected = selected.Date;
             _month = new DateTime(_selected.Year, _selected.Month, 1);
             _picked = picked;
+            _cleared = cleared;
+            _clearButton.gameObject.SetActive(cleared != null);
+            if (cleared != null)
+            {
+                MobileUi.SetLabel(_clearButton, clearLabel ?? string.Empty);
+            }
+
             MobileUi.SetLabel(_todayButton, Texts.Get("common.today"));
             MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
             Rebuild();
@@ -221,6 +233,12 @@ namespace DesktopSchedule.Mobile.UI
         {
             Close();
             _picked?.Invoke(date.Date);
+        }
+
+        private void Clear()
+        {
+            Close();
+            _cleared?.Invoke();
         }
 
         private void Rebuild()
