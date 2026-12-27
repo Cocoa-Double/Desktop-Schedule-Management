@@ -5,7 +5,7 @@ using UnityEditor.Build;
 namespace DesktopSchedule.Editor
 {
     /// <summary>
-    /// 제품·회사·패키지 이름을 정해 둔 값으로 맞춥니다. 에디터가 켜지거나 스크립트를 다시 읽을 때마다 확인하고, 다르면 고쳐 저장합니다(ProjectSettings 가 바뀌면 커밋).
+    /// 제품·회사·패키지 이름과 모든 대상에 필요한 스크립트 기호(COCOALIB_LOCALIZATION_PRELOAD)를 정해 둔 값으로 맞춥니다. 에디터가 켜지거나 스크립트를 다시 읽을 때마다 확인하고, 다르면 고쳐 저장합니다(ProjectSettings 가 바뀌면 커밋).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -26,6 +26,11 @@ namespace DesktopSchedule.Editor
         public const string CompanyName = "Cocoa";
         public const string AndroidPackage = "personal.cocoa.neko_schedule";
         public const string IosBundleId = "personal.cocoa.nekoschedule";
+
+        //== 모든 대상(PC·안드로이드·아이폰)에 있어야 하는 스크립트 기호. CocoaLib 현지화의 미리 읽기(PreloadTables, Localizer.TryGet)가 이 기호로 켜진다
+        private static readonly string[] RequiredDefines = { "COCOALIB_LOCALIZATION_PRELOAD" };
+
+        private static readonly NamedBuildTarget[] Targets = { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS };
 
         #endregion
 
@@ -72,12 +77,42 @@ namespace DesktopSchedule.Editor
 
             isChanged |= SetId(NamedBuildTarget.Android, AndroidPackage, notes);
             isChanged |= SetId(NamedBuildTarget.iOS, IosBundleId, notes);
+            for (int i = 0; i < Targets.Length; i++)
+            {
+                isChanged |= EnsureDefines(Targets[i], notes);
+            }
+
             return isChanged;
         }
 
         #endregion
 
         #region Private Helpers
+
+        //== 이미 있는 기호는 그대로 두고 빠진 것만 더한다
+        private static bool EnsureDefines(NamedBuildTarget target, List<string> notes)
+        {
+            PlayerSettings.GetScriptingDefineSymbols(target, out string[] defines);
+            List<string> list = new List<string>(defines ?? new string[0]);
+            List<string> added = new List<string>();
+            for (int i = 0; i < RequiredDefines.Length; i++)
+            {
+                if (list.Contains(RequiredDefines[i]) == false)
+                {
+                    list.Add(RequiredDefines[i]);
+                    added.Add(RequiredDefines[i]);
+                }
+            }
+
+            if (added.Count == 0)
+            {
+                return false;
+            }
+
+            PlayerSettings.SetScriptingDefineSymbols(target, list.ToArray());
+            notes.Add($"{target.TargetName} 스크립트 기호에 {string.Join(", ", added)} 을 더했습니다.");
+            return true;
+        }
 
         private static bool SetId(NamedBuildTarget target, string id, List<string> notes)
         {
