@@ -66,6 +66,8 @@ namespace DesktopSchedule.Mobile
         private JsonTodoRepository _todos;
         private JsonMemoRepository _memos;
         private readonly DayAgenda _agenda = new DayAgenda();
+        private readonly DayAgenda _monthAgenda = new DayAgenda();
+        private DateTime _monthSelected;
         private DayScreen _dayScreen;
         private SettingsScreen _settingsScreen;
         private MonthScreen _monthScreen;
@@ -126,6 +128,7 @@ namespace DesktopSchedule.Mobile
             _today = _clock.Now.Date;
             _day = _today;
             _month = new DateTime(_today.Year, _today.Month, 1);
+            _monthSelected = _today;
 
             EnsureCamera();
             MobileUi.EnsureEventSystem();
@@ -143,6 +146,11 @@ namespace DesktopSchedule.Mobile
             pages.offsetMin = new Vector2(0f, MobileTheme.TabBarHeight);
             _tabBar = new TabBar(safe, TabCount);
             _tabBar.Selected += SelectTab;
+            _tabBar.SetIcon(TabDay, MobileIcon.Day);
+            _tabBar.SetIcon(TabMonth, MobileIcon.Month);
+            _tabBar.SetIcon(TabTodo, MobileIcon.Todo);
+            _tabBar.SetIcon(TabMemo, MobileIcon.Memo);
+            _tabBar.SetIcon(TabSearch, MobileIcon.Search);
 
             _dayScreen = new DayScreen(pages);
             _dayScreen.DayMoved += OnDayMoved;
@@ -156,6 +164,8 @@ namespace DesktopSchedule.Mobile
             _monthScreen = new MonthScreen(pages);
             _monthScreen.MonthMoved += OnMonthMoved;
             _monthScreen.DaySelected += OnMonthDaySelected;
+            _monthScreen.ScheduleOpened += OnScheduleOpened;
+            _monthScreen.NewScheduleRequested += day => _editScreen.Open(null, day);
 
             _todoScreen = new TodoScreen(pages);
             _todoScreen.TodoToggled += OnTodoToggled;
@@ -313,7 +323,8 @@ namespace DesktopSchedule.Mobile
                     _searchScreen.Show(_hits);
                     break;
                 case TabMonth:
-                    _monthScreen.Show(_month, _clock.Now.Date, _schedules.GetAll());
+                    _monthAgenda.Build(_schedules.GetAll(), _todos.GetAll(), _monthSelected, _clock.Now.Date);
+                    _monthScreen.Show(_month, _monthSelected, _clock.Now.Date, _schedules.GetAll(), _monthAgenda);
                     break;
                 case TabTodo:
                     _todoScreen.Show(_todos.GetAll());
@@ -337,17 +348,21 @@ namespace DesktopSchedule.Mobile
             _isDirty = true;
         }
 
+        //== 달을 옮기면 그 달에 오늘이 있으면 오늘, 없으면 1일을 고른다
         private void OnMonthMoved(int months)
         {
             _month = _month.AddMonths(months);
+            DateTime today = _clock.Now.Date;
+            _monthSelected = today.Year == _month.Year && today.Month == _month.Month ? today : _month;
             _isDirty = true;
         }
 
+        //== 고른 날의 일정을 아래 목록에 보인다. 다른 달 날짜를 누르면 그 달로 옮긴다
         private void OnMonthDaySelected(DateTime day)
         {
-            _day = day.Date;
-            _scrollToTop = true;
-            SelectTab(TabDay);
+            _monthSelected = day.Date;
+            _month = new DateTime(day.Year, day.Month, 1);
+            _isDirty = true;
         }
 
         private void OnScheduleOpened(long id, DateTime startAt)
