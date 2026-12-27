@@ -3111,6 +3111,37 @@ MonoBehaviour:
     m_Localized: New to-do
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Get alarms
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: Event alarms and to-do deadlines arrive as phone notifications.
+      Turning this off clears all scheduled notifications.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: To-do deadline alerts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: To-dos with a due time also notify you at that time.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: Open phone notification settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: Sound, vibration, lock-screen display and Do Not Disturb exceptions
+      are set in your phone's settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: Couldn't open notification settings. Find this app under Settings
+      > Apps.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3112,6 +3112,36 @@ MonoBehaviour:
     m_Localized: Tugas baru
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Terima alarm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: Alarm jadwal dan tenggat tugas datang sebagai notifikasi ponsel.
+      Jika dimatikan, semua notifikasi terjadwal dihapus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: Pengingat tenggat tugas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: Tugas dengan jam tenggat juga akan mengingatkan pada jam itu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: Buka pengaturan notifikasi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: Suara, getar, tampilan layar kunci, dan pengecualian Jangan Ganggu
+      diatur di pengaturan ponsel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: Tidak bisa membuka pengaturan. Cari aplikasi di Pengaturan > Aplikasi.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

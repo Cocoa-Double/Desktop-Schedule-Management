@@ -3127,6 +3127,38 @@ MonoBehaviour:
     m_Localized: Neue Aufgabe
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Alarme erhalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: "Terminalarme und Aufgabenfristen kommen als Handy-Benachrichtigung.
+      Ausschalten l\xF6scht alle geplanten Benachrichtigungen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: Hinweise zu Aufgabenfristen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: "Aufgaben mit F\xE4lligkeitszeit melden sich ebenfalls zu dieser
+      Zeit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: "Benachrichtigungseinstellungen \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: "Ton, Vibration, Sperrbildschirm und Ausnahmen f\xFCr \u201ENicht
+      st\xF6ren\u201C stellst du in den Handy-Einstellungen ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: "Einstellungen konnten nicht ge\xF6ffnet werden. Suche die App unter
+      Einstellungen > Apps."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

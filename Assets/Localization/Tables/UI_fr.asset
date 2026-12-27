@@ -3149,6 +3149,39 @@ MonoBehaviour:
     m_Localized: "Nouvelle t\xE2che"
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Recevoir les alarmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: "Re\xE7ois les alarmes d'\xE9v\xE9nements et les \xE9ch\xE9ances
+      de t\xE2ches en notifications. D\xE9sactiver efface toutes les notifications
+      pr\xE9vues."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: "Rappels d'\xE9ch\xE9ance des t\xE2ches"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: "Les t\xE2ches avec une heure d'\xE9ch\xE9ance te pr\xE9viennent
+      aussi \xE0 cette heure."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: "Ouvrir les r\xE9glages de notification"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: "Le son, la vibration, l'\xE9cran verrouill\xE9 et les exceptions
+      Ne pas d\xE9ranger se r\xE8glent dans les r\xE9glages du t\xE9l\xE9phone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: "Impossible d'ouvrir les r\xE9glages. Cherche l'app dans R\xE9glages
+      > Applications."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

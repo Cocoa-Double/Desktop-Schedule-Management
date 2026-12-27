@@ -3118,6 +3118,36 @@ MonoBehaviour:
     m_Localized: "Nuova attivit\xE0"
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Ricevi allarmi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: "Ricevi gli allarmi degli eventi e le scadenze delle attivit\xE0
+      come notifiche. Disattivando si cancellano tutte le notifiche programmate."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: "Avvisi di scadenza attivit\xE0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: "Anche le attivit\xE0 con un orario di scadenza ti avvisano a quell'ora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: Apri impostazioni notifiche
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: Suono, vibrazione, schermata di blocco ed eccezioni Non disturbare
+      si impostano nelle impostazioni del telefono.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: Impossibile aprire le impostazioni. Cercala in Impostazioni > App.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

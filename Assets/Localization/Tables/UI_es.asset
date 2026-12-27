@@ -3125,6 +3125,36 @@ MonoBehaviour:
     m_Localized: Nueva tarea
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Recibir alarmas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: Recibe las alarmas de eventos y los plazos de tareas como notificaciones.
+      Al desactivarlo se borran todas las notificaciones programadas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: Avisos de plazo de tareas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: "Las tareas con hora l\xEDmite tambi\xE9n te avisan a esa hora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: Abrir ajustes de notificaciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: "El sonido, la vibraci\xF3n, la pantalla de bloqueo y las excepciones
+      de No molestar se configuran en el tel\xE9fono."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: "No se pudieron abrir los ajustes. B\xFAscala en Ajustes > Aplicaciones."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

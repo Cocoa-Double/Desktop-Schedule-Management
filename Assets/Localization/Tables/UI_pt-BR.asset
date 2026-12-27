@@ -3130,6 +3130,37 @@ MonoBehaviour:
     m_Localized: Nova tarefa
     m_Metadata:
       m_Items: []
+  - m_Id: 3400717467856896
+    m_Localized: Receber alarmes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799936
+    m_Localized: "Receba alarmes de eventos e prazos de tarefas como notifica\xE7\xF5es.
+      Desativar apaga todas as notifica\xE7\xF5es agendadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799937
+    m_Localized: Avisos de prazo de tarefas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799938
+    m_Localized: "Tarefas com hor\xE1rio de prazo tamb\xE9m avisam nesse hor\xE1rio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799939
+    m_Localized: "Abrir configura\xE7\xF5es de notifica\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799940
+    m_Localized: "Som, vibra\xE7\xE3o, tela de bloqueio e exce\xE7\xF5es do N\xE3o
+      perturbe s\xE3o definidos nas configura\xE7\xF5es do celular."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3400717509799941
+    m_Localized: "N\xE3o foi poss\xEDvel abrir. Procure o app em Configura\xE7\xF5es
+      > Apps."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
