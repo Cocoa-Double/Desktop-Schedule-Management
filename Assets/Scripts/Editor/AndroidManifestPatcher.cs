@@ -1,6 +1,7 @@
 #if UNITY_ANDROID
 using System;
 using System.IO;
+using System.Text;
 using System.Xml;
 using UnityEditor.Android;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace DesktopSchedule.Editor
     /// <item>.ics 받기: 시작 액티비티에 VIEW·SEND(text/calendar 등) intent-filter. 카톡·메일·파일 앱의 '열기'·'공유'로 이 앱을 고를 수 있게 합니다.</item>
     /// <item>.ics 보내기: 읽기 전용 파일 제공자(com.cocoa.desktopschedule.IcsFileProvider, exported=false, grantUriPermissions=true).</item>
     /// <item>구글 로그인: Assets/Resources/google_mobile.json 이 있으면 그 클라이언트 ID 를 뒤집은 스킴의 딥링크 intent-filter(DeepLinkAuthReceiver).</item>
+    /// <item>홈 위젯: com.cocoa.desktopschedule.DsWidget receiver 와 그 레이아웃·크기 정보·배경·이름 리소스(res 에 파일로 씀). 자바는 R 대신 이름으로 찾습니다.</item>
     /// </list>
     /// <para>그레이들 프로젝트는 빌드마다 새로 만들어지지만, 같은 항목이 이미 있으면 다시 넣지 않습니다.</para>
     /// </remarks>
@@ -24,6 +26,8 @@ namespace DesktopSchedule.Editor
 
         private const string AndroidNs = "http://schemas.android.com/apk/res/android";
         private const string ProviderName = "com.cocoa.desktopschedule.IcsFileProvider";
+        private const string WidgetName = "com.cocoa.desktopschedule.DsWidget";
+        private const int WidgetItemCount = 6;
         private const string AuthoritySuffix = ".icsfiles";
         private const string GoogleClientPath = "Assets/Resources/google_mobile.json";
         private const string GoogleSuffix = ".apps.googleusercontent.com";
@@ -132,13 +136,71 @@ namespace DesktopSchedule.Editor
                 Debug.LogWarning($"[Android] {GoogleClientPath} 이 없거나 client_id 형식이 달라 구글 로그인 딥링크를 넣지 않았다. 휴대폰에서 구글 로그인을 할 수 없다.");
             }
 
+            //== 홈 위젯
+            if (application.SelectSingleNode($"receiver[@android:name='{WidgetName}']", ns) == null)
+            {
+                XmlElement receiver = document.CreateElement("receiver");
+                SetAndroid(receiver, "name", WidgetName);
+                SetAndroid(receiver, "exported", "false");
+                SetAndroid(receiver, "label", "@string/ds_widget_label");
+                XmlElement filter = document.CreateElement("intent-filter");
+                filter.AppendChild(CreateNamed(document, "action", "android.appwidget.action.APPWIDGET_UPDATE"));
+                receiver.AppendChild(filter);
+                XmlElement meta = CreateNamed(document, "meta-data", "android.appwidget.provider");
+                SetAndroid(meta, "resource", "@xml/ds_widget_info");
+                receiver.AppendChild(meta);
+                application.AppendChild(receiver);
+                isChanged = true;
+            }
+
+            WriteWidgetResources(Path.Combine(Path.GetDirectoryName(manifestPath) ?? string.Empty, "res"));
+
             if (isChanged)
             {
-                document.Save(manifestPath);
-                Debug.Log($"[Android] 매니페스트에 .ics 공유·구글 로그인 항목을 넣었다: {manifestPath}");
+                //== BOM 없이 쓴다(XmlDocument.Save 는 BOM 을 붙임)
+                XmlWriterSettings settings = new XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = true };
+                using (XmlWriter writer = XmlWriter.Create(manifestPath, settings))
+                {
+                    document.Save(writer);
+                }
+                Debug.Log($"[Android] 매니페스트에 .ics 공유·구글 로그인·홈 위젯 항목을 넣었다: {manifestPath}");
             }
 
             return true;
+        }
+
+        //== 위젯 리소스. 색은 모바일 테마(MobileTheme)와 같은 하늘색 계열
+        private static void WriteWidgetResources(string res)
+        {
+            StringBuilder items = new StringBuilder();
+            for (int i = 0; i < WidgetItemCount; i++)
+            {
+                items.Append("  <TextView android:id=\"@+id/ds_widget_item").Append(i).Append("\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:layout_marginTop=\"4dp\" android:textColor=\"#1F3A5F\" android:textSize=\"13sp\" android:maxLines=\"1\" android:ellipsize=\"end\" android:visibility=\"gone\"/>\n");
+            }
+
+            Write(res, "layout", "ds_widget.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                "<LinearLayout xmlns:android=\"" + AndroidNs + "\" android:id=\"@+id/ds_widget_root\" android:layout_width=\"match_parent\" android:layout_height=\"match_parent\" android:orientation=\"vertical\" android:padding=\"12dp\" android:background=\"@drawable/ds_widget_bg\">\n" +
+                "  <TextView android:id=\"@+id/ds_widget_header\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:textColor=\"#2B76C0\" android:textSize=\"14sp\" android:textStyle=\"bold\" android:maxLines=\"1\" android:ellipsize=\"end\"/>\n" +
+                items +
+                "</LinearLayout>\n");
+            Write(res, "drawable", "ds_widget_bg.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                "<shape xmlns:android=\"" + AndroidNs + "\" android:shape=\"rectangle\">\n" +
+                "  <solid android:color=\"#F4FAFF\"/>\n  <corners android:radius=\"16dp\"/>\n  <stroke android:width=\"1dp\" android:color=\"#B9DDF5\"/>\n" +
+                "</shape>\n");
+            Write(res, "xml", "ds_widget_info.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+                "<appwidget-provider xmlns:android=\"" + AndroidNs + "\" android:minWidth=\"180dp\" android:minHeight=\"110dp\" android:targetCellWidth=\"3\" android:targetCellHeight=\"2\" android:updatePeriodMillis=\"1800000\" android:initialLayout=\"@layout/ds_widget\" android:resizeMode=\"horizontal|vertical\" android:widgetCategory=\"home_screen\"/>\n");
+            Write(res, "values", "ds_widget_strings.xml",
+                "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<resources>\n  <string name=\"ds_widget_label\">Desktop Schedule</string>\n</resources>\n");
+        }
+
+        private static void Write(string res, string folder, string fileName, string content)
+        {
+            string directory = Path.Combine(res, folder);
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, fileName), content, new UTF8Encoding(false));
         }
 
         private static XmlElement FindLauncherActivity(XmlDocument document, XmlNamespaceManager ns)
