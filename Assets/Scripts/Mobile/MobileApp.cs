@@ -126,6 +126,7 @@ namespace DesktopSchedule.Mobile
             EnsureCamera();
             MobileUi.EnsureEventSystem();
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
+            MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
             Canvas canvas = MobileUi.CreateCanvas("MobileCanvas");
             DontDestroyOnLoad(canvas.gameObject);
             RectTransform safe = MobileUi.CreateRect("SafeArea", canvas.transform);
@@ -625,6 +626,7 @@ namespace DesktopSchedule.Mobile
         private void OnTextsChanged()
         {
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
+            MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
             _isDirty = true;
             RequestReschedule();
             MobileShortcuts.Apply();

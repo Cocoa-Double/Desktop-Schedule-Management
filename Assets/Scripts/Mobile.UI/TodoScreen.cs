@@ -79,16 +79,16 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Show(IReadOnlyList<TodoEntry> todos)
         {
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get("dashboard.tab.todo");
             MobileUi.SetLabel(_addButton, Texts.Get("todo.add"));
             if (_input.placeholder is Text hint)
             {
-                hint.font = MobileUi.Font;
+                MobileUi.ApplyFont(hint);
                 hint.text = Texts.Get("mobile.todo.placeholder");
             }
 
-            _input.textComponent.font = MobileUi.Font;
+            MobileUi.ApplyFont(_input.textComponent);
 
             MobileUi.Clear(_list);
             _done.Clear();
@@ -123,7 +123,7 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             Text section = MobileUi.CreateText("Section", _list, Texts.Get("day.section.done"), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
-            section.fontStyle = FontStyle.Bold;
+            MobileUi.SetBold(section);
             MobileUi.SetSize(section, MobileTheme.SectionHeight);
             for (int i = 0; i < _done.Count; i++)
             {
@@ -141,7 +141,7 @@ namespace DesktopSchedule.Mobile.UI
         //== [□] (기한) 내용
         private void AddRow(TodoEntry todo)
         {
-            Image row = MobileUi.CreateImage("Todo", _list, MobileTheme.Row);
+            Image row = MobileUi.CreateCard("Todo", _list, MobileTheme.Row);
             MobileUi.SetSize(row, MobileTheme.RowHeight);
             long id = todo.Id;
             float inset = MobileTheme.Padding * 0.75f;
@@ -152,14 +152,7 @@ namespace DesktopSchedule.Mobile.UI
             checkRect.pivot = new Vector2(0f, 0.5f);
             checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
             checkRect.anchoredPosition = new Vector2(inset, 0f);
-            if (todo.IsDone)
-            {
-                Image mark = MobileUi.CreateImage("Mark", check.transform, MobileTheme.Accent);
-                MobileUi.Stretch(mark.rectTransform);
-                mark.rectTransform.offsetMin = new Vector2(10f, 10f);
-                mark.rectTransform.offsetMax = new Vector2(-10f, -10f);
-                mark.raycastTarget = false;
-            }
+            MobileUi.SetCheckbox(check, todo.IsDone);
 
             string text = todo.OneLineText;
             if (todo.IsDone == false && todo.Due.HasValue)

@@ -59,6 +59,7 @@ namespace DesktopSchedule.Mobile.UI
 
             Image header = MobileUi.CreateImage("Header", _root, MobileTheme.TitleBar);
             RectTransform headerRect = header.rectTransform;
+            MobileUi.AddEdgeLine(headerRect, false);
             headerRect.anchorMin = new Vector2(0f, 1f);
             headerRect.anchorMax = new Vector2(1f, 1f);
             headerRect.pivot = new Vector2(0.5f, 1f);
@@ -77,7 +78,7 @@ namespace DesktopSchedule.Mobile.UI
             Button back = MobileUi.CreateButton("Back", header.transform, "◀", MobileTheme.TitleSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => BackRequested?.Invoke());
             MobileUi.SetSize(back, buttonHeight, MobileTheme.HeaderButtonWidth);
             _title = MobileUi.CreateText("Title", header.transform, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink);
-            _title.fontStyle = FontStyle.Bold;
+            MobileUi.SetBold(_title);
             MobileUi.SetSize(_title, buttonHeight);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
@@ -107,12 +108,12 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>글을 지금 언어로 다시 만듭니다(언어가 바뀌었을 때).</summary>
         public void Rebuild()
         {
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get("settings.title");
             MobileUi.Clear(_list);
 
             Text section = MobileUi.CreateText("Section", _list, Texts.Get("settings.section.sync"), MobileTheme.BodySize, MobileTheme.Ink);
-            section.fontStyle = FontStyle.Bold;
+            MobileUi.SetBold(section);
             section.alignment = TextAnchor.LowerLeft;
             MobileUi.SetSize(section, MobileTheme.SectionHeight);
 
@@ -126,7 +127,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(sync, MobileTheme.RowHeight);
 
             Text passwordLabel = MobileUi.CreateText("PasswordLabel", _list, Texts.Get("settings.drive_sync_password"), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
-            passwordLabel.fontStyle = FontStyle.Bold;
+            MobileUi.SetBold(passwordLabel);
             MobileUi.SetSize(passwordLabel, MobileTheme.SectionHeight);
 
             _password = MobileUi.CreateInputField("Password", _list, Texts.Get("settings.drive_sync_password"), MobileTheme.BodySize, true);

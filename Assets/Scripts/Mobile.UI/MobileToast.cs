@@ -27,7 +27,7 @@ namespace DesktopSchedule.Mobile.UI
 
         public MobileToast(RectTransform parent)
         {
-            Image background = MobileUi.CreateImage("Toast", parent, new Color(0.12f, 0.12f, 0.14f, 0.92f));
+            Image background = MobileUi.CreateCard("Toast", parent, MobileTheme.Toast, MobileTheme.Radius);
             _root = background.rectTransform;
             _root.anchorMin = new Vector2(0f, 0f);
             _root.anchorMax = new Vector2(1f, 0f);
@@ -51,7 +51,7 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Show(string message)
         {
-            _label.font = MobileUi.Font;
+            MobileUi.ApplyFont(_label);
             _label.text = message ?? string.Empty;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();

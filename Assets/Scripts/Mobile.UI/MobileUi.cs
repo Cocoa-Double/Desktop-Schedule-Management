@@ -10,7 +10,8 @@ namespace DesktopSchedule.Mobile.UI
     /// 모바일 화면을 코드로 만드는 도우미(UGUI). 프리팹 없이 Canvas·글·단추·스크롤 목록을 만듭니다.
     /// </summary>
     /// <remarks>
-    /// 크기는 MobileTheme 의 기준 해상도 픽셀입니다. 글꼴은 Font 에 넣은 것을 쓰므로 언어가 바뀌면 먼저 Font 를 바꾸고 화면을 다시 만듭니다.
+    /// 크기는 MobileTheme 의 기준 해상도 픽셀입니다. 글꼴은 Font·BoldFont 에 넣은 것을 쓰므로 언어가 바뀌면 먼저 두 글꼴을 바꾸고 화면을 다시 만듭니다.
+    /// 모양은 데스크톱과 같습니다(MobileSkin): 단추·줄·입력 칸은 둥근 모서리, 흰 칸과 옅은 줄에는 하늘색 테두리, 머리줄 아래와 탭 줄 위에는 창 틀색 선.
     /// 나중에 프리팹으로 옮길 때도 이 함수들이 만드는 구조(이름·레이아웃 그룹)를 그대로 따르면 됩니다.
     /// </remarks>
     public static class MobileUi
@@ -19,6 +20,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>새로 만드는 글에 쓸 글꼴.</summary>
         public static Font Font { get; set; }
+
+        /// <summary>굵은 글에 쓸 글꼴. null 이면 Font 를 FontStyle.Bold 로 그립니다(OS 글꼴을 쓰는 언어).</summary>
+        public static Font BoldFont { get; set; }
 
         #endregion
 
@@ -98,16 +102,8 @@ namespace DesktopSchedule.Mobile.UI
         {
             Image image = CreateImage(name, parent, Color.white);
             Button button = image.gameObject.AddComponent<Button>();
-            ColorBlock colors = button.colors;
-            colors.normalColor = background;
-            colors.highlightedColor = background;
-            colors.selectedColor = background;
-            colors.pressedColor = pressed;
-            colors.disabledColor = new Color(background.r, background.g, background.b, 0.4f);
-            colors.colorMultiplier = 1f;
-            colors.fadeDuration = 0.05f;
-            button.colors = colors;
             button.targetGraphic = image;
+            SetButtonColors(button, background, pressed);
             if (onClick != null)
             {
                 button.onClick.AddListener(() => onClick());
@@ -118,16 +114,125 @@ namespace DesktopSchedule.Mobile.UI
             return button;
         }
 
+        /// <summary>
+        /// 단추의 바탕색과 눌린 색을 바꿉니다. 바탕은 둥근 스프라이트(테두리는 MobileSkin.BorderFor)로 그리고, 눌린 색은 그 위에 곱하는 색으로 맞춥니다.
+        /// 바탕이 투명하면 그림 없이 눌렀을 때만 pressed 를 보입니다.
+        /// </summary>
+        public static void SetButtonColors(Button button, Color background, Color pressed, float radius = MobileTheme.SmallRadius)
+        {
+            Image image = button.targetGraphic as Image;
+            ColorBlock colors = button.colors;
+            if (background.a <= 0f)
+            {
+                if (image != null)
+                {
+                    MobileSkin.Apply(image, pressed, Color.clear, radius, 0f);
+                }
+
+                colors.normalColor = Color.clear;
+                colors.highlightedColor = Color.clear;
+                colors.selectedColor = Color.clear;
+                colors.pressedColor = Color.white;
+                colors.disabledColor = Color.clear;
+            }
+            else
+            {
+                if (image != null)
+                {
+                    Color border = MobileSkin.BorderFor(background);
+                    MobileSkin.Apply(image, background, border, radius, border.a > 0f ? MobileTheme.Line : 0f);
+                }
+
+                colors.normalColor = Color.white;
+                colors.highlightedColor = Color.white;
+                colors.selectedColor = Color.white;
+                colors.pressedColor = Multiplier(background, pressed);
+                colors.disabledColor = new Color(1f, 1f, 1f, 0.4f);
+            }
+
+            colors.colorMultiplier = 1f;
+            colors.fadeDuration = 0.05f;
+            button.colors = colors;
+        }
+
+        /// <summary>둥근 판(줄·카드). 흰 칸과 옅은 바탕에는 하늘색 테두리를 두릅니다.</summary>
+        public static Image CreateCard(string name, Transform parent, Color fill, float radius = MobileTheme.SmallRadius)
+        {
+            Image card = CreateImage(name, parent, fill);
+            Color border = MobileSkin.BorderFor(fill);
+            MobileSkin.Apply(card, fill, border, radius, border.a > 0f ? MobileTheme.Line : 0f);
+            return card;
+        }
+
+        /// <summary>체크 상자 그림을 바꿉니다(데스크톱과 같은 그림).</summary>
+        public static void SetCheckbox(Button check, bool isChecked)
+        {
+            Image image = check.targetGraphic as Image;
+            if (image == null)
+            {
+                return;
+            }
+
+            image.sprite = MobileSkin.Checkbox(isChecked);
+            image.type = Image.Type.Simple;
+            image.preserveAspect = true;
+            image.color = Color.white;
+            ColorBlock colors = check.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = Color.white;
+            colors.pressedColor = new Color(0.85f, 0.9f, 0.95f, 1f);
+            check.colors = colors;
+        }
+
+        /// <summary>판의 위나 아래 가장자리에 창 틀색 선을 긋습니다(머리줄 아래, 탭 줄·입력 줄 위). 레이아웃 그룹은 이 선을 건너뜁니다.</summary>
+        public static Image AddEdgeLine(RectTransform bar, bool atTop)
+        {
+            Image line = CreateImage("Edge", bar, MobileTheme.Frame);
+            line.raycastTarget = false;
+            LayoutElement element = line.gameObject.AddComponent<LayoutElement>();
+            element.ignoreLayout = true;
+            RectTransform rect = line.rectTransform;
+            float y = atTop ? 1f : 0f;
+            rect.anchorMin = new Vector2(0f, y);
+            rect.anchorMax = new Vector2(1f, y);
+            rect.pivot = new Vector2(0.5f, y);
+            rect.sizeDelta = new Vector2(0f, MobileTheme.EdgeLine);
+            rect.anchoredPosition = Vector2.zero;
+            return line;
+        }
+
+        /// <summary>글을 굵게(또는 보통으로). BoldFont 가 있으면 그 글꼴로 바꾸고, 없으면 FontStyle.Bold.</summary>
+        public static void SetBold(Text text, bool isBold = true)
+        {
+            if (isBold && BoldFont != null)
+            {
+                text.font = BoldFont;
+                text.fontStyle = FontStyle.Normal;
+            }
+            else
+            {
+                text.font = Font;
+                text.fontStyle = isBold ? FontStyle.Bold : FontStyle.Normal;
+            }
+        }
+
+        /// <summary>언어가 바뀐 뒤 글꼴을 지금 것으로 바꿉니다. 굵은 글은 굵게 둡니다.</summary>
+        public static void ApplyFont(Text text)
+        {
+            SetBold(text, IsBold(text));
+        }
+
         /// <summary>한 줄 입력 칸(흰 바탕, 회색 안내 글). isPassword 면 ● 로 가립니다.</summary>
         public static InputField CreateInputField(string name, Transform parent, string placeholder, int size, bool isPassword)
         {
             Image background = CreateImage(name, parent, MobileTheme.Field);
+            MobileSkin.Apply(background, MobileTheme.Field, MobileTheme.FieldBorder, MobileTheme.SmallRadius, MobileTheme.Line);
             InputField field = background.gameObject.AddComponent<InputField>();
             field.targetGraphic = background;
 
             float inset = MobileTheme.Padding * 0.6f;
             Text hint = CreateText("Placeholder", background.transform, placeholder, size, MobileTheme.InkMuted);
-            hint.fontStyle = FontStyle.Italic;
             Stretch(hint.rectTransform);
             hint.rectTransform.offsetMin = new Vector2(inset, 0f);
             hint.rectTransform.offsetMax = new Vector2(-inset, 0f);
@@ -166,6 +271,7 @@ namespace DesktopSchedule.Mobile.UI
             row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = true;
+            AddEdgeLine(rect, false);
             return header;
         }
 
@@ -187,7 +293,7 @@ namespace DesktopSchedule.Mobile.UI
         public static Text CreateHeaderTitle(Transform header)
         {
             Text title = CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
-            title.fontStyle = FontStyle.Bold;
+            SetBold(title);
             SetSize(title, HeaderButtonHeight);
             return title;
         }
@@ -211,7 +317,7 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>아래에 붙는 입력 줄: [입력 칸][단추]. 단추를 누르거나 키보드 완료를 누르면 submit(글). 보낸 뒤 칸을 비웁니다.</summary>
         public static InputField CreateInputBar(Transform parent, string placeholder, string buttonLabel, Action<string> submit, out Button button)
         {
-            Image bar = CreateImage("InputBar", parent, MobileTheme.TitleBar);
+            Image bar = CreateImage("InputBar", parent, MobileTheme.Sidebar);
             RectTransform rect = bar.rectTransform;
             rect.anchorMin = new Vector2(0f, 0f);
             rect.anchorMax = new Vector2(1f, 0f);
@@ -226,6 +332,7 @@ namespace DesktopSchedule.Mobile.UI
             row.childControlHeight = true;
             row.childForceExpandWidth = false;
             row.childForceExpandHeight = true;
+            AddEdgeLine(rect, true);
 
             float height = MobileTheme.InputBarHeight - MobileTheme.Gap * 2f;
             InputField field = CreateInputField("Input", bar.transform, placeholder, MobileTheme.BodySize, false);
@@ -271,10 +378,10 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>검색 줄의 안내 글과 입력 글꼴을 지금 언어에 맞춥니다.</summary>
         public static void SetPlaceholder(InputField field, string text)
         {
-            field.textComponent.font = Font;
+            ApplyFont(field.textComponent);
             if (field.placeholder is Text hint)
             {
-                hint.font = Font;
+                ApplyFont(hint);
                 hint.text = text;
             }
         }
@@ -293,7 +400,7 @@ namespace DesktopSchedule.Mobile.UI
 
             float inset = MobileTheme.Padding * 0.75f;
             Text main = CreateText("Title", row.transform, title, MobileTheme.BodySize, MobileTheme.Ink);
-            main.fontStyle = FontStyle.Bold;
+            SetBold(main);
             main.horizontalOverflow = HorizontalWrapMode.Wrap;
             main.verticalOverflow = VerticalWrapMode.Truncate;
             RectTransform mainRect = main.rectTransform;
@@ -324,7 +431,7 @@ namespace DesktopSchedule.Mobile.UI
             Text label = button.GetComponentInChildren<Text>(true);
             if (label != null)
             {
-                label.font = Font;
+                ApplyFont(label);
                 label.text = text;
             }
         }
@@ -403,6 +510,33 @@ namespace DesktopSchedule.Mobile.UI
                 child.SetParent(null, false);
                 UnityEngine.Object.Destroy(child.gameObject);
             }
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        //== 굵게 그린 글인지: 앱 굵은 글꼴이거나 FontStyle.Bold
+        private static bool IsBold(Text text)
+        {
+            if (text.fontStyle == FontStyle.Bold)
+            {
+                return true;
+            }
+
+            Font bold = MobileTheme.BundledBoldFont;
+            return bold != null && text.font == bold;
+        }
+
+        //== 흰 그림에 곱해 background 를 pressed 로 보이게 하는 색
+        private static Color Multiplier(Color background, Color pressed)
+        {
+            return new Color(Ratio(pressed.r, background.r), Ratio(pressed.g, background.g), Ratio(pressed.b, background.b), 1f);
+        }
+
+        private static float Ratio(float target, float source)
+        {
+            return source <= 0.001f ? 1f : Mathf.Clamp01(target / source);
         }
 
         #endregion

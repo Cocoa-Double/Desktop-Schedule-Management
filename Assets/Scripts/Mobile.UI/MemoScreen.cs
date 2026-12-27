@@ -78,7 +78,7 @@ namespace DesktopSchedule.Mobile.UI
         /// <param name="hasAny">저장소에 메모가 하나라도 있는지(빈 화면 글을 고르는 데 씀).</param>
         public void Show(IReadOnlyList<MemoEntry> memos, bool hasAny)
         {
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get("dashboard.tab.memo");
             MobileUi.SetPlaceholder(_search, Texts.Get("memo.search"));
 

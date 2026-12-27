@@ -7,7 +7,11 @@ namespace DesktopSchedule.Mobile.UI
     /// 모바일 화면의 색·크기·글꼴. 색은 데스크톱 UiTheme 과 같은 값이고, 크기는 기준 해상도 1080×1920 의 픽셀입니다(CanvasScaler 가 늘이고 줄임).
     /// </summary>
     /// <remarks>
-    /// 글꼴은 OS 글꼴(Font.CreateDynamicFontFromOSFont)을 씁니다. 한글·한자 글꼴 파일을 앱에 넣지 않아도 되고, 없는 글자는 목록의 다음 글꼴에서 찾습니다.
+    /// <para>모서리 반지름·선 굵기는 데스크톱 UiStyles(작은 반지름 8, 창 12, 선 1)를 모바일 글자 크기 비율(약 3배)로 늘린 값입니다.</para>
+    /// <para>
+    /// 글꼴: 한국어와 라틴·키릴·베트남 문자를 쓰는 언어는 앱에 넣은 Pretendard(Resources/Fonts, SIL OFL)를 씁니다. 기기마다 같은 모양이고 굵은 글은 Pretendard SemiBold 로 그립니다.
+    /// 일본어·중국어·태국어는 Pretendard 에 글자가 없으므로 OS 글꼴(Font.CreateDynamicFontFromOSFont)을 씁니다. 이때 굵은 글은 FontStyle.Bold 입니다.
+    /// </para>
     /// </remarks>
     public static class MobileTheme
     {
@@ -26,6 +30,9 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color RowPressed = Hex(0xB8DCF7);
         public static readonly Color RowBorder = Hex(0xB9DDF5);
         public static readonly Color Field = Color.white;
+        public static readonly Color FieldBorder = Hex(0x6A95BB);
+        public static readonly Color Sidebar = Hex(0xE3F2FC);
+        public static readonly Color Toast = new Color(0.12f, 0.16f, 0.22f, 0.94f);
 
         #endregion
 
@@ -44,6 +51,12 @@ namespace DesktopSchedule.Mobile.UI
         public const float CheckSize = 60f;
         public const float Padding = 40f;
         public const float Gap = 16f;
+
+        //== 모서리·선(데스크톱 값 × 3)
+        public const float SmallRadius = 24f;
+        public const float Radius = 36f;
+        public const float Line = 3f;
+        public const float EdgeLine = 4f;
 
         public const int TitleSize = 50;
         public const int BodySize = 42;
@@ -69,14 +82,84 @@ namespace DesktopSchedule.Mobile.UI
             "Helvetica Neue", "AppleSDGothicNeo-Regular", "Segoe UI", "Malgun Gothic", "Arial"
         };
 
+        //== Pretendard 에 글자가 없어 OS 글꼴을 쓰는 언어
+        private static readonly HashSet<string> OsFontLanguages = new HashSet<string> { "ja", "zh-Hans", "zh-Hant", "th" };
+
+        private const string RegularFontPath = "Fonts/Pretendard-Regular";
+        private const string BoldFontPath = "Fonts/Pretendard-SemiBold";
+
         private static readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
+        private static Font _bundledRegular;
+        private static Font _bundledBold;
+        private static bool _isBundledLoaded;
 
         #endregion
 
         #region Public API
 
-        /// <summary>언어에 맞는 OS 글꼴. 같은 언어는 다시 만들지 않습니다.</summary>
+        /// <summary>앱에 넣은 굵은 글꼴(Pretendard SemiBold). 굵은 글인지 가릴 때도 씁니다. 못 읽었으면 null.</summary>
+        public static Font BundledBoldFont
+        {
+            get
+            {
+                LoadBundled();
+                return _bundledBold;
+            }
+        }
+
+        /// <summary>언어에 맞는 글꼴. 같은 언어는 다시 만들지 않습니다.</summary>
         public static Font GetFont(string languageCode)
+        {
+            if (UsesBundledFont(languageCode))
+            {
+                LoadBundled();
+                if (_bundledRegular != null)
+                {
+                    return _bundledRegular;
+                }
+            }
+
+            return GetOsFont(languageCode);
+        }
+
+        /// <summary>굵은 글에 쓸 글꼴. OS 글꼴을 쓰는 언어면 null(그때는 FontStyle.Bold 로 굵게).</summary>
+        public static Font GetBoldFont(string languageCode)
+        {
+            if (UsesBundledFont(languageCode) == false)
+            {
+                return null;
+            }
+
+            LoadBundled();
+            return _bundledRegular != null ? _bundledBold : null;
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private static bool UsesBundledFont(string languageCode)
+        {
+            return languageCode == null || OsFontLanguages.Contains(languageCode) == false;
+        }
+
+        private static void LoadBundled()
+        {
+            if (_isBundledLoaded)
+            {
+                return;
+            }
+
+            _isBundledLoaded = true;
+            _bundledRegular = Resources.Load<Font>(RegularFontPath);
+            _bundledBold = Resources.Load<Font>(BoldFontPath);
+            if (_bundledRegular == null)
+            {
+                Debug.LogWarning($"[Mobile] Resources/{RegularFontPath} 글꼴이 없어 OS 글꼴을 쓴다.");
+            }
+        }
+
+        private static Font GetOsFont(string languageCode)
         {
             string key = languageCode ?? string.Empty;
             if (_fonts.TryGetValue(key, out Font font) && font != null)
@@ -107,10 +190,6 @@ namespace DesktopSchedule.Mobile.UI
             _fonts[key] = font;
             return font;
         }
-
-        #endregion
-
-        #region Private Helpers
 
         private static Color Hex(int rgb)
         {

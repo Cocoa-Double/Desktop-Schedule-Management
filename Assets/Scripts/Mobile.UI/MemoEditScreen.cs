@@ -123,7 +123,7 @@ namespace DesktopSchedule.Mobile.UI
         private void Build(MemoEntry memo)
         {
             bool isNew = memo == null;
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get(isNew ? "memo.edit.new" : "memo.edit.existing");
             _isPinned = isNew == false && memo.IsPinned;
             MobileUi.Clear(_list);

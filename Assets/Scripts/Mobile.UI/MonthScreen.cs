@@ -21,6 +21,7 @@ namespace DesktopSchedule.Mobile.UI
         private const int MaxLinesPerDay = 3;
         private const int LineSize = 26;
         private const float WeekdayHeight = 64f;
+        private const float CellRadius = 14f;
 
         #endregion
 
@@ -120,7 +121,7 @@ namespace DesktopSchedule.Mobile.UI
             DateTime gridStart = CalendarGrid.GetGridStart(month, firstDay);
             int days = Weeks * 7;
 
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.FormatDate(month, "format.month_title");
             CollectTitles(schedules, gridStart, days);
 
@@ -130,7 +131,7 @@ namespace DesktopSchedule.Mobile.UI
             {
                 DayOfWeek day = (DayOfWeek)(((int)firstDay + i) % 7);
                 Text label = MobileUi.CreateText("Weekday", _weekdays, names[(int)day], MobileTheme.SmallSize, WeekdayColor(day, true), TextAnchor.MiddleCenter);
-                label.fontStyle = FontStyle.Bold;
+                MobileUi.SetBold(label);
             }
 
             MobileUi.Clear(_grid);
@@ -195,23 +196,17 @@ namespace DesktopSchedule.Mobile.UI
         {
             bool isInMonth = date.Month == month.Month && date.Year == month.Year;
             bool isToday = date == today;
-            Button cell = MobileUi.CreateButton("Day", row, string.Empty, LineSize, isToday ? MobileTheme.Frame : MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => DaySelected?.Invoke(date));
+            Color background = isToday ? MobileTheme.Frame : isInMonth ? MobileTheme.Field : MobileTheme.Panel;
+            Button cell = MobileUi.CreateButton("Day", row, string.Empty, LineSize, background, MobileTheme.RowPressed, MobileTheme.Ink, () => DaySelected?.Invoke(date));
+            MobileUi.SetButtonColors(cell, background, MobileTheme.RowPressed, CellRadius);
             Image cellImage = cell.image;
-            if (isInMonth == false)
-            {
-                ColorBlock colors = cell.colors;
-                colors.normalColor = MobileTheme.Panel;
-                colors.highlightedColor = MobileTheme.Panel;
-                colors.selectedColor = MobileTheme.Panel;
-                cell.colors = colors;
-            }
 
             //== 단추 가운데 글은 쓰지 않고 날짜·제목을 위에서부터 놓는다
             Text unused = cell.GetComponentInChildren<Text>();
             unused.gameObject.SetActive(false);
 
             Text number = MobileUi.CreateText("Number", cellImage.transform, date.Day.ToString(), MobileTheme.SmallSize, WeekdayColor(date.DayOfWeek, isInMonth), TextAnchor.UpperLeft);
-            number.fontStyle = isToday ? FontStyle.Bold : FontStyle.Normal;
+            MobileUi.SetBold(number, isToday);
             RectTransform numberRect = number.rectTransform;
             numberRect.anchorMin = new Vector2(0f, 1f);
             numberRect.anchorMax = new Vector2(1f, 1f);

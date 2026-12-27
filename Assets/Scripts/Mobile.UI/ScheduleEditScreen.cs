@@ -137,7 +137,7 @@ namespace DesktopSchedule.Mobile.UI
         private void Build(ScheduleEntry entry, DateTime day)
         {
             bool isNew = entry == null;
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing");
             MobileUi.Clear(_list);
 

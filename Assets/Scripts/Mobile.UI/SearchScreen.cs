@@ -72,7 +72,7 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Show(IReadOnlyList<SearchHit> hits)
         {
-            _title.font = MobileUi.Font;
+            MobileUi.ApplyFont(_title);
             _title.text = Texts.Get("dashboard.tab.search");
             MobileUi.SetPlaceholder(_search, Texts.Get("dashboard.tab.search"));
 
@@ -111,7 +111,7 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             Text section = MobileUi.CreateText("Section", _list, Texts.Format(titleKey, count), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
-            section.fontStyle = FontStyle.Bold;
+            MobileUi.SetBold(section);
             MobileUi.SetSize(section, MobileTheme.SectionHeight);
             for (int i = 0; i < hits.Count; i++)
             {
