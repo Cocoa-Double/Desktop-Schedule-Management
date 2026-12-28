@@ -74,7 +74,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
 
             Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderButton(header.transform, "Back", "◀", Close);
+            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, Close);
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);

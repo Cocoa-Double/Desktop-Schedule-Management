@@ -32,6 +32,10 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color Field = Color.white;
         public static readonly Color FieldBorder = Hex(0x6A95BB);
         public static readonly Color Sidebar = Hex(0xE3F2FC);
+
+        /// <summary>꺼진 스위치 판. 바탕(Panel)과 구별되게 Row 보다 진합니다.</summary>
+        public static readonly Color Track = Hex(0xC9DCEB);
+        public static readonly Color TrackPressed = Hex(0xA9C3D8);
         /// <summary>바탕이 투명한 단추(머리줄·탭·달력 칸)를 눌렀을 때 위에 덮는 판.</summary>
         public static readonly Color PressOverlay = new Color(0.12f, 0.23f, 0.37f, 0.14f);
         public static readonly Color Toast = new Color(0.12f, 0.16f, 0.22f, 0.94f);
@@ -44,7 +48,7 @@ namespace DesktopSchedule.Mobile.UI
         public const float ReferenceHeight = 1920f;
 
         public const float HeaderHeight = 168f;
-        public const float TabBarHeight = 150f;
+        public const float TabBarHeight = 160f;
         public const float InputBarHeight = 150f;
         public const float SearchBarHeight = 160f;
         public const float HeaderButtonWidth = 150f;
@@ -58,6 +62,9 @@ namespace DesktopSchedule.Mobile.UI
         public const float Padding = 40f;
         public const float Gap = 16f;
 
+        /// <summary>목록 줄 안쪽 왼쪽 여백. 일정 색 띠와 할 일 네모가 같은 세로선에서 시작합니다.</summary>
+        public const float RowInset = 24f;
+
         //== 모서리·선(데스크톱 값 × 3)
         public const float SmallRadius = 24f;
         public const float Radius = 36f;
@@ -67,6 +74,10 @@ namespace DesktopSchedule.Mobile.UI
         public const int TitleSize = 50;
         public const int BodySize = 42;
         public const int SmallSize = 36;
+
+        /// <summary>구역 제목(일정·할 일·한 일, 설정의 묶음 이름). 본문보다 작고 흐리게, 굵게 써서 줄 제목과 구별합니다.</summary>
+        public const int SectionSize = 34;
+        public const int TabLabelSize = 32;
 
         #endregion
 

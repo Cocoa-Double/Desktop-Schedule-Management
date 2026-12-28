@@ -13,7 +13,11 @@ namespace DesktopSchedule.Mobile.UI
         Memo,
         Search,
         Settings,
-        Plus
+        Plus,
+        ChevronLeft,
+        ChevronRight,
+        ChevronDown,
+        Close
     }
 
     /// <summary>
@@ -252,16 +256,34 @@ namespace DesktopSchedule.Mobile.UI
                     shapes.Add(IconShape.Line(16.5f, 16.5f, 20f, 20f));
                     break;
                 case MobileIcon.Settings:
-                    shapes.Add(IconShape.Ring(12f, 12f, 3f));
+                    //== 톱니바퀴: 바깥 고리에 짧은 이 8개, 가운데 구멍(바퀴살만 있으면 해처럼 보인다)
+                    shapes.Add(IconShape.Ring(12f, 12f, 6.5f));
+                    shapes.Add(IconShape.Ring(12f, 12f, 2.5f));
                     for (int i = 0; i < 8; i++)
                     {
-                        float angle = i * Mathf.PI / 4f;
+                        float angle = i * Mathf.PI / 4f + Mathf.PI / 8f;
                         Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                        Vector2 from = new Vector2(12f, 12f) + direction * 6.5f;
+                        Vector2 from = new Vector2(12f, 12f) + direction * 7f;
                         Vector2 to = new Vector2(12f, 12f) + direction * 9.5f;
                         shapes.Add(IconShape.Line(from.x, from.y, to.x, to.y));
                     }
 
+                    break;
+                case MobileIcon.ChevronLeft:
+                    shapes.Add(IconShape.Line(15f, 5f, 8f, 12f));
+                    shapes.Add(IconShape.Line(8f, 12f, 15f, 19f));
+                    break;
+                case MobileIcon.ChevronRight:
+                    shapes.Add(IconShape.Line(9f, 5f, 16f, 12f));
+                    shapes.Add(IconShape.Line(16f, 12f, 9f, 19f));
+                    break;
+                case MobileIcon.ChevronDown:
+                    shapes.Add(IconShape.Line(6f, 9f, 12f, 15f));
+                    shapes.Add(IconShape.Line(12f, 15f, 18f, 9f));
+                    break;
+                case MobileIcon.Close:
+                    shapes.Add(IconShape.Line(6f, 6f, 18f, 18f));
+                    shapes.Add(IconShape.Line(18f, 6f, 6f, 18f));
                     break;
                 case MobileIcon.Plus:
                     shapes.Add(IconShape.Line(12f, 5f, 12f, 19f));

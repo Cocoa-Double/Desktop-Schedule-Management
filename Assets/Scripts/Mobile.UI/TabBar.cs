@@ -14,13 +14,16 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button[] _buttons;
         private readonly Image[] _icons;
         private readonly Text[] _labels;
+        private readonly Image[] _pills;
         private int _selected = -1;
 
         #endregion
 
         #region Constants
 
-        private const int TabLabelSize = 30;
+        private const int TabLabelSize = MobileTheme.TabLabelSize;
+        private const float PillWidth = 128f;
+        private const float PillHeight = 78f;
 
         #endregion
 
@@ -57,6 +60,7 @@ namespace DesktopSchedule.Mobile.UI
             _buttons = new Button[count];
             _icons = new Image[count];
             _labels = new Text[count];
+            _pills = new Image[count];
             for (int i = 0; i < count; i++)
             {
                 int index = i;
@@ -64,6 +68,18 @@ namespace DesktopSchedule.Mobile.UI
                 Text label = button.GetComponentInChildren<Text>();
                 label.alignment = TextAnchor.LowerCenter;
                 label.rectTransform.offsetMin = new Vector2(0f, 6f);
+
+                //== 고른 탭은 아이콘 뒤에 흰 알약(데스크톱 옆 탭의 고른 칸과 같은 흰 판 + 하늘색 테두리)
+                Image pill = MobileUi.CreateImage("Pill", button.transform, Color.white);
+                MobileSkin.Apply(pill, MobileTheme.Field, MobileTheme.RowBorder, PillHeight * 0.5f, MobileTheme.Line);
+                pill.raycastTarget = false;
+                RectTransform pillRect = pill.rectTransform;
+                pillRect.anchorMin = new Vector2(0.5f, 1f);
+                pillRect.anchorMax = new Vector2(0.5f, 1f);
+                pillRect.pivot = new Vector2(0.5f, 0.5f);
+                pillRect.sizeDelta = new Vector2(PillWidth, PillHeight);
+                pillRect.anchoredPosition = new Vector2(0f, -8f - MobileTheme.IconSize * 0.5f);
+                pill.enabled = false;
 
                 Image icon = MobileUi.CreateIcon(button.transform, MobileIcon.Day, MobileTheme.InkMuted, MobileTheme.IconSize);
                 RectTransform iconRect = icon.rectTransform;
@@ -74,6 +90,7 @@ namespace DesktopSchedule.Mobile.UI
                 _buttons[i] = button;
                 _icons[i] = icon;
                 _labels[i] = label;
+                _pills[i] = pill;
             }
         }
 
@@ -100,6 +117,7 @@ namespace DesktopSchedule.Mobile.UI
                 Color color = isSelected ? MobileTheme.Accent : MobileTheme.InkMuted;
                 _icons[i].color = color;
                 _labels[i].color = color;
+                _pills[i].enabled = isSelected;
                 MobileUi.SetBold(_labels[i], isSelected);
             }
         }
