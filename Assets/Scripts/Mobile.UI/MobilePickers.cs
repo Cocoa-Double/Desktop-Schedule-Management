@@ -18,6 +18,8 @@ namespace DesktopSchedule.Mobile.UI
     {
         #region Fields
 
+        private static readonly List<MobileSheet> Opened = new List<MobileSheet>();
+
         private readonly RectTransform _root;
         private readonly RectTransform _content;
 
@@ -75,7 +77,25 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Close()
         {
+            Opened.Remove(this);
             _root.gameObject.SetActive(false);
+        }
+
+        /// <summary>마지막에 연 판을 닫습니다(뒤로 가기). 닫았으면 true.</summary>
+        public static bool CloseTopmost()
+        {
+            for (int i = Opened.Count - 1; i >= 0; i--)
+            {
+                MobileSheet sheet = Opened[i];
+                Opened.RemoveAt(i);
+                if (sheet._root != null && sheet.IsOpen)
+                {
+                    sheet.Close();
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         #endregion
@@ -86,6 +106,8 @@ namespace DesktopSchedule.Mobile.UI
         {
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
+            Opened.Remove(this);
+            Opened.Add(this);
         }
 
         /// <summary>가로로 칸을 똑같이 나누는 줄.</summary>
