@@ -3192,6 +3192,41 @@ MonoBehaviour:
     m_Localized: Aufgabe bearbeiten
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: "Schlie\xDFe die Google-Anmeldung und Freigabe im Browser ab, dann
+      kommst du hierher zur\xFCck. Falls nicht, tippe auf [Anmeldung abbrechen] und
+      versuche es erneut."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Anmeldung abbrechen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: Anmeldung abgebrochen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: "Dieser Termin wiederholt sich am {0}. \xC4nderungen gelten f\xFCr
+      die ganze Serie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Als N\xE4chstes \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "L\xE4uft gerade \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: "F\xFCr heute ist alles erledigt. Gut gemacht!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: Heute steht nichts an. Lass es ruhig angehen!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3075,6 +3075,38 @@ MonoBehaviour:
     m_Key: mobile.todo.edit_title
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Key: mobile.sync.waiting_login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Key: mobile.sync.cancel_login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Key: mobile.sync.login_canceled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Key: mobile.edit.occurrence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Key: mobile.neko.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Key: mobile.neko.now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Key: mobile.neko.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Key: mobile.neko.free
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

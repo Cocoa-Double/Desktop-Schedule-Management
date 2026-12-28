@@ -3181,6 +3181,40 @@ MonoBehaviour:
     m_Localized: "Modifica attivit\xE0"
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: Completa l'accesso a Google e l'autorizzazione nel browser e tornerai
+      qui. Se non succede, tocca [Annulla accesso] e riprova.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Annulla accesso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: Accesso annullato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: Questo evento si ripete il {0}. Le modifiche valgono per tutta la
+      serie.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Prossimo \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "In corso \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: "Per oggi \xE8 tutto. Ottimo lavoro!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: Oggi niente in programma. Rilassati!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

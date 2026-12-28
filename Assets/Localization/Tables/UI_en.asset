@@ -3175,6 +3175,39 @@ MonoBehaviour:
     m_Localized: Edit to-do
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: Finish signing in to Google and allowing access in the browser,
+      and you'll come back here. If you don't, tap [Cancel sign-in] and try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Cancel sign-in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: Sign-in canceled.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: This repeats on {0}. Changes apply to the whole series.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Next \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "Happening now \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: That's all for today. Nice work!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: Nothing scheduled today. Take it easy!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

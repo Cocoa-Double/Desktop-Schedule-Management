@@ -3194,6 +3194,40 @@ MonoBehaviour:
     m_Localized: Editar tarefa
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: "Conclua o login no Google e a permiss\xE3o no navegador para voltar
+      aqui. Se n\xE3o voltar, toque em [Cancelar login] e tente de novo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Cancelar login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: Login cancelado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: "Este evento se repete em {0}. As altera\xE7\xF5es valem para toda
+      a s\xE9rie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Pr\xF3ximo \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "Agora \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: "Por hoje \xE9 s\xF3. Bom trabalho!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: Nada marcado para hoje. Aproveite!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

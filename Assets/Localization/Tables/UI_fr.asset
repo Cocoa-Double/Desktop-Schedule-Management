@@ -3215,6 +3215,40 @@ MonoBehaviour:
     m_Localized: "Modifier la t\xE2che"
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: "Terminez la connexion \xE0 Google et l'autorisation dans le navigateur
+      pour revenir ici. Sinon, touchez [Annuler la connexion] et r\xE9essayez."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Annuler la connexion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: "Connexion annul\xE9e."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: "Cet \xE9v\xE9nement se r\xE9p\xE8te le {0}. Les modifications s'appliquent
+      \xE0 toute la s\xE9rie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Ensuite \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "En cours \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: C'est tout pour aujourd'hui. Bon travail !
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: "Rien de pr\xE9vu aujourd'hui. Profitez-en !"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

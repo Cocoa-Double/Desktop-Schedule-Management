@@ -3189,6 +3189,40 @@ MonoBehaviour:
     m_Localized: Editar tarea
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: "Termina de iniciar sesi\xF3n en Google y de dar permiso en el navegador
+      y volver\xE1s aqu\xED. Si no vuelves, toca [Cancelar inicio de sesi\xF3n] e
+      int\xE9ntalo de nuevo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: "Cancelar inicio de sesi\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: "Inicio de sesi\xF3n cancelado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: Este evento se repite el {0}. Los cambios se aplican a toda la serie.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Siguiente \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "Ahora \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: "Ya terminaste lo de hoy. \xA1Buen trabajo!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: "Hoy no hay nada en la agenda. \xA1T\xF3matelo con calma!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

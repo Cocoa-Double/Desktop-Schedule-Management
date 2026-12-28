@@ -3341,6 +3341,42 @@ MonoBehaviour:
     m_Localized: "S\u1EEDa vi\u1EC7c c\u1EA7n l\xE0m"
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: "Ho\xE0n t\u1EA5t \u0111\u0103ng nh\u1EADp Google v\xE0 cho ph\xE9p
+      trong tr\xECnh duy\u1EC7t, b\u1EA1n s\u1EBD quay l\u1EA1i \u0111\xE2y. N\u1EBFu
+      kh\xF4ng, h\xE3y ch\u1EA1m [H\u1EE7y \u0111\u0103ng nh\u1EADp] r\u1ED3i th\u1EED
+      l\u1EA1i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: "H\u1EE7y \u0111\u0103ng nh\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: "\u0110\xE3 h\u1EE7y \u0111\u0103ng nh\u1EADp."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: "S\u1EF1 ki\u1EC7n n\xE0y l\u1EB7p l\u1EA1i v\xE0o {0}. Thay \u0111\u1ED5i
+      s\u1EBD \xE1p d\u1EE5ng cho c\u1EA3 chu\u1ED7i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Ti\u1EBFp theo \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "\u0110ang di\u1EC5n ra \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: "H\xF4m nay xong h\u1EBFt r\u1ED3i. Gi\u1ECFi l\u1EAFm!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: "H\xF4m nay kh\xF4ng c\xF3 l\u1ECBch. Th\u01B0 th\u1EA3 nh\xE9!"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

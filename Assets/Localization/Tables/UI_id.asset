@@ -3175,6 +3175,39 @@ MonoBehaviour:
     m_Localized: Edit tugas
     m_Metadata:
       m_Items: []
+  - m_Id: 3757808112054272
+    m_Localized: Selesaikan masuk ke Google dan pemberian izin di browser, lalu kamu
+      akan kembali ke sini. Jika tidak, ketuk [Batalkan masuk] lalu coba lagi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248576
+    m_Localized: Batalkan masuk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248577
+    m_Localized: Masuk dibatalkan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248578
+    m_Localized: Acara ini berulang pada {0}. Perubahan berlaku untuk seluruh rangkaian.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248579
+    m_Localized: "Berikutnya \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248580
+    m_Localized: "Sedang berlangsung \xB7 {0} {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248581
+    m_Localized: Semua jadwal hari ini selesai. Kerja bagus!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3757808116248582
+    m_Localized: Hari ini tidak ada jadwal. Santai saja!
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
