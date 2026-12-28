@@ -58,6 +58,8 @@ namespace DesktopSchedule.Mobile.UI
         private readonly MobileDatePicker _datePicker;
         private readonly MobileTimePicker _timePicker;
         private readonly MobileChoicePicker _choicePicker;
+        private readonly MobileConfirmSheet _confirm;
+        private string _openSignature = string.Empty;
         private InputField _titleField;
         private InputField _memoField;
         private InputField _locationField;
@@ -125,7 +127,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
 
             Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, Close);
+            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, RequestClose);
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
@@ -149,14 +151,7 @@ namespace DesktopSchedule.Mobile.UI
             footerRow.childControlHeight = true;
             footerRow.childForceExpandWidth = false;
             footerRow.childForceExpandHeight = true;
-            Image footerLine = MobileUi.CreateImage("Line", _footer, MobileTheme.RowBorder);
-            LayoutElement lineElement = footerLine.gameObject.AddComponent<LayoutElement>();
-            lineElement.ignoreLayout = true;
-            RectTransform lineRect = footerLine.rectTransform;
-            lineRect.anchorMin = new Vector2(0f, 1f);
-            lineRect.anchorMax = new Vector2(1f, 1f);
-            lineRect.pivot = new Vector2(0.5f, 1f);
-            lineRect.sizeDelta = new Vector2(0f, MobileTheme.Line);
+            MobileUi.AddEdgeLine(_footer, true).name = "Line";
 
             //== 오류·삭제 확인 글은 목록 끝이 아니라 단추 줄 바로 위에 띄운다(목록 끝은 스크롤해야 보여서 저장이 안 되는 이유를 모른다)
             Image banner = MobileUi.CreateImage("ErrorBanner", _root, MobileTheme.Panel);
@@ -175,6 +170,7 @@ namespace DesktopSchedule.Mobile.UI
             _datePicker = new MobileDatePicker(_root);
             _timePicker = new MobileTimePicker(_root);
             _choicePicker = new MobileChoicePicker(_root);
+            _confirm = new MobileConfirmSheet(_root);
             _root.gameObject.SetActive(false);
         }
 
@@ -203,12 +199,37 @@ namespace DesktopSchedule.Mobile.UI
             _locationField = null;
             _linkField = null;
             Rebuild();
+            _openSignature = Signature();
             _scroll.StopMovement();
             _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
             if (entry == null)
             {
                 _titleField.ActivateInputField();
             }
+        }
+
+        /// <summary>바꾼 것이 있으면 저장하지 않고 나갈지 묻고, 없으면 바로 닫습니다([◀]·뒤로 가기).</summary>
+        public void RequestClose()
+        {
+            if (IsOpen == false)
+            {
+                return;
+            }
+
+            if (_confirm.IsOpen)
+            {
+                _confirm.Close();
+                return;
+            }
+
+            CaptureFields();
+            if (Signature() == _openSignature)
+            {
+                Close();
+                return;
+            }
+
+            _confirm.Open(Texts.Get("mobile.discard.title"), Texts.Get("mobile.discard.stay"), Texts.Get("mobile.discard.leave"), Close);
         }
 
         public void Close()
@@ -218,6 +239,7 @@ namespace DesktopSchedule.Mobile.UI
                 return;
             }
 
+            _confirm.Close();
             _datePicker.Close();
             _timePicker.Close();
             _choicePicker.Close();
@@ -271,6 +293,17 @@ namespace DesktopSchedule.Mobile.UI
                 _endDate = end.Date;
                 _endTime = new TimeSpan(end.Hour, end.Minute, 0);
             }
+        }
+
+        //== 열 때와 비교해 바뀌었는지 볼 값(이 화면에서 고르는 모든 칸)
+        private string Signature()
+        {
+            return string.Join("\u0001", new[]
+            {
+                _titleText, _memoText, _location, _link, _startDate.Ticks.ToString(), _endDate.Ticks.ToString(), _startTime.Ticks.ToString(), _endTime.Ticks.ToString(),
+                _isAllDay ? "1" : "0", _isShared ? "1" : "0", _isLunar ? "1" : "0", _isDDay ? "1" : "0", _repeatIndex.ToString(), _repeatUntil.HasValue ? _repeatUntil.Value.Ticks.ToString() : "-",
+                _color ?? string.Empty, _alarmMinutes.ToString()
+            });
         }
 
         //== 다시 그리기 전에 입력 칸의 글을 상태로 옮긴다

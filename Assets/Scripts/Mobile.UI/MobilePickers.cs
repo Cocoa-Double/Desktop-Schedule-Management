@@ -546,4 +546,58 @@ namespace DesktopSchedule.Mobile.UI
 
         #endregion
     }
+
+    /// <summary>
+    /// 묻는 판: 글 한 줄과 [취소 쪽][하기 쪽] 두 단추. 하기 쪽을 누르면 닫고 confirmed 를 부릅니다(저장 안 하고 나가기 등).
+    /// </summary>
+    public sealed class MobileConfirmSheet : MobileSheet
+    {
+        #region Fields
+
+        private readonly Text _message;
+        private readonly Button _cancelButton;
+        private readonly Button _confirmButton;
+        private Action _confirmed;
+
+        #endregion
+
+        #region Initialization
+
+        public MobileConfirmSheet(RectTransform parent) : base("ConfirmSheet", parent)
+        {
+            _message = MobileUi.CreateText("Message", Content, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            LayoutElement size = MobileUi.SetSize(_message, MobileTheme.RowHeight);
+            size.preferredHeight = -1f;
+            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            _cancelButton = MobileUi.CreateButton("Cancel", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
+            _confirmButton = MobileUi.CreateButton("Confirm", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Error, MobileTheme.ErrorPressed, MobileTheme.InkOnAccent, Confirm);
+            MobileUi.SetBold(_confirmButton.GetComponentInChildren<Text>());
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void Open(string message, string cancelLabel, string confirmLabel, Action confirmed)
+        {
+            _confirmed = confirmed;
+            MobileUi.ApplyFont(_message);
+            _message.text = message ?? string.Empty;
+            MobileUi.SetLabel(_cancelButton, cancelLabel);
+            MobileUi.SetLabel(_confirmButton, confirmLabel);
+            Show();
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void Confirm()
+        {
+            Close();
+            _confirmed?.Invoke();
+        }
+
+        #endregion
+    }
 }

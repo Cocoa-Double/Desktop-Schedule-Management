@@ -7,7 +7,7 @@ using UnityEngine.UI;
 namespace DesktopSchedule.Mobile.UI
 {
     /// <summary>
-    /// 모바일 메모 쓰기·고치기 화면. 본문(여러 줄), 태그, 고정을 고르고 [저장]·[삭제]합니다.
+    /// 모바일 메모 쓰기·고치기 화면. 본문(여러 줄), 태그, 고정을 고르고 아래에 고정된 [삭제]·[저장]을 누릅니다(일정 고치기와 같은 구성).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -15,7 +15,8 @@ namespace DesktopSchedule.Mobile.UI
     /// 본문의 #해시태그는 따로 적지 않아도 태그로 잡힙니다(안내 글).
     /// </para>
     /// <para>
-    /// 저장은 SaveRequested 로 넘기고, 저장소가 거절하면 ShowError 로 알립니다. 삭제는 잘못 누르지 않게 4초 안에 한 번 더 눌러야 합니다.
+    /// 칸은 처음 한 번만 만들고 열 때 값만 넣습니다. 저장은 SaveRequested 로 넘기고, 저장소가 거절하면 ShowError 로 단추 줄 위에 알립니다.
+    /// 삭제는 잘못 누르지 않게 4초 안에 한 번 더 눌러야 합니다. [◀]·뒤로 가기로 나갈 때 바꾼 것이 있으면 저장하지 않고 나갈지 묻습니다(RequestClose).
     /// </para>
     /// </remarks>
     public sealed class MemoEditScreen
@@ -23,6 +24,8 @@ namespace DesktopSchedule.Mobile.UI
         #region Constants
 
         private const float DeleteConfirmSeconds = 4f;
+        private const float FooterHeight = 160f;
+        private const float FooterButtonHeight = 116f;
 
         #endregion
 
@@ -30,15 +33,23 @@ namespace DesktopSchedule.Mobile.UI
 
         private readonly RectTransform _root;
         private readonly RectTransform _list;
+        private readonly ScrollRect _scroll;
         private readonly Text _title;
-        private InputField _textField;
-        private InputField _tagsField;
-        private Button _pinButton;
-        private Button _deleteButton;
-        private Text _error;
+        private readonly InputField _textField;
+        private readonly Text _hint;
+        private readonly Text _tagsLabel;
+        private readonly InputField _tagsField;
+        private readonly Text _pinLabel;
+        private readonly MobileSwitch _pinSwitch;
+        private readonly Button _deleteButton;
+        private readonly Button _saveButton;
+        private readonly RectTransform _errorBanner;
+        private readonly Text _error;
+        private readonly MobileConfirmSheet _confirm;
 
         private MemoEntry _source;
         private bool _isPinned;
+        private string _openSignature = string.Empty;
         private float _deleteArmedUntil = float.NegativeInfinity;
 
         #endregion
@@ -74,11 +85,82 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
 
             Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, Close);
+            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, RequestClose);
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
-            _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
-            MobileUi.FillBelowHeader((RectTransform)scroll.transform);
+            _list = MobileUi.CreateScrollList("List", _root, out _scroll);
+            MobileUi.FillBelowHeader((RectTransform)_scroll.transform, FooterHeight);
+
+            _textField = MobileUi.CreateInputField("Text", _list, string.Empty, MobileTheme.BodySize, false);
+            _textField.lineType = InputField.LineType.MultiLineNewline;
+            Text body = _textField.textComponent;
+            body.alignment = TextAnchor.UpperLeft;
+            body.horizontalOverflow = HorizontalWrapMode.Wrap;
+            body.rectTransform.offsetMin = new Vector2(body.rectTransform.offsetMin.x, 20f);
+            body.rectTransform.offsetMax = new Vector2(body.rectTransform.offsetMax.x, -20f);
+            MobileUi.SetSize(_textField, MobileTheme.RowHeight * 6f);
+
+            _hint = MobileUi.CreateText("Hint", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted);
+            MobileUi.SetSize(_hint, MobileTheme.RowHeight * 0.8f);
+
+            _tagsLabel = MobileUi.CreateText("TagsLabel", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
+            MobileUi.SetSize(_tagsLabel, MobileTheme.SectionHeight * 0.7f);
+            _tagsField = MobileUi.CreateInputField("Tags", _list, string.Empty, MobileTheme.BodySize, false);
+            MobileUi.SetSize(_tagsField, MobileTheme.RowHeight);
+
+            //== [고정 ........ (스위치)] 줄. 줄 어디를 눌러도 바뀐다
+            RectTransform pinRow = MobileUi.CreateRect("Pin", _list);
+            HorizontalLayoutGroup pinLayout = pinRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            pinLayout.childAlignment = TextAnchor.MiddleLeft;
+            pinLayout.childControlWidth = true;
+            pinLayout.childControlHeight = true;
+            pinLayout.childForceExpandWidth = false;
+            pinLayout.childForceExpandHeight = false;
+            pinLayout.padding = new RectOffset(Mathf.RoundToInt(MobileTheme.Padding * 0.3f), 0, 0, 0);
+            MobileUi.SetSize(pinRow, MobileTheme.RowHeight);
+            _pinLabel = MobileUi.CreateText("Label", pinRow, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            LayoutElement pinLabelElement = _pinLabel.gameObject.AddComponent<LayoutElement>();
+            pinLabelElement.flexibleWidth = 1f;
+            _pinSwitch = MobileUi.CreateSwitch(pinRow, isOn => _isPinned = isOn);
+            MobileUi.MakeRowToggle(pinRow, _pinSwitch);
+
+            //== 아래에 고정된 단추 줄(위에 옅은 선)
+            Image footer = MobileUi.CreateImage("Footer", _root, MobileTheme.Panel);
+            RectTransform footerRect = footer.rectTransform;
+            footerRect.anchorMin = new Vector2(0f, 0f);
+            footerRect.anchorMax = new Vector2(1f, 0f);
+            footerRect.pivot = new Vector2(0.5f, 0f);
+            footerRect.sizeDelta = new Vector2(0f, FooterHeight);
+            MobileUi.AddEdgeLine(footerRect, true);
+            HorizontalLayoutGroup footerRow = footer.gameObject.AddComponent<HorizontalLayoutGroup>();
+            int padding = Mathf.RoundToInt(MobileTheme.Padding);
+            footerRow.padding = new RectOffset(padding, padding, Mathf.RoundToInt(MobileTheme.Gap * 1.25f), Mathf.RoundToInt(MobileTheme.Gap * 1.5f));
+            footerRow.spacing = MobileTheme.Gap;
+            footerRow.childControlWidth = true;
+            footerRow.childControlHeight = true;
+            footerRow.childForceExpandWidth = false;
+            footerRow.childForceExpandHeight = true;
+            _deleteButton = MobileUi.CreateButton("Delete", footerRect, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
+            MobileUi.SetSize(_deleteButton, FooterButtonHeight, 220f);
+            _saveButton = MobileUi.CreateButton("Save", footerRect, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSave);
+            MobileUi.SetBold(_saveButton.GetComponentInChildren<Text>());
+            MobileUi.SetSize(_saveButton, FooterButtonHeight);
+
+            //== 오류는 단추 줄 바로 위에 띄운다
+            Image banner = MobileUi.CreateImage("ErrorBanner", _root, MobileTheme.Panel);
+            _errorBanner = banner.rectTransform;
+            _errorBanner.anchorMin = new Vector2(0f, 0f);
+            _errorBanner.anchorMax = new Vector2(1f, 0f);
+            _errorBanner.pivot = new Vector2(0.5f, 0f);
+            _errorBanner.anchoredPosition = new Vector2(0f, FooterHeight);
+            _errorBanner.sizeDelta = new Vector2(0f, MobileTheme.RowHeight * 0.8f);
+            _error = MobileUi.CreateText("Error", _errorBanner, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
+            MobileUi.Stretch(_error.rectTransform);
+            _error.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
+            _error.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);
+            _errorBanner.gameObject.SetActive(false);
+
+            _confirm = new MobileConfirmSheet(_root);
             _root.gameObject.SetActive(false);
         }
 
@@ -89,11 +171,62 @@ namespace DesktopSchedule.Mobile.UI
         /// <param name="memo">고칠 메모. null 이면 새 메모.</param>
         public void Open(MemoEntry memo)
         {
+            bool isNew = memo == null;
             _source = memo;
             _deleteArmedUntil = float.NegativeInfinity;
+            _isPinned = isNew == false && memo.IsPinned;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
-            Build(memo);
+            ShowError(string.Empty);
+
+            MobileUi.ApplyFont(_title);
+            _title.text = Texts.Get(isNew ? "memo.edit.new" : "memo.edit.existing");
+            MobileUi.ApplyFont(_textField.textComponent);
+            MobileUi.ApplyFont(_tagsField.textComponent);
+            _textField.text = isNew ? string.Empty : memo.Text ?? string.Empty;
+            _tagsField.text = isNew ? string.Empty : MemoTags.Format(memo.Tags);
+            MobileUi.ApplyFont(_hint);
+            _hint.text = Texts.Get("memo.hashtag_hint");
+            MobileUi.ApplyFont(_tagsLabel);
+            _tagsLabel.text = Texts.Get("memo.field.tags");
+            MobileUi.ApplyFont(_pinLabel);
+            _pinLabel.text = Texts.Get("memo.field.pin");
+            _pinSwitch.IsOn = _isPinned;
+            _pinSwitch.Refresh();
+            _deleteButton.gameObject.SetActive(isNew == false);
+            MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete"));
+            MobileUi.SetLabel(_saveButton, Texts.Get("common.save"));
+            _openSignature = Signature();
+
+            _scroll.StopMovement();
+            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+            if (isNew)
+            {
+                _textField.ActivateInputField();
+            }
+        }
+
+        /// <summary>바꾼 것이 있으면 저장하지 않고 나갈지 묻고, 없으면 바로 닫습니다([◀]·뒤로 가기).</summary>
+        public void RequestClose()
+        {
+            if (IsOpen == false)
+            {
+                return;
+            }
+
+            if (_confirm.IsOpen)
+            {
+                _confirm.Close();
+                return;
+            }
+
+            if (Signature() == _openSignature)
+            {
+                Close();
+                return;
+            }
+
+            _confirm.Open(Texts.Get("mobile.discard.title"), Texts.Get("mobile.discard.stay"), Texts.Get("mobile.discard.leave"), Close);
         }
 
         public void Close()
@@ -103,87 +236,27 @@ namespace DesktopSchedule.Mobile.UI
                 return;
             }
 
+            _confirm.Close();
             _root.gameObject.SetActive(false);
             Closed?.Invoke();
         }
 
         public void ShowError(string message)
         {
-            if (_error != null)
-            {
-                _error.text = message ?? string.Empty;
-                _error.color = MobileTheme.Error;
-            }
+            string text = message ?? string.Empty;
+            MobileUi.ApplyFont(_error);
+            _error.text = text;
+            _errorBanner.gameObject.SetActive(text.Length > 0);
         }
 
         #endregion
 
         #region Private Helpers
 
-        private void Build(MemoEntry memo)
+        //== 열 때와 비교해 바뀌었는지 볼 값(본문·태그·고정)
+        private string Signature()
         {
-            bool isNew = memo == null;
-            MobileUi.ApplyFont(_title);
-            _title.text = Texts.Get(isNew ? "memo.edit.new" : "memo.edit.existing");
-            _isPinned = isNew == false && memo.IsPinned;
-            MobileUi.Clear(_list);
-
-            _textField = MobileUi.CreateInputField("Text", _list, string.Empty, MobileTheme.BodySize, false);
-            _textField.text = isNew ? string.Empty : memo.Text ?? string.Empty;
-            _textField.lineType = InputField.LineType.MultiLineNewline;
-            Text body = _textField.textComponent;
-            body.alignment = TextAnchor.UpperLeft;
-            body.horizontalOverflow = HorizontalWrapMode.Wrap;
-            body.rectTransform.offsetMin = new Vector2(body.rectTransform.offsetMin.x, 20f);
-            body.rectTransform.offsetMax = new Vector2(body.rectTransform.offsetMax.x, -20f);
-            MobileUi.SetSize(_textField, MobileTheme.RowHeight * 6f);
-
-            Text hint = MobileUi.CreateText("Hint", _list, Texts.Get("memo.hashtag_hint"), MobileTheme.SmallSize, MobileTheme.InkMuted);
-            MobileUi.SetSize(hint, MobileTheme.RowHeight * 0.8f);
-
-            Text tagsLabel = MobileUi.CreateText("TagsLabel", _list, Texts.Get("memo.field.tags"), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
-            MobileUi.SetSize(tagsLabel, MobileTheme.SectionHeight * 0.7f);
-            _tagsField = MobileUi.CreateInputField("Tags", _list, string.Empty, MobileTheme.BodySize, false);
-            _tagsField.text = isNew ? string.Empty : MemoTags.Format(memo.Tags);
-            MobileUi.SetSize(_tagsField, MobileTheme.RowHeight);
-
-            _pinButton = MobileUi.CreateButton("Pin", _list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, TogglePin);
-            Text pinLabel = _pinButton.GetComponentInChildren<Text>();
-            pinLabel.alignment = TextAnchor.MiddleLeft;
-            pinLabel.rectTransform.offsetMin = new Vector2(MobileTheme.Padding * 0.6f, 0f);
-            MobileUi.SetSize(_pinButton, MobileTheme.RowHeight);
-
-            _error = MobileUi.CreateText("Error", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Error);
-            MobileUi.SetSize(_error, MobileTheme.RowHeight * 0.6f);
-
-            RectTransform buttons = MobileUi.CreateRect("Buttons", _list);
-            HorizontalLayoutGroup row = buttons.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = MobileTheme.Gap;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = true;
-            row.childForceExpandHeight = true;
-            MobileUi.SetSize(buttons, MobileTheme.RowHeight);
-            MobileUi.CreateButton("Cancel", buttons, Texts.Get("common.cancel"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, Close);
-            _deleteButton = null;
-            if (isNew == false)
-            {
-                _deleteButton = MobileUi.CreateButton("Delete", buttons, Texts.Get("common.delete"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
-            }
-
-            MobileUi.CreateButton("Save", buttons, Texts.Get("common.save"), MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSave);
-            RefreshPin();
-        }
-
-        private void TogglePin()
-        {
-            _isPinned = _isPinned == false;
-            RefreshPin();
-        }
-
-        private void RefreshPin()
-        {
-            MobileUi.SetLabel(_pinButton, Texts.Get("memo.field.pin") + " : " + Texts.Get(_isPinned ? "common.on" : "common.off"));
+            return (_textField.text ?? string.Empty) + "\u0001" + (_tagsField.text ?? string.Empty) + "\u0001" + (_isPinned ? "1" : "0");
         }
 
         private void OnSave()
@@ -204,7 +277,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private void OnDelete()
         {
-            if (_source == null || _deleteButton == null)
+            if (_source == null)
             {
                 return;
             }

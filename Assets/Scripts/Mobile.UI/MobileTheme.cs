@@ -21,6 +21,7 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color InkMuted = Hex(0x4A6582);
         public static readonly Color InkOnAccent = Color.white;
         public static readonly Color Error = Hex(0xB53A36);
+        public static readonly Color ErrorPressed = Hex(0x8F2B28);
         public static readonly Color Accent = Hex(0x2468AD);
         public static readonly Color AccentPressed = Hex(0x1B4F86);
         public static readonly Color Frame = Hex(0x7CC4EE);
