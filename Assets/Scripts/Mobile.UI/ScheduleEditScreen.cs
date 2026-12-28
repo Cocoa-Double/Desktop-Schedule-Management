@@ -59,7 +59,8 @@ namespace DesktopSchedule.Mobile.UI
         private InputField _locationField;
         private InputField _linkField;
         private Button _deleteButton;
-        private Text _error;
+        private readonly RectTransform _errorBanner;
+        private readonly Text _error;
 
         private ScheduleEntry _source;
         private string _titleText = string.Empty;
@@ -152,6 +153,20 @@ namespace DesktopSchedule.Mobile.UI
             lineRect.pivot = new Vector2(0.5f, 1f);
             lineRect.sizeDelta = new Vector2(0f, MobileTheme.Line);
 
+            //== 오류·삭제 확인 글은 목록 끝이 아니라 단추 줄 바로 위에 띄운다(목록 끝은 스크롤해야 보여서 저장이 안 되는 이유를 모른다)
+            Image banner = MobileUi.CreateImage("ErrorBanner", _root, MobileTheme.Panel);
+            _errorBanner = banner.rectTransform;
+            _errorBanner.anchorMin = new Vector2(0f, 0f);
+            _errorBanner.anchorMax = new Vector2(1f, 0f);
+            _errorBanner.pivot = new Vector2(0.5f, 0f);
+            _errorBanner.anchoredPosition = new Vector2(0f, FooterHeight);
+            _errorBanner.sizeDelta = new Vector2(0f, MobileTheme.RowHeight * 0.8f);
+            _error = MobileUi.CreateText("Error", _errorBanner, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
+            MobileUi.Stretch(_error.rectTransform);
+            _error.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
+            _error.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);
+            _errorBanner.gameObject.SetActive(false);
+
             _datePicker = new MobileDatePicker(_root);
             _timePicker = new MobileTimePicker(_root);
             _choicePicker = new MobileChoicePicker(_root);
@@ -168,7 +183,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             _source = entry;
             _deleteArmedUntil = float.NegativeInfinity;
-            _errorText = string.Empty;
+            ShowError(string.Empty);
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Load(entry, day);
@@ -192,10 +207,8 @@ namespace DesktopSchedule.Mobile.UI
         public void ShowError(string message)
         {
             _errorText = message ?? string.Empty;
-            if (_error != null)
-            {
-                _error.text = _errorText;
-            }
+            _error.text = _errorText;
+            _errorBanner.gameObject.SetActive(_errorText.Length > 0);
         }
 
         #endregion
@@ -276,6 +289,7 @@ namespace DesktopSchedule.Mobile.UI
             _linkField = null;
             bool isNew = _source == null;
             MobileUi.ApplyFont(_title);
+            MobileUi.ApplyFont(_error);
             _title.text = Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing");
             MobileUi.Clear(_list);
 
@@ -386,9 +400,6 @@ namespace DesktopSchedule.Mobile.UI
             _memoField.text = _memoText;
             Flex(_memoField.gameObject);
 
-            _error = MobileUi.CreateText("Error", _list, _errorText, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
-            MobileUi.SetSize(_error, MobileTheme.RowHeight * 0.6f);
-
             BuildFooter(isNew);
         }
 
@@ -397,8 +408,10 @@ namespace DesktopSchedule.Mobile.UI
             for (int i = _footer.childCount - 1; i >= 0; i--)
             {
                 Transform child = _footer.GetChild(i);
-                if (child.name != "Line")
+                if (child.name != "Line" && child.gameObject.activeSelf)
                 {
+                    //== 지우기는 프레임 끝에 되므로 먼저 꺼서 이번 프레임 배치에서 뺀다
+                    child.gameObject.SetActive(false);
                     UnityEngine.Object.Destroy(child.gameObject);
                 }
             }
@@ -661,15 +674,18 @@ namespace DesktopSchedule.Mobile.UI
             _timePicker.Open(_startTime, SetStartTime);
         }
 
+        //== 하루 안쪽 일정(끝이 같은 날이거나, 다음 날 새벽으로 넘어간 것)이면 끝 날짜를 고를 때마다 다시 정한다.
+        //   시각 고르기는 '시'를 누를 때도 알려 주므로, 한 번 다음 날로 올렸다고 그대로 두면 '시 → 분' 순서로 고르는 동안 하루가 붙어 버린다
         private void OpenEndTime()
         {
+            bool isWithinDay = _endDate == _startDate || (_endDate == _startDate.AddDays(1) && _endTime <= _startTime);
             _timePicker.Open(_endTime, time =>
             {
                 _endTime = time;
-                //== 같은 날 끝이 시작보다 이르면 다음 날 새벽까지로 본다(23:00 ~ 01:00)
-                if (_endDate == _startDate && _endTime <= _startTime)
+                if (isWithinDay)
                 {
-                    _endDate = _startDate.AddDays(1);
+                    //== 끝이 시작보다 이르거나 같으면 다음 날 새벽까지로 본다(23:00 ~ 01:00)
+                    _endDate = _endTime > _startTime ? _startDate : _startDate.AddDays(1);
                 }
 
                 Rebuild();
