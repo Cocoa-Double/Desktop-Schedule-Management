@@ -48,7 +48,8 @@ namespace DesktopSchedule.Mobile.UI
             _group.blocksRaycasts = false;
             _group.interactable = false;
 
-            _label = MobileUi.CreateText("Label", _root, string.Empty, MobileTheme.SmallSize, Color.white, TextAnchor.MiddleCenter);
+            //== 밝은 테마는 어두운 알림에 흰 글, 어두운 테마는 밝은 알림에 진한 글
+            _label = MobileUi.CreateText("Label", _root, string.Empty, MobileTheme.SmallSize, MobileTheme.IsDark ? MobileTheme.Panel : Color.white, TextAnchor.MiddleCenter);
             MobileUi.Stretch(_label.rectTransform);
             _label.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
             _label.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);

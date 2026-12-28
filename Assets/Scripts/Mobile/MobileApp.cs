@@ -60,6 +60,12 @@ namespace DesktopSchedule.Mobile
         private const string AlarmEnabledKey = "mobile.alarm.enabled";
         private const string TodoAlarmEnabledKey = "mobile.alarm.todo";
         private const string UiSizeKey = "mobile.ui.size";
+        private const string ThemeModeKey = "mobile.ui.theme";
+
+        //== 화면 모드: 시스템 설정을 따름·밝게·어둡게
+        private const int ThemeSystem = 0;
+        private const int ThemeLight = 1;
+        private const int ThemeDark = 2;
 
         /// <summary>글자 크기 설정(작게·보통·크게)의 화면 배율.</summary>
         private static readonly float[] UiScales = { 0.9f, 1f, 1.15f };
@@ -95,6 +101,7 @@ namespace DesktopSchedule.Mobile
         private readonly List<SearchHit> _hits = new List<SearchHit>();
         private ScheduleEditScreen _editScreen;
         private MobileToast _toast;
+        private Canvas _canvas;
         private MobileTodoSheet _todoSheet;
         private TabBar _tabBar;
         private DateTime _month;
@@ -156,12 +163,36 @@ namespace DesktopSchedule.Mobile
             _month = new DateTime(_today.Year, _today.Month, 1);
             _monthSelected = _today;
 
+            MobileTheme.SetDark(ResolveDark());
             EnsureCamera();
             MobileUi.EnsureEventSystem();
+            _syncPasswords = new SyncPasswordStore();
+            BuildUi();
+            _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
+            _sync.SetEnabled(true, false);
+            SelectTab(TabDay);
+
+            _schedules.Changed += MarkDirty;
+            Font.textureRebuilt += OnFontTextureRebuilt;
+            _todos.Changed += MarkDirty;
+            _memos.Changed += MarkDirty;
+            Texts.Changed += OnTextsChanged;
+            _isDirty = true;
+            _rescheduleAt = 0f;
+            MobileShortcuts.Apply();
+            Log.Info("[Mobile] 앱을 시작했다.");
+        }
+
+        /// <summary>
+        /// 화면(Canvas 와 모든 화면·판)을 만듭니다. 처음 시작할 때와, 밝게·어둡게가 바뀌어 새 색으로 다시 칠할 때(RebuildUi) 부릅니다.
+        /// </summary>
+        private void BuildUi()
+        {
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
             MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
             Canvas canvas = MobileUi.CreateCanvas("MobileCanvas");
             DontDestroyOnLoad(canvas.gameObject);
+            _canvas = canvas;
             MobileUi.CreateSafeAreaBleed(canvas.transform);
             MobileUi.SetUiScale(UiScales[UiSizeIndex]);
             RectTransform safe = MobileUi.CreateRect("SafeArea", canvas.transform);
@@ -225,7 +256,6 @@ namespace DesktopSchedule.Mobile
             _memoEditScreen.SaveRequested += OnMemoSaved;
             _memoEditScreen.DeleteRequested += OnMemoDeleted;
 
-            _syncPasswords = new SyncPasswordStore();
             _settingsScreen = new SettingsScreen(safe);
             _settingsScreen.BackRequested += CloseSettings;
             _settingsScreen.SyncRequested += OnSyncRequested;
@@ -236,25 +266,79 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.NotificationSettingsRequested += OnNotificationSettingsRequested;
             _settingsScreen.LanguageSelected += OnLanguageSelected;
             _settingsScreen.SizeSelected += OnUiSizeSelected;
-
-            _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
-            _sync.SetEnabled(true, false);
-            SelectTab(TabDay);
+            _settingsScreen.ThemeSelected += OnThemeSelected;
 
             _todoSheet = new MobileTodoSheet(safe);
             _todoSheet.SaveRequested += OnTodoSaved;
             _todoSheet.DeleteRequested += OnTodoDeleted;
             _toast = new MobileToast(safe);
+        }
 
-            _schedules.Changed += MarkDirty;
-            Font.textureRebuilt += OnFontTextureRebuilt;
-            _todos.Changed += MarkDirty;
-            _memos.Changed += MarkDirty;
-            Texts.Changed += OnTextsChanged;
+        /// <summary>
+        /// 밝게·어둡게가 바뀌면 화면을 모두 지우고 새 색으로 다시 만듭니다. 보던 탭·날짜·고른 달과 설정 창은 그대로 돌려 놓습니다(데이터는 그대로).
+        /// </summary>
+        private void RebuildUi()
+        {
+            int tab = _tabBar.SelectedIndex;
+            bool wasSettingsOpen = _settingsScreen.IsOpen;
+            _canvas.gameObject.SetActive(false);
+            Destroy(_canvas.gameObject);
+            MobileSheet.ForgetAll();
+            BuildUi();
+            Camera main = Camera.main;
+            if (main != null)
+            {
+                main.backgroundColor = MobileTheme.Panel;
+            }
+
+            SelectTab(tab);
+            if (wasSettingsOpen)
+            {
+                OpenSettings();
+            }
+
+            _warmedGlyphs.Clear();
+            _needsGlyphWarm = true;
             _isDirty = true;
-            _rescheduleAt = 0f;
-            MobileShortcuts.Apply();
-            Log.Info("[Mobile] 앱을 시작했다.");
+        }
+
+        //== 화면 모드(시스템·밝게·어둡게)에 따라 어두운 색을 쓸지
+        private static bool ResolveDark()
+        {
+            switch (ThemeModeIndex)
+            {
+                case ThemeLight:
+                    return false;
+                case ThemeDark:
+                    return true;
+                default:
+                    return MobileSystemSettings.IsSystemDark();
+            }
+        }
+
+        //== 지금 정한 모드로 색이 바뀌어야 하면 화면을 다시 만든다(설정을 바꿨거나, 시스템 모드에서 휴대폰 다크 모드가 바뀌었을 때)
+        private void ApplyThemeIfChanged()
+        {
+            bool isDark = ResolveDark();
+            if (isDark == MobileTheme.IsDark)
+            {
+                return;
+            }
+
+            MobileTheme.SetDark(isDark);
+            RebuildUi();
+        }
+
+        private void OnThemeSelected(int index)
+        {
+            PlayerPrefs.SetInt(ThemeModeKey, index);
+            PlayerPrefs.Save();
+            ApplyThemeIfChanged();
+        }
+
+        private static int ThemeModeIndex
+        {
+            get { return Mathf.Clamp(PlayerPrefs.GetInt(ThemeModeKey, ThemeSystem), ThemeSystem, ThemeDark); }
         }
 
         private void OnDestroy()
@@ -297,6 +381,11 @@ namespace DesktopSchedule.Mobile
             {
                 _nextDateCheckAt = Time.unscaledTime + DateCheckSeconds;
                 CheckDateRollover();
+                //== 시스템 설정을 따를 때는 휴대폰 다크 모드가 바뀌었는지도 본다
+                if (ThemeModeIndex == ThemeSystem)
+                {
+                    ApplyThemeIfChanged();
+                }
             }
 
             _sync?.Tick(Time.unscaledTime);
@@ -335,6 +424,7 @@ namespace DesktopSchedule.Mobile
         {
             if (hasFocus && _settingsScreen != null)
             {
+                ApplyThemeIfChanged();
                 HandleShortcut();
                 ImportIncomingIcs();
                 CheckDateRollover();
@@ -928,6 +1018,7 @@ namespace DesktopSchedule.Mobile
             MobileLocalization localization = GetComponent<MobileLocalization>();
             _settingsScreen.SetAlarmOptions(IsAlarmEnabled, IsTodoAlarmEnabled);
             _settingsScreen.SetSizeIndex(UiSizeIndex);
+            _settingsScreen.SetThemeIndex(ThemeModeIndex);
             _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
             _settingsScreen.SetLoginWaiting(DeepLinkAuthReceiver.IsWaiting);

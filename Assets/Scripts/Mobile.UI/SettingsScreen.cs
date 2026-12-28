@@ -19,6 +19,7 @@ namespace DesktopSchedule.Mobile.UI
         #region Constants
 
         private static readonly string[] SizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
+        private static readonly string[] ThemeKeys = { "settings.theme.system", "settings.theme.light", "settings.theme.dark" };
 
         #endregion
 
@@ -36,6 +37,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly List<string> _languageCodes = new List<string>();
         private string _languageCode = string.Empty;
         private int _sizeIndex = 1;
+        private int _themeIndex;
         private InputField _password;
         private string _statusText = string.Empty;
         private string _passwordText = string.Empty;
@@ -71,6 +73,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>글자 크기를 골랐습니다(0 작게, 1 보통, 2 크게).</summary>
         public event Action<int> SizeSelected;
+
+        /// <summary>화면 모드를 골랐습니다(0 시스템 설정, 1 밝게, 2 어둡게).</summary>
+        public event Action<int> ThemeSelected;
 
         #endregion
 
@@ -136,6 +141,12 @@ namespace DesktopSchedule.Mobile.UI
             _sizeIndex = Mathf.Clamp(index, 0, SizeKeys.Length - 1);
         }
 
+        /// <summary>지금 화면 모드(0 시스템 설정, 1 밝게, 2 어둡게).</summary>
+        public void SetThemeIndex(int index)
+        {
+            _themeIndex = Mathf.Clamp(index, 0, ThemeKeys.Length - 1);
+        }
+
         /// <summary>고를 수 있는 언어와 지금 언어(열기 전에 넣음).</summary>
         public void SetLanguages(IReadOnlyList<string> codes, string current)
         {
@@ -186,6 +197,7 @@ namespace DesktopSchedule.Mobile.UI
 
             //== 글자 크기는 화면 전체 배율로 바꾼다(글·단추·여백이 같이)
             AddRowButton(Texts.Get("settings.font_size") + " : " + Texts.Get(SizeKeys[_sizeIndex]), OpenSizes);
+            AddRowButton(Texts.Get("settings.theme") + " : " + Texts.Get(ThemeKeys[_themeIndex]), OpenThemes);
 
             AddSection("settings.section.sync");
 
@@ -314,6 +326,28 @@ namespace DesktopSchedule.Mobile.UI
                 _sizeIndex = index;
                 SizeSelected?.Invoke(index);
                 Rebuild();
+            });
+        }
+
+        //== 밝게·어둡게가 바뀌면 MobileApp 이 화면을 새 색으로 다시 만든다(이 화면도 다시 생김)
+        private void OpenThemes()
+        {
+            string[] names = new string[ThemeKeys.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                names[i] = Texts.Get(ThemeKeys[i]);
+            }
+
+            _choicePicker.Open(Texts.Get("settings.theme"), names, _themeIndex, index =>
+            {
+                if (index == _themeIndex)
+                {
+                    return;
+                }
+
+                _themeIndex = index;
+                Rebuild();
+                ThemeSelected?.Invoke(index);
             });
         }
 

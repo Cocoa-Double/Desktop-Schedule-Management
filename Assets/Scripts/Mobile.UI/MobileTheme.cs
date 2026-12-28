@@ -17,29 +17,37 @@ namespace DesktopSchedule.Mobile.UI
     {
         #region Colors
 
-        public static readonly Color Ink = Hex(0x1F3A5F);
-        public static readonly Color InkMuted = Hex(0x4A6582);
-        public static readonly Color InkOnAccent = Color.white;
-        public static readonly Color Error = Hex(0xB53A36);
-        public static readonly Color ErrorPressed = Hex(0x8F2B28);
-        public static readonly Color Accent = Hex(0x2468AD);
-        public static readonly Color AccentPressed = Hex(0x1B4F86);
-        public static readonly Color Frame = Hex(0x7CC4EE);
-        public static readonly Color TitleBar = Hex(0x8ACFF4);
-        public static readonly Color Panel = Hex(0xF4FAFF);
-        public static readonly Color Row = Hex(0xDDEFFC);
-        public static readonly Color RowPressed = Hex(0xB8DCF7);
-        public static readonly Color RowBorder = Hex(0xB9DDF5);
-        public static readonly Color Field = Color.white;
-        public static readonly Color FieldBorder = Hex(0x6A95BB);
-        public static readonly Color Sidebar = Hex(0xE3F2FC);
+        //== 색은 지금 팔레트(밝게·어둡게)를 따른다. SetDark 로 바꾸면 화면을 다시 만들어야 새 색이 칠해진다(MobileApp.RebuildUi)
+        public static Color Ink => _palette.Ink;
+        public static Color InkMuted => _palette.InkMuted;
+        public static Color InkOnAccent => _palette.InkOnAccent;
+        public static Color Error => _palette.Error;
+        public static Color ErrorPressed => _palette.ErrorPressed;
+        public static Color Accent => _palette.Accent;
+        public static Color AccentPressed => _palette.AccentPressed;
+        public static Color Frame => _palette.Frame;
+        public static Color TitleBar => _palette.TitleBar;
+        public static Color Panel => _palette.Panel;
+        public static Color Row => _palette.Row;
+        public static Color RowPressed => _palette.RowPressed;
+        public static Color RowBorder => _palette.RowBorder;
+        public static Color Field => _palette.Field;
+        public static Color FieldBorder => _palette.FieldBorder;
+        public static Color Sidebar => _palette.Sidebar;
 
         /// <summary>꺼진 스위치 판. 바탕(Panel)과 구별되게 Row 보다 진합니다.</summary>
-        public static readonly Color Track = Hex(0xC9DCEB);
-        public static readonly Color TrackPressed = Hex(0xA9C3D8);
+        public static Color Track => _palette.Track;
+        public static Color TrackPressed => _palette.TrackPressed;
+
         /// <summary>바탕이 투명한 단추(머리줄·탭·달력 칸)를 눌렀을 때 위에 덮는 판.</summary>
-        public static readonly Color PressOverlay = new Color(0.12f, 0.23f, 0.37f, 0.14f);
-        public static readonly Color Toast = new Color(0.12f, 0.16f, 0.22f, 0.94f);
+        public static Color PressOverlay => _palette.PressOverlay;
+        public static Color Toast => _palette.Toast;
+
+        /// <summary>떠 있는 단추 아래 그림자 색(알파 포함).</summary>
+        public static Color Shadow => _palette.Shadow;
+
+        /// <summary>어두운 팔레트인지.</summary>
+        public static bool IsDark { get; private set; }
 
         #endregion
 
@@ -103,6 +111,60 @@ namespace DesktopSchedule.Mobile.UI
         //== Pretendard 에 글자가 없어 OS 글꼴을 쓰는 언어
         private static readonly HashSet<string> OsFontLanguages = new HashSet<string> { "ja", "zh-Hans", "zh-Hant", "th" };
 
+        //== 밝게: 데스크톱 하늘색 스킨. 글자 4.5:1, 테두리 3:1 이상
+        private static readonly Palette LightPalette = new Palette
+        {
+            Ink = Hex(0x1F3A5F),
+            InkMuted = Hex(0x4A6582),
+            InkOnAccent = Color.white,
+            Error = Hex(0xB53A36),
+            ErrorPressed = Hex(0x8F2B28),
+            Accent = Hex(0x2468AD),
+            AccentPressed = Hex(0x1B4F86),
+            Frame = Hex(0x7CC4EE),
+            TitleBar = Hex(0x8ACFF4),
+            Panel = Hex(0xF4FAFF),
+            Row = Hex(0xDDEFFC),
+            RowPressed = Hex(0xB8DCF7),
+            RowBorder = Hex(0xB9DDF5),
+            Field = Color.white,
+            FieldBorder = Hex(0x6A95BB),
+            Sidebar = Hex(0xE3F2FC),
+            Track = Hex(0xC9DCEB),
+            TrackPressed = Hex(0xA9C3D8),
+            PressOverlay = new Color(0.12f, 0.23f, 0.37f, 0.14f),
+            Toast = new Color(0.12f, 0.16f, 0.22f, 0.94f),
+            Shadow = new Color(0.12f, 0.23f, 0.37f, 0.22f)
+        };
+
+        //== 어둡게: 남색 바탕에 같은 파랑 계열. 글자 4.5:1 이상(강조색 위 흰 글 4.3:1, 바탕 위 강조색 글 4.0:1)
+        private static readonly Palette DarkPalette = new Palette
+        {
+            Ink = Hex(0xE3EDF7),
+            InkMuted = Hex(0x9DB3C9),
+            InkOnAccent = Color.white,
+            Error = Hex(0xF0827D),
+            ErrorPressed = Hex(0xC9605B),
+            Accent = Hex(0x2F7CC8),
+            AccentPressed = Hex(0x2566A8),
+            Frame = Hex(0x2C4A66),
+            TitleBar = Hex(0x1A3550),
+            Panel = Hex(0x121B26),
+            Row = Hex(0x1B2836),
+            RowPressed = Hex(0x2A3D55),
+            RowBorder = Hex(0x2C4058),
+            Field = Hex(0x0E151E),
+            FieldBorder = Hex(0x5C7FA3),
+            Sidebar = Hex(0x0F1720),
+            Track = Hex(0x33475C),
+            TrackPressed = Hex(0x435A72),
+            PressOverlay = new Color(1f, 1f, 1f, 0.10f),
+            Toast = new Color(0.86f, 0.91f, 0.96f, 0.96f),
+            Shadow = new Color(0f, 0f, 0f, 0.45f)
+        };
+
+        private static Palette _palette = LightPalette;
+
         private const string RegularFontPath = "Fonts/Pretendard-Regular";
         private const string BoldFontPath = "Fonts/Pretendard-SemiBold";
         private const string NekoFacePath = "Mobile/NekoFace";
@@ -142,6 +204,13 @@ namespace DesktopSchedule.Mobile.UI
 
                 return _nekoFace;
             }
+        }
+
+        /// <summary>밝은·어두운 팔레트를 고릅니다. 이미 만든 화면은 그대로이므로 부른 쪽이 화면을 다시 만듭니다.</summary>
+        public static void SetDark(bool isDark)
+        {
+            IsDark = isDark;
+            _palette = isDark ? DarkPalette : LightPalette;
         }
 
         public static Font GetFont(string languageCode)
@@ -233,5 +302,31 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         #endregion
+
+        //== 한 벌의 색
+        private sealed class Palette
+        {
+            public Color Ink;
+            public Color InkMuted;
+            public Color InkOnAccent;
+            public Color Error;
+            public Color ErrorPressed;
+            public Color Accent;
+            public Color AccentPressed;
+            public Color Frame;
+            public Color TitleBar;
+            public Color Panel;
+            public Color Row;
+            public Color RowPressed;
+            public Color RowBorder;
+            public Color Field;
+            public Color FieldBorder;
+            public Color Sidebar;
+            public Color Track;
+            public Color TrackPressed;
+            public Color PressOverlay;
+            public Color Toast;
+            public Color Shadow;
+        }
     }
 }

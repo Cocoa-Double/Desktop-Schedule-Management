@@ -63,6 +63,33 @@ namespace DesktopSchedule.Mobile
 #endif
         }
 
+        /// <summary>휴대폰이 다크 모드인지(안드로이드 Configuration.uiMode 의 야간 모드). 다른 곳에서는 false.</summary>
+        public static bool IsSystemDark()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject resources = activity.Call<AndroidJavaObject>("getResources"))
+                using (AndroidJavaObject configuration = resources.Call<AndroidJavaObject>("getConfiguration"))
+                {
+                    const int UiModeNightMask = 0x30;
+                    const int UiModeNightYes = 0x20;
+                    int uiMode = configuration.Get<int>("uiMode");
+                    return (uiMode & UiModeNightMask) == UiModeNightYes;
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error($"[Mobile] 다크 모드를 읽지 못했다: {e.Message}");
+                return false;
+            }
+#else
+            return false;
+#endif
+        }
+
         /// <summary>앱을 끄지 않고 뒤로 보냅니다(첫 화면에서 뒤로 가기). 안드로이드만, 다른 곳에서는 아무것도 하지 않습니다.</summary>
         public static void MoveToBack()
         {

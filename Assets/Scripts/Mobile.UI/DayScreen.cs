@@ -112,7 +112,7 @@ namespace DesktopSchedule.Mobile.UI
 
             //== 떠 있는 [＋ 새 일정] 단추(입력 줄 위 오른쪽)
             //== 떠 있는 단추 아래 부드러운 그림자(파란 줄 위에서도 떠 보이게)
-            Image shadow = MobileUi.CreateImage("NewScheduleShadow", _root, new Color(MobileTheme.Ink.r, MobileTheme.Ink.g, MobileTheme.Ink.b, 0.22f));
+            Image shadow = MobileUi.CreateImage("NewScheduleShadow", _root, MobileTheme.Shadow);
             shadow.sprite = MobileSkin.Shadow(FloatingHeight * 0.5f, ShadowBlur);
             shadow.type = Image.Type.Sliced;
             shadow.raycastTarget = false;

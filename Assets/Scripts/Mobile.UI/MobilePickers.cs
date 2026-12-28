@@ -101,6 +101,12 @@ namespace DesktopSchedule.Mobile.UI
             _root.gameObject.SetActive(false);
         }
 
+        /// <summary>화면을 다시 만들 때 지운 판들을 목록에서 뺍니다.</summary>
+        public static void ForgetAll()
+        {
+            Opened.Clear();
+        }
+
         /// <summary>열린 판이 하나라도 있는지(밀어 넘기기 등 아래 화면 조작을 막을 때).</summary>
         public static bool IsAnyOpen
         {
