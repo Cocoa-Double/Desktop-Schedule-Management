@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
@@ -39,6 +40,9 @@ namespace DesktopSchedule.Mobile
         #region Constants
 
         private const float DateCheckSeconds = 5f;
+
+        /// <summary>설정 창이 열려 있을 때 동기화 상태 글을 다시 읽는 간격.</summary>
+        private const float StatusRefreshSeconds = 0.5f;
 
         //== 연달아 바뀌어도(동기화로 여러 개) 한 번만 다시 예약하도록 잠깐 모은다
         private const float AlarmRescheduleDelay = 1f;
@@ -91,6 +95,10 @@ namespace DesktopSchedule.Mobile
         private readonly MobileAlarmNotifier _notifier = new MobileAlarmNotifier();
         private readonly MobileWidget _widget = new MobileWidget();
         private float _rescheduleAt = -1f;
+        private float _nextStatusAt;
+        private bool _needsGlyphWarm = true;
+        private readonly HashSet<char> _warmedGlyphs = new HashSet<char>();
+        private readonly StringBuilder _glyphBuffer = new StringBuilder();
 
         #endregion
 
@@ -210,6 +218,7 @@ namespace DesktopSchedule.Mobile
             _toast = new MobileToast(safe);
 
             _schedules.Changed += MarkDirty;
+            Font.textureRebuilt += OnFontTextureRebuilt;
             _todos.Changed += MarkDirty;
             _memos.Changed += MarkDirty;
             Texts.Changed += OnTextsChanged;
@@ -224,6 +233,7 @@ namespace DesktopSchedule.Mobile
             if (_schedules != null)
             {
                 _schedules.Changed -= MarkDirty;
+                Font.textureRebuilt -= OnFontTextureRebuilt;
             }
 
             if (_todos != null)
@@ -262,8 +272,15 @@ namespace DesktopSchedule.Mobile
 
             _sync?.Tick(Time.unscaledTime);
             _toast?.Tick(Time.unscaledTime);
-            if (_settingsScreen.IsOpen)
+            if (Input.GetKeyDown(KeyCode.Escape))
             {
+                HandleBack();
+            }
+
+            //== 상태 글은 0.5초마다(매 프레임 글을 만들면 쓰레기가 쌓인다)
+            if (_settingsScreen.IsOpen && Time.unscaledTime >= _nextStatusAt)
+            {
+                _nextStatusAt = Time.unscaledTime + StatusRefreshSeconds;
                 _settingsScreen.SetStatus(DescribeSync());
             }
 
@@ -308,6 +325,7 @@ namespace DesktopSchedule.Mobile
         //== 보이는 탭만 다시 그린다(다른 탭은 고를 때 그림)
         private void Refresh()
         {
+            WarmGlyphs();
             _tabBar.SetLabel(TabDay, Texts.Get("dashboard.tab.day"));
             _tabBar.SetLabel(TabMonth, Texts.Get("schedule.view.month"));
             _tabBar.SetLabel(TabTodo, Texts.Get("dashboard.tab.todo"));
@@ -540,6 +558,7 @@ namespace DesktopSchedule.Mobile
         private void MarkDirty()
         {
             _isDirty = true;
+            _needsGlyphWarm = true;
             RequestReschedule();
         }
 
@@ -650,6 +669,8 @@ namespace DesktopSchedule.Mobile
         {
             MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
             MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
+            _warmedGlyphs.Clear();
+            _needsGlyphWarm = true;
             _isDirty = true;
             RequestReschedule();
             MobileShortcuts.Apply();
@@ -709,6 +730,111 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
             _settingsScreen.SetStatus(DescribeSync());
             _settingsScreen.Open();
+        }
+
+        /// <summary>
+        /// 안드로이드 뒤로 가기. 위에 뜬 것부터 닫습니다: 고르기 판 → 일정·메모 고치기 → 설정 → (하루 탭이 아니면) 하루 탭 → 앱을 뒤로 보냄.
+        /// 고치기 화면은 머리줄 ◀ 와 같이 저장하지 않고 닫습니다.
+        /// </summary>
+        private void HandleBack()
+        {
+            if (MobileSheet.CloseTopmost())
+            {
+                return;
+            }
+
+            if (_editScreen.IsOpen)
+            {
+                _editScreen.Close();
+                return;
+            }
+
+            if (_memoEditScreen.IsOpen)
+            {
+                _memoEditScreen.Close();
+                return;
+            }
+
+            if (_settingsScreen.IsOpen)
+            {
+                CloseSettings();
+                return;
+            }
+
+            if (_tabBar.SelectedIndex != TabDay)
+            {
+                SelectTab(TabDay);
+                return;
+            }
+
+            MobileSystemSettings.MoveToBack();
+        }
+
+        /// <summary>
+        /// 저장된 일정·할 일·메모 글의 처음 보는 글자를 글꼴 글자판에 미리 넣습니다. 화면을 만드는 중에 글자판이 커지면 화면 글이 모두 한 번 깜빡이므로 그보다 먼저 합니다.
+        /// </summary>
+        private void WarmGlyphs()
+        {
+            if (_needsGlyphWarm == false)
+            {
+                return;
+            }
+
+            _needsGlyphWarm = false;
+            _glyphBuffer.Clear();
+            IReadOnlyList<ScheduleEntry> schedules = _schedules.GetAll();
+            for (int i = 0; i < schedules.Count; i++)
+            {
+                CollectGlyphs(schedules[i].Title);
+                CollectGlyphs(schedules[i].Location);
+            }
+
+            IReadOnlyList<TodoEntry> todos = _todos.GetAll();
+            for (int i = 0; i < todos.Count; i++)
+            {
+                CollectGlyphs(todos[i].Text);
+            }
+
+            IReadOnlyList<MemoEntry> memos = _memos.GetAll();
+            for (int i = 0; i < memos.Count; i++)
+            {
+                CollectGlyphs(memos[i].Text);
+            }
+
+            if (_glyphBuffer.Length > 0)
+            {
+                MobileUi.WarmGlyphs(_glyphBuffer.ToString());
+            }
+        }
+
+        //== 글자판을 다시 만들었으면 미리 넣은 글자가 빠졌을 수 있으니 다음에 다시 넣는다
+        private void OnFontTextureRebuilt(Font font)
+        {
+            if (font != MobileUi.Font && font != MobileUi.BoldFont)
+            {
+                return;
+            }
+
+            Log.Info($"[Mobile] 글꼴 글자판을 다시 만들었다: {font.name}");
+            _warmedGlyphs.Clear();
+            _needsGlyphWarm = true;
+        }
+
+        private void CollectGlyphs(string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return;
+            }
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                char c = text[i];
+                if (char.IsWhiteSpace(c) == false && char.IsSurrogate(c) == false && _warmedGlyphs.Add(c))
+                {
+                    _glyphBuffer.Append(c);
+                }
+            }
         }
 
         private void CloseSettings()

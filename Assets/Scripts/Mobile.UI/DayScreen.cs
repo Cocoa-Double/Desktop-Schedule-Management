@@ -176,10 +176,11 @@ namespace DesktopSchedule.Mobile.UI
             RectTransform spacer = MobileUi.CreateRect("Spacer", _list);
             MobileUi.SetSize(spacer, FloatingHeight + MobileTheme.Padding);
 
+            //== 목록 뿌리는 위쪽 고정이라 y=0 이 맨 위다(레이아웃을 미리 돌릴 필요 없음)
             if (scrollToTop)
             {
-                Canvas.ForceUpdateCanvases();
-                _scroll.verticalNormalizedPosition = 1f;
+                _scroll.StopMovement();
+                _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
             }
         }
 

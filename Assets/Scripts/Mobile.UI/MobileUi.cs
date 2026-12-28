@@ -16,6 +16,18 @@ namespace DesktopSchedule.Mobile.UI
     /// </remarks>
     public static class MobileUi
     {
+        #region Constants
+
+        /// <summary>눌린 색으로 바뀌는 시간. 짧게 톡 눌러도 한두 프레임은 보이게 합니다.</summary>
+        private const float PressFadeSeconds = 0.08f;
+
+        private const string DestroyedName = "(Destroyed)";
+
+        /// <summary>미리 그려 둘 글 크기(기준 해상도 픽셀). 화면에서 쓰는 크기들입니다.</summary>
+        private static readonly int[] WarmSizes = { MobileTheme.TitleSize, MobileTheme.BodySize, MobileTheme.SmallSize, MobileTheme.SmallSize - 4, 30 };
+
+        #endregion
+
         #region Properties
 
         /// <summary>새로 만드는 글에 쓸 글꼴.</summary>
@@ -23,6 +35,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>굵은 글에 쓸 글꼴. null 이면 Font 를 FontStyle.Bold 로 그립니다(OS 글꼴을 쓰는 언어).</summary>
         public static Font BoldFont { get; set; }
+
+        /// <summary>CreateCanvas 로 만든 화면 Canvas. 글자를 미리 그릴 때 크기 배율을 읽습니다.</summary>
+        public static Canvas RootCanvas { get; private set; }
 
         #endregion
 
@@ -39,6 +54,7 @@ namespace DesktopSchedule.Mobile.UI
             scaler.referenceResolution = new Vector2(MobileTheme.ReferenceWidth, MobileTheme.ReferenceHeight);
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
             scaler.matchWidthOrHeight = 0.5f;
+            RootCanvas = canvas;
             return canvas;
         }
 
@@ -124,9 +140,10 @@ namespace DesktopSchedule.Mobile.UI
             ColorBlock colors = button.colors;
             if (background.a <= 0f)
             {
+                //== 투명 단추는 어떤 바탕 위에 있어도 보이게 진한 반투명 판으로 누름을 보인다
                 if (image != null)
                 {
-                    MobileSkin.Apply(image, pressed, Color.clear, radius, 0f);
+                    MobileSkin.Apply(image, MobileTheme.PressOverlay, Color.clear, radius, 0f);
                 }
 
                 colors.normalColor = Color.clear;
@@ -151,8 +168,36 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             colors.colorMultiplier = 1f;
-            colors.fadeDuration = 0.05f;
+
+            //== 색을 바꾸면 Selectable 이 지금 색에서 새 색으로 서서히 바꾼다. 새로 만든 투명 단추는 그동안 눌린 판이 비쳐 번쩍이므로 먼저 바로 맞춘 뒤 누름용 시간을 넣는다
+            colors.fadeDuration = 0f;
             button.colors = colors;
+            colors.fadeDuration = PressFadeSeconds;
+            button.colors = colors;
+        }
+
+        /// <summary>
+        /// 글에 들어갈 글자를 글꼴 글자판에 미리 그려 둡니다. 화면을 만들기 전에 부르면, 처음 보는 글자 때문에 글자판이 커질 때 화면의 모든 글이 한 번 깜빡이는 일을 이 시점(그리기 전)으로 옮깁니다.
+        /// </summary>
+        public static void WarmGlyphs(string characters)
+        {
+            if (string.IsNullOrEmpty(characters) || Font == null)
+            {
+                return;
+            }
+
+            float scale = RootCanvas != null && RootCanvas.scaleFactor > 0f ? RootCanvas.scaleFactor : 1f;
+            for (int i = 0; i < WarmSizes.Length; i++)
+            {
+                float pixels = WarmSizes[i] * scale;
+                int floor = Mathf.FloorToInt(pixels);
+                int round = Mathf.RoundToInt(pixels);
+                RequestGlyphs(characters, floor);
+                if (round != floor)
+                {
+                    RequestGlyphs(characters, round);
+                }
+            }
         }
 
         /// <summary>둥근 판(줄·카드). 흰 칸과 옅은 바탕에는 하늘색 테두리를 두릅니다.</summary>
@@ -382,10 +427,9 @@ namespace DesktopSchedule.Mobile.UI
             Text title = CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
             SetBold(title);
             title.raycastTarget = false;
+            //== 크기 자동 맞춤(resizeTextForBestFit)은 쓰지 않는다: 다시 그릴 때마다 여러 크기를 만들어 글꼴 글자판이 새로 만들어지고 화면 글자가 모두 깜빡인다
             title.horizontalOverflow = HorizontalWrapMode.Wrap;
-            title.resizeTextForBestFit = true;
-            title.resizeTextMinSize = MobileTheme.SmallSize;
-            title.resizeTextMaxSize = MobileTheme.TitleSize;
+            title.verticalOverflow = VerticalWrapMode.Truncate;
             LayoutElement element = title.gameObject.AddComponent<LayoutElement>();
             element.ignoreLayout = true;
             RectTransform rect = title.rectTransform;
@@ -609,20 +653,44 @@ namespace DesktopSchedule.Mobile.UI
             return content;
         }
 
-        /// <summary>자식을 모두 지웁니다(목록 다시 만들기).</summary>
+        /// <summary>자식을 모두 지웁니다(목록 다시 만들기). 끄면 레이아웃에서 바로 빠지므로 Canvas 밖으로 옮기지 않습니다(옮기면 그 아래 그림마다 계층 변경을 알림).</summary>
         public static void Clear(Transform parent)
         {
             for (int i = parent.childCount - 1; i >= 0; i--)
             {
-                Transform child = parent.GetChild(i);
-                child.SetParent(null, false);
-                UnityEngine.Object.Destroy(child.gameObject);
+                GameObject child = parent.GetChild(i).gameObject;
+                if (child.activeSelf == false && child.name == DestroyedName)
+                {
+                    continue;
+                }
+
+                child.SetActive(false);
+                child.name = DestroyedName;
+                UnityEngine.Object.Destroy(child);
             }
         }
 
         #endregion
 
         #region Private Helpers
+
+        private static void RequestGlyphs(string characters, int size)
+        {
+            if (size <= 0)
+            {
+                return;
+            }
+
+            Font.RequestCharactersInTexture(characters, size, FontStyle.Normal);
+            if (BoldFont != null)
+            {
+                BoldFont.RequestCharactersInTexture(characters, size, FontStyle.Normal);
+            }
+            else
+            {
+                Font.RequestCharactersInTexture(characters, size, FontStyle.Bold);
+            }
+        }
 
         private const float ScheduleStripWidth = 10f;
         private const float ScheduleWhenWidth = 200f;

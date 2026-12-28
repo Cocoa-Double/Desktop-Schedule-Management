@@ -4,7 +4,7 @@ using UnityEngine;
 namespace DesktopSchedule.Mobile.UI
 {
     /// <summary>
-    /// 모바일 화면의 색·크기·글꼴. 색은 데스크톱 UiTheme 과 같은 값이고, 크기는 기준 해상도 1080×1920 의 픽셀입니다(CanvasScaler 가 늘이고 줄임).
+    /// 모바일 화면의 색·크기·글꼴. 색은 데스크톱 UiTheme 을 바탕으로 하되 작은 화면에서 글이 잘 읽히게 Accent·InkMuted·Error·FieldBorder 는 더 진하게 했고, 크기는 기준 해상도 1080×1920 의 픽셀입니다(CanvasScaler 가 늘이고 줄임).
     /// </summary>
     /// <remarks>
     /// <para>모서리 반지름·선 굵기는 데스크톱 UiStyles(작은 반지름 8, 창 12, 선 1)를 모바일 글자 크기 비율(약 3배)로 늘린 값입니다.</para>
@@ -21,8 +21,8 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color InkMuted = Hex(0x4A6582);
         public static readonly Color InkOnAccent = Color.white;
         public static readonly Color Error = Hex(0xB53A36);
-        public static readonly Color Accent = Hex(0x2B76C0);
-        public static readonly Color AccentPressed = Hex(0x1E5A96);
+        public static readonly Color Accent = Hex(0x2468AD);
+        public static readonly Color AccentPressed = Hex(0x1B4F86);
         public static readonly Color Frame = Hex(0x7CC4EE);
         public static readonly Color TitleBar = Hex(0x8ACFF4);
         public static readonly Color Panel = Hex(0xF4FAFF);
@@ -32,6 +32,8 @@ namespace DesktopSchedule.Mobile.UI
         public static readonly Color Field = Color.white;
         public static readonly Color FieldBorder = Hex(0x6A95BB);
         public static readonly Color Sidebar = Hex(0xE3F2FC);
+        /// <summary>바탕이 투명한 단추(머리줄·탭·달력 칸)를 눌렀을 때 위에 덮는 판.</summary>
+        public static readonly Color PressOverlay = new Color(0.12f, 0.23f, 0.37f, 0.14f);
         public static readonly Color Toast = new Color(0.12f, 0.16f, 0.22f, 0.94f);
 
         #endregion
