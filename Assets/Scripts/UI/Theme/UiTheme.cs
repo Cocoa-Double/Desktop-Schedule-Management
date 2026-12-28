@@ -31,6 +31,9 @@ namespace DesktopSchedule.UI.Theme
         public static Color AccentHover => _palette.AccentHover;
         public static Color AccentPressed => _palette.AccentPressed;
 
+        //== 강조 글자(묶음 제목, 고른 탭, 링크). 어둡게에서는 Accent 글자가 바탕과 대비가 낮아 더 밝은 파랑을 쓴다
+        public static Color AccentText => _palette.AccentText;
+
         //== 창
         public static Color Frame => _palette.Frame;
         public static Color TitleBar => _palette.TitleBar;
@@ -100,6 +103,7 @@ namespace DesktopSchedule.UI.Theme
             Accent = Hex(0x2B76C0),
             AccentHover = Hex(0x2468AC),
             AccentPressed = Hex(0x1E5A96),
+            AccentText = Hex(0x2B76C0),
             Frame = Hex(0x7CC4EE),
             TitleBar = Hex(0x8ACFF4),
             Panel = Hex(0xF4FAFF),
@@ -117,7 +121,7 @@ namespace DesktopSchedule.UI.Theme
             Saturday = new Color(0.17f, 0.46f, 0.80f)
         };
 
-        //== 어둡게: 남색 바탕에 같은 파랑 계열. 글자 4.5:1 이상(강조색 위 흰 글 4.3:1, 바탕 위 강조색 글 4.0:1). 모바일 어두운 팔레트와 같은 값
+        //== 어둡게: 남색 바탕에 같은 파랑 계열. 글자 4.5:1 이상(강조색 위 흰 글 4.3:1). 강조 글자는 Accent 대신 AccentText(#7DB8EE, 바탕 위 8:1 안팎). 모바일 어두운 팔레트와 같은 값
         private static readonly Palette DarkPalette = new Palette
         {
             Ink = Hex(0xE3EDF7),
@@ -128,6 +132,7 @@ namespace DesktopSchedule.UI.Theme
             Accent = Hex(0x2F7CC8),
             AccentHover = Hex(0x3A88D4),
             AccentPressed = Hex(0x2566A8),
+            AccentText = Hex(0x7DB8EE),
             Frame = Hex(0x2C4A66),
             TitleBar = Hex(0x1A3550),
             Panel = Hex(0x121B26),
@@ -225,6 +230,7 @@ namespace DesktopSchedule.UI.Theme
             public Color Accent;
             public Color AccentHover;
             public Color AccentPressed;
+            public Color AccentText;
             public Color Frame;
             public Color TitleBar;
             public Color Panel;

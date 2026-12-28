@@ -360,7 +360,7 @@ namespace DesktopSchedule.UI.Dashboard
             _cellToday = Cell(styles.Row);
             _cellToday.fontStyle = FontStyle.Bold;
             _cellToday.normal.background = null;
-            SetTextColor(_cellToday, UiTheme.Accent);
+            SetTextColor(_cellToday, UiTheme.AccentText);
             _cellOther = Cell(styles.Row);
             _cellOther.normal.background = null;
             _cellOther.hover.background = null;

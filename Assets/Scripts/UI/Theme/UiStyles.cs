@@ -190,9 +190,9 @@ namespace DesktopSchedule.UI.Theme
             SetTextColor(s.ErrorLabel, UiTheme.Error);
             s.Title = new GUIStyle(s.Label) { fontSize = size + s.PxInt(3f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
             s.BigLabel = new GUIStyle(s.Label) { fontSize = size * 3, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            SetTextColor(s.BigLabel, UiTheme.Accent);
+            SetTextColor(s.BigLabel, UiTheme.AccentText);
             s.SectionHeader = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, wordWrap = false };
-            SetTextColor(s.SectionHeader, UiTheme.Accent);
+            SetTextColor(s.SectionHeader, UiTheme.AccentText);
 
             //== 버튼
             s.Button = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
@@ -218,9 +218,9 @@ namespace DesktopSchedule.UI.Theme
             s.SidebarTab.onNormal.background = sideOn;
             s.SidebarTab.onHover.background = sideOn;
             s.SidebarTab.onActive.background = sideOn;
-            s.SidebarTab.onNormal.textColor = UiTheme.Accent;
-            s.SidebarTab.onHover.textColor = UiTheme.Accent;
-            s.SidebarTab.onActive.textColor = UiTheme.Accent;
+            s.SidebarTab.onNormal.textColor = UiTheme.AccentText;
+            s.SidebarTab.onHover.textColor = UiTheme.AccentText;
+            s.SidebarTab.onActive.textColor = UiTheme.AccentText;
 
             //== 목록 줄
             s.Row = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Row, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
@@ -271,7 +271,7 @@ namespace DesktopSchedule.UI.Theme
             s.DropdownItem.alignment = TextAnchor.MiddleLeft;
             s.DropdownItem.padding = Offset(s, 10f, 10f, 3f, 3f);
             s.DropdownItemSelected = new GUIStyle(s.DropdownItem) { fontStyle = FontStyle.Bold };
-            SetTextColor(s.DropdownItemSelected, UiTheme.Accent);
+            SetTextColor(s.DropdownItemSelected, UiTheme.AccentText);
 
             s.SwitchOnText = Text(s, Mathf.Max(8, size - s.PxInt(3f)), UiTheme.InkOnAccent, TextAnchor.MiddleCenter, FontStyle.Bold);
             s.SwitchOffText = Text(s, Mathf.Max(8, size - s.PxInt(3f)), UiTheme.InkMuted, TextAnchor.MiddleCenter, FontStyle.Bold);
@@ -283,12 +283,12 @@ namespace DesktopSchedule.UI.Theme
             s.MenuItem.padding = Offset(s, 12f, 12f, 2f, 2f);
             s.MenuItem.wordWrap = false;
             s.MenuItemChecked = new GUIStyle(s.MenuItem) { fontStyle = FontStyle.Bold };
-            SetTextColor(s.MenuItemChecked, UiTheme.Accent);
+            SetTextColor(s.MenuItemChecked, UiTheme.AccentText);
 
             //== 말풍선
             s.Bubble = Background(UiTextures.Rounded(UiTheme.Surface, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
             s.BubbleTitle = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, margin = new RectOffset() };
-            SetTextColor(s.BubbleTitle, UiTheme.Accent);
+            SetTextColor(s.BubbleTitle, UiTheme.AccentText);
             s.BubbleBody = new GUIStyle(s.Label) { margin = new RectOffset() };
             s.BubbleHint = new GUIStyle(s.SmallLabel) { wordWrap = false, margin = new RectOffset() };
 

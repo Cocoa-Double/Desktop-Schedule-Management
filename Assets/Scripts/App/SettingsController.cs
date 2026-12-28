@@ -317,16 +317,9 @@ namespace DesktopSchedule.App
             SettingsPage general = new SettingsPage("settings.tab.general")
                 .Header("settings.section.system")
                 .Toggle("settings.workplace", "settings.workplace.desc", () => _settings.IsWorkplace, SetWorkplace)
-                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
-                .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
                 .Choice("settings.quit_action", "settings.quit_action.desc", GetQuitActionOptions, () => QuitAction, index => QuitAction = index, () => _tray != null)
-                .Toggle("settings.start_in_tray", "settings.start_in_tray.desc", () => _settings.IsStartInTray, SetStartInTray, () => _tray != null)
-                .Header("settings.section.window")
-                .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
-                .Toggle("settings.cursor_charm", "settings.cursor_charm.desc", () => _settings.IsCursorCharm, SetCursorCharm, () => _cursorCharm != null)
-                .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
-                .Button("settings.onboarding", null, "settings.onboarding.button", ShowOnboarding, () => _onboarding != null);
+                .Toggle("settings.start_in_tray", "settings.start_in_tray.desc", () => _settings.IsStartInTray, SetStartInTray, () => _tray != null);
 
             SettingsPage character = new SettingsPage("settings.tab.character")
                 .Header("settings.section.behavior")
@@ -367,11 +360,18 @@ namespace DesktopSchedule.App
                 .Button("settings.alarm_preview", null, "settings.alarm_preview.button", () => _audio.Preview(_settings.AlarmSound), () => _audio != null)
                 .Toggle("settings.alarm_repeat", "settings.alarm_repeat.desc", () => _settings.IsAlarmRepeat, SetAlarmRepeat, () => _ringer != null);
 
-            SettingsPage display = new SettingsPage("settings.tab.display")
+            SettingsPage display = new SettingsPage("settings.section.display")
                 .Header("settings.section.display")
                 .Choice("settings.theme", "settings.theme.desc", GetThemeOptions, () => Mathf.Clamp(_settings.ThemeMode, 0, ThemeKeys.Length - 1), SetThemeMode)
                 .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
-                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
+                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize)
+                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
+                .Header("settings.section.window")
+                .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
+                .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
+                .Toggle("settings.cursor_charm", "settings.cursor_charm.desc", () => _settings.IsCursorCharm, SetCursorCharm, () => _cursorCharm != null)
+                .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
+                .Button("settings.onboarding", null, "settings.onboarding.button", ShowOnboarding, () => _onboarding != null);
 
             SettingsPage backup = new SettingsPage("settings.tab.backup")
                 .Header("settings.section.backup")
@@ -415,10 +415,11 @@ namespace DesktopSchedule.App
                     .Choice("settings.idle_sleep", "settings.idle_sleep.desc", GetIdleSleepOptions, () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep);
             }
 
-            //== 탭 여섯: 일반(창·글자·단축키 포함) · 소리·알람 · 캐릭터 · 업무·할 일(AI 정리) · 메신저 알림 · 데이터·보안(백업)
+            //== 탭 일곱(모바일과 같은 순서, docs/UI_GUIDE.md 3.1): 일반(시스템·단축키) · 화면·글자(화면 모드·UI 크기·글자 크기·언어, 창: 모니터·항상 위·커서 키링·위치 초기화·안내 다시 보기) · 소리·알람 · 캐릭터 · 업무·할 일(AI 정리) · 메신저 알림 · 데이터·보안(백업)
             List<SettingsPage> pages = new List<SettingsPage>
             {
-                SettingsPage.Combine("settings.tab.general", general, display, hotkey),
+                SettingsPage.Combine("settings.tab.general", general, hotkey),
+                display,
                 SettingsPage.Combine("settings.tab.sound", sound),
                 character,
                 SettingsPage.Combine("settings.tab.work_todo", _workMode != null ? _workMode.BuildSettingsPage() : null, _ai != null ? _ai.BuildSettingsPage() : null),
@@ -864,6 +865,7 @@ namespace DesktopSchedule.App
                 case "settings.tab.backup":
                     return "settings.tab.data_security";
                 case "settings.tab.display":
+                    return "settings.section.display";
                 case "settings.tab.hotkey":
                     return "settings.tab.general";
                 default:
