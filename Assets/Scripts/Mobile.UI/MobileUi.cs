@@ -58,6 +58,22 @@ namespace DesktopSchedule.Mobile.UI
             return canvas;
         }
 
+        /// <summary>
+        /// 노치·펀치홀 띠와 아래 제스처 띠(안전 영역 밖)를 위는 머리줄 색, 아래는 탭 줄 색으로 칠합니다. 안전 영역보다 먼저(뒤에) 만듭니다.
+        /// 화면은 안전 영역 안에만 그리므로 이 판은 바깥 띠에서만 보입니다.
+        /// </summary>
+        public static void CreateSafeAreaBleed(Transform canvas)
+        {
+            Image top = CreateImage("TopBleed", canvas, MobileTheme.TitleBar);
+            Stretch(top.rectTransform);
+            top.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+            top.raycastTarget = false;
+            Image bottom = CreateImage("BottomBleed", canvas, MobileTheme.Sidebar);
+            Stretch(bottom.rectTransform);
+            bottom.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+            bottom.raycastTarget = false;
+        }
+
         /// <summary>터치·클릭을 UI 로 보내는 EventSystem 이 없으면 만듭니다(Input System 모듈).</summary>
         public static void EnsureEventSystem()
         {
@@ -294,6 +310,11 @@ namespace DesktopSchedule.Mobile.UI
             field.lineType = InputField.LineType.SingleLine;
             field.contentType = isPassword ? InputField.ContentType.Password : InputField.ContentType.Standard;
             field.asteriskChar = '●';
+            //== 커서·선택 색(데스크톱 입력 칸과 같은 강조색, 기본 검은 1px 커서는 잘 안 보임)
+            field.customCaretColor = true;
+            field.caretColor = MobileTheme.Accent;
+            field.caretWidth = 4;
+            field.selectionColor = new Color(0.36f, 0.66f, 0.93f, 0.35f);
             return field;
         }
 
