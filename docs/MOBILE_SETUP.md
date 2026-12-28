@@ -26,10 +26,10 @@ PC 앱에서 쓰는 같은 구글 클라우드 프로젝트에서 한다.
 ## 2. 빌드하고 폰에 깔기
 
 1. Unity Hub에서 이 Unity 버전(6000.3.19f1)에 **Android Build Support**(OpenJDK, Android SDK & NDK 포함)를 설치한다.
-2. 폰에서 **개발자 옵션 → USB 디버깅** 을 켜고 USB로 PC에 연결한다(폰에 뜨는 'USB 디버깅 허용'을 누름).
+2. adb 로 깔 때만: 폰에서 **개발자 옵션 → USB 디버깅** 을 켜고 USB로 PC에 연결한다(폰에 뜨는 'USB 디버깅 허용'을 누름).
 3. Unity 메뉴 **Tools > Neko Schedule > 모바일 > 빌드 설정 점검** 으로 고칠 것을 본다.
    - 제품 이름 `Neko Schedule`, 회사 이름 `Cocoa`, 안드로이드 패키지 이름 `personal.cocoa.neko_schedule`, 아이폰 번들 ID `personal.cocoa.nekoschedule` 로 맞춘다(에디터를 켤 때도 `ProjectIdentity` 가 맞춤). 이때 `ProjectSettings/ProjectSettings.asset` 이 바뀌므로 함께 커밋한다.
-4. **안드로이드 빌드 후 폰에 설치** 를 누른다. 처음에는 빌드 대상을 안드로이드로 바꾸느라 오래 걸린다. 결과 APK는 `Builds/Android/` 에 남는다(저장소에 올라가지 않음).
+4. **모바일 > 안드로이드 빌드 (APK)** 를 누른다(PC 빌드도 함께 만들려면 **Tools > Neko Schedule > PC·안드로이드 모두 빌드**). 처음에는 빌드 대상을 안드로이드로 바꾸느라 오래 걸린다. 결과 APK는 `Builds/Android/` 에 남는다(저장소에 올라가지 않음). 폰에는 APK 를 옮겨 설치하거나 `adb install -r Builds/Android/DesktopSchedule.apk` 로 깐다.
 5. 첫 실행에서 **알림 권한** 을 허용한다.
 
 서명은 지금 디버그 키다. 다른 사람에게 APK를 나눠 줄 때는 Player Settings 에서 키 저장소를 만들고, 업데이트도 같은 키로 서명해야 한다.

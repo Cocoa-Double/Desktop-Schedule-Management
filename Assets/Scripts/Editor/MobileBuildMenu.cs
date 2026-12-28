@@ -5,25 +5,25 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace DesktopSchedule.Editor
 {
     /// <summary>
-    /// 모바일 씬 만들기와 모바일 빌드 메뉴(Tools > Desktop Schedule > 모바일).
+    /// 빌드 메뉴(Tools > Neko Schedule): PC·안드로이드 모두 빌드, 모바일 > 안드로이드 빌드·빌드 설정 점검.
     /// </summary>
     /// <remarks>
     /// <para>
     /// 모바일 씬(Assets/Scenes/Mobile.unity)은 빈 씬입니다. 열리면 MobileBoot 가 화면을 코드로 만듭니다.
-    /// 빌드 설정의 씬 목록은 데스크톱(Main)용으로 두고, 모바일 빌드는 이 메뉴가 Mobile 씬 하나만 넣어 만듭니다.
+    /// 빌드 설정의 씬 목록은 데스크톱(Main)용으로 두고, 모바일 빌드는 이 메뉴가 Mobile 씬 하나만 넣어 만듭니다. PC 빌드는 빌드 설정의 켜진 씬(모바일 씬 제외)으로 만듭니다.
+    /// '모두 빌드'는 지금 빌드 대상부터 만들어 대상 바꾸기를 한 번으로 줄이고, 끝난 뒤 대상은 마지막 것(다른 쪽)으로 남습니다.
     /// </para>
     /// <para>
     /// 빌드 전에 점검합니다(Preflight): 제품·패키지 이름을 ProjectIdentity 값으로 맞추고(안드로이드 personal.cocoa.neko_schedule, 아이폰 personal.cocoa.nekoschedule),
     /// IL2CPP·ARM64·최소 SDK 를 확인하고, 구글 클라이언트 파일(Resources/google_mobile.json)이 없으면 동기화가 안 된다고 묻습니다.
     /// </para>
     /// <para>
-    /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림). 결과물은 프로젝트 폴더의 Builds 아래에 둡니다(저장소에 올리지 않음).
-    /// '빌드 후 폰에 설치'는 USB 디버깅으로 연결한 폰에 바로 깔고 실행합니다. 서명은 아직 디버그 키입니다(직접 배포할 때는 Player Settings 에서 키 저장소를 정함).
+    /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림). 결과물은 프로젝트 폴더의 Builds 아래(Windows, Android)에 둡니다(저장소에 올리지 않음).
+    /// 안드로이드 서명은 아직 디버그 키입니다(직접 배포할 때는 Player Settings 에서 키 저장소를 정함).
     /// </para>
     /// <para>
     /// 안드로이드 빌드 뒤에는 최종 매니페스트를 확인합니다(VerifyAndroidManifest): .ics 파일 제공자, 휴대폰 알림 수신기, 구글 로그인 딥링크 스킴.
@@ -37,7 +37,7 @@ namespace DesktopSchedule.Editor
 
         private const string ScenePath = "Assets/Scenes/Mobile.unity";
         private const string AndroidPath = "Builds/Android/DesktopSchedule.apk";
-        private const string IosPath = "Builds/iOS";
+        private const string WindowsFolder = "Builds/Windows";
         private const string GoogleClientPath = "Assets/Resources/google_mobile.json";
         private const int AndroidMinSdk = 25;
         private const string GradleProjectPath = "Library/Bee/Android/Prj";
@@ -49,45 +49,41 @@ namespace DesktopSchedule.Editor
 
         #region Menu
 
-        [MenuItem("Tools/Neko Schedule/모바일/씬 만들기·열기")]
-        private static void CreateOrOpenScene()
+        [MenuItem("Tools/Neko Schedule/PC·안드로이드 모두 빌드", false, 0)]
+        private static void BuildAll()
         {
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() == false)
             {
                 return;
             }
 
-            if (File.Exists(ScenePath))
+            //== 지금 대상부터 만든다(대상 바꾸기는 오래 걸려 한 번만)
+            bool isAndroidFirst = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
+            bool isWindowsOk;
+            bool isAndroidOk;
+            if (isAndroidFirst)
             {
-                EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
-                return;
+                isAndroidOk = BuildAndroidApk(false);
+                isWindowsOk = BuildWindows(false);
+            }
+            else
+            {
+                isWindowsOk = BuildWindows(false);
+                isAndroidOk = BuildAndroidApk(false);
             }
 
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            if (EditorSceneManager.SaveScene(scene, ScenePath))
+            string result = $"PC: {(isWindowsOk ? "성공" : "실패")}\n안드로이드: {(isAndroidOk ? "성공" : "실패")}";
+            Debug.Log("[Build] 모두 빌드 끝. " + result.Replace("\n", ", "));
+            if (EditorUtility.DisplayDialog("PC·안드로이드 모두 빌드", result + (isWindowsOk && isAndroidOk ? string.Empty : "\n\n실패한 쪽은 콘솔을 확인해 주세요."), "Builds 폴더 열기", "닫기"))
             {
-                Debug.Log($"[Mobile] 모바일 씬을 만들었다: {ScenePath}. 플레이하면 모바일 화면이 보인다(Game 창을 세로 해상도로).");
+                EditorUtility.RevealInFinder(isWindowsOk ? WindowsFolder : AndroidPath);
             }
         }
 
         [MenuItem("Tools/Neko Schedule/모바일/안드로이드 빌드 (APK)")]
         private static void BuildAndroid()
         {
-            EditorUserBuildSettings.buildAppBundle = false;
-            Build(BuildTargetGroup.Android, BuildTarget.Android, AndroidPath, BuildOptions.None);
-        }
-
-        [MenuItem("Tools/Neko Schedule/모바일/안드로이드 빌드 후 폰에 설치")]
-        private static void BuildAndRunAndroid()
-        {
-            EditorUserBuildSettings.buildAppBundle = false;
-            Build(BuildTargetGroup.Android, BuildTarget.Android, AndroidPath, BuildOptions.AutoRunPlayer);
-        }
-
-        [MenuItem("Tools/Neko Schedule/모바일/iOS 빌드 (Xcode 프로젝트)")]
-        private static void BuildIos()
-        {
-            Build(BuildTargetGroup.iOS, BuildTarget.iOS, IosPath, BuildOptions.None);
+            BuildAndroidApk(true);
         }
 
         [MenuItem("Tools/Neko Schedule/모바일/빌드 설정 점검")]
@@ -108,18 +104,87 @@ namespace DesktopSchedule.Editor
 
         #region Private Helpers
 
-        private static void Build(BuildTargetGroup group, BuildTarget target, string path, BuildOptions buildOptions)
+        private static bool BuildAndroidApk(bool isRevealed)
+        {
+            EditorUserBuildSettings.buildAppBundle = false;
+            return Build(BuildTargetGroup.Android, BuildTarget.Android, AndroidPath, BuildOptions.None, isRevealed);
+        }
+
+        //== PC(Windows 64비트) 빌드. 빌드 설정의 켜진 씬에서 모바일 씬을 뺀 것으로 만든다
+        private static bool BuildWindows(bool isRevealed)
+        {
+            List<string> scenes = new List<string>();
+            EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
+            for (int i = 0; i < buildScenes.Length; i++)
+            {
+                if (buildScenes[i].enabled && buildScenes[i].path != ScenePath)
+                {
+                    scenes.Add(buildScenes[i].path);
+                }
+            }
+
+            if (scenes.Count == 0)
+            {
+                Debug.LogError("[Build] 빌드 설정에 켜진 PC 씬이 없다(File > Build Profiles 의 씬 목록).");
+                return false;
+            }
+
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64 && EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64) == false)
+            {
+                Debug.LogError("[Build] Windows 로 바꾸지 못했다. Unity Hub 에서 Windows 빌드 모듈을 확인할 것.");
+                return false;
+            }
+
+            List<string> notes = new List<string>();
+            if (ProjectIdentity.Apply(notes))
+            {
+                notes.Add("ProjectSettings 가 바뀌었습니다. 함께 커밋해 주세요.");
+            }
+
+            for (int i = 0; i < notes.Count; i++)
+            {
+                Debug.Log("[Build] " + notes[i]);
+            }
+
+            Directory.CreateDirectory(WindowsFolder);
+            string path = WindowsFolder + "/" + PlayerSettings.productName + ".exe";
+            BuildPlayerOptions options = new BuildPlayerOptions
+            {
+                scenes = scenes.ToArray(),
+                locationPathName = path,
+                target = BuildTarget.StandaloneWindows64,
+                targetGroup = BuildTargetGroup.Standalone,
+                options = BuildOptions.None
+            };
+
+            BuildSummary summary = BuildPipeline.BuildPlayer(options).summary;
+            if (summary.result != BuildResult.Succeeded)
+            {
+                Debug.LogError($"[Build] PC 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
+                return false;
+            }
+
+            Debug.Log($"[Build] PC 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
+            if (isRevealed)
+            {
+                EditorUtility.RevealInFinder(path);
+            }
+
+            return true;
+        }
+
+        private static bool Build(BuildTargetGroup group, BuildTarget target, string path, BuildOptions buildOptions, bool isRevealed)
         {
             if (File.Exists(ScenePath) == false)
             {
-                EditorUtility.DisplayDialog("모바일 빌드", "모바일 씬이 없습니다. 먼저 '씬 만들기·열기'를 실행해 주세요.", "확인");
-                return;
+                Debug.LogError($"[Mobile] 모바일 씬({ScenePath})이 없다.");
+                return false;
             }
 
             if (EditorUserBuildSettings.activeBuildTarget != target && EditorUserBuildSettings.SwitchActiveBuildTarget(group, target) == false)
             {
                 EditorUtility.DisplayDialog("모바일 빌드", $"{target} 로 바꾸지 못했습니다. Unity Hub 에서 해당 빌드 모듈을 설치했는지 확인해 주세요.", "확인");
-                return;
+                return false;
             }
 
             List<string> notes = new List<string>();
@@ -131,7 +196,7 @@ namespace DesktopSchedule.Editor
 
             if (hasClient == false && EditorUtility.DisplayDialog("모바일 빌드", $"구글 클라이언트 파일({GoogleClientPath})이 없습니다.\n이대로 빌드하면 휴대폰에서 구글 로그인·동기화를 할 수 없습니다(docs/MOBILE_SETUP.md).", "그래도 빌드", "취소") == false)
             {
-                return;
+                return false;
             }
 
             string directory = Path.GetDirectoryName(path);
@@ -172,15 +237,16 @@ namespace DesktopSchedule.Editor
             if (summary.result == BuildResult.Succeeded)
             {
                 Debug.Log($"[Mobile] {target} 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
-                if ((buildOptions & BuildOptions.AutoRunPlayer) == 0)
+                if (isRevealed)
                 {
                     EditorUtility.RevealInFinder(path);
                 }
+
+                return true;
             }
-            else
-            {
-                Debug.LogError($"[Mobile] {target} 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
-            }
+
+            Debug.LogError($"[Mobile] {target} 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
+            return false;
         }
 
         //== 마지막 안드로이드 빌드의 최종(패키징된) 매니페스트에서 빠진 항목 이름. 매니페스트를 못 찾으면 확인하지 않는다(빈 목록)
