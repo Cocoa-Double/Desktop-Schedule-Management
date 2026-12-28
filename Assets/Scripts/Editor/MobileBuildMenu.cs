@@ -25,6 +25,11 @@ namespace DesktopSchedule.Editor
     /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림). 결과물은 프로젝트 폴더의 Builds 아래에 둡니다(저장소에 올리지 않음).
     /// '빌드 후 폰에 설치'는 USB 디버깅으로 연결한 폰에 바로 깔고 실행합니다. 서명은 아직 디버그 키입니다(직접 배포할 때는 Player Settings 에서 키 저장소를 정함).
     /// </para>
+    /// <para>
+    /// 안드로이드 빌드 뒤에는 최종 매니페스트를 확인합니다(VerifyAndroidManifest): .ics 파일 제공자, 휴대폰 알림 수신기, 구글 로그인 딥링크 스킴.
+    /// Unity 6 의 증분 빌드가 두 번째 패스(Tundra additional run)를 돌 때 IPostGenerateGradleAndroidProject·AndroidProjectFilesModifier 콜백을 하나도 부르지 않고
+    /// 끝나는 일이 있어(이때 AndroidManifestPatcher 와 알림 패키지의 항목이 모두 빠진 APK 가 나옴), 빠졌으면 빌드 캐시를 지우고(CleanBuildCache) 한 번 다시 빌드합니다.
+    /// </para>
     /// </remarks>
     public static class MobileBuildMenu
     {
@@ -35,6 +40,10 @@ namespace DesktopSchedule.Editor
         private const string IosPath = "Builds/iOS";
         private const string GoogleClientPath = "Assets/Resources/google_mobile.json";
         private const int AndroidMinSdk = 25;
+        private const string GradleProjectPath = "Library/Bee/Android/Prj";
+        private const string ProviderMarker = "personal.cocoa.nekoschedule.IcsFileProvider";
+        private const string NotificationMarker = "com.unity.androidnotifications.UnityNotificationManager";
+        private const string GoogleSuffix = ".apps.googleusercontent.com";
 
         #endregion
 
@@ -142,6 +151,24 @@ namespace DesktopSchedule.Editor
 
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
+            if (summary.result == BuildResult.Succeeded && target == BuildTarget.Android)
+            {
+                List<string> missing = VerifyAndroidManifest();
+                if (missing.Count > 0)
+                {
+                    Debug.LogWarning($"[Mobile] 최종 매니페스트에 {string.Join(", ", missing)} 이(가) 빠졌다(Unity 증분 빌드가 안드로이드 콜백을 건너뜀). 빌드 캐시를 지우고 다시 빌드한다.");
+                    options.options = buildOptions | BuildOptions.CleanBuildCache;
+                    report = BuildPipeline.BuildPlayer(options);
+                    summary = report.summary;
+                    missing = summary.result == BuildResult.Succeeded ? VerifyAndroidManifest() : missing;
+                    if (summary.result == BuildResult.Succeeded && missing.Count > 0)
+                    {
+                        Debug.LogError($"[Mobile] 다시 빌드해도 매니페스트에 {string.Join(", ", missing)} 이(가) 없다. 콘솔에서 [Android] 줄을 확인할 것.");
+                        EditorUtility.DisplayDialog("모바일 빌드", $"APK 는 만들었지만 매니페스트에 {string.Join(", ", missing)} 이(가) 빠졌습니다.\n이 APK 로는 해당 기능이 동작하지 않습니다. 콘솔을 확인해 주세요.", "확인");
+                    }
+                }
+            }
+
             if (summary.result == BuildResult.Succeeded)
             {
                 Debug.Log($"[Mobile] {target} 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
@@ -154,6 +181,90 @@ namespace DesktopSchedule.Editor
             {
                 Debug.LogError($"[Mobile] {target} 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
             }
+        }
+
+        //== 마지막 안드로이드 빌드의 최종(패키징된) 매니페스트에서 빠진 항목 이름. 매니페스트를 못 찾으면 확인하지 않는다(빈 목록)
+        private static List<string> VerifyAndroidManifest()
+        {
+            List<string> missing = new List<string>();
+            string manifest = FindPackagedManifest();
+            if (manifest == null)
+            {
+                Debug.LogWarning($"[Mobile] {GradleProjectPath} 아래에서 최종 매니페스트를 찾지 못해 확인을 건너뛴다.");
+                return missing;
+            }
+
+            string text = File.ReadAllText(manifest);
+            if (text.Contains(ProviderMarker) == false)
+            {
+                missing.Add(".ics 파일 제공자");
+            }
+
+            if (text.Contains(NotificationMarker) == false)
+            {
+                missing.Add("휴대폰 알림 수신기");
+            }
+
+            string scheme = ReadGoogleScheme();
+            if (scheme != null && text.Contains("android:scheme=\"" + scheme + "\"") == false)
+            {
+                missing.Add("구글 로그인 딥링크");
+            }
+
+            return missing;
+        }
+
+        //== launcher 모듈이 패키징한 매니페스트(release·debug 중 가장 최근 것)
+        private static string FindPackagedManifest()
+        {
+            if (Directory.Exists(GradleProjectPath) == false)
+            {
+                return null;
+            }
+
+            string latest = null;
+            System.DateTime latestTime = System.DateTime.MinValue;
+            foreach (string file in Directory.GetFiles(GradleProjectPath, "AndroidManifest.xml", SearchOption.AllDirectories))
+            {
+                string normalized = file.Replace('\\', '/');
+                if (normalized.Contains("/launcher/build/intermediates/packaged_manifests/") == false)
+                {
+                    continue;
+                }
+
+                System.DateTime time = File.GetLastWriteTimeUtc(file);
+                if (time > latestTime)
+                {
+                    latestTime = time;
+                    latest = file;
+                }
+            }
+
+            return latest;
+        }
+
+        //== google_mobile.json 의 클라이언트 ID 를 뒤집은 딥링크 스킴(AndroidManifestPatcher 와 같은 규칙). 없으면 null
+        private static string ReadGoogleScheme()
+        {
+            if (File.Exists(GoogleClientPath) == false)
+            {
+                return null;
+            }
+
+            GoogleClientFile file = JsonUtility.FromJson<GoogleClientFile>(File.ReadAllText(GoogleClientPath));
+            string clientId = file != null ? file.client_id : null;
+            if (string.IsNullOrEmpty(clientId) || clientId.EndsWith(GoogleSuffix, System.StringComparison.Ordinal) == false)
+            {
+                return null;
+            }
+
+            return "com.googleusercontent.apps." + clientId.Substring(0, clientId.Length - GoogleSuffix.Length);
+        }
+
+        [System.Serializable]
+        private sealed class GoogleClientFile
+        {
+            public string client_id;
         }
 
         //== 고칠 수 있는 것은 고치고 notes 에 남긴다. 구글 클라이언트 파일이 있으면 true
