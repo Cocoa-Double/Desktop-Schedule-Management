@@ -94,6 +94,47 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>
+        /// 부드러운 그림자(검은색, 가장자리로 갈수록 옅어짐). 9-slice 이므로 어떤 크기에도 늘려 쓰고, 색(알파)은 Image.color 로 정합니다.
+        /// </summary>
+        /// <param name="radius">그림자를 드리울 판의 모서리 반지름.</param>
+        /// <param name="blur">판 밖으로 번지는 거리.</param>
+        public static Sprite Shadow(float radius, float blur)
+        {
+            int r = Mathf.Max(1, Mathf.RoundToInt(radius * Supersample * 0.5f));
+            int b = Mathf.Max(1, Mathf.RoundToInt(blur * Supersample * 0.5f));
+            string key = $"shadow/{r}/{b}";
+            if (_cache.TryGetValue(key, out Sprite cached) && cached != null)
+            {
+                return cached;
+            }
+
+            //== 반 크기로 그려 두고 늘려 쓴다(그림자는 흐려서 표가 나지 않음)
+            int size = (r + b) * 2 + 2;
+            Texture2D texture = NewTexture(size, false);
+            Color32[] pixels = new Color32[size * size];
+            float half = size * 0.5f;
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
+                    float distance = RoundedBoxDistance(p, half - b, r);
+                    float t = Mathf.Clamp01(distance / b);
+                    float alpha = distance <= 0f ? 1f : (1f - t) * (1f - t);
+                    pixels[y * size + x] = new Color(0f, 0f, 0f, alpha);
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            float edge = r + b + 1;
+            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit * 0.5f, 0, SpriteMeshType.FullRect, new Vector4(edge, edge, edge, edge));
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            _cache[key] = sprite;
+            return sprite;
+        }
+
+        /// <summary>
         /// 체크 상자 스프라이트(데스크톱 UiTextures.Checkbox 와 같은 그림). 안 고름: 흰 바탕 + 하늘색 테두리, 고름: 강조색 바탕 + 흰 체크.
         /// 크게 그려 두고 줄여 쓰므로(밉맵) 어떤 크기에서도 가장자리가 부드럽습니다. Simple 로 씁니다.
         /// </summary>

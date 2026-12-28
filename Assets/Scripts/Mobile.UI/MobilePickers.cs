@@ -18,10 +18,18 @@ namespace DesktopSchedule.Mobile.UI
     {
         #region Fields
 
+        private const float DimAlpha = 0.4f;
+        private const float SlideSeconds = 0.18f;
+        private const float SlideDistance = 480f;
+        private const float HandleWidth = 120f;
+        private const float HandleHeight = 12f;
+
         private static readonly List<MobileSheet> Opened = new List<MobileSheet>();
 
         private readonly RectTransform _root;
         private readonly RectTransform _content;
+        private readonly Image _dim;
+        private float _openedAt = -1f;
 
         #endregion
 
@@ -29,7 +37,8 @@ namespace DesktopSchedule.Mobile.UI
 
         protected MobileSheet(string name, RectTransform parent)
         {
-            Image dim = MobileUi.CreateImage(name, parent, new Color(0f, 0f, 0f, 0.4f));
+            Image dim = MobileUi.CreateImage(name, parent, new Color(0f, 0f, 0f, DimAlpha));
+            _dim = dim;
             _root = dim.rectTransform;
             MobileUi.Stretch(_root);
             Button outside = dim.gameObject.AddComponent<Button>();
@@ -54,6 +63,17 @@ namespace DesktopSchedule.Mobile.UI
             ContentSizeFitter fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             _content = panelRect;
+
+            //== 위 가운데 손잡이(아래에서 올라온 판이라는 표시)
+            RectTransform handleSlot = MobileUi.CreateRect("Handle", panelRect);
+            MobileUi.SetSize(handleSlot, HandleHeight);
+            Image handle = MobileUi.CreateImage("Bar", handleSlot, Color.white);
+            MobileSkin.Apply(handle, MobileTheme.RowBorder, Color.clear, HandleHeight * 0.5f, 0f);
+            handle.raycastTarget = false;
+            RectTransform handleRect = handle.rectTransform;
+            handleRect.anchorMin = new Vector2(0.5f, 0.5f);
+            handleRect.anchorMax = new Vector2(0.5f, 0.5f);
+            handleRect.sizeDelta = new Vector2(HandleWidth, HandleHeight);
             _root.gameObject.SetActive(false);
         }
 
@@ -81,6 +101,23 @@ namespace DesktopSchedule.Mobile.UI
             _root.gameObject.SetActive(false);
         }
 
+        /// <summary>열린 판이 하나라도 있는지(밀어 넘기기 등 아래 화면 조작을 막을 때).</summary>
+        public static bool IsAnyOpen
+        {
+            get
+            {
+                for (int i = 0; i < Opened.Count; i++)
+                {
+                    if (Opened[i]._root != null && Opened[i].IsOpen)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>마지막에 연 판을 닫습니다(뒤로 가기). 닫았으면 true.</summary>
         public static bool CloseTopmost()
         {
@@ -104,10 +141,44 @@ namespace DesktopSchedule.Mobile.UI
 
         protected void Show()
         {
+            bool wasOpen = IsOpen;
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Opened.Remove(this);
             Opened.Add(this);
+            if (wasOpen == false)
+            {
+                _openedAt = Time.unscaledTime;
+                Animate(0f);
+            }
+        }
+
+        /// <summary>열리는 판을 아래에서 올리고 어두운 막을 짙게 합니다(0.18초). MobileApp.Update 에서 매 프레임 부릅니다.</summary>
+        public static void TickAll(float now)
+        {
+            for (int i = 0; i < Opened.Count; i++)
+            {
+                MobileSheet sheet = Opened[i];
+                if (sheet._openedAt < 0f || sheet._root == null)
+                {
+                    continue;
+                }
+
+                float t = Mathf.Clamp01((now - sheet._openedAt) / SlideSeconds);
+                sheet.Animate(t);
+                if (t >= 1f)
+                {
+                    sheet._openedAt = -1f;
+                }
+            }
+        }
+
+        private void Animate(float t)
+        {
+            float eased = 1f - (1f - t) * (1f - t) * (1f - t);
+            _dim.color = new Color(0f, 0f, 0f, DimAlpha * eased);
+            Vector2 position = _content.anchoredPosition;
+            _content.anchoredPosition = new Vector2(position.x, Mathf.Lerp(-SlideDistance, MobileTheme.Gap, eased));
         }
 
         /// <summary>가로로 칸을 똑같이 나누는 줄.</summary>
@@ -126,7 +197,8 @@ namespace DesktopSchedule.Mobile.UI
 
         protected static Text CreateCaption(Transform parent, string text)
         {
-            Text caption = MobileUi.CreateText("Caption", parent, text, MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
+            Text caption = MobileUi.CreateText("Caption", parent, text, MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
+            MobileUi.SetBold(caption);
             MobileUi.SetSize(caption, MobileTheme.SectionHeight * 0.6f);
             return caption;
         }

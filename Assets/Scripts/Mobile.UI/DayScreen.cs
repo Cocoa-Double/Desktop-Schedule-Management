@@ -20,7 +20,9 @@ namespace DesktopSchedule.Mobile.UI
 
         private const float FloatingWidth = 330f;
         private const float FloatingHeight = 136f;
-        private const float TodayChipHeight = 72f;
+        private const float ShadowBlur = 24f;
+        private const float ShadowOffset = 6f;
+        private const float PlusSize = 48f;
 
         #endregion
 
@@ -30,12 +32,12 @@ namespace DesktopSchedule.Mobile.UI
         private readonly RectTransform _list;
         private readonly ScrollRect _scroll;
         private readonly Text _title;
-        private readonly Button _todayButton;
-        private readonly Image _todayChip;
+        private readonly HeaderTodayButton _today;
         private readonly Button _settingsButton;
         private readonly InputField _quick;
         private readonly Button _quickButton;
         private readonly Button _newButton;
+        private readonly RectTransform _newShadow;
         private readonly RectTransform _spacer;
         private readonly RowPool<TextRowView> _sections;
         private readonly RowPool<TextRowView> _empties;
@@ -90,30 +92,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.CreateHeaderIconButton(header.transform, "Prev", MobileIcon.ChevronLeft, () => DayMoved?.Invoke(-1));
             _title = MobileUi.CreateHeaderTitle(header.transform, 2);
             MobileUi.CreateHeaderIconButton(header.transform, "Next", MobileIcon.ChevronRight, () => DayMoved?.Invoke(1));
-            _todayButton = MobileUi.CreateHeaderButton(header.transform, "Today", string.Empty, () => TodayRequested?.Invoke());
-            _todayButton.GetComponentInChildren<Text>().fontSize = MobileTheme.SmallSize;
-
-            //== [오늘]은 흰 알약 칩(하늘색 머리줄 위 파란 글만으로는 잘 안 읽힘)
-            _todayChip = MobileUi.CreateImage("Chip", _todayButton.transform, Color.white);
-            MobileSkin.Apply(_todayChip, MobileTheme.Field, Color.clear, TodayChipHeight * 0.5f, 0f);
-            _todayChip.raycastTarget = false;
-            _todayChip.transform.SetAsFirstSibling();
-            RectTransform chipRect = _todayChip.rectTransform;
-            chipRect.anchorMin = new Vector2(0.5f, 0.5f);
-            chipRect.anchorMax = new Vector2(0.5f, 0.5f);
-            chipRect.sizeDelta = new Vector2(MobileTheme.HeaderButtonWidth - MobileTheme.Gap, TodayChipHeight);
-            //== 칩이 눌림을 보인다(오늘일 때 흐림은 칩 색 알파로 하므로 꺼진 색도 흰색)
-            _todayButton.targetGraphic = _todayChip;
-            ColorBlock chipColors = _todayButton.colors;
-            chipColors.normalColor = Color.white;
-            chipColors.highlightedColor = Color.white;
-            chipColors.selectedColor = Color.white;
-            chipColors.pressedColor = new Color(0.78f, 0.87f, 0.95f, 1f);
-            chipColors.disabledColor = Color.white;
-            chipColors.fadeDuration = 0f;
-            _todayButton.colors = chipColors;
-            chipColors.fadeDuration = 0.08f;
-            _todayButton.colors = chipColors;
+            _today = new HeaderTodayButton(header.transform, () => TodayRequested?.Invoke());
 
             //== 목록: 머리줄과 아래 입력 줄 사이를 채운다
             _list = MobileUi.CreateScrollList("List", _root, out _scroll);
@@ -130,6 +109,15 @@ namespace DesktopSchedule.Mobile.UI
             _quick = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => QuickSubmitted?.Invoke(text), out _quickButton);
 
             //== 떠 있는 [＋ 새 일정] 단추(입력 줄 위 오른쪽)
+            //== 떠 있는 단추 아래 부드러운 그림자(파란 줄 위에서도 떠 보이게)
+            Image shadow = MobileUi.CreateImage("NewScheduleShadow", _root, new Color(MobileTheme.Ink.r, MobileTheme.Ink.g, MobileTheme.Ink.b, 0.22f));
+            shadow.sprite = MobileSkin.Shadow(FloatingHeight * 0.5f, ShadowBlur);
+            shadow.type = Image.Type.Sliced;
+            shadow.raycastTarget = false;
+            _newShadow = shadow.rectTransform;
+            _newShadow.anchorMin = new Vector2(1f, 0f);
+            _newShadow.anchorMax = new Vector2(1f, 0f);
+            _newShadow.pivot = new Vector2(1f, 0f);
             _newButton = MobileUi.CreateButton("NewSchedule", _root, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => NewScheduleRequested?.Invoke());
             MobileUi.SetButtonColors(_newButton, MobileTheme.Accent, MobileTheme.AccentPressed, FloatingHeight * 0.5f);
             MobileUi.SetBold(_newButton.GetComponentInChildren<Text>());
@@ -139,6 +127,15 @@ namespace DesktopSchedule.Mobile.UI
             newRect.pivot = new Vector2(1f, 0f);
             newRect.sizeDelta = new Vector2(FloatingWidth, FloatingHeight);
             newRect.anchoredPosition = new Vector2(-MobileTheme.Padding, MobileTheme.InputBarHeight + MobileTheme.Padding);
+            Image plus = MobileUi.CreateIcon(_newButton.transform, MobileIcon.Plus, MobileTheme.InkOnAccent, PlusSize);
+            RectTransform plusRect = plus.rectTransform;
+            plusRect.anchorMin = new Vector2(0f, 0.5f);
+            plusRect.anchorMax = new Vector2(0f, 0.5f);
+            plusRect.pivot = new Vector2(0f, 0.5f);
+            plusRect.anchoredPosition = new Vector2(MobileTheme.Padding * 0.9f, 0f);
+            Text newLabel = _newButton.GetComponentInChildren<Text>();
+            newLabel.rectTransform.offsetMin = new Vector2(MobileTheme.Padding * 0.9f + PlusSize, 0f);
+            PlaceShadow();
         }
 
         #endregion
@@ -161,21 +158,14 @@ namespace DesktopSchedule.Mobile.UI
             string title = Texts.FormatDate(agenda.Day, "format.day_title");
             MobileUi.ApplyFont(_title);
             _title.text = title;
-            Text todayLabel = _todayButton.GetComponentInChildren<Text>();
-            MobileUi.ApplyFont(todayLabel);
-            todayLabel.text = Texts.Get("common.today");
-            //== 오늘이면 [오늘]을 흐리게(자리는 남겨 제목이 움직이지 않게)
-            todayLabel.color = agenda.IsToday ? MobileTheme.InkMuted : MobileTheme.Accent;
-            MobileUi.SetBold(todayLabel, true);
-            _todayChip.color = new Color(1f, 1f, 1f, agenda.IsToday ? 0.45f : 1f);
-            float chipWidth = Mathf.Min(MobileTheme.HeaderButtonWidth - 8f, Mathf.Max(110f, todayLabel.preferredWidth + MobileTheme.Padding));
-            _todayChip.rectTransform.sizeDelta = new Vector2(chipWidth, TodayChipHeight);
-            _todayButton.interactable = agenda.IsToday == false;
-            MobileUi.SetLabel(_newButton, Texts.Get("schedule.new_button"));
+            _today.Show(agenda.IsToday);
+            //== 앞의 '+' 는 아이콘으로 그리므로 글에서 뺀다
+            MobileUi.SetLabel(_newButton, Texts.Get("schedule.new_button").TrimStart('+', '＋', ' '));
             //== 긴 언어(fr·ru 등)에서 두 줄로 꺾이지 않게 글 길이에 맞춰 넓힌다
             RectTransform newRect = (RectTransform)_newButton.transform;
-            float newWidth = Mathf.Max(FloatingWidth, _newButton.GetComponentInChildren<Text>().preferredWidth + MobileTheme.Padding * 2.4f);
+            float newWidth = Mathf.Max(FloatingWidth, _newButton.GetComponentInChildren<Text>().preferredWidth + PlusSize + MobileTheme.Padding * 2.4f);
             newRect.sizeDelta = new Vector2(newWidth, FloatingHeight);
+            PlaceShadow();
             MobileUi.SetLabel(_quickButton, Texts.Get("todo.add"));
             if (_quick.placeholder is Text hint)
             {
@@ -283,6 +273,14 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>D-3, D-Day, D+2(데스크톱 일정 목록과 같음).</summary>
+        //== 그림자는 단추보다 번지는 만큼 크고 조금 아래에
+        private void PlaceShadow()
+        {
+            RectTransform button = (RectTransform)_newButton.transform;
+            _newShadow.sizeDelta = button.sizeDelta + new Vector2(ShadowBlur * 2f, ShadowBlur * 2f);
+            _newShadow.anchoredPosition = button.anchoredPosition + new Vector2(ShadowBlur, -ShadowBlur - ShadowOffset);
+        }
+
         public static string FormatDDay(DateTime date, DateTime today)
         {
             int days = (int)(date.Date - today.Date).TotalDays;

@@ -30,6 +30,7 @@ namespace DesktopSchedule.Mobile.UI
         private const float TimeButtonWidth = 250f;
         private const float FieldRowHeight = 120f;
         private const float FooterHeight = 160f;
+        private const float ChipHeight = 88f;
         private const float FooterButtonHeight = 116f;
 
         private static readonly int[] AlarmChoices = { -1, 0, 5, 10, 30, 60, 1440, 10080 };
@@ -679,7 +680,7 @@ namespace DesktopSchedule.Mobile.UI
             layout.childControlHeight = true;
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
-            MobileUi.SetSize(row, MobileTheme.RowHeight * 0.8f);
+            MobileUi.SetSize(row, ChipHeight);
             if (_showRepeat == false)
             {
                 AddChip(row, "schedule.field.repeat", () =>
@@ -722,6 +723,8 @@ namespace DesktopSchedule.Mobile.UI
         {
             string text = "+ " + Texts.Get(key);
             Button chip = MobileUi.CreateButton("Chip", row, text, MobileTheme.SmallSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            //== 칩은 알약 모양(높이의 반이 반지름)
+            MobileUi.SetButtonColors(chip, MobileTheme.Row, MobileTheme.RowPressed, ChipHeight * 0.5f);
             Text label = chip.GetComponentInChildren<Text>();
             LayoutElement element = chip.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = label.preferredWidth + 56f;

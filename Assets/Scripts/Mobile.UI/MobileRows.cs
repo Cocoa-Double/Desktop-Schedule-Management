@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Common;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -86,7 +87,7 @@ namespace DesktopSchedule.Mobile.UI
     }
 
     /// <summary>
-    /// 일정 한 줄: 왼쪽에 일정 색 띠, 흐린 시각, 제목(뒤에 D-3 같은 덧붙임). 하루·달력·찾기 화면이 함께 씁니다.
+    /// 일정 한 줄: 왼쪽에 일정 색 띠, 흐린 시각, 제목, 오른쪽에 D-3 같은 배지(D-Day 당일은 강조색으로 채움). 하루·달력·찾기 화면이 함께 씁니다.
     /// </summary>
     public sealed class ScheduleRowView
     {
@@ -94,6 +95,8 @@ namespace DesktopSchedule.Mobile.UI
 
         private const float StripWidth = 12f;
         private const float WhenWidth = 200f;
+        private const float BadgeHeight = 52f;
+        private const int BadgeTextSize = 30;
 
         #endregion
 
@@ -102,8 +105,11 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Image _strip;
         private readonly Text _when;
         private readonly Text _title;
+        private readonly Image _badge;
+        private readonly Text _badgeText;
         private Action _onClick;
         private Color _stripColor = Color.clear;
+        private bool _isBadgeFilled;
 
         #endregion
 
@@ -141,6 +147,21 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(titleRect);
             titleRect.offsetMin = new Vector2(whenLeft + WhenWidth + MobileTheme.Gap, 0f);
             titleRect.offsetMax = new Vector2(-inset, 0f);
+
+            //== 오른쪽 D-Day 배지(글 길이에 맞춘 알약)
+            _badge = MobileUi.CreateImage("Badge", Button.transform, Color.white);
+            _badge.raycastTarget = false;
+            RectTransform badgeRect = _badge.rectTransform;
+            badgeRect.anchorMin = new Vector2(1f, 0.5f);
+            badgeRect.anchorMax = new Vector2(1f, 0.5f);
+            badgeRect.pivot = new Vector2(1f, 0.5f);
+            badgeRect.anchoredPosition = new Vector2(-inset, 0f);
+            badgeRect.sizeDelta = new Vector2(BadgeHeight * 2f, BadgeHeight);
+            _badgeText = MobileUi.CreateText("Text", _badge.transform, string.Empty, BadgeTextSize, MobileTheme.Accent, TextAnchor.MiddleCenter);
+            _badgeText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            MobileUi.Stretch(_badgeText.rectTransform);
+            ApplyBadgeStyle(false);
+            _badge.gameObject.SetActive(false);
         }
 
         #endregion
@@ -164,7 +185,22 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(_when);
             MobileUi.ApplyFont(_title);
             _when.text = when ?? string.Empty;
-            _title.text = string.IsNullOrEmpty(suffix) ? title : title + "  " + suffix;
+            _title.text = title ?? string.Empty;
+            bool hasBadge = string.IsNullOrEmpty(suffix) == false;
+            _badge.gameObject.SetActive(hasBadge);
+            float titleRight = MobileTheme.RowInset;
+            if (hasBadge)
+            {
+                MobileUi.ApplyFont(_badgeText);
+                MobileUi.SetBold(_badgeText, true);
+                _badgeText.text = suffix;
+                ApplyBadgeStyle(suffix == "D-Day");
+                float badgeWidth = Mathf.Max(BadgeHeight * 1.6f, _badgeText.preferredWidth + BadgeHeight * 0.8f);
+                _badge.rectTransform.sizeDelta = new Vector2(badgeWidth, BadgeHeight);
+                titleRight += badgeWidth + MobileTheme.Gap;
+            }
+
+            _title.rectTransform.offsetMax = new Vector2(-titleRight, 0f);
             if (_stripColor != color)
             {
                 _stripColor = color;
@@ -172,6 +208,31 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             return this;
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        //== 보통은 흰 바탕 + 하늘색 테두리 + 파란 글, 당일은 강조색 바탕 + 흰 글
+        private void ApplyBadgeStyle(bool isFilled)
+        {
+            if (_isBadgeFilled == isFilled && _badge.sprite != null)
+            {
+                return;
+            }
+
+            _isBadgeFilled = isFilled;
+            if (isFilled)
+            {
+                MobileSkin.Apply(_badge, MobileTheme.Accent, Color.clear, BadgeHeight * 0.5f, 0f);
+                _badgeText.color = MobileTheme.InkOnAccent;
+            }
+            else
+            {
+                MobileSkin.Apply(_badge, MobileTheme.Field, MobileTheme.RowBorder, BadgeHeight * 0.5f, MobileTheme.Line);
+                _badgeText.color = MobileTheme.Accent;
+            }
         }
 
         #endregion
@@ -301,6 +362,77 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(Text);
             Text.text = text ?? string.Empty;
             return this;
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 머리줄의 [오늘] 단추: 하늘색 머리줄 위 흰 알약 칩(파란 굵은 글). 이미 오늘이면 칩을 흐리게 하고 누를 수 없게 합니다(자리는 남겨 제목이 움직이지 않음).
+    /// 하루·달력 화면이 함께 씁니다.
+    /// </summary>
+    public sealed class HeaderTodayButton
+    {
+        #region Constants
+
+        private const float ChipHeight = 72f;
+        private const float MinChipWidth = 110f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Button _button;
+        private readonly Image _chip;
+        private readonly Text _label;
+
+        #endregion
+
+        #region Initialization
+
+        public HeaderTodayButton(Transform header, Action onClick)
+        {
+            _button = MobileUi.CreateHeaderButton(header, "Today", string.Empty, onClick);
+            _label = _button.GetComponentInChildren<Text>();
+            _label.fontSize = MobileTheme.SmallSize;
+
+            _chip = MobileUi.CreateImage("Chip", _button.transform, Color.white);
+            MobileSkin.Apply(_chip, MobileTheme.Field, Color.clear, ChipHeight * 0.5f, 0f);
+            _chip.raycastTarget = false;
+            _chip.transform.SetAsFirstSibling();
+            RectTransform chipRect = _chip.rectTransform;
+            chipRect.anchorMin = new Vector2(0.5f, 0.5f);
+            chipRect.anchorMax = new Vector2(0.5f, 0.5f);
+            chipRect.sizeDelta = new Vector2(MobileTheme.HeaderButtonWidth - MobileTheme.Gap, ChipHeight);
+
+            //== 칩이 눌림을 보인다(오늘일 때 흐림은 칩 색 알파로 하므로 꺼진 색도 흰색)
+            _button.targetGraphic = _chip;
+            ColorBlock colors = _button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Color.white;
+            colors.selectedColor = Color.white;
+            colors.pressedColor = new Color(0.78f, 0.87f, 0.95f, 1f);
+            colors.disabledColor = Color.white;
+            colors.fadeDuration = 0f;
+            _button.colors = colors;
+            colors.fadeDuration = 0.08f;
+            _button.colors = colors;
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void Show(bool isToday)
+        {
+            MobileUi.ApplyFont(_label);
+            _label.text = Texts.Get("common.today");
+            _label.color = isToday ? MobileTheme.InkMuted : MobileTheme.Accent;
+            MobileUi.SetBold(_label, true);
+            _chip.color = new Color(1f, 1f, 1f, isToday ? 0.45f : 1f);
+            float width = Mathf.Min(MobileTheme.HeaderButtonWidth - 8f, Mathf.Max(MinChipWidth, _label.preferredWidth + MobileTheme.Padding));
+            _chip.rectTransform.sizeDelta = new Vector2(width, ChipHeight);
+            _button.interactable = isToday == false;
         }
 
         #endregion
