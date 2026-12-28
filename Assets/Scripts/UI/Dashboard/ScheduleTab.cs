@@ -1020,7 +1020,7 @@ namespace DesktopSchedule.UI.Dashboard
                     {
                         float ring = styles.Px(3f);
                         UiControls.DrawRounded(new Rect(cell.x - ring, cell.y - ring, size + ring * 2f, size + ring * 2f), UiTheme.Ink, (size + ring * 2f) * 0.5f);
-                        UiControls.DrawRounded(new Rect(cell.x - ring * 0.5f, cell.y - ring * 0.5f, size + ring, size + ring), Color.white, (size + ring) * 0.5f);
+                        UiControls.DrawRounded(new Rect(cell.x - ring * 0.5f, cell.y - ring * 0.5f, size + ring, size + ring), UiTheme.Surface, (size + ring) * 0.5f);
                     }
 
                     UiControls.DrawRounded(cell, ToColor(swatch), size * 0.5f);

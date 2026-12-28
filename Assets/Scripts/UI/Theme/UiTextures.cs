@@ -72,7 +72,7 @@ namespace DesktopSchedule.UI.Theme
         /// </summary>
         public static Texture2D Checkbox(bool isChecked)
         {
-            string key = isChecked ? "checkbox/on" : "checkbox/off";
+            string key = (isChecked ? "checkbox/on/" : "checkbox/off/") + UiTheme.Version;
             if (_cache.TryGetValue(key, out Texture2D cached) && cached != null)
             {
                 return cached;

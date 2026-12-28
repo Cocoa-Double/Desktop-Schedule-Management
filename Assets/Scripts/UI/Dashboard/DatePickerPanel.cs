@@ -60,8 +60,8 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _cellSunday;
         private GUIStyle _cellSaturday;
 
-        private static readonly Color SundayColor = new Color(0.85f, 0.29f, 0.27f);
-        private static readonly Color SaturdayColor = new Color(0.17f, 0.46f, 0.80f);
+        private static Color SundayColor => UiTheme.Sunday;
+        private static Color SaturdayColor => UiTheme.Saturday;
         private GUIStyle _box;
         private GUIStyle _monthTitle;
 

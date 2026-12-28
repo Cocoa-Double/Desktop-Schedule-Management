@@ -9,6 +9,7 @@ using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data.Backup;
 using DesktopSchedule.Data.Sync;
 using DesktopSchedule.Data.Secret;
+using DesktopSchedule.Platform.Windows;
 using DesktopSchedule.UI.Onboarding;
 using DesktopSchedule.UI.Settings;
 using DesktopSchedule.UI.Theme;
@@ -52,6 +53,14 @@ namespace DesktopSchedule.App
         //== 글자 크기: 작게·보통·크게 (UiScale.FontFactor)
         private static readonly float[] FontFactors = { 0.9f, 1f, 1.15f };
         private static readonly string[] FontSizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
+
+        //== 화면 모드: 시스템 설정·밝게·어둡게 (AppSettings.ThemeMode)
+        private static readonly string[] ThemeKeys = { "settings.theme.system", "settings.theme.light", "settings.theme.dark" };
+        private const int ThemeSystem = 0;
+        private const int ThemeDark = 2;
+
+        //== 시스템 설정을 따를 때 Windows 앱 모드를 다시 읽는 간격(초)
+        private const float ThemeCheckSeconds = 3f;
         private static readonly int[] PokeMinutes = { 0, 3, 5, 10, 15, 30 };
         private static readonly int[] ImminentMinutes = { 0, 5, 10, 15, 30 };
 
@@ -140,6 +149,8 @@ namespace DesktopSchedule.App
         private readonly List<string> _characterScaleOptions = new List<string>();
         private readonly List<string> _uiScaleOptions = new List<string>();
         private readonly List<string> _fontSizeOptions = new List<string>();
+        private readonly List<string> _themeOptions = new List<string>();
+        private float _nextThemeCheckAt;
         private readonly List<string> _quitActionOptions = new List<string>();
         private readonly List<string> _pokeOptions = new List<string>();
         private readonly List<string> _imminentOptions = new List<string>();
@@ -191,6 +202,19 @@ namespace DesktopSchedule.App
             _settings = Load();
             UiScale.Factor = _settings.UiScale;
             UiScale.FontFactor = FontFactors[Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1)];
+            ApplyTheme();
+        }
+
+        //== 시스템 설정을 따를 때는 Windows 앱 모드가 바뀌었는지 가끔 본다(읽기만 하고 저장하지 않음)
+        private void Update()
+        {
+            if (_settings == null || _settings.ThemeMode != ThemeSystem || Time.unscaledTime < _nextThemeCheckAt)
+            {
+                return;
+            }
+
+            _nextThemeCheckAt = Time.unscaledTime + ThemeCheckSeconds;
+            ApplyTheme();
         }
 
         private void Start()
@@ -345,6 +369,7 @@ namespace DesktopSchedule.App
 
             SettingsPage display = new SettingsPage("settings.tab.display")
                 .Header("settings.section.display")
+                .Choice("settings.theme", "settings.theme.desc", GetThemeOptions, () => Mathf.Clamp(_settings.ThemeMode, 0, ThemeKeys.Length - 1), SetThemeMode)
                 .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
                 .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize);
 
@@ -456,6 +481,12 @@ namespace DesktopSchedule.App
                 _fontSizeOptions.Add(Texts.Get(FontSizeKeys[i]));
             }
 
+            _themeOptions.Clear();
+            for (int i = 0; i < ThemeKeys.Length; i++)
+            {
+                _themeOptions.Add(Texts.Get(ThemeKeys[i]));
+            }
+
             _quitActionOptions.Clear();
             for (int i = 0; i < QuitActionKeys.Length; i++)
             {
@@ -542,6 +573,12 @@ namespace DesktopSchedule.App
         {
             RefreshOptions();
             return _fontSizeOptions;
+        }
+
+        private IReadOnlyList<string> GetThemeOptions()
+        {
+            RefreshOptions();
+            return _themeOptions;
         }
 
         private IReadOnlyList<string> GetPokeOptions()
@@ -1123,6 +1160,20 @@ namespace DesktopSchedule.App
             {
                 _app.SetDriveSyncEnabled(value, value);
             }
+        }
+
+        private void SetThemeMode(int index)
+        {
+            _settings.ThemeMode = Mathf.Clamp(index, 0, ThemeKeys.Length - 1);
+            ApplyTheme();
+            Save();
+        }
+
+        //== 화면 모드에 맞춰 밝은·어두운 팔레트를 고른다. 바뀌면 UiStyles 가 다음 OnGUI 에서 스타일을 새로 만든다
+        private void ApplyTheme()
+        {
+            bool isDark = _settings.ThemeMode == ThemeSystem ? WindowsSystemTheme.IsAppsDark() : _settings.ThemeMode == ThemeDark;
+            UiTheme.SetDark(isDark);
         }
 
         private void SetFontSize(int index)

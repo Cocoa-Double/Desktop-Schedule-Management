@@ -31,6 +31,7 @@ namespace DesktopSchedule.UI.Theme
         private static float _cacheScale = -1f;
         private static float _cacheFontFactor = -1f;
         private static int _cacheTextVersion = -1;
+        private static int _cacheThemeVersion = -1;
 
         #endregion
 
@@ -115,9 +116,10 @@ namespace DesktopSchedule.UI.Theme
         {
             float scale = UiScale.Factor;
             float fontFactor = UiScale.FontFactor;
-            if (Mathf.Approximately(scale, _cacheScale) == false || Mathf.Approximately(fontFactor, _cacheFontFactor) == false || _cacheTextVersion != Texts.Version)
+            if (Mathf.Approximately(scale, _cacheScale) == false || Mathf.Approximately(fontFactor, _cacheFontFactor) == false || _cacheTextVersion != Texts.Version || _cacheThemeVersion != UiTheme.Version)
             {
                 _cache.Clear();
+                _cacheThemeVersion = UiTheme.Version;
                 _cacheScale = scale;
                 _cacheFontFactor = fontFactor;
                 _cacheTextVersion = Texts.Version;
@@ -212,7 +214,7 @@ namespace DesktopSchedule.UI.Theme
             s.SidebarTab.alignment = TextAnchor.MiddleLeft;
             s.SidebarTab.padding = Offset(s, 14f, 8f, 6f, 6f);
             s.SidebarTab.fontStyle = FontStyle.Bold;
-            Texture2D sideOn = UiTextures.Rounded(Color.white, UiTheme.RowBorder, smallRadius, line);
+            Texture2D sideOn = UiTextures.Rounded(UiTheme.Surface, UiTheme.RowBorder, smallRadius, line);
             s.SidebarTab.onNormal.background = sideOn;
             s.SidebarTab.onHover.background = sideOn;
             s.SidebarTab.onActive.background = sideOn;
@@ -263,7 +265,7 @@ namespace DesktopSchedule.UI.Theme
             s.Dropdown.alignment = TextAnchor.MiddleLeft;
             s.Dropdown.clipping = TextClipping.Clip;
             s.Dropdown.padding = Offset(s, 10f, 26f, 4f, 4f);
-            s.DropdownList = Background(UiTextures.Rounded(Color.white, UiTheme.Accent, smallRadius, Mathf.Max(2, line * 2)), UiTextures.Border(smallRadius, Mathf.Max(2, line * 2)));
+            s.DropdownList = Background(UiTextures.Rounded(UiTheme.Surface, UiTheme.Accent, smallRadius, Mathf.Max(2, line * 2)), UiTextures.Border(smallRadius, Mathf.Max(2, line * 2)));
             s.DropdownList.padding = Offset(s, 4f, 4f, 4f, 4f);
             s.DropdownItem = ButtonStyle(s, size, UiTheme.Ink, Color.clear, UiTheme.RowHover, UiTheme.RowPressed, smallRadius);
             s.DropdownItem.alignment = TextAnchor.MiddleLeft;
@@ -284,7 +286,7 @@ namespace DesktopSchedule.UI.Theme
             SetTextColor(s.MenuItemChecked, UiTheme.Accent);
 
             //== 말풍선
-            s.Bubble = Background(UiTextures.Rounded(Color.white, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
+            s.Bubble = Background(UiTextures.Rounded(UiTheme.Surface, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
             s.BubbleTitle = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, margin = new RectOffset() };
             SetTextColor(s.BubbleTitle, UiTheme.Accent);
             s.BubbleBody = new GUIStyle(s.Label) { margin = new RectOffset() };

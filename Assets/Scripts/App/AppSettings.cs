@@ -26,6 +26,9 @@ namespace DesktopSchedule.App
         //== 글자 크기 0 작게, 1 보통, 2 크게(UI 크기와 따로 글자만)
         public int FontSize = 1;
 
+        //== 화면 모드 0 시스템 설정(Windows 앱 모드)을 따름, 1 밝게, 2 어둡게
+        public int ThemeMode;
+
         //== 종료를 눌렀을 때 0 묻기, 1 트레이로 보내기, 2 종료(TrayController.QuitAction)
         public int QuitAction;
 

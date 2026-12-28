@@ -46,8 +46,8 @@ namespace DesktopSchedule.UI.Dashboard
         private const int TooltipMemoChars = 240;
         private const int TooltipMemoLines = 6;
 
-        private static readonly Color SundayColor = new Color(0.85f, 0.29f, 0.27f);
-        private static readonly Color SaturdayColor = new Color(0.17f, 0.46f, 0.80f);
+        private static Color SundayColor => UiTheme.Sunday;
+        private static Color SaturdayColor => UiTheme.Saturday;
 
         #endregion
 
