@@ -3377,6 +3377,13 @@ MonoBehaviour:
       \uD734\uB300\uD3F0 \uC124\uC815 > \uC571\uC5D0\uC11C \uCC3E\uC544 \uC8FC\uC138\uC694."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "\uB85C\uADF8\uC778\uC774 \uC548 \uB410\uC5B4\uC694. \uBE0C\uB77C\uC6B0\uC800\uC5D0\uC11C
+      \uAD6C\uAE00 \uB85C\uADF8\uC778\uACFC \uD5C8\uC6A9\uC744 \uB9C8\uCE58\uBA74
+      \uC571\uC73C\uB85C \uB3CC\uC544\uC640\uC694. \uB2E4\uC2DC [\uC9C0\uAE08 \uB3D9\uAE30\uD654]\uB97C
+      \uB20C\uB7EC \uC8FC\uC138\uC694."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

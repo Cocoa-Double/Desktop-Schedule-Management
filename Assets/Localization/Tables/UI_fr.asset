@@ -3182,6 +3182,11 @@ MonoBehaviour:
       > Applications."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "La connexion n'a pas abouti. Apr\xE8s connexion et autorisation
+      dans le navigateur, tu reviens dans l'app. Touche [Synchroniser] \xE0 nouveau."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

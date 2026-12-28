@@ -3142,6 +3142,11 @@ MonoBehaviour:
       > Apps.
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: Sign-in didn't finish. After you sign in and allow access in the
+      browser, it returns to the app. Tap [Sync now] again.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

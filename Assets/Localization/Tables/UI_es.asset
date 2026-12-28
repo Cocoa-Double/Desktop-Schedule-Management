@@ -3155,6 +3155,12 @@ MonoBehaviour:
     m_Localized: "No se pudieron abrir los ajustes. B\xFAscala en Ajustes > Aplicaciones."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "No se complet\xF3 el inicio de sesi\xF3n. Tras iniciar sesi\xF3n
+      y permitir el acceso en el navegador, vuelves a la app. Toca [Sincronizar]
+      otra vez."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

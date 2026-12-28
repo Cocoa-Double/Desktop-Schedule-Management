@@ -3142,6 +3142,11 @@ MonoBehaviour:
     m_Localized: Tidak bisa membuka pengaturan. Cari aplikasi di Pengaturan > Aplikasi.
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: Login belum selesai. Setelah login dan mengizinkan di browser, kamu
+      kembali ke aplikasi. Ketuk [Sinkronkan sekarang] lagi.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

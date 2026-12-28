@@ -3148,6 +3148,11 @@ MonoBehaviour:
     m_Localized: Impossibile aprire le impostazioni. Cercala in Impostazioni > App.
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: Accesso non completato. Dopo l'accesso e l'autorizzazione nel browser
+      torni all'app. Tocca di nuovo [Sincronizza ora].
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

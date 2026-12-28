@@ -3161,6 +3161,11 @@ MonoBehaviour:
       > Apps."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "O login n\xE3o foi conclu\xEDdo. Depois de entrar e permitir no
+      navegador, voc\xEA volta ao app. Toque em [Sincronizar agora] de novo."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

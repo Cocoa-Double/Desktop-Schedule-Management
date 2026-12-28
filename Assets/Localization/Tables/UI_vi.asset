@@ -3305,6 +3305,13 @@ MonoBehaviour:
       t\xECm \u1EE9ng d\u1EE5ng trong C\xE0i \u0111\u1EB7t > \u1EE8ng d\u1EE5ng."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "Ch\u01B0a \u0111\u0103ng nh\u1EADp xong. Sau khi \u0111\u0103ng
+      nh\u1EADp v\xE0 cho ph\xE9p trong tr\xECnh duy\u1EC7t, b\u1EA1n s\u1EBD quay
+      l\u1EA1i \u1EE9ng d\u1EE5ng. H\xE3y nh\u1EA5n [\u0110\u1ED3ng b\u1ED9 ngay]
+      l\u1EA7n n\u1EEFa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3159,6 +3159,11 @@ MonoBehaviour:
       Einstellungen > Apps."
     m_Metadata:
       m_Items: []
+  - m_Id: 3704590552215552
+    m_Localized: "Anmeldung nicht abgeschlossen. Nach Anmeldung und Freigabe im Browser
+      kehrst du zur App zur\xFCck. Tippe erneut auf [Jetzt synchronisieren]."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
