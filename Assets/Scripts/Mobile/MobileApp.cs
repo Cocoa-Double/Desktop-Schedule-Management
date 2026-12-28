@@ -264,7 +264,7 @@ namespace DesktopSchedule.Mobile
             _toast?.Tick(Time.unscaledTime);
             if (_settingsScreen.IsOpen)
             {
-                _settingsScreen.SetStatus(_sync.DescribeStatus());
+                _settingsScreen.SetStatus(DescribeSync());
             }
 
             if (_isDirty)
@@ -707,7 +707,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.SetAlarmOptions(IsAlarmEnabled, IsTodoAlarmEnabled);
             _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
-            _settingsScreen.SetStatus(_sync.DescribeStatus());
+            _settingsScreen.SetStatus(DescribeSync());
             _settingsScreen.Open();
         }
 
@@ -727,6 +727,13 @@ namespace DesktopSchedule.Mobile
         {
             _syncPasswords.SetPassword(password);
             _sync.OnSyncPasswordChanged();
+        }
+
+        //== 데스크톱 문구 중 PC 파일(google_client.json)을 말하는 것은 휴대폰 문구로 바꾼다
+        private string DescribeSync()
+        {
+            string status = _sync.DescribeStatus();
+            return status == Texts.Get("sync.status.login_failed") ? Texts.Get("mobile.sync.login_failed") : status;
         }
 
         private DriveSyncService CreateSyncService()
