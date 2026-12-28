@@ -68,6 +68,9 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>할 일의 네모를 눌렀습니다. 할 일 Id.</summary>
         public event Action<long> TodoToggled;
 
+        /// <summary>할 일의 글 쪽을 눌렀습니다(고치기). 할 일 Id.</summary>
+        public event Action<long> TodoOpened;
+
         #endregion
 
         #region Initialization
@@ -300,7 +303,7 @@ namespace DesktopSchedule.Mobile.UI
                 text = DateTimeInput.FormatTime(new DateTime(todo.DueTicks)) + "   " + text;
             }
 
-            _todos.Next(_order++).Bind(text, todo.IsDone, () => TodoToggled?.Invoke(id));
+            _todos.Next(_order++).Bind(text, todo.IsDone, () => TodoToggled?.Invoke(id), () => TodoOpened?.Invoke(id));
         }
 
         #endregion

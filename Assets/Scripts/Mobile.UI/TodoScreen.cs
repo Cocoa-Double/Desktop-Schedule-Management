@@ -36,6 +36,9 @@ namespace DesktopSchedule.Mobile.UI
 
         public event Action<long> TodoToggled;
 
+        /// <summary>할 일의 글 쪽을 눌렀습니다(고치기). 할 일 Id.</summary>
+        public event Action<long> TodoOpened;
+
         /// <summary>입력 줄에서 [추가]. "내일 3시 보고서"처럼 기한 낱말은 기한이 됩니다(TodoInput).</summary>
         public event Action<string> AddRequested;
 
@@ -149,7 +152,7 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Private Helpers
 
-        //== [□] (기한) 내용. 줄 어디를 눌러도 체크가 바뀐다
+        //== [□] (기한) 내용. 네모 쪽은 체크, 글 쪽은 고치기
         private void AddRow(TodoEntry todo)
         {
             long id = todo.Id;
@@ -165,7 +168,7 @@ namespace DesktopSchedule.Mobile.UI
                 text = due + "   " + text;
             }
 
-            _rows.Next(_order++).Bind(text, todo.IsDone, () => TodoToggled?.Invoke(id));
+            _rows.Next(_order++).Bind(text, todo.IsDone, () => TodoToggled?.Invoke(id), () => TodoOpened?.Invoke(id));
         }
 
         //== 고정 줄(안내·구역 제목·보관 단추)을 보이면 지금 순서 자리에 둔다

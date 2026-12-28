@@ -82,6 +82,7 @@ namespace DesktopSchedule.Mobile
         private readonly List<SearchHit> _hits = new List<SearchHit>();
         private ScheduleEditScreen _editScreen;
         private MobileToast _toast;
+        private MobileTodoSheet _todoSheet;
         private TabBar _tabBar;
         private DateTime _month;
         private DriveSyncRunner _sync;
@@ -144,6 +145,7 @@ namespace DesktopSchedule.Mobile
             MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
             Canvas canvas = MobileUi.CreateCanvas("MobileCanvas");
             DontDestroyOnLoad(canvas.gameObject);
+            MobileUi.CreateSafeAreaBleed(canvas.transform);
             RectTransform safe = MobileUi.CreateRect("SafeArea", canvas.transform);
             MobileUi.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
@@ -164,6 +166,7 @@ namespace DesktopSchedule.Mobile
             _dayScreen.DayMoved += OnDayMoved;
             _dayScreen.TodayRequested += OnTodayRequested;
             _dayScreen.TodoToggled += OnTodoToggled;
+            _dayScreen.TodoOpened += OnTodoOpened;
             _dayScreen.SettingsRequested += OpenSettings;
             _dayScreen.ScheduleOpened += OnScheduleOpened;
             _dayScreen.NewScheduleRequested += OnNewSchedule;
@@ -177,6 +180,7 @@ namespace DesktopSchedule.Mobile
 
             _todoScreen = new TodoScreen(pages);
             _todoScreen.TodoToggled += OnTodoToggled;
+            _todoScreen.TodoOpened += OnTodoOpened;
             _todoScreen.AddRequested += OnTodoAdded;
             _todoScreen.ArchiveRequested += OnArchiveDone;
 
@@ -215,6 +219,9 @@ namespace DesktopSchedule.Mobile
             _sync.SetEnabled(true, false);
             SelectTab(TabDay);
 
+            _todoSheet = new MobileTodoSheet(safe);
+            _todoSheet.SaveRequested += OnTodoSaved;
+            _todoSheet.DeleteRequested += OnTodoDeleted;
             _toast = new MobileToast(safe);
 
             _schedules.Changed += MarkDirty;
@@ -462,7 +469,7 @@ namespace DesktopSchedule.Mobile
                     OnScheduleOpened(hit.Id, hit.Date ?? _clock.Now.Date);
                     break;
                 case SearchKind.Todo:
-                    SelectTab(TabTodo);
+                    OnTodoOpened(hit.Id);
                     break;
                 case SearchKind.Memo:
                     OnMemoOpened(hit.Id);
@@ -661,6 +668,31 @@ namespace DesktopSchedule.Mobile
             _isDirty = true;
         }
 
+        private void OnTodoOpened(long id)
+        {
+            if (_todos.TryGet(id, out TodoEntry todo))
+            {
+                _todoSheet.Open(todo);
+            }
+        }
+
+        private void OnTodoSaved(TodoEntry todo)
+        {
+            if (_todos.Upsert(todo) <= 0)
+            {
+                _toast.Show(Texts.Get("todo.error.save"));
+                return;
+            }
+
+            _toast.Show(Texts.Get("mobile.toast.saved"));
+        }
+
+        private void OnTodoDeleted(long id)
+        {
+            _todos.Remove(id);
+            _toast.Show(Texts.Get("mobile.toast.deleted"));
+        }
+
         private void OnTodoToggled(long id)
         {
             if (_todos.TryGet(id, out TodoEntry todo) == false)
@@ -742,7 +774,7 @@ namespace DesktopSchedule.Mobile
 
         /// <summary>
         /// 안드로이드 뒤로 가기. 위에 뜬 것부터 닫습니다: 고르기 판 → 일정·메모 고치기 → 설정 → (하루 탭이 아니면) 하루 탭 → 앱을 뒤로 보냄.
-        /// 고치기 화면은 머리줄 ◀ 와 같이 저장하지 않고 닫습니다.
+        /// 고치기 화면은 머리줄 ◀ 와 같이 바꾼 것이 있으면 저장하지 않고 나갈지 묻습니다.
         /// </summary>
         private void HandleBack()
         {
@@ -753,13 +785,13 @@ namespace DesktopSchedule.Mobile
 
             if (_editScreen.IsOpen)
             {
-                _editScreen.Close();
+                _editScreen.RequestClose();
                 return;
             }
 
             if (_memoEditScreen.IsOpen)
             {
-                _memoEditScreen.Close();
+                _memoEditScreen.RequestClose();
                 return;
             }
 

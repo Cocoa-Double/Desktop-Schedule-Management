@@ -178,7 +178,7 @@ namespace DesktopSchedule.Mobile.UI
     }
 
     /// <summary>
-    /// 할 일 한 줄: [□] 글. 줄 어디를 눌러도 체크가 바뀝니다(네모만 누르기엔 작음).
+    /// 할 일 한 줄: [□] 글. 네모 쪽(왼쪽 넓은 칸)을 누르면 체크가 바뀌고, 글 쪽을 누르면 고치기를 엽니다(열 곳이 없으면 줄 어디를 눌러도 체크).
     /// </summary>
     public sealed class TodoRowView
     {
@@ -187,6 +187,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _check;
         private readonly Text _label;
         private Action _onToggle;
+        private Action _onOpen;
 
         #endregion
 
@@ -194,7 +195,7 @@ namespace DesktopSchedule.Mobile.UI
 
         public TodoRowView(Transform parent)
         {
-            Button = MobileUi.CreateButton("Todo", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => _onToggle?.Invoke());
+            Button = MobileUi.CreateButton("Todo", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, OnRowClicked);
             MobileUi.SetSize(Button, MobileTheme.RowHeight);
             float inset = MobileTheme.RowInset;
             _check = MobileUi.CreateButton("Check", Button.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, null);
@@ -205,6 +206,15 @@ namespace DesktopSchedule.Mobile.UI
             checkRect.pivot = new Vector2(0f, 0.5f);
             checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
             checkRect.anchoredPosition = new Vector2(inset, 0f);
+
+            //== 네모만 누르기엔 작으므로 왼쪽 칸 전체(줄 높이만큼)를 체크 영역으로
+            Button checkHit = MobileUi.CreateButton("CheckHit", Button.transform, string.Empty, MobileTheme.BodySize, Color.clear, Color.clear, MobileTheme.Ink, () => _onToggle?.Invoke());
+            RectTransform hitRect = (RectTransform)checkHit.transform;
+            hitRect.anchorMin = new Vector2(0f, 0f);
+            hitRect.anchorMax = new Vector2(0f, 1f);
+            hitRect.pivot = new Vector2(0f, 0.5f);
+            hitRect.sizeDelta = new Vector2(inset * 2f + MobileTheme.CheckSize, 0f);
+            hitRect.anchoredPosition = Vector2.zero;
 
             _label = Button.GetComponentInChildren<Text>();
             _label.alignment = TextAnchor.MiddleLeft;
@@ -229,14 +239,31 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Public API
 
-        public TodoRowView Bind(string text, bool isDone, Action onToggle)
+        public TodoRowView Bind(string text, bool isDone, Action onToggle, Action onOpen = null)
         {
             _onToggle = onToggle;
+            _onOpen = onOpen;
             MobileUi.SetCheckbox(_check, isDone);
             MobileUi.ApplyFont(_label);
             _label.text = text ?? string.Empty;
             _label.color = isDone ? MobileTheme.InkMuted : MobileTheme.Ink;
             return this;
+        }
+
+        #endregion
+
+        #region Private Helpers
+
+        private void OnRowClicked()
+        {
+            if (_onOpen != null)
+            {
+                _onOpen();
+            }
+            else
+            {
+                _onToggle?.Invoke();
+            }
         }
 
         #endregion
