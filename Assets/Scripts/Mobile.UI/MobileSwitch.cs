@@ -9,7 +9,7 @@ namespace DesktopSchedule.Mobile.UI
     /// 켜기/끄기 스위치. 데스크톱 UiControls 의 스위치와 같은 모양입니다: 둥근 판 안에 흰 손잡이와 '켜짐/꺼짐' 글.
     /// </summary>
     /// <remarks>
-    /// 꺼지면 옅은 하늘색 판에 손잡이가 왼쪽, 켜지면 강조색 판에 손잡이가 오른쪽입니다. 크기는 MobileTheme.SwitchWidth × SwitchHeight 로 정해져 있어
+    /// 꺼지면 회청색 판(Track, 테두리 없음)에 손잡이가 왼쪽, 켜지면 강조색 판에 손잡이가 오른쪽입니다. 크기는 MobileTheme.SwitchWidth × SwitchHeight 로 정해져 있어
     /// 레이아웃 그룹 안에서 늘어나지 않습니다. 글은 언어가 바뀌면 Refresh 로 다시 씁니다.
     /// </remarks>
     public sealed class MobileSwitch
@@ -84,6 +84,12 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Public API
 
+        /// <summary>눌렀을 때처럼 바꾸고 알립니다(줄 전체를 눌렀을 때).</summary>
+        public void Flip()
+        {
+            Toggle();
+        }
+
         /// <summary>'켜짐/꺼짐' 글을 지금 언어로 다시 씁니다.</summary>
         public void Refresh()
         {
@@ -105,7 +111,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             float height = MobileTheme.SwitchHeight;
             float radius = height * 0.5f;
-            MobileUi.SetButtonColors(_button, _isOn ? MobileTheme.Accent : MobileTheme.Row, _isOn ? MobileTheme.AccentPressed : MobileTheme.RowPressed, radius);
+            MobileUi.SetButtonColors(_button, _isOn ? MobileTheme.Accent : MobileTheme.Track, _isOn ? MobileTheme.AccentPressed : MobileTheme.TrackPressed, radius);
             float knobSize = height - KnobInset * 2f;
             _knob.anchorMin = new Vector2(_isOn ? 1f : 0f, 0.5f);
             _knob.anchorMax = _knob.anchorMin;

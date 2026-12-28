@@ -145,6 +145,15 @@ namespace DesktopSchedule.Mobile.UI
             return cell;
         }
 
+        /// <summary>만들어 둔 칸의 고름 표시를 바꿉니다(CreateCell 과 같은 색).</summary>
+        protected static void ApplyCell(Button cell, bool isSelected)
+        {
+            MobileUi.SetButtonColors(cell, isSelected ? MobileTheme.Accent : MobileTheme.Field, isSelected ? MobileTheme.AccentPressed : MobileTheme.RowPressed);
+            Text label = cell.GetComponentInChildren<Text>();
+            label.color = isSelected ? MobileTheme.InkOnAccent : MobileTheme.Ink;
+            MobileUi.SetBold(label, isSelected);
+        }
+
         protected Button CreateCloseButton(Transform parent)
         {
             return MobileUi.CreateButton("Close", parent, Texts.Get("picker.close"), MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
@@ -192,11 +201,13 @@ namespace DesktopSchedule.Mobile.UI
             headerRow.childForceExpandWidth = false;
             headerRow.childForceExpandHeight = true;
             MobileUi.SetSize(header, MobileTheme.RowHeight);
-            Button prev = MobileUi.CreateButton("Prev", header, "◀", MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(-1));
+            Button prev = MobileUi.CreateButton("Prev", header, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(-1));
+            MobileUi.CreateIcon(prev.transform, MobileIcon.ChevronLeft, MobileTheme.Ink, 48f);
             MobileUi.SetSize(prev, MobileTheme.RowHeight, MobileTheme.HeaderButtonWidth);
             _title = MobileUi.CreateText("Title", header, string.Empty, MobileTheme.TitleSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
             MobileUi.SetSize(_title, MobileTheme.RowHeight);
-            Button next = MobileUi.CreateButton("Next", header, "▶", MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(1));
+            Button next = MobileUi.CreateButton("Next", header, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(1));
+            MobileUi.CreateIcon(next.transform, MobileIcon.ChevronRight, MobileTheme.Ink, 48f);
             MobileUi.SetSize(next, MobileTheme.RowHeight, MobileTheme.HeaderButtonWidth);
 
             _weekdays = CreateRow("Weekdays", Content, MobileTheme.SectionHeight * 0.7f, 0f);
@@ -294,11 +305,16 @@ namespace DesktopSchedule.Mobile.UI
 
         private void AddCell(Transform row, DateTime date, bool isSelected, bool isToday, bool isInMonth)
         {
-            Color background = isSelected ? MobileTheme.Accent : isToday ? MobileTheme.Frame : isInMonth ? MobileTheme.Field : MobileTheme.Panel;
+            Color background = isSelected ? MobileTheme.Accent : isInMonth ? MobileTheme.Field : MobileTheme.Panel;
             Color ink = isSelected ? MobileTheme.InkOnAccent : WeekdayColor(date.DayOfWeek, isInMonth);
             Color pressed = isSelected ? MobileTheme.AccentPressed : MobileTheme.RowPressed;
             Button cell = MobileUi.CreateButton("Day", row, date.Day.ToString(), MobileTheme.BodySize, background, pressed, ink, () => Pick(date));
             MobileUi.SetButtonColors(cell, background, pressed, 16f);
+            //== 오늘은 강조색 테두리(채우면 빨강·파랑 글이 잘 안 읽힘)
+            if (isToday && isSelected == false)
+            {
+                MobileSkin.Apply(cell.image, background, MobileTheme.Accent, 16f, MobileTheme.EdgeLine);
+            }
             if (isSelected || isToday)
             {
                 MobileUi.SetBold(cell.GetComponentInChildren<Text>());
@@ -316,8 +332,10 @@ namespace DesktopSchedule.Mobile.UI
     }
 
     /// <summary>
-    /// 시각 고르기(데스크톱 TimeGrid 와 같은 칸). 시(00~23)를 누르면 바로 반영되고, 분(5분 단위)을 누르면 반영하고 닫힙니다.
+    /// 시각 고르기(데스크톱 TimeGrid 와 같은 칸). 시(00~23)를 누르면 그 칸만 고르고, 분(5분 단위)을 누르면 반영하고 닫힙니다.
+    /// [확인]은 지금 고른 시·분으로 반영하고 [취소]·바깥·뒤로 가기는 바꾸지 않고 닫습니다.
     /// </summary>
+    /// <remarks>칸은 처음 한 번만 만들고, 고를 때는 색만 바꿉니다.</remarks>
     public sealed class MobileTimePicker : MobileSheet
     {
         #region Constants
@@ -331,10 +349,11 @@ namespace DesktopSchedule.Mobile.UI
         #region Fields
 
         private readonly Text _hourCaption;
-        private readonly RectTransform _hours;
         private readonly Text _minuteCaption;
-        private readonly RectTransform _minutes;
-        private readonly Button _closeButton;
+        private readonly Button[] _hourCells = new Button[24];
+        private readonly Button[] _minuteCells = new Button[60 / MinuteStep];
+        private readonly Button _cancelButton;
+        private readonly Button _okButton;
         private Action<TimeSpan> _picked;
         private int _hour;
         private int _minute;
@@ -346,11 +365,34 @@ namespace DesktopSchedule.Mobile.UI
         public MobileTimePicker(RectTransform parent) : base("TimePicker", parent)
         {
             _hourCaption = CreateCaption(Content, string.Empty);
-            _hours = CreateGrid("Hours");
+            RectTransform hours = CreateGrid("Hours");
+            for (int row = 0; row < 4; row++)
+            {
+                RectTransform line = CreateRow("Row", hours, CellHeight, 6f);
+                for (int column = 0; column < Columns; column++)
+                {
+                    int value = row * Columns + column;
+                    _hourCells[value] = CreateCell(line, value.ToString("00"), false, () => PickHour(value));
+                }
+            }
+
             _minuteCaption = CreateCaption(Content, string.Empty);
-            _minutes = CreateGrid("Minutes");
+            RectTransform minutes = CreateGrid("Minutes");
+            for (int row = 0; row < 2; row++)
+            {
+                RectTransform line = CreateRow("Row", minutes, CellHeight, 6f);
+                for (int column = 0; column < Columns; column++)
+                {
+                    int index = row * Columns + column;
+                    int value = index * MinuteStep;
+                    _minuteCells[index] = CreateCell(line, value.ToString("00"), false, () => PickMinute(value));
+                }
+            }
+
             RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
-            _closeButton = CreateCloseButton(buttons);
+            _cancelButton = MobileUi.CreateButton("Cancel", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
+            _okButton = MobileUi.CreateButton("Ok", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, Confirm);
+            MobileUi.SetBold(_okButton.GetComponentInChildren<Text>());
         }
 
         #endregion
@@ -358,7 +400,7 @@ namespace DesktopSchedule.Mobile.UI
         #region Public API
 
         /// <param name="selected">처음 고른 시각.</param>
-        /// <param name="picked">고른 시각을 받습니다(시를 누를 때와 분을 누를 때 모두).</param>
+        /// <param name="picked">고른 시각을 받습니다([확인] 또는 분을 눌렀을 때 한 번).</param>
         public void Open(TimeSpan selected, Action<TimeSpan> picked)
         {
             _hour = Mathf.Clamp(selected.Hours, 0, 23);
@@ -368,8 +410,9 @@ namespace DesktopSchedule.Mobile.UI
             _hourCaption.text = Texts.Get("picker.hour");
             MobileUi.ApplyFont(_minuteCaption);
             _minuteCaption.text = Texts.Get("picker.minute");
-            MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
-            Rebuild();
+            MobileUi.SetLabel(_cancelButton, Texts.Get("common.cancel"));
+            MobileUi.SetLabel(_okButton, Texts.Get("picker.ok"));
+            Refresh();
             Show();
         }
 
@@ -389,42 +432,34 @@ namespace DesktopSchedule.Mobile.UI
             return grid;
         }
 
-        private void Rebuild()
+        //== 5분 단위가 아닌 분(예: 17분)은 어느 칸도 고르지 않은 채 둔다
+        private void Refresh()
         {
-            MobileUi.Clear(_hours);
-            for (int row = 0; row < 4; row++)
+            for (int i = 0; i < _hourCells.Length; i++)
             {
-                RectTransform line = CreateRow("Row", _hours, CellHeight, 6f);
-                for (int column = 0; column < Columns; column++)
-                {
-                    int value = row * Columns + column;
-                    CreateCell(line, value.ToString("00"), value == _hour, () => PickHour(value));
-                }
+                ApplyCell(_hourCells[i], i == _hour);
             }
 
-            int snapped = _minute / MinuteStep * MinuteStep;
-            MobileUi.Clear(_minutes);
-            for (int row = 0; row < 2; row++)
+            for (int i = 0; i < _minuteCells.Length; i++)
             {
-                RectTransform line = CreateRow("Row", _minutes, CellHeight, 6f);
-                for (int column = 0; column < Columns; column++)
-                {
-                    int value = (row * Columns + column) * MinuteStep;
-                    CreateCell(line, value.ToString("00"), value == snapped, () => PickMinute(value));
-                }
+                ApplyCell(_minuteCells[i], i * MinuteStep == _minute);
             }
         }
 
         private void PickHour(int hour)
         {
             _hour = hour;
-            Rebuild();
-            _picked?.Invoke(new TimeSpan(_hour, _minute, 0));
+            Refresh();
         }
 
         private void PickMinute(int minute)
         {
             _minute = minute;
+            Confirm();
+        }
+
+        private void Confirm()
+        {
             Close();
             _picked?.Invoke(new TimeSpan(_hour, _minute, 0));
         }

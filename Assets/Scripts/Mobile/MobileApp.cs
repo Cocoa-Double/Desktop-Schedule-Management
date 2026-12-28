@@ -405,12 +405,14 @@ namespace DesktopSchedule.Mobile
             }
 
             _editScreen.Close();
+            _toast.Show(Texts.Get("mobile.toast.saved"));
         }
 
         private void OnScheduleDeleted(long id)
         {
             _schedules.Remove(id);
             _editScreen.Close();
+            _toast.Show(Texts.Get("mobile.toast.deleted"));
         }
 
         //== 메모장·찾기의 검색 줄이 바뀌면 그 목록만 다시 그린다(검색 줄은 그대로 둠)
@@ -441,12 +443,14 @@ namespace DesktopSchedule.Mobile
             }
 
             _memoEditScreen.Close();
+            _toast.Show(Texts.Get("mobile.toast.saved"));
         }
 
         private void OnMemoDeleted(long id)
         {
             _memos.Remove(id);
             _memoEditScreen.Close();
+            _toast.Show(Texts.Get("mobile.toast.deleted"));
         }
 
         //== 찾기 결과를 누르면 그 종류의 화면으로: 일정은 고치기, 할 일은 할 일 탭(휴대폰엔 할 일 고치기 화면이 없음), 메모는 고치기
@@ -552,7 +556,11 @@ namespace DesktopSchedule.Mobile
 
         private void OnArchiveDone()
         {
-            _todos.ArchiveDone();
+            int count = _todos.ArchiveDone();
+            if (count > 0)
+            {
+                _toast.Show(Texts.Format("mobile.toast.archived", count));
+            }
         }
 
         private void MarkDirty()
