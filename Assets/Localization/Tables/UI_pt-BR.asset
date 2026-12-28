@@ -3178,6 +3178,22 @@ MonoBehaviour:
     m_Localized: "{0} tarefas conclu\xEDdas movidas para a aba Dia."
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Localized: "Sair sem salvar as altera\xE7\xF5es?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Localized: Continuar editando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Localized: Editar tarefa
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

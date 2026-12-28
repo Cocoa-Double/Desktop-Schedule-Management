@@ -3059,6 +3059,22 @@ MonoBehaviour:
     m_Key: mobile.toast.archived
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Key: mobile.discard.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Key: mobile.discard.stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Key: mobile.discard.leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Key: mobile.todo.edit_title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

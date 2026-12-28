@@ -3159,6 +3159,22 @@ MonoBehaviour:
     m_Localized: Moved {0} finished to-dos to the Day tab.
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Localized: Leave without saving your changes?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Localized: Keep editing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Localized: Edit to-do
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

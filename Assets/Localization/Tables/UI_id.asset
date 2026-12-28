@@ -3159,6 +3159,22 @@ MonoBehaviour:
     m_Localized: '{0} tugas selesai dipindahkan ke tab Hari.'
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Localized: Keluar tanpa menyimpan perubahan?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Localized: Lanjut mengedit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Localized: Keluar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Localized: Edit tugas
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

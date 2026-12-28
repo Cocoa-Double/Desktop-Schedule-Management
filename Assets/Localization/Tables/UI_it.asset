@@ -3165,6 +3165,22 @@ MonoBehaviour:
     m_Localized: "{0} attivit\xE0 completate spostate nella scheda Giorno."
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Localized: Uscire senza salvare le modifiche?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Localized: Continua a modificare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Localized: Esci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Localized: "Modifica attivit\xE0"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

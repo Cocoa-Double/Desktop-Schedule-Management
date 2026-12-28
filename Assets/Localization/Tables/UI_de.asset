@@ -3176,6 +3176,22 @@ MonoBehaviour:
     m_Localized: '{0} erledigte Aufgaben in den Tag-Tab verschoben.'
     m_Metadata:
       m_Items: []
+  - m_Id: 3727141852622848
+    m_Localized: Ohne Speichern verlassen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817152
+    m_Localized: Weiter bearbeiten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817153
+    m_Localized: Verlassen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3727141856817154
+    m_Localized: Aufgabe bearbeiten
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
