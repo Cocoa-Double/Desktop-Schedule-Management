@@ -23,6 +23,8 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Text _title;
         private readonly MobileChoicePicker _choicePicker;
         private Text _status;
+        private Button _syncButton;
+        private bool _isLoginWaiting;
         private bool _isAlarmEnabled = true;
         private bool _isTodoAlarmEnabled = true;
         private readonly List<string> _languageCodes = new List<string>();
@@ -41,6 +43,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>[맞추기]를 눌렀습니다. 로그인이 없으면 로그인부터 합니다.</summary>
         public event Action SyncRequested;
+
+        /// <summary>브라우저 로그인을 기다리는 동안 [로그인 취소]를 눌렀습니다.</summary>
+        public event Action LoginCancelRequested;
 
         /// <summary>동기화 비밀번호를 바꿨습니다(빈 글이면 지움).</summary>
         public event Action<string> PasswordChanged;
@@ -173,8 +178,10 @@ namespace DesktopSchedule.Mobile.UI
             LayoutElement statusSize = MobileUi.SetSize(_status, MobileTheme.RowHeight);
             statusSize.preferredHeight = -1f;
 
-            Button sync = MobileUi.CreateButton("Sync", _list, Texts.Get("settings.drive_sync_now"), MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => SyncRequested?.Invoke());
-            MobileUi.SetSize(sync, MobileTheme.RowHeight);
+            //== 브라우저 로그인을 기다리는 동안에는 같은 자리 단추가 [로그인 취소]가 된다
+            _syncButton = MobileUi.CreateButton("Sync", _list, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSyncClicked);
+            MobileUi.SetSize(_syncButton, MobileTheme.RowHeight);
+            ApplySyncButton();
 
             Text passwordLabel = MobileUi.CreateText("PasswordLabel", _list, Texts.Get("settings.drive_sync_password"), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
             MobileUi.SetBold(passwordLabel);
@@ -187,6 +194,18 @@ namespace DesktopSchedule.Mobile.UI
 
             Text passwordHint = MobileUi.CreateText("PasswordHint", _list, Texts.Get("settings.drive_sync_password.desc"), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.UpperLeft);
             MobileUi.SetSize(passwordHint, MobileTheme.RowHeight * 2f);
+        }
+
+        /// <summary>브라우저에서 구글 로그인을 기다리는 중인지. 기다리는 동안 동기화 단추가 [로그인 취소]로 바뀝니다.</summary>
+        public void SetLoginWaiting(bool isWaiting)
+        {
+            if (_isLoginWaiting == isWaiting)
+            {
+                return;
+            }
+
+            _isLoginWaiting = isWaiting;
+            ApplySyncButton();
         }
 
         public void SetStatus(string text)
@@ -289,6 +308,40 @@ namespace DesktopSchedule.Mobile.UI
 
             _passwordText = value;
             PasswordChanged?.Invoke(value);
+        }
+
+        private void OnSyncClicked()
+        {
+            if (_isLoginWaiting)
+            {
+                LoginCancelRequested?.Invoke();
+            }
+            else
+            {
+                SyncRequested?.Invoke();
+            }
+        }
+
+        private void ApplySyncButton()
+        {
+            if (_syncButton == null)
+            {
+                return;
+            }
+
+            Text label = _syncButton.GetComponentInChildren<Text>();
+            if (_isLoginWaiting)
+            {
+                MobileUi.SetButtonColors(_syncButton, MobileTheme.Field, MobileTheme.RowPressed);
+                label.color = MobileTheme.Error;
+                MobileUi.SetLabel(_syncButton, Texts.Get("mobile.sync.cancel_login"));
+            }
+            else
+            {
+                MobileUi.SetButtonColors(_syncButton, MobileTheme.Accent, MobileTheme.AccentPressed);
+                label.color = MobileTheme.InkOnAccent;
+                MobileUi.SetLabel(_syncButton, Texts.Get("settings.drive_sync_now"));
+            }
         }
 
         #endregion

@@ -15,6 +15,10 @@ namespace DesktopSchedule.Mobile
     /// 같은 스킴을 넣어야 앱이 열립니다. 이 스킴의 다른 주소나 다른 앱 딥링크는 무시합니다.
     /// </para>
     /// <para>한 번 쓰고 버립니다(Dispose 에서 구독을 끊음). 메인 스레드에서만 씁니다.</para>
+    /// <para>
+    /// 기다리는 동안은 IsWaiting 이 true 라 설정 화면이 "브라우저에서 로그인을 마치고 돌아와 주세요"와 [로그인 취소]를 보입니다.
+    /// CancelWaiting 은 사용자가 취소한 응답(error=canceled_by_user)으로 끝내므로 로그인은 실패로 끝나고 동기화는 다시 누를 수 있습니다.
+    /// </para>
     /// </remarks>
     public sealed class DeepLinkAuthReceiver : IAuthRedirectReceiver
     {
@@ -23,12 +27,19 @@ namespace DesktopSchedule.Mobile
         private readonly string _scheme;
         private readonly UniTaskCompletionSource<LoopbackAuthReceiver.Callback> _completion = new UniTaskCompletionSource<LoopbackAuthReceiver.Callback>();
         private bool _isDisposed;
+        private static DeepLinkAuthReceiver _waiting;
 
         #endregion
 
         #region Properties
 
         public string RedirectUri { get; }
+
+        /// <summary>브라우저 로그인 응답을 기다리는 중인지.</summary>
+        public static bool IsWaiting
+        {
+            get { return _waiting != null; }
+        }
 
         #endregion
 
@@ -53,9 +64,20 @@ namespace DesktopSchedule.Mobile
 
         public async UniTask<LoopbackAuthReceiver.Callback> WaitAsync(CancellationToken cancellationToken)
         {
-            using (cancellationToken.Register(() => _completion.TrySetCanceled(cancellationToken)))
+            _waiting = this;
+            try
             {
-                return await _completion.Task;
+                using (cancellationToken.Register(() => _completion.TrySetCanceled(cancellationToken)))
+                {
+                    return await _completion.Task;
+                }
+            }
+            finally
+            {
+                if (_waiting == this)
+                {
+                    _waiting = null;
+                }
             }
         }
 
@@ -67,8 +89,19 @@ namespace DesktopSchedule.Mobile
             }
 
             _isDisposed = true;
+            if (_waiting == this)
+            {
+                _waiting = null;
+            }
+
             Application.deepLinkActivated -= OnDeepLink;
             _completion.TrySetCanceled();
+        }
+
+        /// <summary>기다리던 로그인을 사용자가 취소한 것으로 끝냅니다(설정의 [로그인 취소]).</summary>
+        public static void CancelWaiting()
+        {
+            _waiting?._completion.TrySetResult(new LoopbackAuthReceiver.Callback(null, null, "canceled_by_user"));
         }
 
         /// <summary>OAuth 클라이언트 ID 로 딥링크 스킴을 만듭니다("1234-abc.apps.googleusercontent.com" → "com.googleusercontent.apps.1234-abc").</summary>

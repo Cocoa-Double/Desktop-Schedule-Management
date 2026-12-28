@@ -224,6 +224,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen = new SettingsScreen(safe);
             _settingsScreen.BackRequested += CloseSettings;
             _settingsScreen.SyncRequested += OnSyncRequested;
+            _settingsScreen.LoginCancelRequested += OnLoginCancelRequested;
             _settingsScreen.PasswordChanged += OnSyncPasswordChanged;
             _settingsScreen.AlarmEnabledChanged += OnAlarmEnabledChanged;
             _settingsScreen.TodoAlarmEnabledChanged += OnTodoAlarmEnabledChanged;
@@ -307,6 +308,7 @@ namespace DesktopSchedule.Mobile
             if (_settingsScreen.IsOpen && Time.unscaledTime >= _nextStatusAt)
             {
                 _nextStatusAt = Time.unscaledTime + StatusRefreshSeconds;
+                _settingsScreen.SetLoginWaiting(DeepLinkAuthReceiver.IsWaiting);
                 _settingsScreen.SetStatus(DescribeSync());
             }
 
@@ -905,6 +907,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.SetAlarmOptions(IsAlarmEnabled, IsTodoAlarmEnabled);
             _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
+            _settingsScreen.SetLoginWaiting(DeepLinkAuthReceiver.IsWaiting);
             _settingsScreen.SetStatus(DescribeSync());
             _settingsScreen.Open();
         }
@@ -1025,6 +1028,12 @@ namespace DesktopSchedule.Mobile
             _sync.SyncNow();
         }
 
+        private void OnLoginCancelRequested()
+        {
+            DeepLinkAuthReceiver.CancelWaiting();
+            _toast.Show(Texts.Get("mobile.sync.login_canceled"));
+        }
+
         //== 데스크톱과 같은 값이어야 서로 읽힌다. 바꾸면 30초 뒤 새 비밀번호로 다시 올린다
         private void OnSyncPasswordChanged(string password)
         {
@@ -1035,6 +1044,11 @@ namespace DesktopSchedule.Mobile
         //== 데스크톱 문구 중 PC 파일(google_client.json)을 말하는 것은 휴대폰 문구로 바꾼다
         private string DescribeSync()
         {
+            if (DeepLinkAuthReceiver.IsWaiting)
+            {
+                return Texts.Get("mobile.sync.waiting_login");
+            }
+
             string status = _sync.DescribeStatus();
             return status == Texts.Get("sync.status.login_failed") ? Texts.Get("mobile.sync.login_failed") : status;
         }
