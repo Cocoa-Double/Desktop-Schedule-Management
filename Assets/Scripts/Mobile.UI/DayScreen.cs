@@ -39,6 +39,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _newButton;
         private readonly RectTransform _newShadow;
         private readonly RectTransform _spacer;
+        private readonly NekoCardView _nekoCard;
         private readonly RowPool<TextRowView> _sections;
         private readonly RowPool<TextRowView> _empties;
         private readonly RowPool<ScheduleRowView> _schedules;
@@ -101,6 +102,7 @@ namespace DesktopSchedule.Mobile.UI
             _empties = new RowPool<TextRowView>(() => new TextRowView(_list, MobileTheme.SmallSize, MobileTheme.InkMuted, false, MobileTheme.RowHeight * 0.7f, TextAnchor.MiddleLeft), row => row.GameObject);
             _schedules = new RowPool<ScheduleRowView>(() => new ScheduleRowView(_list), row => row.GameObject);
             _todos = new RowPool<TodoRowView>(() => new TodoRowView(_list), row => row.GameObject);
+            _nekoCard = new NekoCardView(_list);
 
             //== 떠 있는 새 일정 단추가 마지막 줄을 가리지 않게 맨 아래 빈칸
             _spacer = MobileUi.CreateRect("Spacer", _list);
@@ -181,6 +183,20 @@ namespace DesktopSchedule.Mobile.UI
             _empties.Begin();
             _schedules.Begin();
             _todos.Begin();
+
+            //== 오늘을 볼 때만 맨 위에 Neko 가 다음 일정을 알려 준다
+            bool isToday = agenda.IsToday;
+            if (_nekoCard.GameObject.activeSelf != isToday)
+            {
+                _nekoCard.GameObject.SetActive(isToday);
+            }
+
+            if (isToday)
+            {
+                _nekoCard.Bind(DescribeNext(agenda));
+                _nekoCard.GameObject.transform.SetSiblingIndex(_order++);
+            }
+
             AddSection(Texts.Get("day.section.schedule"));
             if (agenda.Schedules.Count == 0)
             {
@@ -272,7 +288,26 @@ namespace DesktopSchedule.Mobile.UI
             _schedules.Next(_order++).Bind(when, title, color, dday, () => ScheduleOpened?.Invoke(id, startAt));
         }
 
-        /// <summary>D-3, D-Day, D+2(데스크톱 일정 목록과 같음).</summary>
+        //== 아직 끝나지 않은 첫 시각 일정(종일 일정은 빼고). 없으면 남은 일정이 없다는 말
+        private static string DescribeNext(DayAgenda agenda)
+        {
+            DateTime now = DateTime.Now;
+            for (int i = 0; i < agenda.Schedules.Count; i++)
+            {
+                ScheduleOccurrence occurrence = agenda.Schedules[i];
+                if (occurrence.Entry.IsAllDay || occurrence.EndAt <= now)
+                {
+                    continue;
+                }
+
+                string title = string.IsNullOrEmpty(occurrence.Entry.Title) ? Texts.Get("schedule.untitled") : occurrence.Entry.Title;
+                string key = occurrence.StartAt <= now ? "mobile.neko.now" : "mobile.neko.next";
+                return Texts.Format(key, DateTimeInput.FormatTime(occurrence.StartAt), title);
+            }
+
+            return Texts.Get(agenda.Schedules.Count > 0 ? "mobile.neko.done" : "mobile.neko.free");
+        }
+
         //== 그림자는 단추보다 번지는 만큼 크고 조금 아래에
         private void PlaceShadow()
         {
@@ -281,6 +316,7 @@ namespace DesktopSchedule.Mobile.UI
             _newShadow.anchoredPosition = button.anchoredPosition + new Vector2(ShadowBlur, -ShadowBlur - ShadowOffset);
         }
 
+        /// <summary>D-3, D-Day, D+2(데스크톱 일정 목록과 같음).</summary>
         public static string FormatDDay(DateTime date, DateTime today)
         {
             int days = (int)(date.Date - today.Date).TotalDays;

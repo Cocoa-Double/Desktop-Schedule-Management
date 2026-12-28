@@ -80,8 +80,7 @@ namespace DesktopSchedule.Mobile.UI
             if (string.IsNullOrWhiteSpace(Query) || hits.Count == 0)
             {
                 string message = string.IsNullOrWhiteSpace(Query) ? Texts.Get("search.hint") : Texts.Get("search.not_found");
-                Text empty = MobileUi.CreateText("Empty", _list, message, MobileTheme.SmallSize, MobileTheme.InkMuted);
-                MobileUi.SetSize(empty, MobileTheme.RowHeight * 1.4f);
+                new EmptyStateView(_list).Bind(message);
                 return;
             }
 

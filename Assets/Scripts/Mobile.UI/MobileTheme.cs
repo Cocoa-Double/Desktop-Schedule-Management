@@ -105,9 +105,12 @@ namespace DesktopSchedule.Mobile.UI
 
         private const string RegularFontPath = "Fonts/Pretendard-Regular";
         private const string BoldFontPath = "Fonts/Pretendard-SemiBold";
+        private const string NekoFacePath = "Mobile/NekoFace";
 
         private static readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
         private static Font _bundledRegular;
+        private static Sprite _nekoFace;
+        private static bool _isNekoLoaded;
         private static Font _bundledBold;
         private static bool _isBundledLoaded;
 
@@ -126,6 +129,21 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>언어에 맞는 글꼴. 같은 언어는 다시 만들지 않습니다.</summary>
+        /// <summary>Neko 얼굴(앱 아이콘과 같은 픽셀 그림). Resources/Mobile/NekoFace. 없으면 null.</summary>
+        public static Sprite NekoFace
+        {
+            get
+            {
+                if (_isNekoLoaded == false)
+                {
+                    _isNekoLoaded = true;
+                    _nekoFace = Resources.Load<Sprite>(NekoFacePath);
+                }
+
+                return _nekoFace;
+            }
+        }
+
         public static Font GetFont(string languageCode)
         {
             if (UsesBundledFont(languageCode))

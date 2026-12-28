@@ -437,4 +437,150 @@ namespace DesktopSchedule.Mobile.UI
 
         #endregion
     }
+
+    /// <summary>
+    /// 빈 목록 안내: 가운데 Neko 얼굴과 흐린 안내 글. 할 일·메모·찾기 화면이 씁니다(그림이 없으면 글만).
+    /// </summary>
+    public sealed class EmptyStateView
+    {
+        #region Constants
+
+        private const float FaceSize = 168f;
+        private const float Height = 340f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Text _text;
+
+        #endregion
+
+        #region Initialization
+
+        public EmptyStateView(Transform parent)
+        {
+            RectTransform root = MobileUi.CreateRect("EmptyState", parent);
+            MobileUi.SetSize(root, Height);
+            GameObject = root.gameObject;
+
+            Sprite face = MobileTheme.NekoFace;
+            if (face != null)
+            {
+                Image image = MobileUi.CreateImage("Neko", root, Color.white);
+                image.sprite = face;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                RectTransform faceRect = image.rectTransform;
+                faceRect.anchorMin = new Vector2(0.5f, 1f);
+                faceRect.anchorMax = new Vector2(0.5f, 1f);
+                faceRect.pivot = new Vector2(0.5f, 1f);
+                faceRect.sizeDelta = new Vector2(FaceSize, FaceSize);
+                faceRect.anchoredPosition = new Vector2(0f, -MobileTheme.Gap * 3f);
+            }
+
+            _text = MobileUi.CreateText("Text", root, string.Empty, MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.UpperCenter);
+            RectTransform textRect = _text.rectTransform;
+            MobileUi.Stretch(textRect);
+            textRect.offsetMin = new Vector2(MobileTheme.Padding, 0f);
+            textRect.offsetMax = new Vector2(-MobileTheme.Padding, -(MobileTheme.Gap * 4f + (face != null ? FaceSize : 0f)));
+        }
+
+        #endregion
+
+        #region Properties
+
+        public GameObject GameObject { get; }
+
+        #endregion
+
+        #region Public API
+
+        public EmptyStateView Bind(string text)
+        {
+            MobileUi.ApplyFont(_text);
+            _text.text = text ?? string.Empty;
+            return this;
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 하루 화면 맨 위 Neko 말풍선(오늘을 볼 때만): 왼쪽에 Neko 얼굴, 오른쪽 말풍선에 다음 일정이나 남은 일정이 없다는 말.
+    /// </summary>
+    public sealed class NekoCardView
+    {
+        #region Constants
+
+        private const float FaceSize = 128f;
+        private const float Height = 152f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Text _text;
+
+        #endregion
+
+        #region Initialization
+
+        public NekoCardView(Transform parent)
+        {
+            RectTransform root = MobileUi.CreateRect("NekoCard", parent);
+            MobileUi.SetSize(root, Height);
+            GameObject = root.gameObject;
+
+            Sprite face = MobileTheme.NekoFace;
+            float bubbleLeft = 0f;
+            if (face != null)
+            {
+                Image image = MobileUi.CreateImage("Neko", root, Color.white);
+                image.sprite = face;
+                image.preserveAspect = true;
+                image.raycastTarget = false;
+                RectTransform faceRect = image.rectTransform;
+                faceRect.anchorMin = new Vector2(0f, 0.5f);
+                faceRect.anchorMax = new Vector2(0f, 0.5f);
+                faceRect.pivot = new Vector2(0f, 0.5f);
+                faceRect.sizeDelta = new Vector2(FaceSize, FaceSize);
+                faceRect.anchoredPosition = Vector2.zero;
+                bubbleLeft = FaceSize + MobileTheme.Gap;
+            }
+
+            Image bubble = MobileUi.CreateImage("Bubble", root, Color.white);
+            MobileSkin.Apply(bubble, MobileTheme.Field, MobileTheme.RowBorder, MobileTheme.Radius, MobileTheme.Line);
+            bubble.raycastTarget = false;
+            RectTransform bubbleRect = bubble.rectTransform;
+            MobileUi.Stretch(bubbleRect);
+            bubbleRect.offsetMin = new Vector2(bubbleLeft, MobileTheme.Gap);
+            bubbleRect.offsetMax = new Vector2(0f, -MobileTheme.Gap);
+
+            _text = MobileUi.CreateText("Text", bubbleRect, string.Empty, MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            RectTransform textRect = _text.rectTransform;
+            MobileUi.Stretch(textRect);
+            textRect.offsetMin = new Vector2(MobileTheme.Padding * 0.75f, 0f);
+            textRect.offsetMax = new Vector2(-MobileTheme.Padding * 0.75f, 0f);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public GameObject GameObject { get; }
+
+        #endregion
+
+        #region Public API
+
+        public NekoCardView Bind(string text)
+        {
+            MobileUi.ApplyFont(_text);
+            _text.text = text ?? string.Empty;
+            return this;
+        }
+
+        #endregion
+    }
 }

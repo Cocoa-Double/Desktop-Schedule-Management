@@ -26,7 +26,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _addButton;
         private readonly List<TodoEntry> _done = new List<TodoEntry>();
         private readonly RowPool<TodoRowView> _rows;
-        private readonly TextRowView _empty;
+        private readonly EmptyStateView _empty;
         private readonly TextRowView _section;
         private readonly Button _archive;
         private int _order;
@@ -77,7 +77,7 @@ namespace DesktopSchedule.Mobile.UI
 
             //== 줄은 만들어 둔 것을 다시 쓴다(체크할 때마다 목록 전체를 만들지 않게)
             _rows = new RowPool<TodoRowView>(() => new TodoRowView(_list), row => row.GameObject);
-            _empty = new TextRowView(_list, MobileTheme.SmallSize, MobileTheme.InkMuted, false, MobileTheme.RowHeight * 0.7f, TextAnchor.MiddleLeft);
+            _empty = new EmptyStateView(_list);
             _section = new TextRowView(_list, MobileTheme.SectionSize, MobileTheme.InkMuted, true, MobileTheme.SectionHeight, TextAnchor.LowerLeft);
             _archive = MobileUi.CreateButton("Archive", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => ArchiveRequested?.Invoke());
             MobileUi.SetSize(_archive, MobileTheme.RowHeight * 0.8f);

@@ -95,8 +95,7 @@ namespace DesktopSchedule.Mobile.UI
             if (memos.Count == 0)
             {
                 string message = hasAny ? Texts.Get("memo.not_found") : Texts.Get("memo.empty") + "\n" + Texts.Get("memo.empty_hint");
-                Text empty = MobileUi.CreateText("Empty", _list, message, MobileTheme.SmallSize, MobileTheme.InkMuted);
-                MobileUi.SetSize(empty, MobileTheme.RowHeight * 1.4f);
+                new EmptyStateView(_list).Bind(message);
                 return;
             }
 
