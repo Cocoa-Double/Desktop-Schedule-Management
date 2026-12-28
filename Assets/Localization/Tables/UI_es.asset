@@ -3161,6 +3161,18 @@ MonoBehaviour:
       otra vez."
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Guardado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: Eliminado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: "{0} tareas completadas se movieron a la pesta\xF1a D\xEDa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

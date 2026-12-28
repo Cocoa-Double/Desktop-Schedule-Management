@@ -3147,6 +3147,18 @@ MonoBehaviour:
       kembali ke aplikasi. Ketuk [Sinkronkan sekarang] lagi.
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Tersimpan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: Dihapus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: '{0} tugas selesai dipindahkan ke tab Hari.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

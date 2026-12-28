@@ -3153,6 +3153,18 @@ MonoBehaviour:
       torni all'app. Tocca di nuovo [Sincronizza ora].
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Salvato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: Eliminato.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: "{0} attivit\xE0 completate spostate nella scheda Giorno."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

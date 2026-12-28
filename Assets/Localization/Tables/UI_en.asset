@@ -3147,6 +3147,18 @@ MonoBehaviour:
       browser, it returns to the app. Tap [Sync now] again.
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Saved.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: Deleted.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: Moved {0} finished to-dos to the Day tab.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

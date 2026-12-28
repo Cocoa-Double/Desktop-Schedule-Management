@@ -3187,6 +3187,18 @@ MonoBehaviour:
       dans le navigateur, tu reviens dans l'app. Touche [Synchroniser] \xE0 nouveau."
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: "Enregistr\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: "Supprim\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: "{0} t\xE2ches termin\xE9es d\xE9plac\xE9es vers l'onglet Jour."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

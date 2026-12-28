@@ -3164,6 +3164,18 @@ MonoBehaviour:
       kehrst du zur App zur\xFCck. Tippe erneut auf [Jetzt synchronisieren]."
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Gespeichert.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: "Gel\xF6scht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: '{0} erledigte Aufgaben in den Tag-Tab verschoben.'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

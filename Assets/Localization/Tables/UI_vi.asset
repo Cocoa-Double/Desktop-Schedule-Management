@@ -3312,6 +3312,19 @@ MonoBehaviour:
       l\u1EA7n n\u1EEFa."
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: "\u0110\xE3 l\u01B0u."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: "\u0110\xE3 x\xF3a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: "\u0110\xE3 chuy\u1EC3n {0} vi\u1EC7c \u0111\xE3 xong sang th\u1EBB
+      Ng\xE0y."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

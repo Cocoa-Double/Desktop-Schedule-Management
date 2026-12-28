@@ -3166,6 +3166,18 @@ MonoBehaviour:
       navegador, voc\xEA volta ao app. Toque em [Sincronizar agora] de novo."
     m_Metadata:
       m_Items: []
+  - m_Id: 3722677678714880
+    m_Localized: Salvo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269312
+    m_Localized: "Exclu\xEDdo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3722677712269313
+    m_Localized: "{0} tarefas conclu\xEDdas movidas para a aba Dia."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
