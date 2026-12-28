@@ -3227,6 +3227,26 @@ MonoBehaviour:
     m_Localized: Heute steht nichts an. Lass es ruhig angehen!
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Localized: Darstellung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Localized: "W\xE4hle hell oder dunkel oder folge dem Dunkelmodus des Ger\xE4ts."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Localized: "Wie Ger\xE4t"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Localized: Hell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Localized: Dunkel
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

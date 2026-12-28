@@ -3107,6 +3107,26 @@ MonoBehaviour:
     m_Key: mobile.neko.free
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Key: settings.theme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Key: settings.theme.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Key: settings.theme.system
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Key: settings.theme.light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Key: settings.theme.dark
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

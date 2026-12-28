@@ -3249,6 +3249,26 @@ MonoBehaviour:
     m_Localized: "Rien de pr\xE9vu aujourd'hui. Profitez-en !"
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Localized: Apparence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Localized: Choisissez clair ou sombre, ou suivez le mode sombre de l'appareil.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Localized: Selon l'appareil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Localized: Clair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Localized: Sombre
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

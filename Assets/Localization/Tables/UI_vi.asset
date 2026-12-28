@@ -3377,6 +3377,27 @@ MonoBehaviour:
     m_Localized: "H\xF4m nay kh\xF4ng c\xF3 l\u1ECBch. Th\u01B0 th\u1EA3 nh\xE9!"
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Localized: "Giao di\u1EC7n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Localized: "Ch\u1ECDn s\xE1ng ho\u1EB7c t\u1ED1i, ho\u1EB7c theo ch\u1EBF \u0111\u1ED9
+      t\u1ED1i c\u1EE7a thi\u1EBFt b\u1ECB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Localized: "Theo thi\u1EBFt b\u1ECB"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Localized: "S\xE1ng"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Localized: "T\u1ED1i"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3452,6 +3452,27 @@ MonoBehaviour:
       \uBCF4\uB0B4\uC694!"
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Localized: "\uD654\uBA74 \uBAA8\uB4DC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Localized: "\uBC1D\uAC8C\xB7\uC5B4\uB461\uAC8C\uB97C \uACE0\uB974\uAC70\uB098,
+      \uAE30\uAE30 \uC124\uC815(\uB2E4\uD06C \uBAA8\uB4DC)\uC744 \uB530\uB77C\uAC00\uC694."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Localized: "\uAE30\uAE30 \uC124\uC815"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Localized: "\uBC1D\uAC8C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Localized: "\uC5B4\uB461\uAC8C"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

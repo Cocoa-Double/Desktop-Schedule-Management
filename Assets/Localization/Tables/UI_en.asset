@@ -3208,6 +3208,26 @@ MonoBehaviour:
     m_Localized: Nothing scheduled today. Take it easy!
     m_Metadata:
       m_Items: []
+  - m_Id: 3832028020027392
+    m_Localized: Appearance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610304
+    m_Localized: Choose light or dark, or follow your device's dark mode setting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610305
+    m_Localized: Device setting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610306
+    m_Localized: Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3832028032610307
+    m_Localized: Dark
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
