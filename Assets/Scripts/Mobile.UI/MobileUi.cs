@@ -24,7 +24,7 @@ namespace DesktopSchedule.Mobile.UI
         private const string DestroyedName = "(Destroyed)";
 
         /// <summary>미리 그려 둘 글 크기(기준 해상도 픽셀). 화면에서 쓰는 크기들입니다.</summary>
-        private static readonly int[] WarmSizes = { MobileTheme.TitleSize, MobileTheme.BodySize, MobileTheme.SmallSize, MobileTheme.SmallSize - 4, 30 };
+        private static readonly int[] WarmSizes = { MobileTheme.TitleSize, MobileTheme.BodySize, MobileTheme.SmallSize, MobileTheme.SectionSize, MobileTheme.TabLabelSize, MobileTheme.SmallSize - 4 };
 
         #endregion
 
@@ -364,47 +364,10 @@ namespace DesktopSchedule.Mobile.UI
             return image;
         }
 
-        /// <summary>
-        /// 일정 한 줄: 왼쪽에 일정 색 띠, 흐린 시각, 제목(뒤에 D-3 같은 덧붙임). 하루·달력·찾기 화면이 함께 씁니다.
-        /// </summary>
+        /// <summary>일정 한 줄(ScheduleRowView). 다시 쓰지 않는 곳(찾기 등)에서 씁니다.</summary>
         public static Button CreateScheduleRow(Transform parent, string when, string title, Color color, string suffix, Action onClick)
         {
-            Button row = CreateButton("Schedule", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
-            SetSize(row, MobileTheme.RowHeight);
-            float inset = MobileTheme.Padding * 0.6f;
-            Image strip = CreateCard("Strip", row.transform, color, ScheduleStripWidth * 0.5f);
-            strip.raycastTarget = false;
-            RectTransform stripRect = strip.rectTransform;
-            stripRect.anchorMin = new Vector2(0f, 0f);
-            stripRect.anchorMax = new Vector2(0f, 1f);
-            stripRect.pivot = new Vector2(0f, 0.5f);
-            stripRect.sizeDelta = new Vector2(ScheduleStripWidth, -MobileTheme.Gap * 3f);
-            stripRect.anchoredPosition = new Vector2(inset, 0f);
-
-            Text whenText = row.GetComponentInChildren<Text>();
-            whenText.text = when;
-            whenText.fontSize = MobileTheme.SmallSize;
-            whenText.color = MobileTheme.InkMuted;
-            whenText.alignment = TextAnchor.MiddleLeft;
-            float whenLeft = inset + ScheduleStripWidth + MobileTheme.Gap * 1.5f;
-            RectTransform whenRect = whenText.rectTransform;
-            Stretch(whenRect);
-            whenRect.anchorMax = new Vector2(0f, 1f);
-            whenRect.pivot = new Vector2(0f, 0.5f);
-            whenRect.sizeDelta = new Vector2(ScheduleWhenWidth, 0f);
-            whenRect.anchoredPosition = new Vector2(whenLeft, 0f);
-            whenText.horizontalOverflow = HorizontalWrapMode.Overflow;
-
-            string shown = string.IsNullOrEmpty(suffix) ? title : title + "  " + suffix;
-            Text titleText = CreateText("Title", row.transform, shown, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            titleText.raycastTarget = false;
-            titleText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            titleText.verticalOverflow = VerticalWrapMode.Truncate;
-            RectTransform titleRect = titleText.rectTransform;
-            Stretch(titleRect);
-            titleRect.offsetMin = new Vector2(whenLeft + ScheduleWhenWidth + MobileTheme.Gap, 0f);
-            titleRect.offsetMax = new Vector2(-inset, 0f);
-            return row;
+            return new ScheduleRowView(parent).Bind(when, title, color, suffix, onClick).Button;
         }
 
         /// <summary>"#RRGGBB" 정수 색을 Color 로.</summary>
@@ -447,6 +410,22 @@ namespace DesktopSchedule.Mobile.UI
         public static MobileSwitch CreateSwitch(Transform parent, Action<bool> onToggle)
         {
             return new MobileSwitch(parent, onToggle);
+        }
+
+        /// <summary>스위치가 든 줄 전체를 누를 수 있게 합니다(이름 글을 눌러도 스위치가 바뀜). 스위치 자체를 누르면 스위치만 받습니다.</summary>
+        public static void MakeRowToggle(RectTransform row, MobileSwitch toggle)
+        {
+            Image hit = row.GetComponent<Image>();
+            if (hit == null)
+            {
+                hit = row.gameObject.AddComponent<Image>();
+            }
+
+            hit.color = Color.white;
+            Button button = row.gameObject.AddComponent<Button>();
+            button.targetGraphic = hit;
+            SetButtonColors(button, Color.clear, Color.clear);
+            button.onClick.AddListener(toggle.Flip);
         }
 
         public static void FillBelowHeader(RectTransform rect, float bottom = 0f)
@@ -691,9 +670,6 @@ namespace DesktopSchedule.Mobile.UI
                 Font.RequestCharactersInTexture(characters, size, FontStyle.Bold);
             }
         }
-
-        private const float ScheduleStripWidth = 10f;
-        private const float ScheduleWhenWidth = 200f;
 
         //== 굵게 그린 글인지: 앱 굵은 글꼴이거나 FontStyle.Bold
         private static bool IsBold(Text text)

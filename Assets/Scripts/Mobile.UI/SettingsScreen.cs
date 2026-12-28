@@ -11,7 +11,7 @@ namespace DesktopSchedule.Mobile.UI
     /// </summary>
     /// <remarks>
     /// 화면은 하루 화면 위를 덮고 [◀] 로 닫습니다. 상태 글은 MobileApp 이 SetStatus 로 자주 바꿉니다.
-    /// 알람·언어 값은 MobileApp 이 저장하고 열기 전에 SetAlarmOptions·SetLanguages 로 넣습니다. 바꾸면 이벤트로 알리고 화면을 다시 그립니다.
+    /// 알람·언어 값은 MobileApp 이 저장하고 열기 전에 SetAlarmOptions·SetLanguages 로 넣습니다. 스위치를 바꾸면 이벤트로 알리고 그 줄만 바꿉니다(화면은 언어가 바뀔 때만 다시 만듦).
     /// 동기화 비밀번호는 입력을 마쳤을 때(키보드 완료·칸 밖 누르기) PasswordChanged 로 알립니다. 데스크톱의 동기화 비밀번호와 같아야 서로 읽힙니다.
     /// </remarks>
     public sealed class SettingsScreen
@@ -30,6 +30,8 @@ namespace DesktopSchedule.Mobile.UI
         private InputField _password;
         private string _statusText = string.Empty;
         private string _passwordText = string.Empty;
+        private GameObject _todoAlarmRow;
+        private GameObject _todoAlarmDescription;
 
         #endregion
 
@@ -77,7 +79,7 @@ namespace DesktopSchedule.Mobile.UI
             background.raycastTarget = true;
 
             Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderButton(header.transform, "Back", "◀", () => BackRequested?.Invoke());
+            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, () => BackRequested?.Invoke());
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
@@ -133,23 +135,23 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Clear(_list);
 
             AddSection("settings.section.alarm");
-            AddToggle("mobile.settings.alarms", _isAlarmEnabled, () =>
+            //== 스위치를 눌러도 화면을 다시 만들지 않는다(할 일 알림 줄만 보이고 숨김)
+            AddToggle("mobile.settings.alarms", _isAlarmEnabled, isOn =>
             {
-                _isAlarmEnabled = _isAlarmEnabled == false;
-                AlarmEnabledChanged?.Invoke(_isAlarmEnabled);
-                Rebuild();
+                _isAlarmEnabled = isOn;
+                _todoAlarmRow.SetActive(isOn);
+                _todoAlarmDescription.SetActive(isOn);
+                AlarmEnabledChanged?.Invoke(isOn);
             });
             AddDescription("mobile.settings.alarms.desc");
-            if (_isAlarmEnabled)
+            _todoAlarmRow = AddToggle("mobile.settings.todo_alarms", _isTodoAlarmEnabled, isOn =>
             {
-                AddToggle("mobile.settings.todo_alarms", _isTodoAlarmEnabled, () =>
-                {
-                    _isTodoAlarmEnabled = _isTodoAlarmEnabled == false;
-                    TodoAlarmEnabledChanged?.Invoke(_isTodoAlarmEnabled);
-                    Rebuild();
-                });
-                AddDescription("mobile.settings.todo_alarms.desc");
-            }
+                _isTodoAlarmEnabled = isOn;
+                TodoAlarmEnabledChanged?.Invoke(isOn);
+            });
+            _todoAlarmDescription = AddDescription("mobile.settings.todo_alarms.desc");
+            _todoAlarmRow.SetActive(_isAlarmEnabled);
+            _todoAlarmDescription.SetActive(_isAlarmEnabled);
 
             Button system = AddRowButton(Texts.Get("mobile.settings.notification_system"), () => NotificationSettingsRequested?.Invoke());
             system.GetComponentInChildren<Text>().color = MobileTheme.Accent;
@@ -166,8 +168,10 @@ namespace DesktopSchedule.Mobile.UI
             Text description = MobileUi.CreateText("Description", _list, Texts.Get("settings.drive_sync.desc"), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.UpperLeft);
             MobileUi.SetSize(description, MobileTheme.RowHeight * 1.4f);
 
+            //== 상태 글은 길면(로그인 안내 등) 줄 수만큼 늘어난다
             _status = MobileUi.CreateText("Status", _list, _statusText, MobileTheme.BodySize, MobileTheme.Ink);
-            MobileUi.SetSize(_status, MobileTheme.RowHeight);
+            LayoutElement statusSize = MobileUi.SetSize(_status, MobileTheme.RowHeight);
+            statusSize.preferredHeight = -1f;
 
             Button sync = MobileUi.CreateButton("Sync", _list, Texts.Get("settings.drive_sync_now"), MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => SyncRequested?.Invoke());
             MobileUi.SetSize(sync, MobileTheme.RowHeight);
@@ -210,15 +214,16 @@ namespace DesktopSchedule.Mobile.UI
 
         private void AddSection(string key)
         {
-            Text section = MobileUi.CreateText("Section", _list, Texts.Get(key), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
+            Text section = MobileUi.CreateText("Section", _list, Texts.Get(key), MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
             MobileUi.SetBold(section);
             MobileUi.SetSize(section, MobileTheme.SectionHeight);
         }
 
-        private void AddDescription(string key)
+        private GameObject AddDescription(string key)
         {
             Text description = MobileUi.CreateText("Description", _list, Texts.Get(key), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.UpperLeft);
             MobileUi.SetSize(description, MobileTheme.RowHeight * 0.9f);
+            return description.gameObject;
         }
 
         //== 왼쪽 글 줄 단추(일정 고치기 화면의 '종일 : 켜짐' 줄과 같은 모양)
@@ -232,8 +237,8 @@ namespace DesktopSchedule.Mobile.UI
             return button;
         }
 
-        //== [이름 ............ (스위치)] 한 줄
-        private void AddToggle(string key, bool isOn, Action onClick)
+        //== [이름 ............ (스위치)] 한 줄. 줄 어디를 눌러도 바뀐다
+        private GameObject AddToggle(string key, bool isOn, Action<bool> onToggle)
         {
             RectTransform row = MobileUi.CreateRect("Toggle", _list);
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -247,8 +252,10 @@ namespace DesktopSchedule.Mobile.UI
             Text label = MobileUi.CreateText("Label", row, Texts.Get(key), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
             LayoutElement labelElement = label.gameObject.AddComponent<LayoutElement>();
             labelElement.flexibleWidth = 1f;
-            MobileSwitch toggle = MobileUi.CreateSwitch(row, _ => onClick());
+            MobileSwitch toggle = MobileUi.CreateSwitch(row, onToggle);
             toggle.IsOn = isOn;
+            MobileUi.MakeRowToggle(row, toggle);
+            return row.gameObject;
         }
 
         private void OpenLanguages()

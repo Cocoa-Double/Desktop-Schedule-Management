@@ -1,0 +1,281 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DesktopSchedule.Mobile.UI
+{
+    /// <summary>
+    /// 목록 줄을 지우지 않고 다시 씁니다. Begin 뒤 Next 로 필요한 만큼 꺼내 Bind 하고, End 에서 남은 줄을 끕니다.
+    /// </summary>
+    /// <remarks>
+    /// 날짜를 넘기거나 할 일을 체크할 때마다 줄 GameObject 를 만들고 지우면 프레임이 끊기고 쓰레기가 쌓입니다. 줄을 그대로 두고 글·색만 바꾸면
+    /// Text·Image 는 값이 같을 때 다시 그리지 않으므로 거의 비용이 없습니다. 여러 종류의 줄이 섞이면 종류마다 풀을 두고, 꺼낼 때 순서(siblingIndex)를 맞춥니다.
+    /// </remarks>
+    public sealed class RowPool<T> where T : class
+    {
+        #region Fields
+
+        private readonly List<T> _items = new List<T>();
+        private readonly Func<T> _create;
+        private readonly Func<T, GameObject> _gameObjectOf;
+        private int _used;
+
+        #endregion
+
+        #region Initialization
+
+        public RowPool(Func<T> create, Func<T, GameObject> gameObjectOf)
+        {
+            _create = create;
+            _gameObjectOf = gameObjectOf;
+        }
+
+        #endregion
+
+        #region Public API
+
+        public void Begin()
+        {
+            _used = 0;
+        }
+
+        /// <summary>줄 하나를 꺼내 켜고, 목록에서 order 번째 자리에 둡니다.</summary>
+        public T Next(int order)
+        {
+            T item;
+            if (_used < _items.Count)
+            {
+                item = _items[_used];
+            }
+            else
+            {
+                item = _create();
+                _items.Add(item);
+            }
+
+            _used++;
+            GameObject go = _gameObjectOf(item);
+            if (go.activeSelf == false)
+            {
+                go.SetActive(true);
+            }
+
+            if (go.transform.GetSiblingIndex() != order)
+            {
+                go.transform.SetSiblingIndex(order);
+            }
+
+            return item;
+        }
+
+        /// <summary>이번에 쓰지 않은 줄을 끕니다(레이아웃에서 빠짐).</summary>
+        public void End()
+        {
+            for (int i = _used; i < _items.Count; i++)
+            {
+                GameObject go = _gameObjectOf(_items[i]);
+                if (go.activeSelf)
+                {
+                    go.SetActive(false);
+                }
+            }
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 일정 한 줄: 왼쪽에 일정 색 띠, 흐린 시각, 제목(뒤에 D-3 같은 덧붙임). 하루·달력·찾기 화면이 함께 씁니다.
+    /// </summary>
+    public sealed class ScheduleRowView
+    {
+        #region Constants
+
+        private const float StripWidth = 12f;
+        private const float WhenWidth = 200f;
+
+        #endregion
+
+        #region Fields
+
+        private readonly Image _strip;
+        private readonly Text _when;
+        private readonly Text _title;
+        private Action _onClick;
+        private Color _stripColor = Color.clear;
+
+        #endregion
+
+        #region Initialization
+
+        public ScheduleRowView(Transform parent)
+        {
+            Button = MobileUi.CreateButton("Schedule", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => _onClick?.Invoke());
+            MobileUi.SetSize(Button, MobileTheme.RowHeight);
+            float inset = MobileTheme.RowInset;
+            _strip = MobileUi.CreateImage("Strip", Button.transform, Color.white);
+            _strip.raycastTarget = false;
+            RectTransform stripRect = _strip.rectTransform;
+            stripRect.anchorMin = new Vector2(0f, 0f);
+            stripRect.anchorMax = new Vector2(0f, 1f);
+            stripRect.pivot = new Vector2(0f, 0.5f);
+            stripRect.sizeDelta = new Vector2(StripWidth, -MobileTheme.Gap * 3f);
+            stripRect.anchoredPosition = new Vector2(inset, 0f);
+
+            _when = Button.GetComponentInChildren<Text>();
+            _when.fontSize = MobileTheme.SmallSize;
+            _when.color = MobileTheme.InkMuted;
+            _when.alignment = TextAnchor.MiddleLeft;
+            _when.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float whenLeft = inset + StripWidth + MobileTheme.Gap * 1.5f;
+            RectTransform whenRect = _when.rectTransform;
+            MobileUi.Stretch(whenRect);
+            whenRect.anchorMax = new Vector2(0f, 1f);
+            whenRect.pivot = new Vector2(0f, 0.5f);
+            whenRect.sizeDelta = new Vector2(WhenWidth, 0f);
+            whenRect.anchoredPosition = new Vector2(whenLeft, 0f);
+
+            _title = MobileUi.CreateText("Title", Button.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            RectTransform titleRect = _title.rectTransform;
+            MobileUi.Stretch(titleRect);
+            titleRect.offsetMin = new Vector2(whenLeft + WhenWidth + MobileTheme.Gap, 0f);
+            titleRect.offsetMax = new Vector2(-inset, 0f);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public Button Button { get; }
+
+        public GameObject GameObject
+        {
+            get { return Button.gameObject; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public ScheduleRowView Bind(string when, string title, Color color, string suffix, Action onClick)
+        {
+            _onClick = onClick;
+            MobileUi.ApplyFont(_when);
+            MobileUi.ApplyFont(_title);
+            _when.text = when ?? string.Empty;
+            _title.text = string.IsNullOrEmpty(suffix) ? title : title + "  " + suffix;
+            if (_stripColor != color)
+            {
+                _stripColor = color;
+                MobileSkin.Apply(_strip, color, Color.clear, StripWidth * 0.5f, 0f);
+            }
+
+            return this;
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 할 일 한 줄: [□] 글. 줄 어디를 눌러도 체크가 바뀝니다(네모만 누르기엔 작음).
+    /// </summary>
+    public sealed class TodoRowView
+    {
+        #region Fields
+
+        private readonly Button _check;
+        private readonly Text _label;
+        private Action _onToggle;
+
+        #endregion
+
+        #region Initialization
+
+        public TodoRowView(Transform parent)
+        {
+            Button = MobileUi.CreateButton("Todo", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => _onToggle?.Invoke());
+            MobileUi.SetSize(Button, MobileTheme.RowHeight);
+            float inset = MobileTheme.RowInset;
+            _check = MobileUi.CreateButton("Check", Button.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, null);
+            _check.image.raycastTarget = false;
+            RectTransform checkRect = _check.image.rectTransform;
+            checkRect.anchorMin = new Vector2(0f, 0.5f);
+            checkRect.anchorMax = new Vector2(0f, 0.5f);
+            checkRect.pivot = new Vector2(0f, 0.5f);
+            checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
+            checkRect.anchoredPosition = new Vector2(inset, 0f);
+
+            _label = Button.GetComponentInChildren<Text>();
+            _label.alignment = TextAnchor.MiddleLeft;
+            RectTransform labelRect = _label.rectTransform;
+            MobileUi.Stretch(labelRect);
+            labelRect.offsetMin = new Vector2(inset + MobileTheme.CheckSize + MobileTheme.Gap * 1.5f, 0f);
+            labelRect.offsetMax = new Vector2(-inset, 0f);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public Button Button { get; }
+
+        public GameObject GameObject
+        {
+            get { return Button.gameObject; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public TodoRowView Bind(string text, bool isDone, Action onToggle)
+        {
+            _onToggle = onToggle;
+            MobileUi.SetCheckbox(_check, isDone);
+            MobileUi.ApplyFont(_label);
+            _label.text = text ?? string.Empty;
+            _label.color = isDone ? MobileTheme.InkMuted : MobileTheme.Ink;
+            return this;
+        }
+
+        #endregion
+    }
+
+    /// <summary>글 한 줄(구역 제목, 빈 목록 안내).</summary>
+    public sealed class TextRowView
+    {
+        #region Initialization
+
+        public TextRowView(Transform parent, int size, Color color, bool isBold, float height, TextAnchor alignment)
+        {
+            Text = MobileUi.CreateText(isBold ? "Section" : "Empty", parent, string.Empty, size, color, alignment);
+            MobileUi.SetBold(Text, isBold);
+            MobileUi.SetSize(Text, height);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public Text Text { get; }
+
+        public GameObject GameObject
+        {
+            get { return Text.gameObject; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public TextRowView Bind(string text)
+        {
+            MobileUi.ApplyFont(Text);
+            Text.text = text ?? string.Empty;
+            return this;
+        }
+
+        #endregion
+    }
+}

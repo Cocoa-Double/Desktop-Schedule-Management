@@ -24,6 +24,11 @@ namespace DesktopSchedule.Mobile.UI
         private readonly InputField _input;
         private readonly Button _addButton;
         private readonly List<TodoEntry> _done = new List<TodoEntry>();
+        private readonly RowPool<TodoRowView> _rows;
+        private readonly TextRowView _empty;
+        private readonly TextRowView _section;
+        private readonly Button _archive;
+        private int _order;
 
         #endregion
 
@@ -64,6 +69,13 @@ namespace DesktopSchedule.Mobile.UI
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
             MobileUi.FillBelowHeader((RectTransform)scroll.transform, MobileTheme.InputBarHeight);
             _input = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => AddRequested?.Invoke(text), out _addButton);
+
+            //== 줄은 만들어 둔 것을 다시 쓴다(체크할 때마다 목록 전체를 만들지 않게)
+            _rows = new RowPool<TodoRowView>(() => new TodoRowView(_list), row => row.GameObject);
+            _empty = new TextRowView(_list, MobileTheme.SmallSize, MobileTheme.InkMuted, false, MobileTheme.RowHeight * 0.7f, TextAnchor.MiddleLeft);
+            _section = new TextRowView(_list, MobileTheme.SectionSize, MobileTheme.InkMuted, true, MobileTheme.SectionHeight, TextAnchor.LowerLeft);
+            _archive = MobileUi.CreateButton("Archive", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => ArchiveRequested?.Invoke());
+            MobileUi.SetSize(_archive, MobileTheme.RowHeight * 0.8f);
         }
 
         #endregion
@@ -90,8 +102,9 @@ namespace DesktopSchedule.Mobile.UI
 
             MobileUi.ApplyFont(_input.textComponent);
 
-            MobileUi.Clear(_list);
             _done.Clear();
+            _order = 0;
+            _rows.Begin();
             int undone = 0;
             for (int i = 0; i < todos.Count; i++)
             {
@@ -111,49 +124,35 @@ namespace DesktopSchedule.Mobile.UI
                 undone++;
             }
 
+            Place(_empty.GameObject, undone == 0);
             if (undone == 0)
             {
-                Text empty = MobileUi.CreateText("Empty", _list, Texts.Get("day.todo.empty"), MobileTheme.SmallSize, MobileTheme.InkMuted);
-                MobileUi.SetSize(empty, MobileTheme.RowHeight * 0.7f);
+                _empty.Bind(Texts.Get("day.todo.empty"));
             }
 
-            if (_done.Count == 0)
-            {
-                return;
-            }
-
-            Text section = MobileUi.CreateText("Section", _list, Texts.Get("day.section.done"), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.LowerLeft);
-            MobileUi.SetBold(section);
-            MobileUi.SetSize(section, MobileTheme.SectionHeight);
+            Place(_section.GameObject, _done.Count > 0);
+            _section.Bind(Texts.Get("day.section.done"));
             for (int i = 0; i < _done.Count; i++)
             {
                 AddRow(_done[i]);
             }
 
-            Button archive = MobileUi.CreateButton("Archive", _list, Texts.Format("todo.archive_done", _done.Count), MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => ArchiveRequested?.Invoke());
-            MobileUi.SetSize(archive, MobileTheme.RowHeight * 0.8f);
+            _rows.End();
+            Place(_archive.gameObject, _done.Count > 0);
+            if (_done.Count > 0)
+            {
+                MobileUi.SetLabel(_archive, Texts.Format("todo.archive_done", _done.Count));
+            }
         }
 
         #endregion
 
         #region Private Helpers
 
-        //== [□] (기한) 내용
+        //== [□] (기한) 내용. 줄 어디를 눌러도 체크가 바뀐다
         private void AddRow(TodoEntry todo)
         {
-            Image row = MobileUi.CreateCard("Todo", _list, MobileTheme.Row);
-            MobileUi.SetSize(row, MobileTheme.RowHeight);
             long id = todo.Id;
-            float inset = MobileTheme.Padding * 0.75f;
-            Button check = MobileUi.CreateButton("Check", row.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => TodoToggled?.Invoke(id));
-            RectTransform checkRect = check.image.rectTransform;
-            checkRect.anchorMin = new Vector2(0f, 0.5f);
-            checkRect.anchorMax = new Vector2(0f, 0.5f);
-            checkRect.pivot = new Vector2(0f, 0.5f);
-            checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
-            checkRect.anchoredPosition = new Vector2(inset, 0f);
-            MobileUi.SetCheckbox(check, todo.IsDone);
-
             string text = todo.OneLineText;
             if (todo.IsDone == false && todo.Due.HasValue)
             {
@@ -166,11 +165,21 @@ namespace DesktopSchedule.Mobile.UI
                 text = due + "   " + text;
             }
 
-            Text label = MobileUi.CreateText("Label", row.transform, text, MobileTheme.BodySize, todo.IsDone ? MobileTheme.InkMuted : MobileTheme.Ink);
-            RectTransform labelRect = label.rectTransform;
-            MobileUi.Stretch(labelRect);
-            labelRect.offsetMin = new Vector2(inset * 2f + MobileTheme.CheckSize, 0f);
-            labelRect.offsetMax = new Vector2(-inset, 0f);
+            _rows.Next(_order++).Bind(text, todo.IsDone, () => TodoToggled?.Invoke(id));
+        }
+
+        //== 고정 줄(안내·구역 제목·보관 단추)을 보이면 지금 순서 자리에 둔다
+        private void Place(GameObject row, bool isShown)
+        {
+            if (row.activeSelf != isShown)
+            {
+                row.SetActive(isShown);
+            }
+
+            if (isShown)
+            {
+                row.transform.SetSiblingIndex(_order++);
+            }
         }
 
         #endregion

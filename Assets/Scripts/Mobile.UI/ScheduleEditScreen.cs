@@ -17,7 +17,8 @@ namespace DesktopSchedule.Mobile.UI
     /// 저장 규칙(끝 ≥ 시작, 음력 범위, 반복 끝 ≥ 시작 날, 빈 장소·링크는 지움)도 데스크톱 ScheduleTab.Save 와 같습니다.
     /// </para>
     /// <para>
-    /// 줄이 생기거나 없어지는 바꿈(음력·반복·칩·×·알람)은 목록을 다시 만듭니다. 그 전에 입력 칸의 글을 상태로 옮겨 두므로 쓰던 글은 남습니다.
+    /// 줄이 생기거나 없어지는 바꿈(음력·반복·칩·×·알람)은 제목과 메모 사이 줄만 다시 만듭니다. 그 전에 입력 칸의 글을 상태로 옮겨 두므로 쓰던 글은 남고,
+    /// 제목·메모 칸은 처음 한 번만 만들어 그대로 씁니다.
     /// 삭제는 잘못 누르지 않게 4초 안에 한 번 더 눌러야 합니다.
     /// </para>
     /// </remarks>
@@ -49,6 +50,9 @@ namespace DesktopSchedule.Mobile.UI
 
         private readonly RectTransform _root;
         private readonly RectTransform _list;
+        private readonly ScrollRect _scroll;
+        private RectTransform _body;
+        private Text _memoLabel;
         private readonly RectTransform _footer;
         private readonly Text _title;
         private readonly MobileDatePicker _datePicker;
@@ -121,10 +125,11 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(background.rectTransform);
 
             Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderButton(header.transform, "Back", "◀", Close);
+            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, Close);
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
+            _scroll = scroll;
             MobileUi.FillBelowHeader((RectTransform)scroll.transform, FooterHeight);
             VerticalLayoutGroup listLayout = _list.GetComponent<VerticalLayoutGroup>();
             listLayout.spacing = MobileTheme.Gap * 0.5f;
@@ -187,7 +192,23 @@ namespace DesktopSchedule.Mobile.UI
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             Load(entry, day);
+
+            //== 지난번에 쓴 칸의 글이 새로 읽은 값을 덮지 않게 먼저 넣어 둔다(장소·링크 줄은 다시 만든다)
+            if (_titleField != null)
+            {
+                _titleField.text = _titleText;
+                _memoField.text = _memoText;
+            }
+
+            _locationField = null;
+            _linkField = null;
             Rebuild();
+            _scroll.StopMovement();
+            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+            if (entry == null)
+            {
+                _titleField.ActivateInputField();
+            }
         }
 
         public void Close()
@@ -283,19 +304,14 @@ namespace DesktopSchedule.Mobile.UI
         private void Rebuild()
         {
             CaptureFields();
-            _titleField = null;
-            _memoField = null;
             _locationField = null;
             _linkField = null;
             bool isNew = _source == null;
             MobileUi.ApplyFont(_title);
             MobileUi.ApplyFont(_error);
             _title.text = Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing");
-            MobileUi.Clear(_list);
-
-            _titleField = MobileUi.CreateInputField("Title", _list, Texts.Get("schedule.field.title"), MobileTheme.TitleSize, false);
-            _titleField.text = _titleText;
-            MobileUi.SetSize(_titleField, MobileTheme.RowHeight);
+            RefreshFixedRows();
+            MobileUi.Clear(_body);
             AddSeparator();
 
             //== 언제
@@ -387,20 +403,55 @@ namespace DesktopSchedule.Mobile.UI
             AddChips();
             AddSeparator();
 
-            //== 메모(이름은 위에 맞춤)
-            RectTransform memoRow = AddRow("schedule.field.memo", MobileTheme.RowHeight * 2.4f);
-            memoRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
-            _memoField = MobileUi.CreateInputField("Memo", memoRow, string.Empty, MobileTheme.BodySize, false);
-            _memoField.lineType = InputField.LineType.MultiLineNewline;
-            _memoField.textComponent.alignment = TextAnchor.UpperLeft;
-            _memoField.textComponent.horizontalOverflow = HorizontalWrapMode.Wrap;
-            RectTransform memoText = _memoField.textComponent.rectTransform;
-            memoText.offsetMin = new Vector2(memoText.offsetMin.x, 16f);
-            memoText.offsetMax = new Vector2(memoText.offsetMax.x, -16f);
-            _memoField.text = _memoText;
-            Flex(_memoField.gameObject);
-
             BuildFooter(isNew);
+        }
+
+        /// <summary>
+        /// 제목 칸과 메모 줄은 한 번만 만들고 그 사이(_body)만 다시 만듭니다. 스위치·칩을 눌러도 쓰던 칸이 없어졌다 생기지 않아 커서·한글 조합이 끊기지 않습니다.
+        /// </summary>
+        private void RefreshFixedRows()
+        {
+            if (_body == null)
+            {
+                _titleField = MobileUi.CreateInputField("Title", _list, string.Empty, MobileTheme.TitleSize, false);
+                _titleField.text = _titleText;
+                MobileUi.SetSize(_titleField, MobileTheme.RowHeight);
+
+                _body = MobileUi.CreateRect("Body", _list);
+                VerticalLayoutGroup bodyLayout = _body.gameObject.AddComponent<VerticalLayoutGroup>();
+                bodyLayout.spacing = MobileTheme.Gap * 0.5f;
+                bodyLayout.childControlWidth = true;
+                bodyLayout.childControlHeight = true;
+                bodyLayout.childForceExpandWidth = true;
+                bodyLayout.childForceExpandHeight = false;
+
+                //== 메모(이름은 위에 맞춤)
+                RectTransform memoRow = AddRow("schedule.field.memo", MobileTheme.RowHeight * 2.4f, _list);
+                memoRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
+                _memoLabel = memoRow.GetComponentInChildren<Text>();
+                _memoField = MobileUi.CreateInputField("Memo", memoRow, string.Empty, MobileTheme.BodySize, false);
+                _memoField.lineType = InputField.LineType.MultiLineNewline;
+                _memoField.textComponent.alignment = TextAnchor.UpperLeft;
+                _memoField.textComponent.horizontalOverflow = HorizontalWrapMode.Wrap;
+                RectTransform memoText = _memoField.textComponent.rectTransform;
+                memoText.offsetMin = new Vector2(memoText.offsetMin.x, 16f);
+                memoText.offsetMax = new Vector2(memoText.offsetMax.x, -16f);
+                _memoField.text = _memoText;
+                Flex(_memoField.gameObject);
+            }
+
+            //== 언어가 바뀌었을 수 있다
+            Text placeholder = _titleField.placeholder as Text;
+            if (placeholder != null)
+            {
+                MobileUi.ApplyFont(placeholder);
+                placeholder.text = Texts.Get("schedule.field.title");
+            }
+
+            MobileUi.ApplyFont(_titleField.textComponent);
+            MobileUi.ApplyFont(_memoField.textComponent);
+            MobileUi.ApplyFont(_memoLabel);
+            _memoLabel.text = Texts.Get("schedule.field.memo");
         }
 
         private void BuildFooter(bool isNew)
@@ -436,9 +487,9 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         //== [이름 열][내용] 한 줄. 내용을 놓을 곳을 돌려준다
-        private RectTransform AddRow(string labelKey, float height = FieldRowHeight)
+        private RectTransform AddRow(string labelKey, float height = FieldRowHeight, Transform parent = null)
         {
-            RectTransform row = MobileUi.CreateRect("Row", _list);
+            RectTransform row = MobileUi.CreateRect("Row", parent != null ? parent : _body);
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = MobileTheme.Gap;
             layout.childAlignment = TextAnchor.MiddleLeft;
@@ -469,6 +520,7 @@ namespace DesktopSchedule.Mobile.UI
             layout.childForceExpandHeight = false;
             MobileSwitch toggle = MobileUi.CreateSwitch(row, onToggle);
             toggle.IsOn = isOn;
+            MobileUi.MakeRowToggle(row, toggle);
         }
 
         //== [날짜 ▼][시각 ▼]
@@ -504,10 +556,13 @@ namespace DesktopSchedule.Mobile.UI
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.offsetMin = new Vector2(28f, 0f);
             label.rectTransform.offsetMax = new Vector2(-60f, 0f);
-            Text arrow = MobileUi.CreateText("Arrow", button.transform, "▼", 22, MobileTheme.InkMuted, TextAnchor.MiddleRight);
-            arrow.raycastTarget = false;
-            MobileUi.Stretch(arrow.rectTransform);
-            arrow.rectTransform.offsetMax = new Vector2(-24f, 0f);
+            Image arrow = MobileUi.CreateIcon(button.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, 36f);
+            RectTransform arrowRect = arrow.rectTransform;
+            arrowRect.anchorMin = new Vector2(1f, 0.5f);
+            arrowRect.anchorMax = new Vector2(1f, 0.5f);
+            arrowRect.pivot = new Vector2(1f, 0.5f);
+            arrowRect.sizeDelta = new Vector2(36f, 36f);
+            arrowRect.anchoredPosition = new Vector2(-20f, 0f);
             Flex(button.gameObject);
             return button;
         }
@@ -515,14 +570,15 @@ namespace DesktopSchedule.Mobile.UI
         //== 줄 끝의 작은 × (그 항목 빼기)
         private static void AddRemove(Transform row, Action onClick)
         {
-            Button remove = MobileUi.CreateButton("Remove", row, "×", MobileTheme.TitleSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.InkMuted, onClick);
+            Button remove = MobileUi.CreateButton("Remove", row, string.Empty, MobileTheme.TitleSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.InkMuted, onClick);
+            MobileUi.CreateIcon(remove.transform, MobileIcon.Close, MobileTheme.InkMuted, 48f);
             MobileUi.SetSize(remove, FieldRowHeight, FieldRowHeight);
         }
 
         //== 입력 열에 맞춘 작은 안내 글
         private void AddHint(string text)
         {
-            RectTransform slot = MobileUi.CreateRect("HintRow", _list);
+            RectTransform slot = MobileUi.CreateRect("HintRow", _body);
             MobileUi.SetSize(slot, 52f);
             Text hint = MobileUi.CreateText("Hint", slot, text, MobileTheme.SmallSize - 4, MobileTheme.InkMuted, TextAnchor.UpperLeft);
             MobileUi.Stretch(hint.rectTransform);
@@ -531,7 +587,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private void AddSeparator()
         {
-            RectTransform slot = MobileUi.CreateRect("Separator", _list);
+            RectTransform slot = MobileUi.CreateRect("Separator", _body);
             MobileUi.SetSize(slot, MobileTheme.Gap * 2f);
             Image line = MobileUi.CreateImage("Line", slot, MobileTheme.RowBorder);
             line.raycastTarget = false;
@@ -582,7 +638,7 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             AddSeparator();
-            RectTransform row = MobileUi.CreateRect("Chips", _list);
+            RectTransform row = MobileUi.CreateRect("Chips", _body);
             HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
             layout.spacing = MobileTheme.Gap;
             layout.childAlignment = TextAnchor.MiddleLeft;
