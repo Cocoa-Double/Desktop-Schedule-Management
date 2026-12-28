@@ -29,6 +29,10 @@ namespace DesktopSchedule.Mobile.UI
         private const float CellHeight = 136f;
         private const float NumberSize = 92f;
         private const float DotSize = 14f;
+        private const float DotGap = 6f;
+
+        /// <summary>한 달이 걸치는 가장 많은 주 수.</summary>
+        private const int MaxWeeks = 6;
         private const float NewButtonWidth = 300f;
 
         #endregion
@@ -48,6 +52,8 @@ namespace DesktopSchedule.Mobile.UI
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
         private readonly Dictionary<DateTime, List<Color>> _dots = new Dictionary<DateTime, List<Color>>();
         private readonly List<Cell> _cells = new List<Cell>();
+        private readonly List<GameObject> _weekRows = new List<GameObject>();
+        private readonly List<Text> _weekdayLabels = new List<Text>();
         private DateTime _selected;
         private string _gridKey;
 
@@ -191,23 +197,30 @@ namespace DesktopSchedule.Mobile.UI
             _title.text = Texts.FormatDate(month, "format.month_title");
             CollectDots(schedules, gridStart, weekCount * 7);
 
-            MobileUi.Clear(_weekdays);
+            //== 요일 이름과 6주×7칸은 처음 한 번만 만들고, 달을 옮기면 글·색·점만 바꾼다
+            EnsureGrid();
             string[] names = Texts.Culture.DateTimeFormat.AbbreviatedDayNames;
             for (int i = 0; i < 7; i++)
             {
                 DayOfWeek day = (DayOfWeek)(((int)firstDay + i) % 7);
-                Text label = MobileUi.CreateText("Weekday", _weekdays, names[(int)day], MobileTheme.SmallSize, WeekdayColor(day, true), TextAnchor.MiddleCenter);
+                Text label = _weekdayLabels[i];
+                MobileUi.ApplyFont(label);
                 MobileUi.SetBold(label);
+                label.text = names[(int)day];
+                label.color = WeekdayColor(day, true);
             }
 
-            MobileUi.Clear(_grid);
-            _cells.Clear();
-            for (int week = 0; week < weekCount; week++)
+            for (int week = 0; week < MaxWeeks; week++)
             {
-                RectTransform row = CreateRow("Week", _grid, CellHeight);
-                for (int i = 0; i < 7; i++)
+                bool isShown = week < weekCount;
+                if (_weekRows[week].activeSelf != isShown)
                 {
-                    AddCell(row, gridStart.AddDays(week * 7 + i), month, today);
+                    _weekRows[week].SetActive(isShown);
+                }
+
+                for (int i = 0; i < 7 && isShown; i++)
+                {
+                    BindCell(_cells[week * 7 + i], gridStart.AddDays(week * 7 + i), month, today);
                 }
             }
 
@@ -236,7 +249,10 @@ namespace DesktopSchedule.Mobile.UI
         {
             for (int i = 0; i < _cells.Count; i++)
             {
-                ApplyCellState(_cells[i], today);
+                if (_cells[i].IsBound)
+                {
+                    ApplyCellState(_cells[i], today);
+                }
             }
         }
 
@@ -313,55 +329,98 @@ namespace DesktopSchedule.Mobile.UI
             }
         }
 
-        private void AddCell(RectTransform row, DateTime date, DateTime month, DateTime today)
+        private void EnsureGrid()
         {
-            bool isInMonth = date.Month == month.Month && date.Year == month.Year;
-            Button cell = MobileUi.CreateButton("Day", row, string.Empty, MobileTheme.SmallSize, Color.clear, MobileTheme.Row, MobileTheme.Ink, () => DaySelected?.Invoke(date));
-            cell.GetComponentInChildren<Text>().gameObject.SetActive(false);
+            if (_weekRows.Count > 0)
+            {
+                return;
+            }
 
-            //== 숫자 동그라미(고른 날만 강조색, ApplyCellState 가 칠함)
-            Image circle = MobileUi.CreateImage("Circle", cell.transform, Color.clear);
-            circle.raycastTarget = false;
+            for (int i = 0; i < 7; i++)
+            {
+                _weekdayLabels.Add(MobileUi.CreateText("Weekday", _weekdays, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.MiddleCenter));
+            }
 
-            RectTransform circleRect = circle.rectTransform;
+            for (int week = 0; week < MaxWeeks; week++)
+            {
+                RectTransform row = CreateRow("Week", _grid, CellHeight);
+                _weekRows.Add(row.gameObject);
+                for (int i = 0; i < 7; i++)
+                {
+                    _cells.Add(CreateCell(row));
+                }
+            }
+        }
+
+        private Cell CreateCell(RectTransform row)
+        {
+            Cell cell = new Cell();
+            Button button = MobileUi.CreateButton("Day", row, string.Empty, MobileTheme.SmallSize, Color.clear, MobileTheme.Row, MobileTheme.Ink, () => DaySelected?.Invoke(cell.Date));
+            button.GetComponentInChildren<Text>().gameObject.SetActive(false);
+
+            //== 숫자 동그라미(고른 날은 강조색, 오늘은 테두리; ApplyCellState 가 칠함)
+            cell.Circle = MobileUi.CreateImage("Circle", button.transform, Color.clear);
+            cell.Circle.raycastTarget = false;
+            RectTransform circleRect = cell.Circle.rectTransform;
             circleRect.anchorMin = new Vector2(0.5f, 1f);
             circleRect.anchorMax = new Vector2(0.5f, 1f);
             circleRect.pivot = new Vector2(0.5f, 1f);
             circleRect.sizeDelta = new Vector2(NumberSize, NumberSize);
             circleRect.anchoredPosition = new Vector2(0f, -6f);
+            cell.Number = MobileUi.CreateText("Number", cell.Circle.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleCenter);
+            MobileUi.Stretch(cell.Number.rectTransform);
 
-            Text number = MobileUi.CreateText("Number", circle.transform, date.Day.ToString(), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleCenter);
-            MobileUi.Stretch(number.rectTransform);
-            Cell state = new Cell(date, isInMonth, circle, number);
-            _cells.Add(state);
-            ApplyCellState(state, today);
-
-            //== 일정 색 점
-            if (isInMonth == false || _dots.TryGetValue(date, out List<Color> colors) == false)
+            //== 일정 색 점 3개(가운데 정렬은 켜진 점 수로 위치를 정함)
+            cell.Dots = new Image[MaxDots];
+            for (int i = 0; i < MaxDots; i++)
             {
-                return;
+                Image dot = MobileUi.CreateImage("Dot", button.transform, Color.white);
+                dot.raycastTarget = false;
+                RectTransform dotRect = dot.rectTransform;
+                dotRect.anchorMin = new Vector2(0.5f, 0f);
+                dotRect.anchorMax = new Vector2(0.5f, 0f);
+                dotRect.pivot = new Vector2(0.5f, 0f);
+                dotRect.sizeDelta = new Vector2(DotSize, DotSize);
+                dot.gameObject.SetActive(false);
+                cell.Dots[i] = dot;
             }
 
-            RectTransform dots = MobileUi.CreateRect("Dots", cell.transform);
-            dots.anchorMin = new Vector2(0f, 0f);
-            dots.anchorMax = new Vector2(1f, 0f);
-            dots.pivot = new Vector2(0.5f, 0f);
-            dots.sizeDelta = new Vector2(0f, DotSize);
-            dots.anchoredPosition = new Vector2(0f, 12f);
-            HorizontalLayoutGroup dotRow = dots.gameObject.AddComponent<HorizontalLayoutGroup>();
-            dotRow.childAlignment = TextAnchor.MiddleCenter;
-            dotRow.spacing = 6f;
-            dotRow.childControlWidth = false;
-            dotRow.childControlHeight = false;
-            dotRow.childForceExpandWidth = false;
-            dotRow.childForceExpandHeight = false;
-            int count = Mathf.Min(colors.Count, MaxDots);
-            for (int i = 0; i < count; i++)
+            return cell;
+        }
+
+        private void BindCell(Cell cell, DateTime date, DateTime month, DateTime today)
+        {
+            cell.Date = date;
+            cell.IsInMonth = date.Month == month.Month && date.Year == month.Year;
+            cell.IsBound = true;
+            MobileUi.ApplyFont(cell.Number);
+            cell.Number.text = date.Day.ToString();
+            ApplyCellState(cell, today);
+
+            int count = 0;
+            if (cell.IsInMonth && _dots.TryGetValue(date, out List<Color> colors))
             {
-                Image dot = MobileUi.CreateImage("Dot", dots, Color.white);
-                MobileSkin.Apply(dot, colors[i], Color.clear, DotSize * 0.5f, 0f);
-                dot.raycastTarget = false;
-                dot.rectTransform.sizeDelta = new Vector2(DotSize, DotSize);
+                count = Mathf.Min(colors.Count, MaxDots);
+                for (int i = 0; i < count; i++)
+                {
+                    MobileSkin.Apply(cell.Dots[i], colors[i], Color.clear, DotSize * 0.5f, 0f);
+                }
+            }
+
+            float width = count * DotSize + Mathf.Max(0, count - 1) * DotGap;
+            for (int i = 0; i < MaxDots; i++)
+            {
+                bool isShown = i < count;
+                Image dot = cell.Dots[i];
+                if (dot.gameObject.activeSelf != isShown)
+                {
+                    dot.gameObject.SetActive(isShown);
+                }
+
+                if (isShown)
+                {
+                    dot.rectTransform.anchoredPosition = new Vector2(-width * 0.5f + DotSize * 0.5f + i * (DotSize + DotGap), 12f);
+                }
             }
         }
 
@@ -426,20 +485,15 @@ namespace DesktopSchedule.Mobile.UI
         #region Nested Types
 
         //== 고른 날이 바뀔 때 고칠 칸의 그림들
+        //== 만들어 둔 날짜 칸 하나(달을 옮기면 날짜·점만 바꿈)
         private sealed class Cell
         {
-            public readonly DateTime Date;
-            public readonly bool IsInMonth;
-            public readonly Image Circle;
-            public readonly Text Number;
-
-            public Cell(DateTime date, bool isInMonth, Image circle, Text number)
-            {
-                Date = date;
-                IsInMonth = isInMonth;
-                Circle = circle;
-                Number = number;
-            }
+            public DateTime Date;
+            public bool IsInMonth;
+            public bool IsBound;
+            public Image Circle;
+            public Text Number;
+            public Image[] Dots;
         }
 
         #endregion

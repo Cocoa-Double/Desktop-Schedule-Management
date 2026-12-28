@@ -61,6 +61,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly MobileChoicePicker _choicePicker;
         private readonly MobileConfirmSheet _confirm;
         private string _openSignature = string.Empty;
+        private DateTime? _occurrenceDay;
         private InputField _titleField;
         private InputField _memoField;
         private InputField _locationField;
@@ -184,6 +185,8 @@ namespace DesktopSchedule.Mobile.UI
         public void Open(ScheduleEntry entry, DateTime day)
         {
             _source = entry;
+            //== 반복 일정의 다른 날을 눌러 열었으면 그 날을 알려 준다(고치면 반복 전체가 바뀜)
+            _occurrenceDay = entry != null && entry.IsRepeating && day.Date != entry.StartAt.Date ? day.Date : (DateTime?)null;
             _deleteArmedUntil = float.NegativeInfinity;
             ShowError(string.Empty);
             _root.gameObject.SetActive(true);
@@ -346,6 +349,13 @@ namespace DesktopSchedule.Mobile.UI
             _title.text = Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing");
             RefreshFixedRows();
             MobileUi.Clear(_body);
+            if (_occurrenceDay.HasValue)
+            {
+                Text note = MobileUi.CreateText("Occurrence", _body, Texts.Format("mobile.edit.occurrence", Texts.FormatDate(_occurrenceDay.Value, "format.picker_date")), MobileTheme.SmallSize, MobileTheme.Accent, TextAnchor.MiddleLeft);
+                LayoutElement noteSize = MobileUi.SetSize(note, MobileTheme.RowHeight * 0.6f);
+                noteSize.preferredHeight = -1f;
+            }
+
             AddSeparator();
 
             //== 언제

@@ -26,6 +26,8 @@ namespace DesktopSchedule.Mobile.UI
         private const float DeleteConfirmSeconds = 4f;
         private const float FooterHeight = 160f;
         private const float FooterButtonHeight = 116f;
+        private const float MinTextHeight = MobileTheme.RowHeight * 6f;
+        private const float TextPadding = 40f;
 
         #endregion
 
@@ -36,6 +38,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly ScrollRect _scroll;
         private readonly Text _title;
         private readonly InputField _textField;
+        private readonly LayoutElement _textSize;
         private readonly Text _hint;
         private readonly Text _tagsLabel;
         private readonly InputField _tagsField;
@@ -98,7 +101,8 @@ namespace DesktopSchedule.Mobile.UI
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.rectTransform.offsetMin = new Vector2(body.rectTransform.offsetMin.x, 20f);
             body.rectTransform.offsetMax = new Vector2(body.rectTransform.offsetMax.x, -20f);
-            MobileUi.SetSize(_textField, MobileTheme.RowHeight * 6f);
+            _textSize = MobileUi.SetSize(_textField, MinTextHeight);
+            _textField.onValueChanged.AddListener(_ => FitText());
 
             _hint = MobileUi.CreateText("Hint", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted);
             MobileUi.SetSize(_hint, MobileTheme.RowHeight * 0.8f);
@@ -197,6 +201,8 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete"));
             MobileUi.SetLabel(_saveButton, Texts.Get("common.save"));
             _openSignature = Signature();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_list);
+            FitText();
 
             _scroll.StopMovement();
             _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
@@ -252,6 +258,23 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
 
         #region Private Helpers
+
+        //== 본문 칸은 글이 길면 줄 수만큼 늘어난다(목록을 내려 끝까지 읽을 수 있게)
+        private void FitText()
+        {
+            Text body = _textField.textComponent;
+            if (body.rectTransform.rect.width <= 1f)
+            {
+                return;
+            }
+
+            float height = Mathf.Max(MinTextHeight, body.preferredHeight + TextPadding);
+            if (Mathf.Abs(_textSize.preferredHeight - height) > 0.5f)
+            {
+                _textSize.preferredHeight = height;
+                _textSize.minHeight = height;
+            }
+        }
 
         //== 열 때와 비교해 바뀌었는지 볼 값(본문·태그·고정)
         private string Signature()
