@@ -59,6 +59,21 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>
+        /// 화면 전체 크기 배율(글자 크기 설정). 기준 해상도를 1/배율로 바꿔 글·단추·여백이 같이 커지거나 작아집니다(배치가 깨지지 않음).
+        /// </summary>
+        public static void SetUiScale(float scale)
+        {
+            if (RootCanvas == null)
+            {
+                return;
+            }
+
+            CanvasScaler scaler = RootCanvas.GetComponent<CanvasScaler>();
+            float safeScale = Mathf.Clamp(scale, 0.7f, 1.5f);
+            scaler.referenceResolution = new Vector2(MobileTheme.ReferenceWidth / safeScale, MobileTheme.ReferenceHeight / safeScale);
+        }
+
+        /// <summary>
         /// 노치·펀치홀 띠와 아래 제스처 띠(안전 영역 밖)를 위는 머리줄 색, 아래는 탭 줄 색으로 칠합니다. 안전 영역보다 먼저(뒤에) 만듭니다.
         /// 화면은 안전 영역 안에만 그리므로 이 판은 바깥 띠에서만 보입니다.
         /// </summary>

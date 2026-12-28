@@ -16,6 +16,12 @@ namespace DesktopSchedule.Mobile.UI
     /// </remarks>
     public sealed class SettingsScreen
     {
+        #region Constants
+
+        private static readonly string[] SizeKeys = { "settings.font_size.small", "settings.font_size.medium", "settings.font_size.large" };
+
+        #endregion
+
         #region Fields
 
         private readonly RectTransform _root;
@@ -29,6 +35,7 @@ namespace DesktopSchedule.Mobile.UI
         private bool _isTodoAlarmEnabled = true;
         private readonly List<string> _languageCodes = new List<string>();
         private string _languageCode = string.Empty;
+        private int _sizeIndex = 1;
         private InputField _password;
         private string _statusText = string.Empty;
         private string _passwordText = string.Empty;
@@ -61,6 +68,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>언어를 골랐습니다(언어 코드).</summary>
         public event Action<string> LanguageSelected;
+
+        /// <summary>글자 크기를 골랐습니다(0 작게, 1 보통, 2 크게).</summary>
+        public event Action<int> SizeSelected;
 
         #endregion
 
@@ -120,6 +130,12 @@ namespace DesktopSchedule.Mobile.UI
             _isTodoAlarmEnabled = isTodoEnabled;
         }
 
+        /// <summary>지금 글자 크기(0 작게, 1 보통, 2 크게).</summary>
+        public void SetSizeIndex(int index)
+        {
+            _sizeIndex = Mathf.Clamp(index, 0, SizeKeys.Length - 1);
+        }
+
         /// <summary>고를 수 있는 언어와 지금 언어(열기 전에 넣음).</summary>
         public void SetLanguages(IReadOnlyList<string> codes, string current)
         {
@@ -162,11 +178,14 @@ namespace DesktopSchedule.Mobile.UI
             system.GetComponentInChildren<Text>().color = MobileTheme.Accent;
             AddDescription("mobile.settings.notification_system.desc");
 
+            AddSection("settings.section.system");
             if (_languageCodes.Count > 0)
             {
-                AddSection("settings.section.system");
                 AddRowButton(Texts.Get("settings.language") + " : " + LanguageNames.GetNativeName(_languageCode), OpenLanguages);
             }
+
+            //== 글자 크기는 화면 전체 배율로 바꾼다(글·단추·여백이 같이)
+            AddRowButton(Texts.Get("settings.font_size") + " : " + Texts.Get(SizeKeys[_sizeIndex]), OpenSizes);
 
             AddSection("settings.section.sync");
 
@@ -275,6 +294,27 @@ namespace DesktopSchedule.Mobile.UI
             toggle.IsOn = isOn;
             MobileUi.MakeRowToggle(row, toggle);
             return row.gameObject;
+        }
+
+        private void OpenSizes()
+        {
+            string[] names = new string[SizeKeys.Length];
+            for (int i = 0; i < names.Length; i++)
+            {
+                names[i] = Texts.Get(SizeKeys[i]);
+            }
+
+            _choicePicker.Open(Texts.Get("settings.font_size"), names, _sizeIndex, index =>
+            {
+                if (index == _sizeIndex)
+                {
+                    return;
+                }
+
+                _sizeIndex = index;
+                SizeSelected?.Invoke(index);
+                Rebuild();
+            });
         }
 
         private void OpenLanguages()

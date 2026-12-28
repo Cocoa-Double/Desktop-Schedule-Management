@@ -59,6 +59,10 @@ namespace DesktopSchedule.Mobile
         //== 설정 화면의 알람 켜기(PlayerPrefs, 1 = 켜짐). 처음에는 둘 다 켜짐
         private const string AlarmEnabledKey = "mobile.alarm.enabled";
         private const string TodoAlarmEnabledKey = "mobile.alarm.todo";
+        private const string UiSizeKey = "mobile.ui.size";
+
+        /// <summary>글자 크기 설정(작게·보통·크게)의 화면 배율.</summary>
+        private static readonly float[] UiScales = { 0.9f, 1f, 1.15f };
 
         //== 한 줄 입력으로 넣은 시간 일정의 알람(데스크톱 빠른 입력과 같음)
         private const int QuickAlarmMinutes = 10;
@@ -159,6 +163,7 @@ namespace DesktopSchedule.Mobile
             Canvas canvas = MobileUi.CreateCanvas("MobileCanvas");
             DontDestroyOnLoad(canvas.gameObject);
             MobileUi.CreateSafeAreaBleed(canvas.transform);
+            MobileUi.SetUiScale(UiScales[UiSizeIndex]);
             RectTransform safe = MobileUi.CreateRect("SafeArea", canvas.transform);
             MobileUi.Stretch(safe);
             safe.gameObject.AddComponent<SafeAreaFitter>();
@@ -230,6 +235,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.TodoAlarmEnabledChanged += OnTodoAlarmEnabledChanged;
             _settingsScreen.NotificationSettingsRequested += OnNotificationSettingsRequested;
             _settingsScreen.LanguageSelected += OnLanguageSelected;
+            _settingsScreen.SizeSelected += OnUiSizeSelected;
 
             _sync = new DriveSyncRunner(_schedules, _todos, _memos, _clock, _lifetime.Token, CreateSyncService);
             _sync.SetEnabled(true, false);
@@ -859,6 +865,22 @@ namespace DesktopSchedule.Mobile
             }
         }
 
+        private static int UiSizeIndex
+        {
+            get { return Mathf.Clamp(PlayerPrefs.GetInt(UiSizeKey, 1), 0, UiScales.Length - 1); }
+        }
+
+        //== 화면 배율이 바뀌면 글이 다른 픽셀 크기로 그려지므로 글자판을 다시 채운다
+        private void OnUiSizeSelected(int index)
+        {
+            PlayerPrefs.SetInt(UiSizeKey, index);
+            PlayerPrefs.Save();
+            MobileUi.SetUiScale(UiScales[UiSizeIndex]);
+            _warmedGlyphs.Clear();
+            _needsGlyphWarm = true;
+            _isDirty = true;
+        }
+
         private static bool IsAlarmEnabled
         {
             get { return PlayerPrefs.GetInt(AlarmEnabledKey, 1) != 0; }
@@ -905,6 +927,7 @@ namespace DesktopSchedule.Mobile
         {
             MobileLocalization localization = GetComponent<MobileLocalization>();
             _settingsScreen.SetAlarmOptions(IsAlarmEnabled, IsTodoAlarmEnabled);
+            _settingsScreen.SetSizeIndex(UiSizeIndex);
             _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
             _settingsScreen.SetLoginWaiting(DeepLinkAuthReceiver.IsWaiting);
