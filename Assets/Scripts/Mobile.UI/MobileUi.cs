@@ -208,6 +208,19 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>
+        /// 단추의 바탕색·눌린 색과 테두리 색을 함께 정합니다(고른 옆 탭의 Surface + RowBorder, 펼침 단추의 Field + FieldBorder 처럼 BorderFor 와 다른 테두리).
+        /// </summary>
+        public static void SetButtonColors(Button button, Color background, Color pressed, Color border, float radius = MobileTheme.SmallRadius)
+        {
+            SetButtonColors(button, background, pressed, radius);
+            Image image = button.targetGraphic as Image;
+            if (image != null && background.a > 0f)
+            {
+                MobileSkin.Apply(image, background, border, radius, border.a > 0f ? MobileTheme.Line : 0f);
+            }
+        }
+
+        /// <summary>
         /// 글에 들어갈 글자를 글꼴 글자판에 미리 그려 둡니다. 화면을 만들기 전에 부르면, 처음 보는 글자 때문에 글자판이 커질 때 화면의 모든 글이 한 번 깜빡이는 일을 이 시점(그리기 전)으로 옮깁니다.
         /// </summary>
         public static void WarmGlyphs(string characters)
@@ -327,7 +340,7 @@ namespace DesktopSchedule.Mobile.UI
             field.asteriskChar = '●';
             //== 커서·선택 색(데스크톱 입력 칸과 같은 강조색, 기본 검은 1px 커서는 잘 안 보임)
             field.customCaretColor = true;
-            field.caretColor = MobileTheme.Accent;
+            field.caretColor = MobileTheme.AccentText;
             field.caretWidth = 4;
             field.selectionColor = new Color(0.36f, 0.66f, 0.93f, 0.35f);
             return field;

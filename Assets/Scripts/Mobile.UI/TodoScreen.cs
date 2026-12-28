@@ -79,7 +79,7 @@ namespace DesktopSchedule.Mobile.UI
             _rows = new RowPool<TodoRowView>(() => new TodoRowView(_list), row => row.GameObject);
             _empty = new EmptyStateView(_list);
             _section = new TextRowView(_list, MobileTheme.SectionSize, MobileTheme.InkMuted, true, MobileTheme.SectionHeight, TextAnchor.LowerLeft);
-            _archive = MobileUi.CreateButton("Archive", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => ArchiveRequested?.Invoke());
+            _archive = MobileUi.CreateButton("Archive", _list, string.Empty, MobileTheme.SmallSize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.AccentText, () => ArchiveRequested?.Invoke());
             MobileUi.SetSize(_archive, MobileTheme.RowHeight * 0.8f);
         }
 

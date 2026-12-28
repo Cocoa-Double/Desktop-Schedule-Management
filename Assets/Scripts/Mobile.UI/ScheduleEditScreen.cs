@@ -351,7 +351,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Clear(_body);
             if (_occurrenceDay.HasValue)
             {
-                Text note = MobileUi.CreateText("Occurrence", _body, Texts.Format("mobile.edit.occurrence", Texts.FormatDate(_occurrenceDay.Value, "format.picker_date")), MobileTheme.SmallSize, MobileTheme.Accent, TextAnchor.MiddleLeft);
+                Text note = MobileUi.CreateText("Occurrence", _body, Texts.Format("mobile.edit.occurrence", Texts.FormatDate(_occurrenceDay.Value, "format.picker_date")), MobileTheme.SmallSize, MobileTheme.AccentText, TextAnchor.MiddleLeft);
                 LayoutElement noteSize = MobileUi.SetSize(note, MobileTheme.RowHeight * 0.6f);
                 noteSize.preferredHeight = -1f;
             }
@@ -432,7 +432,7 @@ namespace DesktopSchedule.Mobile.UI
                 _linkField = MobileUi.CreateInputField("Link", row, string.Empty, MobileTheme.BodySize, false);
                 _linkField.text = _link;
                 Flex(_linkField.gameObject);
-                Button open = MobileUi.CreateButton("Open", row, Texts.Get("schedule.link.open"), MobileTheme.SmallSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Accent, OpenLink);
+                Button open = MobileUi.CreateButton("Open", row, Texts.Get("schedule.link.open"), MobileTheme.SmallSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.AccentText, OpenLink);
                 MobileUi.SetSize(open, FieldRowHeight, 150f);
                 AddRemove(row, () =>
                 {

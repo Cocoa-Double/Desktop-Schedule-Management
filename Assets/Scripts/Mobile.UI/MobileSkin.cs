@@ -297,18 +297,11 @@ namespace DesktopSchedule.Mobile.UI
                     shapes.Add(IconShape.Line(16.5f, 16.5f, 20f, 20f));
                     break;
                 case MobileIcon.Settings:
-                    //== 톱니바퀴: 바깥 고리에 짧은 이 8개, 가운데 구멍(바퀴살만 있으면 해처럼 보인다)
-                    shapes.Add(IconShape.Ring(12f, 12f, 6.5f));
-                    shapes.Add(IconShape.Ring(12f, 12f, 2.5f));
-                    for (int i = 0; i < 8; i++)
-                    {
-                        float angle = i * Mathf.PI / 4f + Mathf.PI / 8f;
-                        Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                        Vector2 from = new Vector2(12f, 12f) + direction * 7f;
-                        Vector2 to = new Vector2(12f, 12f) + direction * 9.5f;
-                        shapes.Add(IconShape.Line(from.x, from.y, to.x, to.y));
-                    }
-
+                    //== 톱니바퀴(이 8개가 붙은 외곽선 + 가운데 구멍)와 오른쪽 아래 렌치. 바퀴살만 그리면 해·문양처럼 보인다
+                    AddGear(shapes, 9.2f, 9.2f, 8f, 6.1f, 8, 9f * Mathf.Deg2Rad);
+                    shapes.Add(IconShape.Ring(9.2f, 9.2f, 2.5f));
+                    shapes.Add(IconShape.Line(14.2f, 21.4f, 17.9f, 17.6f));
+                    AddArc(shapes, 19.9f, 15.3f, 2.8f, -45f + 38f, -45f + 360f - 38f, 24);
                     break;
                 case MobileIcon.ChevronLeft:
                     shapes.Add(IconShape.Line(15f, 5f, 8f, 12f));
@@ -365,6 +358,52 @@ namespace DesktopSchedule.Mobile.UI
         #region Nested Types
 
         //== 선분, 고리(원 둘레), 둥근 사각형 테두리. Distance 는 선의 가운데까지 거리
+        //== 톱니바퀴 외곽선: 이 꼭대기(바깥 반지름)와 뿌리(안 반지름)를 번갈아 잇는다. 첫 이는 위쪽
+        private static void AddGear(List<IconShape> shapes, float cx, float cy, float outer, float inner, int teeth, float topHalf)
+        {
+            List<Vector2> points = new List<Vector2>();
+            float step = Mathf.PI / teeth;
+            for (int i = 0; i < teeth; i++)
+            {
+                float center = 2f * Mathf.PI * i / teeth - Mathf.PI * 0.5f;
+                AddPolar(points, cx, cy, center - step, inner);
+                AddPolar(points, cx, cy, center - topHalf * 1.6f, inner);
+                AddPolar(points, cx, cy, center - topHalf, outer);
+                AddPolar(points, cx, cy, center + topHalf, outer);
+                AddPolar(points, cx, cy, center + topHalf * 1.6f, inner);
+                AddPolar(points, cx, cy, center + step, inner);
+            }
+
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector2 a = points[i];
+                Vector2 b = points[(i + 1) % points.Count];
+                shapes.Add(IconShape.Line(a.x, a.y, b.x, b.y));
+            }
+        }
+
+        //== 원호(도 단위, 격자 좌표는 아래로 갈수록 y 가 커짐)
+        private static void AddArc(List<IconShape> shapes, float cx, float cy, float radius, float fromDegrees, float toDegrees, int segments)
+        {
+            Vector2 previous = Vector2.zero;
+            for (int i = 0; i <= segments; i++)
+            {
+                float angle = Mathf.Lerp(fromDegrees, toDegrees, i / (float)segments) * Mathf.Deg2Rad;
+                Vector2 point = new Vector2(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle));
+                if (i > 0)
+                {
+                    shapes.Add(IconShape.Line(previous.x, previous.y, point.x, point.y));
+                }
+
+                previous = point;
+            }
+        }
+
+        private static void AddPolar(List<Vector2> points, float cx, float cy, float angle, float radius)
+        {
+            points.Add(new Vector2(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle)));
+        }
+
         private readonly struct IconShape
         {
             private readonly int _kind;

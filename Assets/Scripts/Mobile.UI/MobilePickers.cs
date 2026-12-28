@@ -299,7 +299,7 @@ namespace DesktopSchedule.Mobile.UI
             weeks.childForceExpandHeight = false;
 
             RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
-            _todayButton = MobileUi.CreateButton("Today", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Accent, () => Pick(DateTime.Now.Date));
+            _todayButton = MobileUi.CreateButton("Today", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.AccentText, () => Pick(DateTime.Now.Date));
             _clearButton = MobileUi.CreateButton("Clear", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, Clear);
             _closeButton = CreateCloseButton(buttons);
         }
@@ -391,7 +391,7 @@ namespace DesktopSchedule.Mobile.UI
             //== 오늘은 강조색 테두리(채우면 빨강·파랑 글이 잘 안 읽힘)
             if (isToday && isSelected == false)
             {
-                MobileSkin.Apply(cell.image, background, MobileTheme.Accent, 16f, MobileTheme.EdgeLine);
+                MobileSkin.Apply(cell.image, background, MobileTheme.AccentText, 16f, MobileTheme.EdgeLine);
             }
             if (isSelected || isToday)
             {
@@ -402,7 +402,7 @@ namespace DesktopSchedule.Mobile.UI
         //== 일요일 빨강, 토요일 파랑(달력 탭과 같음). 다른 달은 흐리게
         private static Color WeekdayColor(DayOfWeek day, bool isInMonth)
         {
-            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.Accent : MobileTheme.Ink;
+            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.AccentText : MobileTheme.Ink;
             return isInMonth ? color : new Color(color.r, color.g, color.b, 0.35f);
         }
 

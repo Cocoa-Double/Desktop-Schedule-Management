@@ -114,7 +114,7 @@ namespace DesktopSchedule.Mobile.UI
             for (int i = 0; i < _buttons.Length; i++)
             {
                 bool isSelected = i == index;
-                Color color = isSelected ? MobileTheme.Accent : MobileTheme.InkMuted;
+                Color color = isSelected ? MobileTheme.AccentText : MobileTheme.InkMuted;
                 _icons[i].color = color;
                 _labels[i].color = color;
                 _pills[i].enabled = isSelected;

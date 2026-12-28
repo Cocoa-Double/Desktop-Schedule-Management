@@ -157,7 +157,7 @@ namespace DesktopSchedule.Mobile.UI
             badgeRect.pivot = new Vector2(1f, 0.5f);
             badgeRect.anchoredPosition = new Vector2(-inset, 0f);
             badgeRect.sizeDelta = new Vector2(BadgeHeight * 2f, BadgeHeight);
-            _badgeText = MobileUi.CreateText("Text", _badge.transform, string.Empty, BadgeTextSize, MobileTheme.Accent, TextAnchor.MiddleCenter);
+            _badgeText = MobileUi.CreateText("Text", _badge.transform, string.Empty, BadgeTextSize, MobileTheme.AccentText, TextAnchor.MiddleCenter);
             _badgeText.horizontalOverflow = HorizontalWrapMode.Overflow;
             MobileUi.Stretch(_badgeText.rectTransform);
             ApplyBadgeStyle(false);
@@ -231,7 +231,7 @@ namespace DesktopSchedule.Mobile.UI
             else
             {
                 MobileSkin.Apply(_badge, MobileTheme.Field, MobileTheme.RowBorder, BadgeHeight * 0.5f, MobileTheme.Line);
-                _badgeText.color = MobileTheme.Accent;
+                _badgeText.color = MobileTheme.AccentText;
             }
         }
 
@@ -427,7 +427,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             MobileUi.ApplyFont(_label);
             _label.text = Texts.Get("common.today");
-            _label.color = isToday ? MobileTheme.InkMuted : MobileTheme.Accent;
+            _label.color = isToday ? MobileTheme.InkMuted : MobileTheme.AccentText;
             MobileUi.SetBold(_label, true);
             _chip.color = new Color(1f, 1f, 1f, isToday ? 0.45f : 1f);
             float width = Mathf.Min(MobileTheme.HeaderButtonWidth - 8f, Mathf.Max(MinChipWidth, _label.preferredWidth + MobileTheme.Padding));

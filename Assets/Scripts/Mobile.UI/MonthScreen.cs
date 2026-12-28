@@ -267,7 +267,7 @@ namespace DesktopSchedule.Mobile.UI
             else if (isToday)
             {
                 //== 오늘은 테두리 원(토요일 파란 숫자와 구별되게)
-                MobileSkin.Apply(cell.Circle, new Color(MobileTheme.Accent.r, MobileTheme.Accent.g, MobileTheme.Accent.b, 0f), MobileTheme.Accent, NumberSize * 0.5f, MobileTheme.EdgeLine);
+                MobileSkin.Apply(cell.Circle, new Color(MobileTheme.Accent.r, MobileTheme.Accent.g, MobileTheme.Accent.b, 0f), MobileTheme.AccentText, NumberSize * 0.5f, MobileTheme.EdgeLine);
             }
             else
             {
@@ -275,7 +275,7 @@ namespace DesktopSchedule.Mobile.UI
                 cell.Circle.color = Color.clear;
             }
 
-            cell.Number.color = isSelected ? MobileTheme.InkOnAccent : isToday ? MobileTheme.Accent : WeekdayColor(cell.Date.DayOfWeek, cell.IsInMonth);
+            cell.Number.color = isSelected ? MobileTheme.InkOnAccent : isToday ? MobileTheme.AccentText : WeekdayColor(cell.Date.DayOfWeek, cell.IsInMonth);
             MobileUi.SetBold(cell.Number, isSelected || isToday);
         }
 
@@ -471,7 +471,7 @@ namespace DesktopSchedule.Mobile.UI
         //== 일요일 빨강, 토요일 파랑. 다른 달은 흐리게
         private static Color WeekdayColor(DayOfWeek day, bool isInMonth)
         {
-            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.Accent : MobileTheme.Ink;
+            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.AccentText : MobileTheme.Ink;
             if (isInMonth == false)
             {
                 color.a = 0.35f;

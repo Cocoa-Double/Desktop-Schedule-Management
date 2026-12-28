@@ -25,6 +25,9 @@ namespace DesktopSchedule.Mobile.UI
         public static Color ErrorPressed => _palette.ErrorPressed;
         public static Color Accent => _palette.Accent;
         public static Color AccentPressed => _palette.AccentPressed;
+
+        /// <summary>강조 글자·선(묶음 제목, 고른 탭 글·아이콘, 링크, 오늘 표시, 토요일). Accent 는 채우는 색이라 어두운 바탕 위 글자로 쓰면 잘 안 보입니다.</summary>
+        public static Color AccentText => _palette.AccentText;
         public static Color Frame => _palette.Frame;
         public static Color TitleBar => _palette.TitleBar;
         public static Color Panel => _palette.Panel;
@@ -34,6 +37,9 @@ namespace DesktopSchedule.Mobile.UI
         public static Color Field => _palette.Field;
         public static Color FieldBorder => _palette.FieldBorder;
         public static Color Sidebar => _palette.Sidebar;
+
+        /// <summary>떠 있는 판(고른 옆 탭 등). 밝게는 흰색, 어둡게는 Row 보다 조금 밝은 남색.</summary>
+        public static Color Surface => _palette.Surface;
 
         /// <summary>꺼진 스위치 판. 바탕(Panel)과 구별되게 Row 보다 진합니다.</summary>
         public static Color Track => _palette.Track;
@@ -121,6 +127,7 @@ namespace DesktopSchedule.Mobile.UI
             ErrorPressed = Hex(0x8F2B28),
             Accent = Hex(0x2468AD),
             AccentPressed = Hex(0x1B4F86),
+            AccentText = Hex(0x2468AD),
             Frame = Hex(0x7CC4EE),
             TitleBar = Hex(0x8ACFF4),
             Panel = Hex(0xF4FAFF),
@@ -130,6 +137,7 @@ namespace DesktopSchedule.Mobile.UI
             Field = Color.white,
             FieldBorder = Hex(0x6A95BB),
             Sidebar = Hex(0xE3F2FC),
+            Surface = Color.white,
             Track = Hex(0xC9DCEB),
             TrackPressed = Hex(0xA9C3D8),
             PressOverlay = new Color(0.12f, 0.23f, 0.37f, 0.14f),
@@ -137,7 +145,7 @@ namespace DesktopSchedule.Mobile.UI
             Shadow = new Color(0.12f, 0.23f, 0.37f, 0.22f)
         };
 
-        //== 어둡게: 남색 바탕에 같은 파랑 계열. 글자 4.5:1 이상(강조색 위 흰 글 4.3:1, 바탕 위 강조색 글 4.0:1)
+        //== 어둡게: 남색 바탕에 같은 파랑 계열. 글자 4.5:1 이상(강조색 위 흰 글 4.3:1, 강조 글자는 AccentText 로 바탕 위 7:1 이상)
         private static readonly Palette DarkPalette = new Palette
         {
             Ink = Hex(0xE3EDF7),
@@ -147,6 +155,7 @@ namespace DesktopSchedule.Mobile.UI
             ErrorPressed = Hex(0xC9605B),
             Accent = Hex(0x2F7CC8),
             AccentPressed = Hex(0x2566A8),
+            AccentText = Hex(0x7DB8EE),
             Frame = Hex(0x2C4A66),
             TitleBar = Hex(0x1A3550),
             Panel = Hex(0x121B26),
@@ -156,6 +165,7 @@ namespace DesktopSchedule.Mobile.UI
             Field = Hex(0x0E151E),
             FieldBorder = Hex(0x5C7FA3),
             Sidebar = Hex(0x0F1720),
+            Surface = Hex(0x1A2633),
             Track = Hex(0x33475C),
             TrackPressed = Hex(0x435A72),
             PressOverlay = new Color(1f, 1f, 1f, 0.10f),
@@ -313,6 +323,7 @@ namespace DesktopSchedule.Mobile.UI
             public Color ErrorPressed;
             public Color Accent;
             public Color AccentPressed;
+            public Color AccentText;
             public Color Frame;
             public Color TitleBar;
             public Color Panel;
@@ -322,6 +333,7 @@ namespace DesktopSchedule.Mobile.UI
             public Color Field;
             public Color FieldBorder;
             public Color Sidebar;
+            public Color Surface;
             public Color Track;
             public Color TrackPressed;
             public Color PressOverlay;
