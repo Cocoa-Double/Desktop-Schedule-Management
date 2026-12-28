@@ -20,6 +20,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private readonly RectTransform _root;
         private readonly RectTransform _list;
+        private readonly ScrollRect _scroll;
         private readonly Text _title;
         private readonly InputField _input;
         private readonly Button _addButton;
@@ -70,6 +71,7 @@ namespace DesktopSchedule.Mobile.UI
             _title = MobileUi.CreateHeaderTitle(header.transform);
 
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
+            _scroll = scroll;
             MobileUi.FillBelowHeader((RectTransform)scroll.transform, MobileTheme.InputBarHeight);
             _input = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => AddRequested?.Invoke(text), out _addButton);
 
@@ -84,6 +86,13 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
 
         #region Public API
+
+        /// <summary>목록을 맨 위로(지금 탭을 한 번 더 눌렀을 때).</summary>
+        public void ScrollToTop()
+        {
+            _scroll.StopMovement();
+            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+        }
 
         /// <summary>입력 줄에 커서를 놓고 키보드를 엽니다(바로가기 '새 할 일').</summary>
         public void FocusInput()

@@ -14,6 +14,7 @@ using DesktopSchedule.Data.Google;
 using DesktopSchedule.Data.Sync;
 using DesktopSchedule.Mobile.UI;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace DesktopSchedule.Mobile
 {
@@ -43,6 +44,14 @@ namespace DesktopSchedule.Mobile
 
         /// <summary>설정 창이 열려 있을 때 동기화 상태 글을 다시 읽는 간격.</summary>
         private const float StatusRefreshSeconds = 0.5f;
+
+        /// <summary>옆으로 밀어 넘기기로 보는 최소 거리(인치)와 최대 시간.</summary>
+        private const float SwipeInches = 0.45f;
+        private const float SwipeMaxSeconds = 0.6f;
+
+        /// <summary>손을 뗀 뒤 이만큼 지나면 화면을 30fps 로 그린다(배터리). 다시 만지면 바로 60fps.</summary>
+        private const float IdleRenderSeconds = 2f;
+        private const int IdleRenderInterval = 2;
 
         //== 연달아 바뀌어도(동기화로 여러 개) 한 번만 다시 예약하도록 잠깐 모은다
         private const float AlarmRescheduleDelay = 1f;
@@ -97,6 +106,10 @@ namespace DesktopSchedule.Mobile
         private readonly MobileWidget _widget = new MobileWidget();
         private float _rescheduleAt = -1f;
         private float _nextStatusAt;
+        private Vector2 _swipeStart;
+        private float _swipeStartedAt;
+        private bool _isSwipeTracking;
+        private float _lastActiveAt;
         private bool _needsGlyphWarm = true;
         private readonly HashSet<char> _warmedGlyphs = new HashSet<char>();
         private readonly StringBuilder _glyphBuffer = new StringBuilder();
@@ -155,7 +168,7 @@ namespace DesktopSchedule.Mobile
             MobileUi.Stretch(pages);
             pages.offsetMin = new Vector2(0f, MobileTheme.TabBarHeight);
             _tabBar = new TabBar(safe, TabCount);
-            _tabBar.Selected += SelectTab;
+            _tabBar.Selected += OnTabTapped;
             _tabBar.SetIcon(TabDay, MobileIcon.Day);
             _tabBar.SetIcon(TabMonth, MobileIcon.Month);
             _tabBar.SetIcon(TabTodo, MobileIcon.Todo);
@@ -174,6 +187,8 @@ namespace DesktopSchedule.Mobile
 
             _monthScreen = new MonthScreen(pages);
             _monthScreen.MonthMoved += OnMonthMoved;
+            _monthScreen.TodayRequested += OnMonthTodayRequested;
+            _monthScreen.SettingsRequested += OpenSettings;
             _monthScreen.DaySelected += OnMonthDaySelected;
             _monthScreen.ScheduleOpened += OnScheduleOpened;
             _monthScreen.NewScheduleRequested += day => _editScreen.Open(null, day);
@@ -284,6 +299,10 @@ namespace DesktopSchedule.Mobile
                 HandleBack();
             }
 
+            TrackSwipe();
+            MobileSheet.TickAll(Time.unscaledTime);
+            UpdateRenderRate();
+
             //== 상태 글은 0.5초마다(매 프레임 글을 만들면 쓰레기가 쌓인다)
             if (_settingsScreen.IsOpen && Time.unscaledTime >= _nextStatusAt)
             {
@@ -371,6 +390,124 @@ namespace DesktopSchedule.Mobile
             _memoScreen.IsVisible = index == TabMemo;
             _searchScreen.IsVisible = index == TabSearch;
             _isDirty = true;
+        }
+
+        //== 지금 탭을 한 번 더 누르면: 하루·달력은 오늘로, 할 일·메모는 맨 위로
+        private void OnTabTapped(int index)
+        {
+            if (index != _tabBar.SelectedIndex)
+            {
+                SelectTab(index);
+                return;
+            }
+
+            switch (index)
+            {
+                case TabDay:
+                    OnTodayRequested();
+                    break;
+                case TabMonth:
+                    OnMonthTodayRequested();
+                    break;
+                case TabTodo:
+                    _todoScreen.ScrollToTop();
+                    break;
+                case TabMemo:
+                    _memoScreen.ScrollToTop();
+                    break;
+            }
+        }
+
+        private void OnMonthTodayRequested()
+        {
+            DateTime today = _clock.Now.Date;
+            _month = new DateTime(today.Year, today.Month, 1);
+            _monthSelected = today;
+            _isDirty = true;
+        }
+
+        /// <summary>
+        /// 하루·달력 화면을 옆으로 밀면 다음·이전 날(달)로 넘깁니다. 머리줄·입력 줄·탭 줄에서 시작한 손짓, 판이나 고치기 화면이 떠 있을 때는 넘기지 않습니다.
+        /// 목록의 줄을 밀어도 끌기가 시작되면 그 줄의 누름은 취소되므로 줄이 열리지 않습니다.
+        /// </summary>
+        private void TrackSwipe()
+        {
+            if (Input.touchCount != 1)
+            {
+                _isSwipeTracking = false;
+                return;
+            }
+
+            Touch touch = Input.GetTouch(0);
+            switch (touch.phase)
+            {
+                case TouchPhase.Began:
+                    _swipeStart = touch.position;
+                    _swipeStartedAt = Time.unscaledTime;
+                    _isSwipeTracking = CanSwipeFrom(touch.position);
+                    break;
+                case TouchPhase.Ended:
+                    if (_isSwipeTracking == false)
+                    {
+                        break;
+                    }
+
+                    _isSwipeTracking = false;
+                    Vector2 delta = touch.position - _swipeStart;
+                    float minDistance = Screen.dpi > 0f ? Screen.dpi * SwipeInches : Screen.width * 0.15f;
+                    bool isHorizontal = Mathf.Abs(delta.x) >= minDistance && Mathf.Abs(delta.x) > Mathf.Abs(delta.y) * 2f;
+                    if (isHorizontal && Time.unscaledTime - _swipeStartedAt <= SwipeMaxSeconds)
+                    {
+                        int step = delta.x < 0f ? 1 : -1;
+                        if (_tabBar.SelectedIndex == TabDay)
+                        {
+                            OnDayMoved(step);
+                        }
+                        else
+                        {
+                            OnMonthMoved(step);
+                        }
+                    }
+
+                    break;
+                case TouchPhase.Canceled:
+                    _isSwipeTracking = false;
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// 만지는 동안과 그 뒤 잠깐은 매 프레임 그리고, 가만히 있으면 두 프레임에 한 번 그립니다(Update 는 그대로 60번 돌아 시각·알림은 늦지 않음).
+        /// 키보드가 떠 있거나 판이 올라오는 중에도 매 프레임 그립니다.
+        /// </summary>
+        private void UpdateRenderRate()
+        {
+            float now = Time.unscaledTime;
+            if (Input.touchCount > 0 || Input.anyKey || Input.GetMouseButton(0) || TouchScreenKeyboard.visible || _isDirty)
+            {
+                _lastActiveAt = now;
+            }
+
+            int interval = now - _lastActiveAt < IdleRenderSeconds ? 1 : IdleRenderInterval;
+            if (OnDemandRendering.renderFrameInterval != interval)
+            {
+                OnDemandRendering.renderFrameInterval = interval;
+            }
+        }
+
+        private bool CanSwipeFrom(Vector2 position)
+        {
+            int tab = _tabBar.SelectedIndex;
+            if ((tab != TabDay && tab != TabMonth) || MobileSheet.IsAnyOpen || _editScreen.IsOpen || _memoEditScreen.IsOpen || _settingsScreen.IsOpen)
+            {
+                return false;
+            }
+
+            float scale = MobileUi.RootCanvas != null ? MobileUi.RootCanvas.scaleFactor : 1f;
+            Rect safe = Screen.safeArea;
+            float bottom = safe.yMin + (MobileTheme.TabBarHeight + (tab == TabDay ? MobileTheme.InputBarHeight : 0f)) * scale;
+            float top = safe.yMax - MobileTheme.HeaderHeight * scale;
+            return position.y > bottom && position.y < top;
         }
 
         //== 달을 옮기면 그 달에 오늘이 있으면 오늘, 없으면 1일을 고른다

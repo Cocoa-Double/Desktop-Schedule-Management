@@ -42,6 +42,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Text _dayTitle;
         private readonly Button _newButton;
         private readonly RectTransform _list;
+        private readonly HeaderTodayButton _today;
         private RowPool<ScheduleRowView> _rows;
         private TextRowView _empty;
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
@@ -60,6 +61,12 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>날짜 칸을 눌렀습니다.</summary>
         public event Action<DateTime> DaySelected;
 
+        /// <summary>[오늘]을 눌렀습니다(이번 달·오늘로).</summary>
+        public event Action TodayRequested;
+
+        /// <summary>머리줄 톱니를 눌렀습니다.</summary>
+        public event Action SettingsRequested;
+
         /// <summary>목록의 일정을 눌렀습니다(일정 Id, 그 발생의 시작).</summary>
         public event Action<long, DateTime> ScheduleOpened;
 
@@ -77,9 +84,12 @@ namespace DesktopSchedule.Mobile.UI
             Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
             MobileUi.Stretch(background.rectTransform);
             Image header = MobileUi.CreateHeader(_root);
+            //== 하루 화면과 같은 머리줄: [설정][◀] 2026년 12월 [▶][오늘]
+            MobileUi.CreateHeaderIconButton(header.transform, "Settings", MobileIcon.Settings, () => SettingsRequested?.Invoke());
             MobileUi.CreateHeaderIconButton(header.transform, "Prev", MobileIcon.ChevronLeft, () => MonthMoved?.Invoke(-1));
-            _title = MobileUi.CreateHeaderTitle(header.transform);
+            _title = MobileUi.CreateHeaderTitle(header.transform, 2);
             MobileUi.CreateHeaderIconButton(header.transform, "Next", MobileIcon.ChevronRight, () => MonthMoved?.Invoke(1));
+            _today = new HeaderTodayButton(header.transform, () => TodayRequested?.Invoke());
 
             RectTransform body = MobileUi.CreateRect("Body", _root);
             MobileUi.FillBelowHeader(body);
@@ -166,6 +176,7 @@ namespace DesktopSchedule.Mobile.UI
             DateTime gridStart = CalendarGrid.GetGridStart(month, firstDay);
             DateTime monthEnd = month.AddMonths(1);
             int weekCount = (int)Math.Ceiling((monthEnd - gridStart).TotalDays / 7.0);
+            _today.Show(selected.Date == today && month.Year == today.Year && month.Month == today.Month);
 
             string gridKey = BuildGridKey(month, today, firstDay, schedules);
             if (gridKey == _gridKey)

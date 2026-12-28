@@ -20,6 +20,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private readonly RectTransform _root;
         private readonly RectTransform _list;
+        private readonly ScrollRect _scroll;
         private readonly Text _title;
         private readonly InputField _search;
 
@@ -67,12 +68,20 @@ namespace DesktopSchedule.Mobile.UI
 
             _search = MobileUi.CreateSearchBar(_root, text => QueryChanged?.Invoke(text));
             _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
+            _scroll = scroll;
             MobileUi.FillBelowSearchBar((RectTransform)scroll.transform);
         }
 
         #endregion
 
         #region Public API
+
+        /// <summary>목록을 맨 위로(지금 탭을 한 번 더 눌렀을 때).</summary>
+        public void ScrollToTop()
+        {
+            _scroll.StopMovement();
+            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+        }
 
         /// <param name="memos">보여 줄 메모(이미 검색한 결과).</param>
         /// <param name="hasAny">저장소에 메모가 하나라도 있는지(빈 화면 글을 고르는 데 씀).</param>
