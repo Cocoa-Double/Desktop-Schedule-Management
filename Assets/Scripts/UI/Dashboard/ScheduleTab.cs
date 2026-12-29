@@ -121,6 +121,9 @@ namespace DesktopSchedule.UI.Dashboard
         //== 편집 칸 스크롤의 보이는 높이(메모 칸을 아래까지 늘릴 때)
         private float _editorViewHeight;
 
+        //== 이번 그리기의 편집 칸 너비. 칸 아래 안내 글(FieldHint)의 줄바꿈 너비에 쓴다
+        private float _formWidth;
+
         //== 편집 양식 글 모양(줄 높이는 UiControls.FieldHeight). 원본이 바뀌면(배율) 다시 만든다
         private GUIStyle _formSource;
         private GUIStyle _formLabel;
@@ -413,7 +416,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static float ButtonWidth(UiStyles styles, string text)
         {
-            return Mathf.Max(styles.Px(52f), UiControls.TextWidth(styles.SecondaryButton, text) + styles.Px(12f));
+            return UiControls.FitWidth(styles.SecondaryButton, text, styles.Px(52f), styles.Px(12f));
         }
 
         private GUIStyle HeaderTitle(UiStyles styles)
@@ -562,6 +565,7 @@ namespace DesktopSchedule.UI.Dashboard
             EnsureFormStyles(styles);
             float h = styles.Px(UiControls.FieldHeight);
             float formWidth = UiControls.ListWidth(_contentWidth, styles);
+            _formWidth = formWidth;
             float labelWidth = LabelWidth(styles);
             DateTime today = _clock.Now.Date;
 
@@ -849,7 +853,9 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(Save);
             }
 
-            if (editing != null && SendRequested != null && UiControls.LayoutButton(Texts.Get("schedule.send"), _formButton, GUILayout.Width(styles.Px(72f)), GUILayout.Height(buttonHeight)))
+            //== [보내기] [삭제] 는 72 이상, 글이 길면(긴 언어) 글에 맞춰 넓힌다
+            string sendLabel = Texts.Get("schedule.send");
+            if (editing != null && SendRequested != null && UiControls.LayoutButton(sendLabel, _formButton, GUILayout.Width(UiControls.FitWidth(_formButton, sendLabel, styles.Px(72f))), GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(() =>
                 {
@@ -865,7 +871,8 @@ namespace DesktopSchedule.UI.Dashboard
                 UiTooltip.Register(GUILayoutUtility.GetLastRect(), Texts.Get("tooltip.schedule_send"));
             }
 
-            if (editing != null && UiControls.LayoutButton(Texts.Get("common.delete"), DangerSecondaryButton(styles), GUILayout.Width(styles.Px(72f)), GUILayout.Height(buttonHeight)))
+            string deleteLabel = Texts.Get("common.delete");
+            if (editing != null && UiControls.LayoutButton(deleteLabel, DangerSecondaryButton(styles), GUILayout.Width(UiControls.FitWidth(DangerSecondaryButton(styles), deleteLabel, styles.Px(72f))), GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(() => _confirmDeleteId = editing.Id);
             }
@@ -1475,12 +1482,14 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(text, _formLabel, GUILayout.Width(labelWidth), GUILayout.Height(height));
         }
 
-        //== 입력 칸 아래 안내 글. 이름 열만큼 들여 칸 안 글 시작점에 맞춘다
+        //== 입력 칸 아래 안내 글. 이름 열만큼 들여 칸 안 글 시작점에 맞춘다.
+        //== 여러 줄이 될 수 있어(긴 언어·좁은 창) 너비를 직접 주어 높이를 글에 맞춘다(가로 묶음 안의 줄바꿈 글은 한 줄 높이로 잡혀 아래 줄과 겹쳤음)
         private void FieldHint(string text, float labelWidth)
         {
+            float indent = labelWidth + _formLabel.margin.left;
             GUILayout.BeginHorizontal();
-            GUILayout.Space(labelWidth + _formLabel.margin.left);
-            GUILayout.Label(text, _formHint, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true));
+            GUILayout.Space(indent);
+            UiControls.WrappedLabel(text, _formHint, Mathf.Max(_formHint.padding.left + 1f, _formWidth - indent - _formHint.margin.horizontal));
             GUILayout.EndHorizontal();
         }
 
@@ -1710,9 +1719,9 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             string google = entry.HasGoogleEvent && entry.NeedsGooglePush == false ? "  · " + Texts.Get("schedule.row.google") : string.Empty;
-            string title = EscapeRich(ScheduleText.TitleOf(entry));
+            string title = EscapeRich(UiControls.OneLine(ScheduleText.TitleOf(entry)));
             string dday = entry.IsDDay ? "  <b>" + ScheduleText.FormatDDay(occurrence.StartAt.Date, now.Date) + "</b>" : string.Empty;
-            string place = string.IsNullOrWhiteSpace(entry.Location) ? string.Empty : "  · " + EscapeRich(entry.Location.Trim());
+            string place = string.IsNullOrWhiteSpace(entry.Location) ? string.Empty : "  · " + EscapeRich(UiControls.OneLine(entry.Location.Trim()));
             string dot = "<color=" + ScheduleColors.Get(entry.Color).Hex + ">●</color> ";
             return $"{dot}{time}  {title}{dday}<color=#6F8FB0>{place}{alarm}{google}</color>";
         }

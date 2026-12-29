@@ -61,6 +61,9 @@ namespace DesktopSchedule.UI.Dashboard
         private const float TitleHeight = 34f;
         private const float Inset = 6f;
 
+        //== 제목 띠 [알림 n] 에 보이는 가장 큰 수. 넘으면 '99+'
+        private const int MaxTitleCount = 99;
+
         //== 우클릭 메뉴(-100)보다 아래, 다른 OnGUI 보다 위
         private const int GuiDepth = -50;
 
@@ -382,12 +385,16 @@ namespace DesktopSchedule.UI.Dashboard
             UiStyles s = _styles;
 
             Rect titleRect = new Rect(s.Px(Inset), s.Px(Inset), _rect.width - s.Px(Inset * 2f), s.Px(TitleHeight));
-            if (UiControls.TitleBar(titleRect, Texts.Get("app.title"), s))
+
+            //== 제목 글은 오른쪽 단추([알림 n] [찾기]) 앞에서 자른다(글자 크기를 키운 좁은 창에서 단추 밑으로 겹쳤음)
+            string notificationLabel = _notificationTab != null ? NotificationTitleLabel() : null;
+            float titleButtonsLeft = MeasureTitleButtons(s, titleRect, notificationLabel);
+            if (UiControls.TitleBar(titleRect, Texts.Get("app.title"), s, titleButtonsLeft))
             {
                 _deferred.Add(Close);
             }
 
-            float titleButtonsLeft = DrawTitleButtons(s, titleRect);
+            DrawTitleButtons(s, titleRect, notificationLabel);
 
             GUILayout.BeginArea(new Rect(s.Px(14f), titleRect.yMax + s.Px(10f), _rect.width - s.Px(28f), _rect.height - titleRect.yMax - s.Px(22f)));
             bool isMouseDown = Event.current.type == EventType.MouseDown;
@@ -420,7 +427,7 @@ namespace DesktopSchedule.UI.Dashboard
                     DrawOrPlaceholder(_memoTab != null, () => _memoTab.Draw(s, contentWidth));
                     break;
                 case Tab.Focus:
-                    DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s));
+                    DrawOrPlaceholder(_focusTab != null, () => _focusTab.Draw(s, contentWidth));
                     break;
                 case Tab.Search:
                     DrawOrPlaceholder(_searchTab != null, () => _searchTab.Draw(s, contentWidth));
@@ -470,8 +477,39 @@ namespace DesktopSchedule.UI.Dashboard
             _deferred.Add(() => _tab = next);
         }
 
-        //== 제목 띠 오른쪽(닫기 왼쪽)에 [알림 n] [찾기]. 단추들의 왼쪽 끝(끌기 영역의 오른쪽 끝)을 돌려준다
-        private float DrawTitleButtons(UiStyles s, Rect titleRect)
+        //== 제목 띠 오른쪽 단추들([알림 n] [찾기])의 왼쪽 끝(끌기 영역·제목 글의 오른쪽 끝). DrawTitleButtons 와 같은 자리 계산
+        private float MeasureTitleButtons(UiStyles s, Rect titleRect, string notificationLabel)
+        {
+            EnsureTitleButtonStyles(s);
+            float gap = s.Px(4f);
+            float x = titleRect.xMax - titleRect.height - gap;
+            if (notificationLabel != null)
+            {
+                x -= UiControls.TextWidth(_tab == Tab.Notification ? _titleButtonOn : _titleButton, notificationLabel) + gap;
+            }
+
+            if (_searchTab != null)
+            {
+                x -= UiControls.TextWidth(_tab == Tab.Search ? _titleButtonOn : _titleButton, Texts.Get("dashboard.title.search"));
+            }
+
+            return x;
+        }
+
+        //== [알림] 또는 [알림 n]. 안 읽은 수가 많으면 99+ 로 줄여 단추가 끝없이 넓어지지 않게 한다
+        private string NotificationTitleLabel()
+        {
+            int unread = _notificationTab.UnreadCount;
+            if (unread <= 0)
+            {
+                return Texts.Get("dashboard.title.notifications");
+            }
+
+            return Texts.Format("dashboard.title.notifications_count", unread > MaxTitleCount ? MaxTitleCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + "+" : unread.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
+
+        //== 제목 띠 오른쪽(닫기 왼쪽)에 [알림 n] [찾기]. notificationLabel 이 null 이면 알림 단추를 빼고 찾기를 오른쪽에 붙인다
+        private void DrawTitleButtons(UiStyles s, Rect titleRect, string notificationLabel)
         {
             EnsureTitleButtonStyles(s);
             float h = titleRect.height - s.Px(8f);
@@ -479,10 +517,9 @@ namespace DesktopSchedule.UI.Dashboard
             float gap = s.Px(4f);
             float x = titleRect.xMax - titleRect.height - gap;
 
-            if (_notificationTab != null)
+            if (notificationLabel != null)
             {
-                int unread = _notificationTab.UnreadCount;
-                string label = unread > 0 ? Texts.Format("dashboard.title.notifications_count", unread) : Texts.Get("dashboard.title.notifications");
+                string label = notificationLabel;
                 GUIStyle style = _tab == Tab.Notification ? _titleButtonOn : _titleButton;
                 float w = UiControls.TextWidth(style, label);
                 x -= w;
@@ -506,8 +543,6 @@ namespace DesktopSchedule.UI.Dashboard
                     _searchTab.FocusInput();
                 }
             }
-
-            return x;
         }
 
         private void EnsureTitleButtonStyles(UiStyles s)

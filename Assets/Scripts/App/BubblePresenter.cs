@@ -349,7 +349,7 @@ namespace DesktopSchedule.App
         {
             bool isRepeating = _ringer != null && _ringer.IsRepeatUntilConfirmed && entry.IsAlarmSilent == false;
             string title = Texts.Get("bubble.alarm.todo_title");
-            string body = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_todo") : Texts.Format("bubble.alarm.todo_due", entry.Title, DateTimeInput.FormatTime(entry.StartAt));
+            string body = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_todo") : Texts.Format("bubble.alarm.todo_due", ScheduleText.TitleOf(entry), DateTimeInput.FormatTime(entry.StartAt));
             BubbleMessage message = BubbleMessage.Create(title, body, isRepeating ? AlarmRinger.MaxRingSeconds : AlarmSeconds);
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenTodo) : null;
             message.WithClick(() =>

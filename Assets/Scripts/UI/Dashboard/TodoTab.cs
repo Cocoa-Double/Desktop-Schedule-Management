@@ -108,6 +108,8 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _lineSource;
         private GUIStyle _line;
         private GUIStyle _errorLine;
+        private GUIStyle _singleLineSource;
+        private GUIStyle _singleLine;
 
         //== 기한 색을 넣으려고 행 모양을 서식 허용으로 복사해 둔다. 원본이 바뀌면(배율, 언어) 다시 만든다
         private GUIStyle _richRowSource;
@@ -265,13 +267,15 @@ namespace DesktopSchedule.UI.Dashboard
                 _duePicker.Toggle(_dueDate ?? today, _dueTime, true, true);
             }
 
+            //== 단추는 ButtonWidth 이상, 글이 길면(긴 언어) 글에 맞춰 넓힌다
             string addLabel = Texts.Get(_editingId != 0 ? "common.save" : "todo.add");
-            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
+            if (UiControls.LayoutButton(addLabel, styles.Button, GUILayout.Width(UiControls.FitWidth(styles.Button, addLabel, styles.Px(ButtonWidth))), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 _deferred.Add(Submit);
             }
 
-            if (_editingId != 0 && UiControls.LayoutButton(Texts.Get("common.cancel"), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
+            string cancelLabel = Texts.Get("common.cancel");
+            if (_editingId != 0 && UiControls.LayoutButton(cancelLabel, styles.SecondaryButton, GUILayout.Width(UiControls.FitWidth(styles.SecondaryButton, cancelLabel, styles.Px(ButtonWidth))), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
             {
                 _deferred.Add(ClearInput);
             }
@@ -282,8 +286,8 @@ namespace DesktopSchedule.UI.Dashboard
                 bool isBusy = Organizer.IsBusy;
                 bool wasEnabled = GUI.enabled;
                 GUI.enabled = wasEnabled && isBusy == false;
-                string organizeKey = isBusy ? "todo.ai.busy" : Organizer.UsesAi ? "todo.ai" : "todo.tidy";
-                if (UiControls.LayoutButton(Texts.Get(organizeKey), styles.SecondaryButton, GUILayout.Width(styles.Px(ButtonWidth)), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
+                string organizeLabel = Texts.Get(isBusy ? "todo.ai.busy" : Organizer.UsesAi ? "todo.ai" : "todo.tidy");
+                if (UiControls.LayoutButton(organizeLabel, styles.SecondaryButton, GUILayout.Width(UiControls.FitWidth(styles.SecondaryButton, organizeLabel, styles.Px(ButtonWidth))), GUILayout.Height(styles.Px(UiControls.FieldHeight))))
                 {
                     _deferred.Add(RequestOrganize);
                 }
@@ -329,24 +333,24 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 정리를 아직 쓸 수 없을 때의 안내와 설정 열기
         //== 여러 줄을 붙여 넣었을 때 정리 기능을 알려 준다. 기본 정리는 무료·이 PC 안에서만 하고, AI 를 쓰지 않으면 AI 설정으로 가는 작은 단추를 둔다
+        //== 한 줄에 안 들어가면(긴 언어·좁은 창) 단추가 다음 줄로 내려간다
         private void DrawTidyPrompt(UiStyles styles)
         {
             float h = styles.Px(UiControls.SmallRowHeight);
-            GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("todo.tidy_prompt"), styles.SmallLabel, GUILayout.ExpandWidth(false), GUILayout.Height(h));
+            UiFlowRow flow = UiFlowRow.Begin(_contentWidth);
+            flow.Label(Texts.Get("todo.tidy_prompt"), styles.FormSmallLabel, h);
             string key = Organizer.UsesAi ? "todo.tidy_prompt.run_ai" : "todo.tidy_prompt.run";
-            if (UiControls.LayoutButton(Texts.Get(key), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            if (flow.Button(Texts.Get(key), styles.SmallButton, h))
             {
                 _deferred.Add(RequestOrganize);
             }
 
-            if (Organizer.UsesAi == false && UiControls.LayoutButton(Texts.Get("todo.tidy_prompt.ai_more"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
+            if (Organizer.UsesAi == false && flow.Button(Texts.Get("todo.tidy_prompt.ai_more"), styles.SmallButton, h))
             {
                 _deferred.Add(() => Organizer?.OpenSetup());
             }
 
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            flow.End();
         }
 
         private void DrawAiGuide(UiStyles styles)
@@ -377,26 +381,25 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            GUILayout.BeginHorizontal();
             string start = _startDate.HasValue
                 ? Texts.Format("todo.start.custom", Texts.FormatDate(_startDate.Value, "format.month_day"))
                 : Texts.Format("todo.start.created", FormatStamp(new DateTime(stored.CreatedTicks), _clock.Now));
-            //== 글과 작은 단추를 같은 높이로 두어 한 줄에 서게 한다. 글은 입력 칸 글 시작점에 맞춘다
+            //== 글과 작은 단추를 같은 높이로 두어 한 줄에 서게 한다. 글은 입력 칸 글 시작점에 맞춘다. 한 줄에 안 들어가면 단추가 다음 줄로
             float smallHeight = styles.Px(UiControls.SmallRowHeight);
-            GUILayout.Label(start, LineStyle(styles, false), GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight));
-            if (UiControls.LayoutButton(Texts.Get("todo.start.pick"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
+            UiFlowRow flow = UiFlowRow.Begin(_contentWidth);
+            flow.Label(start, SingleLineStyle(styles), smallHeight);
+            if (flow.Button(Texts.Get("todo.start.pick"), styles.SmallButton, smallHeight))
             {
                 _duePicker.Close();
                 _startPicker.Toggle(_startDate ?? _clock.Now.Date, null, false, true);
             }
 
-            if (_startDate.HasValue && UiControls.LayoutButton(Texts.Get("todo.start.reset"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
+            if (_startDate.HasValue && flow.Button(Texts.Get("todo.start.reset"), styles.SmallButton, smallHeight))
             {
                 _deferred.Add(() => _startDate = null);
             }
 
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            flow.End();
         }
 
         private void DrawPicker(UiStyles styles, DatePickerPanel picker, Action<DateTime, TimeSpan?> onPicked, Action onCleared)
@@ -424,8 +427,9 @@ namespace DesktopSchedule.UI.Dashboard
 
         private void DrawList(UiStyles styles)
         {
+            float listWidth = UiControls.ListWidth(_contentWidth, styles);
             _listScroll = UiControls.BeginVerticalScroll(_listScroll, GUILayout.ExpandHeight(true));
-            GUILayout.BeginVertical(GUILayout.Width(UiControls.ListWidth(_contentWidth, styles)));
+            GUILayout.BeginVertical(GUILayout.Width(listWidth));
             if (_entries.Count == 0)
             {
                 GUILayout.Label(Texts.Get(_isTodayView ? "todo.empty_today" : "todo.empty"), styles.MutedLabel);
@@ -506,13 +510,15 @@ namespace DesktopSchedule.UI.Dashboard
 
                 if (entry.Id == _memoId)
                 {
-                    DrawMemoEditor(styles, rowHeight);
+                    DrawMemoEditor(styles, rowHeight, listWidth);
                 }
                 else if (entry.HasMemo)
                 {
+                    //== 메모 미리보기는 여러 줄 칸: 너비를 직접 주어 높이를 글에 맞춘다(가로 묶음 안의 줄바꿈 글은 높이를 한 줄로 잘못 잴 때가 있음)
+                    float indent = RowTextIndent(styles, rowHeight) - _memoLine.margin.left;
                     GUILayout.BeginHorizontal();
-                    GUILayout.Space(RowTextIndent(styles, rowHeight) - _memoLine.margin.left);
-                    GUILayout.Label("✎ " + entry.Memo, _memoLine, GUILayout.MinWidth(0f));
+                    GUILayout.Space(indent);
+                    UiControls.WrappedLabel("✎ " + entry.Memo, _memoLine, Mathf.Max(styles.Px(40f), listWidth - indent - _memoLine.margin.horizontal));
                     GUILayout.EndHorizontal();
                 }
             }
@@ -521,7 +527,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndScrollView();
         }
 
-        private void DrawMemoEditor(UiStyles styles, float indent)
+        private void DrawMemoEditor(UiStyles styles, float indent, float listWidth)
         {
             //== 메모 칸 상자는 위 줄(할 일 단추) 상자와, 안내 글은 메모 칸 글과 같은 곳에서 시작한다
             float boxIndent = RowBoxIndent(styles, indent) - styles.TextField.margin.left;
@@ -542,9 +548,10 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
 
             //== 글이 바뀌는 이벤트와 컨트롤 수가 어긋나지 않게 안내는 늘 보인다
+            GUIStyle hintStyle = LineStyle(styles, false);
             GUILayout.BeginHorizontal();
             GUILayout.Space(boxIndent);
-            GUILayout.Label(Texts.Get("todo.memo.hint"), LineStyle(styles, false));
+            UiControls.WrappedLabel(Texts.Get("todo.memo.hint"), hintStyle, Mathf.Max(styles.Px(40f), listWidth - boxIndent - hintStyle.margin.horizontal));
             GUILayout.EndHorizontal();
 
             if (_isMemoFocusRequested && Event.current.type == EventType.Repaint)
@@ -559,7 +566,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.BeginHorizontal();
             int remaining = _entries.Count - _doneCount;
             float smallHeight = styles.Px(UiControls.SmallRowHeight);
-            GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.SmallLabel, GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
+            GUILayout.Label(remaining > 0 ? Texts.Format("todo.remaining", remaining) : string.Empty, styles.FormSmallLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(smallHeight));
             //== 끝낸 할 일은 지우지 않고 하루 탭으로 옮긴다(끝낸 날 달력·목록에 남아 한 일을 돌아볼 수 있음)
             if (_doneCount > 0 && UiControls.LayoutButton(Texts.Format("todo.archive_done", _doneCount), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(smallHeight)))
             {
@@ -640,6 +647,19 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             return isError ? _errorLine : _line;
+        }
+
+        //== LineStyle 과 같은 글이되 한 줄(잘라 냄). 작은 단추 옆에 같은 높이로 서는 글에 쓴다
+        private GUIStyle SingleLineStyle(UiStyles styles)
+        {
+            LineStyle(styles, false);
+            if (_singleLineSource != _line)
+            {
+                _singleLineSource = _line;
+                _singleLine = new GUIStyle(_line) { wordWrap = false, clipping = TextClipping.Clip };
+            }
+
+            return _singleLine;
         }
 
         //== 목록 줄 상자가 시작하는 x(체크 상자 + 여백). 체크 상자와 줄 단추는 styles.Row 의 바깥 여백을 쓴다

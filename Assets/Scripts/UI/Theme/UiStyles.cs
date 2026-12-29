@@ -105,6 +105,9 @@ namespace DesktopSchedule.UI.Theme
         /// <summary>편집 양식의 묶음 제목. SectionHeader 와 같은 글이되 바깥 여백이 입력 칸과 같습니다.</summary>
         public GUIStyle FormHeader { get; private set; }
 
+        /// <summary>한 줄 작은 글(단추 옆 안내·남은 개수 등). SmallLabel 과 같은 글이되 줄바꿈하지 않고 칸 안에서 잘라 냅니다(UI_GUIDE 6장 한 줄 칸).</summary>
+        public GUIStyle FormSmallLabel { get; private set; }
+
         #endregion
 
         #region Properties - Menu, Bubble
@@ -205,6 +208,7 @@ namespace DesktopSchedule.UI.Theme
             s.Window = Background(UiTextures.Rounded(UiTheme.Panel, UiTheme.Frame, radius, frame), UiTextures.Border(radius, frame));
             s.TitleBar = Background(UiTextures.Rounded(UiTheme.TitleBar, UiTheme.TitleBar, radius, 0), UiTextures.Border(radius, 0));
             s.TitleText = Text(s, size + 1, UiTheme.InkOnTitleBar, TextAnchor.MiddleLeft, FontStyle.Bold);
+            s.TitleText.clipping = TextClipping.Clip;
             s.CloseButton = ButtonStyle(s, size + 2, UiTheme.InkOnTitleBar, Color.clear, UiTheme.WithAlpha(Color.white, 0.35f), UiTheme.WithAlpha(Color.white, 0.55f), smallRadius);
             s.CloseButton.padding = new RectOffset(0, 0, 0, s.PxInt(2f));
             s.Sidebar = Background(UiTextures.Rounded(UiTheme.Sidebar, UiTheme.Sidebar, smallRadius, 0), UiTextures.Border(smallRadius, 0));
@@ -220,10 +224,11 @@ namespace DesktopSchedule.UI.Theme
             s.SmallLabel = new GUIStyle(s.MutedLabel) { fontSize = Mathf.Max(s.PxInt(MinFontSize), size - s.PxInt(2f)) };
             s.ErrorLabel = new GUIStyle(s.Label);
             SetTextColor(s.ErrorLabel, UiTheme.Error);
-            s.Title = new GUIStyle(s.Label) { fontSize = size + s.PxInt(3f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
-            s.BigLabel = new GUIStyle(s.Label) { fontSize = size * 3, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            //== 제목·큰 글·묶음 제목은 한 줄 칸이다. 칸보다 길면 옆 요소 위로 넘치지 않게 잘라 낸다
+            s.Title = new GUIStyle(s.Label) { fontSize = size + s.PxInt(3f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+            s.BigLabel = new GUIStyle(s.Label) { fontSize = size * 3, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
             SetTextColor(s.BigLabel, UiTheme.AccentText);
-            s.SectionHeader = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, wordWrap = false };
+            s.SectionHeader = new GUIStyle(s.Label) { fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
             SetTextColor(s.SectionHeader, UiTheme.AccentText);
 
             //== 버튼
@@ -292,6 +297,8 @@ namespace DesktopSchedule.UI.Theme
             s.FormLabel = s.CreateFormText(s.Label, false);
             s.FormLabel.clipping = TextClipping.Clip;
             s.FormHeader = s.CreateFormText(s.SectionHeader, false);
+            s.FormSmallLabel = s.CreateFormText(s.SmallLabel, false);
+            s.FormSmallLabel.clipping = TextClipping.Clip;
 
             s.Dropdown = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Field, UiTheme.Field, UiTheme.Row, smallRadius);
             s.Dropdown.normal.background = field;

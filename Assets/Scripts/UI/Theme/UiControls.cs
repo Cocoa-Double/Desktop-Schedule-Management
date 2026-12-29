@@ -39,6 +39,9 @@ namespace DesktopSchedule.UI.Theme
         //== 글 크기를 잴 때 다시 쓰는 GUIContent. OnGUI 마다 new GUIContent 를 만들지 않게 한다
         private static readonly GUIContent _tempContent = new GUIContent();
 
+        //== OneLine 이 찾는 줄바꿈 문자
+        private static readonly char[] LineBreaks = { '\n', '\r' };
+
         #endregion
 
         #region Events
@@ -174,12 +177,42 @@ namespace DesktopSchedule.UI.Theme
             return style.CalcHeight(TempContent(text), width);
         }
 
+        /// <summary>
+        /// 글 길이에 맞춘 단추 너비: 한 줄 글 너비(TextWidth) + extra 와 minWidth 중 큰 값. 고정 폭 단추가 긴 언어(독일어·러시아어 등)에서 잘리지 않게 씁니다.
+        /// </summary>
+        public static float FitWidth(GUIStyle style, string text, float minWidth, float extra = 0f)
+        {
+            return Mathf.Max(minWidth, TextWidth(style, text) + extra);
+        }
+
+        /// <summary>
+        /// 한 줄 칸(목록 줄·막대·칩)에 넣을 글. 줄바꿈 문자를 빈칸으로 바꿉니다(줄바꿈이 없으면 그대로 돌려줘 새 문자열을 만들지 않음).
+        /// 줄바꿈을 끈 모양도 '\n' 은 줄을 바꾸므로, 사용자가 쓴 제목·알림 글을 한 줄 칸에 넣을 때 거칩니다.
+        /// </summary>
+        public static string OneLine(string text)
+        {
+            if (string.IsNullOrEmpty(text) || text.IndexOfAny(LineBreaks) < 0)
+            {
+                return text;
+            }
+
+            return text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+        }
+
         #endregion
 
         #region Public API - Window
 
         /// <summary>창 위쪽 제목 띠. 제목과 오른쪽 닫기(×) 단추를 그리고, 닫기를 눌렀으면 true.</summary>
         public static bool TitleBar(Rect rect, string title, UiStyles styles)
+        {
+            return TitleBar(rect, title, styles, float.MaxValue);
+        }
+
+        /// <summary>
+        /// TitleBar 와 같되 제목 글을 titleRight(x) 앞에서 잘라 냅니다. 제목 띠 오른쪽에 다른 단추를 둘 때 글이 그 단추 밑으로 들어가지 않게 씁니다.
+        /// </summary>
+        public static bool TitleBar(Rect rect, string title, UiStyles styles, float titleRight)
         {
             if (Event.current.type == EventType.Repaint)
             {
@@ -188,7 +221,13 @@ namespace DesktopSchedule.UI.Theme
 
             float closeSize = rect.height - styles.Px(8f);
             Rect close = new Rect(rect.xMax - closeSize - styles.Px(6f), rect.y + styles.Px(4f), closeSize, closeSize);
-            GUI.Label(new Rect(rect.x + styles.Px(14f), rect.y, rect.width - closeSize - styles.Px(26f), rect.height), title, styles.TitleText);
+            float titleX = rect.x + styles.Px(14f);
+            float titleWidth = Mathf.Min(rect.width - closeSize - styles.Px(26f), titleRight - titleX - styles.Px(4f));
+            if (titleWidth > 0f)
+            {
+                GUI.Label(new Rect(titleX, rect.y, titleWidth, rect.height), title, styles.TitleText);
+            }
+
             return Button(close, "×", styles.CloseButton, UiSound.Close);
         }
 
@@ -210,6 +249,25 @@ namespace DesktopSchedule.UI.Theme
             float height = Mathf.Max(minHeight, Mathf.Ceil(style.CalcHeight(content, width)));
             Rect rect = GUILayoutUtility.GetRect(width, height, style, GUILayout.Width(width), GUILayout.Height(height));
             GUI.Label(rect, content, style);
+        }
+
+        /// <summary>
+        /// 글이 여러 줄이 될 수 있는 단추(다음 일정 카드처럼 글 길이가 정해지지 않은 것). 높이를 width 에서 글이 차지하는 높이로 잡아 글이 잘리지 않습니다.
+        /// GUILayout.MinHeight 를 준 줄바꿈 단추는 높이가 MinHeight 로 굳어 두 줄째가 잘리므로 이것을 씁니다.
+        /// </summary>
+        /// <param name="minHeight">글이 한 줄일 때의 높이.</param>
+        public static bool WrappedButton(string text, GUIStyle style, float width, float minHeight = 0f)
+        {
+            GUIContent content = TempContent(text ?? string.Empty);
+            float height = Mathf.Max(minHeight, Mathf.Ceil(style.CalcHeight(content, width)));
+            Rect rect = GUILayoutUtility.GetRect(width, height, style, GUILayout.Width(width), GUILayout.Height(height));
+            if (GUI.Button(rect, content, style) == false)
+            {
+                return false;
+            }
+
+            RaiseClicked();
+            return true;
         }
 
         /// <summary>
@@ -259,7 +317,8 @@ namespace DesktopSchedule.UI.Theme
             float width = styles.Px(64f);
             float switchHeight = styles.Px(SwitchHeight);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(label, styles.Label, GUILayout.ExpandWidth(true), GUILayout.Height(height));
+            //== 이름은 한 줄 칸(줄바꿈하면 고정 높이 위아래로 넘침). 길면 칸 안에서 자른다
+            GUILayout.Label(label, styles.FormLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(height));
             Rect cell = GUILayoutUtility.GetRect(GUIContent.none, styles.TextField, GUILayout.Width(width), GUILayout.Height(height));
             Rect rect = new Rect(cell.x, Mathf.Round(cell.y + (cell.height - switchHeight) * 0.5f), width, switchHeight);
             bool result = Switch(rect, value, styles);

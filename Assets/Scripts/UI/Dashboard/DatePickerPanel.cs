@@ -347,7 +347,7 @@ namespace DesktopSchedule.UI.Dashboard
             _cellOther.active.background = null;
             SetTextColor(_cellOther, UiTheme.WithAlpha(UiTheme.InkMuted, 0.45f));
             _dayName = new GUIStyle(styles.SmallLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, margin = new RectOffset(), padding = new RectOffset() };
-            _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false };
+            _monthTitle = new GUIStyle(styles.StrongLabel) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
             _box = new GUIStyle(styles.PickerPanel)
             {
                 padding = new RectOffset(styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f), styles.PxInt(8f)),

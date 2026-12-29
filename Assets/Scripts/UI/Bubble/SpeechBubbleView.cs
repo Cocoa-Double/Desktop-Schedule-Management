@@ -266,7 +266,7 @@ namespace DesktopSchedule.UI.Bubble
             _hasRect = false;
         }
 
-        //== 버튼 줄: 말풍선 아래쪽 안쪽에 오른쪽 정렬
+        //== 버튼 줄: 말풍선 아래쪽 안쪽에 오른쪽 정렬. 말풍선 너비(최대 MaxWidth)에 다 안 들어가면 줄을 나눈다(앞 단추가 말풍선 왼쪽 밖으로 나갔음)
         private void LayoutActions()
         {
             _actionRects.Clear();
@@ -279,14 +279,66 @@ namespace DesktopSchedule.UI.Bubble
             float padding = _styles.Px(Padding);
             float height = ActionRowHeight();
             float gap = _styles.Px(6f);
-            float xMax = _rect.xMax - padding;
-            float y = _rect.yMax - padding - height;
-            for (int i = count - 1; i >= 0; i--)
+            float inner = _rect.width - padding * 2f;
+            int rows = CountActionRows(inner);
+            float y = _rect.yMax - padding - rows * height - (rows - 1) * gap;
+            int first = 0;
+            while (first < count)
             {
-                float width = UiControls.TextWidth(_actionStyle, _current.Actions[i].Label) + _styles.Px(16f);
-                _actionRects.Insert(0, new Rect(xMax - width, y, width, height));
-                xMax -= width + gap;
+                //== 이 줄에 들어가는 단추 수를 세고, 줄 오른쪽 끝에 붙인다
+                int last = first;
+                float rowWidth = ActionWidth(first, inner);
+                while (last + 1 < count && rowWidth + gap + ActionWidth(last + 1, inner) <= inner)
+                {
+                    last++;
+                    rowWidth += gap + ActionWidth(last, inner);
+                }
+
+                float x = _rect.xMax - padding - rowWidth;
+                for (int i = first; i <= last; i++)
+                {
+                    float width = ActionWidth(i, inner);
+                    _actionRects.Add(new Rect(x, y, width, height));
+                    x += width + gap;
+                }
+
+                first = last + 1;
+                y += height + gap;
             }
+        }
+
+        //== 단추 하나의 너비(글 + 여백). 말풍선 안 너비보다 길면 그 너비로 줄인다(글은 단추 안에서 잘림)
+        private float ActionWidth(int index, float inner)
+        {
+            return Mathf.Min(inner, UiControls.TextWidth(_actionStyle, _current.Actions[index].Label) + _styles.Px(16f));
+        }
+
+        //== 안 너비 inner 에 단추들을 앞에서부터 채울 때의 줄 수(LayoutActions 와 같은 규칙)
+        private int CountActionRows(float inner)
+        {
+            int count = _current.Actions != null ? _current.Actions.Count : 0;
+            if (count == 0)
+            {
+                return 0;
+            }
+
+            float gap = _styles.Px(6f);
+            int rows = 1;
+            float rowWidth = ActionWidth(0, inner);
+            for (int i = 1; i < count; i++)
+            {
+                float width = ActionWidth(i, inner);
+                if (rowWidth + gap + width > inner)
+                {
+                    rows++;
+                    rowWidth = width;
+                    continue;
+                }
+
+                rowWidth += gap + width;
+            }
+
+            return rows;
         }
 
         private int FindAction(Vector2 point)
@@ -352,7 +404,8 @@ namespace DesktopSchedule.UI.Bubble
 
             if (HasActions())
             {
-                height += ActionRowHeight() + _styles.Px(6f);
+                int rows = CountActionRows(inner);
+                height += rows * ActionRowHeight() + (rows - 1) * _styles.Px(6f) + _styles.Px(6f);
             }
 
             if (_hasAnchor == false)

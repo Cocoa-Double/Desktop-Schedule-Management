@@ -441,7 +441,7 @@ namespace DesktopSchedule.App
 
             string time = DateTimeInput.FormatTime(next.StartAt);
             string when = next.StartAt.Date == now.Date ? time : Texts.FormatDate(next.StartAt, "format.month_day") + " " + time;
-            return Texts.Format("tray.tooltip.next", when, next.Entry.Title);
+            return Texts.Format("tray.tooltip.next", when, ScheduleText.TitleOf(next.Entry));
         }
 
         //== 시작할 때 트레이로: 아이콘이 떠서 되돌릴 길이 생기면 숨긴다. 마감까지 안 뜨면 그만둔다

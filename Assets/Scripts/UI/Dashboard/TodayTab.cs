@@ -173,12 +173,12 @@ namespace DesktopSchedule.UI.Dashboard
             bool isToday = _day == _clock.Now.Date;
             if (isToday)
             {
-                DrawNext(styles);
+                DrawNext(styles, listWidth);
             }
 
-            DrawSchedules(styles);
-            DrawTodos(styles, isToday);
-            DrawDone(styles);
+            DrawSchedules(styles, listWidth);
+            DrawTodos(styles, isToday, listWidth);
+            DrawDone(styles, listWidth);
             if (isToday)
             {
                 DrawFocus(styles);
@@ -262,7 +262,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static float ButtonWidth(UiStyles styles, string text)
         {
-            return Mathf.Max(styles.Px(52f), UiControls.TextWidth(styles.SecondaryButton, text) + styles.Px(12f));
+            return UiControls.FitWidth(styles.SecondaryButton, text, styles.Px(52f), styles.Px(12f));
         }
 
         //== 달력: 높이를 정해 두고 그 안을 주 줄 수로 나눈다. 칸·막대를 누르면 그날을 고른다
@@ -295,8 +295,8 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Space(styles.Px(2f));
         }
 
-        //== 다음 일정 카드: "다음 15:00 팀 회의 · 42분 뒤"
-        private void DrawNext(UiStyles styles)
+        //== 다음 일정 카드: "다음 15:00 팀 회의 · 42분 뒤". 제목이 길면 여러 줄로 늘어난다(높이는 글에 맞춤)
+        private void DrawNext(UiStyles styles, float width)
         {
             if (_hasNext == false)
             {
@@ -306,7 +306,7 @@ namespace DesktopSchedule.UI.Dashboard
             ScheduleOccurrence next = _next;
             string title = ScheduleText.TitleOf(next.Entry);
             string text = Texts.Format("today.next", DateTimeInput.FormatTime(next.StartAt) + " " + title, DurationText.FormatRemaining(next.StartAt - _clock.Now));
-            if (UiControls.LayoutButton(text, _nextCard, GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(40f))))
+            if (UiControls.WrappedButton(text, _nextCard, width - _nextCard.margin.horizontal, styles.Px(40f)))
             {
                 _deferred.Add(() => ScheduleOpened?.Invoke(next.Entry.Id, next.StartAt));
             }
@@ -314,21 +314,21 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Space(styles.Px(8f));
         }
 
-        private void DrawSchedules(UiStyles styles)
+        private void DrawSchedules(UiStyles styles, float width)
         {
             GUILayout.Label(Texts.Get("day.section.schedule"), styles.SectionHeader);
             if (_occurrences.Count == 0)
             {
-                GUILayout.BeginHorizontal();
-                GUILayout.Label(Texts.Get("day.schedule.empty"), styles.MutedLabel, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.FieldHeight)));
-                if (UiControls.LayoutButton(Texts.Get("today.schedule.add"), styles.SmallButton, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(UiControls.SmallRowHeight))))
+                //== [이 날 일정이 없어요.] [+ 일정 추가]. 좁은 창·긴 언어에서 한 줄에 안 들어가면 단추가 다음 줄로 내려간다
+                UiFlowRow flow = UiFlowRow.Begin(width);
+                flow.Label(Texts.Get("day.schedule.empty"), styles.MutedLabel, styles.Px(UiControls.FieldHeight));
+                if (flow.Button(Texts.Get("today.schedule.add"), styles.SmallButton, styles.Px(UiControls.SmallRowHeight)))
                 {
                     DateTime day = _day;
                     _deferred.Add(() => NewScheduleRequested?.Invoke(day));
                 }
 
-                GUILayout.FlexibleSpace();
-                GUILayout.EndHorizontal();
+                flow.End();
                 GUILayout.Space(styles.Px(8f));
                 return;
             }
@@ -343,7 +343,7 @@ namespace DesktopSchedule.UI.Dashboard
                 if (_scheduleTexts.TryGet(i, out string row) == false)
                 {
                     string when = ScheduleText.FormatWhen(DayAgenda.TimeLabelOf(occurrence, _day), occurrence);
-                    string title = ScheduleText.TitleOf(entry);
+                    string title = UiControls.OneLine(ScheduleText.TitleOf(entry));
                     row = when + "   " + title;
                     _scheduleTexts.Set(i, row);
                 }
@@ -359,7 +359,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Space(styles.Px(8f));
         }
 
-        private void DrawTodos(UiStyles styles, bool isToday)
+        private void DrawTodos(UiStyles styles, bool isToday, float width)
         {
             if (_todos == null)
             {
@@ -369,7 +369,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(Texts.Get("day.section.todo"), styles.SectionHeader);
             if (_dayTodos.Count == 0)
             {
-                GUILayout.Label(Texts.Get("day.todo.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                DrawEmptyLine(styles, Texts.Get("day.todo.empty"), width);
                 GUILayout.Space(styles.Px(8f));
                 return;
             }
@@ -389,7 +389,7 @@ namespace DesktopSchedule.UI.Dashboard
         }
 
         //== 한 일: 그날 끝낸 할 일(끝낸 시각 순). 앞으로의 날은 비어 있으므로 그리지 않는다
-        private void DrawDone(UiStyles styles)
+        private void DrawDone(UiStyles styles, float width)
         {
             if (_todos == null || _day > _clock.Now.Date)
             {
@@ -399,7 +399,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.Label(Texts.Get("day.section.done"), styles.SectionHeader);
             if (_doneTodos.Count == 0)
             {
-                GUILayout.Label(Texts.Get("day.done.empty"), styles.MutedLabel, GUILayout.Height(styles.Px(UiControls.FieldHeight)));
+                DrawEmptyLine(styles, Texts.Get("day.done.empty"), width);
                 GUILayout.Space(styles.Px(8f));
                 return;
             }
@@ -411,6 +411,12 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             GUILayout.Space(styles.Px(8f));
+        }
+
+        //== 빈 목록 안내(한 줄 높이). 좁은 창·긴 언어에서 두 줄이 되면 높이가 글에 맞춰 늘어난다
+        private static void DrawEmptyLine(UiStyles styles, string text, float width)
+        {
+            UiControls.WrappedLabel(text, styles.MutedLabel, width - styles.MutedLabel.margin.horizontal, styles.Px(UiControls.FieldHeight));
         }
 
         //== [□/☑] 시각  내용. 안 끝낸 할 일은 기한 시각, 한 일은 끝낸 시각을 앞에 쓴다
@@ -460,7 +466,8 @@ namespace DesktopSchedule.UI.Dashboard
                 label = Texts.Format("menu.focus_start", FocusText.GetPhaseLabel(next), (int)_focus.Settings.GetDuration(next).TotalMinutes);
             }
 
-            GUILayout.Label(label, styles.Label, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
+            //== 상태 글은 한 줄 칸(단추와 같은 높이). 좁으면 칸 안에서 자른다
+            GUILayout.Label(label, styles.FormLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
             if (_focus.IsRunning)
             {
                 if (UiControls.LayoutButton(Texts.Get(_focus.IsPaused ? "focus.resume" : "focus.pause"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)))
@@ -669,7 +676,7 @@ namespace DesktopSchedule.UI.Dashboard
             _pastRow.hover.textColor = UiTheme.InkMuted;
             _nextCard = new GUIStyle(styles.SelectedRow) { fontStyle = FontStyle.Bold, wordWrap = true };
             _monthTitle = new GUIStyle(styles.Title) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
-            _dayTitle = new GUIStyle(styles.SectionHeader) { alignment = TextAnchor.MiddleLeft, wordWrap = false };
+            _dayTitle = new GUIStyle(styles.SectionHeader) { alignment = TextAnchor.MiddleLeft, wordWrap = false, clipping = TextClipping.Clip };
         }
 
         #endregion

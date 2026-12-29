@@ -593,7 +593,7 @@ namespace DesktopSchedule.UI.Dashboard
         private string Title(ItemSource source)
         {
             string title = source.Todo != null ? source.Todo.OneLineText : source.Occurrence.Entry?.Title;
-            title = string.IsNullOrWhiteSpace(title) ? Texts.Get("schedule.untitled") : title.Trim();
+            title = string.IsNullOrWhiteSpace(title) ? Texts.Get("schedule.untitled") : UiControls.OneLine(title.Trim());
             ScheduleEntry entry = source.Todo == null ? source.Occurrence.Entry : null;
             if (entry != null && entry.IsDDay)
             {

@@ -217,7 +217,16 @@ namespace DesktopSchedule.UI
                 GUIStyle style = GetItemStyle(item);
                 bool isEnabled = GUI.enabled;
                 GUI.enabled = item.IsEnabled || item.ItemKind == ContextMenuItem.Kind.Header;
-                bool isClicked = UiControls.Button(itemRect, item.Label, style) && item.IsEnabled;
+                bool hasShortcut = string.IsNullOrEmpty(item.Shortcut) == false;
+
+                //== 단축키가 있으면 이름 글은 단축키 앞에서 자른다(메뉴가 최대 너비라 긴 이름이 단축키 글 밑으로 겹쳤음). 단추(마우스 올림 바탕)는 줄 전체
+                bool isClicked = UiControls.Button(itemRect, hasShortcut ? string.Empty : item.Label, style) && item.IsEnabled;
+                if (hasShortcut && Event.current.type == EventType.Repaint)
+                {
+                    float shortcutWidth = UiControls.TextWidth(_shortcutLabel, item.Shortcut) + s.Px(ShortcutGap);
+                    style.Draw(new Rect(itemRect.x, itemRect.y, Mathf.Max(0f, itemRect.width - shortcutWidth), itemRect.height), UiControls.TempContent(item.Label), false, false, false, false);
+                }
+
                 GUI.enabled = isEnabled;
 
                 if (Event.current.type == EventType.Repaint)

@@ -269,10 +269,11 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static string FormatRow(SearchHit hit)
         {
-            string title = string.IsNullOrWhiteSpace(hit.Title) ? Texts.Get(hit.Kind == SearchKind.Memo ? "memo.untitled" : "schedule.untitled") : hit.Title;
+            //== 제목 한 줄 + (있으면) 찾은 곳 한 줄. 사용자 글 안의 줄바꿈은 빈칸으로 바꿔 줄 수를 지킨다
+            string title = string.IsNullOrWhiteSpace(hit.Title) ? Texts.Get(hit.Kind == SearchKind.Memo ? "memo.untitled" : "schedule.untitled") : UiControls.OneLine(hit.Title);
             string date = hit.Date.HasValue ? Texts.FormatDate(hit.Date.Value, "format.month_day") + "  " : string.Empty;
             string line = date + title;
-            return string.IsNullOrEmpty(hit.Snippet) ? line : line + "\n" + hit.Snippet;
+            return string.IsNullOrEmpty(hit.Snippet) ? line : line + "\n" + UiControls.OneLine(hit.Snippet);
         }
 
         private GUIStyle DoneRow(UiStyles styles, bool isSelected)

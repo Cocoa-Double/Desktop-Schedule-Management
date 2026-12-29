@@ -21,6 +21,9 @@ namespace DesktopSchedule.UI.Dashboard
         //== 줄 위에 커서를 이만큼 두면 전체 내용을 펼친다(지나가기만 할 때 깜빡이지 않게)
         private const float HoverDelaySeconds = 0.35f;
 
+        //== 아래 줄 안내 글이 단추 옆에 설 수 있는 가장 좁은 너비(UI 크기 1배 기준). 더 좁으면 안내 글을 위 줄로 올린다
+        private const float FooterHintMinWidth = 120f;
+
         #endregion
 
         #region Fields
@@ -151,19 +154,20 @@ namespace DesktopSchedule.UI.Dashboard
                 RebuildFilters();
             }
 
-            //== 앱 필터는 탭이 아니라 칩(디자인 규칙: 탭은 화면 전환에만)
-            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            //== 앱 필터는 탭이 아니라 칩(디자인 규칙: 탭은 화면 전환에만). 메신저가 많아 한 줄을 넘으면 다음 줄로 넘긴다
+            GUILayout.BeginVertical(GUILayout.Width(listWidth));
+            UiFlowRow flow = UiFlowRow.Begin(listWidth);
             int current = Mathf.Max(0, _filterApps.IndexOf(_filterApp));
             int filter = current;
             for (int i = 0; i < _filterLabels.Length && i < _filterApps.Count; i++)
             {
-                if (UiControls.LayoutButton(_filterLabels[i], i == current ? styles.SelectedChip : styles.Chip, GUILayout.ExpandWidth(false), GUILayout.Height(styles.Px(28f))))
+                if (flow.Button(_filterLabels[i], i == current ? styles.SelectedChip : styles.Chip, styles.Px(28f)))
                 {
                     filter = i;
                 }
             }
 
-            GUILayout.FlexibleSpace();
+            flow.End();
             if (filter != current && filter >= 0 && filter < _filterApps.Count)
             {
                 NotificationApp? next = _filterApps[filter];
@@ -175,7 +179,7 @@ namespace DesktopSchedule.UI.Dashboard
                 });
             }
 
-            GUILayout.EndHorizontal();
+            GUILayout.EndVertical();
             GUILayout.Space(styles.Px(6f));
 
             bool isRepaint = Event.current.type == EventType.Repaint;
@@ -245,15 +249,45 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.Space(styles.Px(6f));
 
-            //== 안내 글을 단추와 같은 높이로 그려 단추 글과 한 줄에 선다
+            DrawFooter(styles, listWidth, controlHeight);
+        }
+
+        //== [안내 글 ··· 알림이 안 와요?][모두 읽음]. 안내 글은 단추와 같은 높이로 그려 단추 글과 한 줄에 서고, 단추 옆 남은 너비에서 줄을 바꾼다(높이는 글에 맞춤).
+        //== 남은 너비가 너무 좁으면(긴 언어·좁은 창) 안내 글을 위 줄에 너비 전체로 두고 단추는 아래 줄 오른쪽에
+        private void DrawFooter(UiStyles styles, float listWidth, float controlHeight)
+        {
+            string hint = Texts.Get("notification.hint");
+            string diagnoseLabel = _diagnose != null ? Texts.Get("notification.diagnose") : null;
+            string markLabel = Texts.Get("notification.mark_all_read");
+            float buttons = UiControls.TextWidth(styles.Button, markLabel) + styles.Button.margin.horizontal;
+            if (diagnoseLabel != null)
+            {
+                buttons += UiControls.TextWidth(styles.SecondaryButton, diagnoseLabel) + styles.SecondaryButton.margin.horizontal;
+            }
+
+            float hintWidth = listWidth - buttons - _footerHint.margin.horizontal;
+            bool isHintBeside = hintWidth >= Mathf.Min(UiControls.TextWidth(_footerHint, hint), styles.Px(FooterHintMinWidth));
+            if (isHintBeside == false)
+            {
+                UiControls.WrappedLabel(hint, _footerHint, listWidth - _footerHint.margin.horizontal);
+            }
+
             GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
-            GUILayout.Label(Texts.Get("notification.hint"), _footerHint, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(controlHeight));
-            if (_diagnose != null && UiControls.LayoutButton(Texts.Get("notification.diagnose"), styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
+            if (isHintBeside)
+            {
+                UiControls.WrappedLabel(hint, _footerHint, hintWidth, controlHeight);
+            }
+            else
+            {
+                GUILayout.FlexibleSpace();
+            }
+
+            if (diagnoseLabel != null && UiControls.LayoutButton(diagnoseLabel, styles.SecondaryButton, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
             {
                 _deferred.Add(() => _diagnosis = _diagnose());
             }
 
-            if (UiControls.LayoutButton(Texts.Get("notification.mark_all_read"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
+            if (UiControls.LayoutButton(markLabel, styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(controlHeight)))
             {
                 _deferred.Add(MarkFilteredRead);
             }
@@ -476,7 +510,8 @@ namespace DesktopSchedule.UI.Dashboard
         private static string FormatRow(NotificationItem item)
         {
             string mark = item.IsRead ? string.Empty : "● ";
-            string text = string.IsNullOrEmpty(item.Body) ? item.Title : $"{item.Title} — {item.Body.Replace('\n', ' ')}";
+            string title = UiControls.OneLine(item.Title);
+            string text = string.IsNullOrEmpty(item.Body) ? title : $"{title} — {UiControls.OneLine(item.Body)}";
             return $"{mark}{GetAppName(item.App)} · {DateTimeInput.FormatTime(item.ArrivedAt)}  {text}";
         }
 

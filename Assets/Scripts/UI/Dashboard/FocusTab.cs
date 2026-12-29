@@ -24,6 +24,7 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
 
         private bool _isSettingsOpen;
+        private Vector2 _scroll;
         private string _focusMinutes;
         private string _shortBreakMinutes;
         private string _longBreakMinutes;
@@ -56,10 +57,14 @@ namespace DesktopSchedule.UI.Dashboard
 
         #region Public API
 
-        public void Draw(UiStyles styles)
+        /// <param name="contentWidth">탭 안쪽 너비. 설정을 펼치면 창 높이를 넘을 수 있어 다른 탭처럼 세로 스크롤 안에 이 너비로 그립니다.</param>
+        public void Draw(UiStyles styles, float contentWidth)
         {
             _deferred.RunOnLayout();
             EnsureFormStyles(styles);
+            float listWidth = UiControls.ListWidth(contentWidth, styles);
+            _scroll = UiControls.BeginVerticalScroll(_scroll, GUILayout.ExpandHeight(true));
+            GUILayout.BeginVertical(GUILayout.Width(listWidth));
 
             FocusPhase phase = _timer.Phase;
             string phaseLabel = phase == FocusPhase.Idle
@@ -92,8 +97,11 @@ namespace DesktopSchedule.UI.Dashboard
 
             if (_isSettingsOpen)
             {
-                DrawSettings(styles);
+                DrawSettings(styles, listWidth);
             }
+
+            GUILayout.EndVertical();
+            GUILayout.EndScrollView();
         }
 
         #endregion
@@ -138,7 +146,7 @@ namespace DesktopSchedule.UI.Dashboard
             GUILayout.EndHorizontal();
         }
 
-        private void DrawSettings(UiStyles styles)
+        private void DrawSettings(UiStyles styles, float width)
         {
             _focusMinutes = NumberField(styles, Texts.Get("focus.setting.focus_minutes"), _focusMinutes);
             _shortBreakMinutes = NumberField(styles, Texts.Get("focus.setting.short_break_minutes"), _shortBreakMinutes);
@@ -147,15 +155,18 @@ namespace DesktopSchedule.UI.Dashboard
             _autoStartBreak = SwitchField(styles, Texts.Get("focus.setting.auto_start_break"), _autoStartBreak);
             _autoStartFocus = SwitchField(styles, Texts.Get("focus.setting.auto_start_focus"), _autoStartFocus);
 
-            //== [설정 저장] 저장했어요… — 안내 글을 단추와 같은 높이로 그려 단추 글과 한 줄에 선다
+            //== [설정 저장] 저장했어요… — 안내 글을 단추와 같은 높이로 그려 단추 글과 한 줄에 선다.
+            //== 안내 글은 단추 옆 남은 너비에서 줄을 바꾸고, 길어지면 높이가 글에 맞춰 늘어난다(고정 높이로 두면 두 줄째가 넘쳤음)
             float buttonHeight = styles.Px(34f);
+            string saveLabel = Texts.Get("focus.settings_save");
+            float messageWidth = width - UiControls.TextWidth(styles.Button, saveLabel) - styles.Button.margin.horizontal - _formMessage.margin.horizontal;
             GUILayout.BeginHorizontal();
-            if (UiControls.LayoutButton(Texts.Get("focus.settings_save"), styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(buttonHeight)))
+            if (UiControls.LayoutButton(saveLabel, styles.Button, GUILayout.ExpandWidth(false), GUILayout.Height(buttonHeight)))
             {
                 _deferred.Add(SaveSettings);
             }
 
-            GUILayout.Label(_messageKey != null ? Texts.Get(_messageKey) : string.Empty, _formMessage, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(buttonHeight));
+            UiControls.WrappedLabel(_messageKey != null ? Texts.Get(_messageKey) : string.Empty, _formMessage, Mathf.Max(styles.Px(40f), messageWidth), buttonHeight);
             GUILayout.EndHorizontal();
         }
 

@@ -232,9 +232,14 @@ namespace DesktopSchedule.UI.Quick
                 x += chipWidth + gap;
             }
 
+            //== 오른쪽 끝에 붙이되 칩과 겹치면 칩 뒤에서 시작해 남은 너비에서 자른다(긴 언어에서 칩 위로 겹쳤음)
             string tabHint = Texts.Get("quick.tab_hint");
-            float hintWidth = UiControls.TextWidth(_helpStyle, tabHint);
-            GUI.Label(new Rect(_rect.xMax - _styles.Px(Padding) - hintWidth, y, hintWidth, height), tabHint, _helpStyle);
+            float right = _rect.xMax - _styles.Px(Padding);
+            float hintX = Mathf.Max(x, right - UiControls.TextWidth(_helpStyle, tabHint));
+            if (right - hintX > 0f)
+            {
+                GUI.Label(new Rect(hintX, y, right - hintX, height), tabHint, _helpStyle);
+            }
         }
 
         private EntryKind GetShownKind()

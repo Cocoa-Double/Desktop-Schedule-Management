@@ -92,6 +92,12 @@ namespace DesktopSchedule.UI.Settings
         private string _hotkeyErrorKey;
 
         //== 줄 글 모양(바깥 여백 없음)과 드롭다운 ▾. 원본이 바뀌면(배율) 다시 만든다
+        //== 옆 탭 너비 캐시(SidebarWidthFor)
+        private float _sidebarWidth;
+        private GUIStyle _sidebarWidthStyle;
+        private int _sidebarWidthVersion = -1;
+        private bool _isSidebarWidthValid;
+
         private GUIStyle _rowStyleSource;
         private GUIStyle _rowLabel;
         private GUIStyle _rowDescription;
@@ -192,6 +198,7 @@ namespace DesktopSchedule.UI.Settings
             }
 
             _page = Mathf.Clamp(_page, 0, Mathf.Max(0, _pages.Count - 1));
+            _isSidebarWidthValid = false;
             ClosePopup();
         }
 
@@ -274,7 +281,7 @@ namespace DesktopSchedule.UI.Settings
 
             float top = title.yMax + s.Px(Gap + 2f);
             float bottom = _rect.yMax - s.Px(14f);
-            Rect sidebar = new Rect(_rect.x + s.Px(14f), top, s.Px(SidebarWidth), bottom - top);
+            Rect sidebar = new Rect(_rect.x + s.Px(14f), top, SidebarWidthFor(s), bottom - top);
             DrawSidebar(sidebar);
 
             Rect content = new Rect(sidebar.xMax + s.Px(12f), top, _rect.xMax - s.Px(14f) - sidebar.xMax - s.Px(12f), bottom - top);
@@ -677,6 +684,28 @@ namespace DesktopSchedule.UI.Settings
         #endregion
 
         #region Private Helpers - Layout
+
+        //== 옆 탭 너비: SidebarWidth 이상, 가장 긴 탭 이름(긴 언어)이 잘리지 않게 넓히되 창 너비의 40% 까지. 언어·스타일이 바뀔 때만 다시 잰다
+        private float SidebarWidthFor(UiStyles s)
+        {
+            if (_sidebarWidthStyle == s.SidebarTab && _sidebarWidthVersion == Texts.Version && _isSidebarWidthValid)
+            {
+                return Mathf.Min(_sidebarWidth, _rect.width * 0.4f);
+            }
+
+            float width = s.Px(SidebarWidth);
+            for (int i = 0; i < _pages.Count; i++)
+            {
+                //== 탭 단추는 옆 탭 안쪽에 좌우 6 씩 들어가 그려진다
+                width = Mathf.Max(width, Mathf.Ceil(UiControls.TextWidth(s.SidebarTab, Texts.Get(_pages[i].TitleKey))) + s.Px(12f));
+            }
+
+            _sidebarWidth = width;
+            _sidebarWidthStyle = s.SidebarTab;
+            _sidebarWidthVersion = Texts.Version;
+            _isSidebarWidthValid = true;
+            return Mathf.Min(_sidebarWidth, _rect.width * 0.4f);
+        }
 
         private Rect TitleRect()
         {

@@ -139,10 +139,10 @@ namespace DesktopSchedule.UI.Quit
             GUILayout.Label(Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray"), s.Label, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(12f));
 
-            //== [다음부터 묻지 않기 ······ (스위치)]. 글과 스위치 칸을 같은 높이로 그려 글이 스위치 가운데 높이에 선다
+            //== [다음부터 묻지 않기 ······ (스위치)]. 글과 스위치 칸을 같은 높이로 그려 글이 스위치 가운데 높이에 선다. 글은 한 줄 칸(길면 자름)
             float rowHeight = s.Px(28f);
             GUILayout.BeginHorizontal();
-            GUILayout.Label(Texts.Get("quit.remember"), s.Label, GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight));
+            GUILayout.Label(Texts.Get("quit.remember"), s.FormLabel, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight));
             float switchWidth = s.Px(64f);
             Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, s.TextField, GUILayout.Width(switchWidth), GUILayout.Height(rowHeight));
             float switchHeight = s.Px(26f);

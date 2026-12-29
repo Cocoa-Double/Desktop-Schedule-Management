@@ -192,28 +192,13 @@ namespace DesktopSchedule.UI.Dashboard
 
             MemoQuery query = MemoQuery.Parse(_appliedQuery);
             int count = Math.Min(MaxTagButtons, _tagCounts.Count);
-            float maxWidth = Mathf.Max(styles.Px(120f), listWidth);
-            float lineWidth = 0f;
-
-            GUILayout.BeginHorizontal();
+            UiFlowRow flow = UiFlowRow.Begin(Mathf.Max(styles.Px(120f), listWidth));
             for (int i = 0; i < count; i++)
             {
                 string tag = _tagCounts[i].Key;
                 string label = $"#{tag} {_tagCounts[i].Value}";
                 bool isSelected = ContainsTag(query, tag);
-                GUIStyle style = isSelected ? styles.SelectedChip : styles.Chip;
-                float width = UiControls.TextWidth(style, label);
-
-                if (lineWidth > 0f && lineWidth + width > maxWidth)
-                {
-                    GUILayout.FlexibleSpace();
-                    GUILayout.EndHorizontal();
-                    GUILayout.BeginHorizontal();
-                    lineWidth = 0f;
-                }
-
-                lineWidth += width + style.margin.horizontal;
-                if (UiControls.LayoutButton(label, style, GUILayout.Width(width)))
+                if (flow.Button(label, isSelected ? styles.SelectedChip : styles.Chip))
                 {
                     string captured = tag;
                     bool wasSelected = isSelected;
@@ -221,8 +206,7 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
-            GUILayout.FlexibleSpace();
-            GUILayout.EndHorizontal();
+            flow.End();
         }
 
         private void DrawList(UiStyles styles)
@@ -345,7 +329,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             _formSource = styles.TextField;
             _formLabel = styles.FormLabel;
-            _smallText = styles.CreateFormText(styles.SmallLabel, false);
+            _smallText = styles.FormSmallLabel;
             _formHeader = styles.FormHeader;
             _labelWidth = MeasureLabelWidth();
         }
