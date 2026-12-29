@@ -182,7 +182,7 @@ Mobile.UI ──► Core
   - `Notification`(Type = 'toast', Id 증가) ⨝ `NotificationHandler.PrimaryId`(AUMID → `NotificationAppResolver`). Payload(XML)는 `ToastPayload` 로 해석.
   - 알림 센터에서 지운 알림은 표에서 사라지므로 `CollectActiveIds` 로 읽음을 맞춘다.
   - 비공개 형식이라 쿼리가 실패하면 오류를 한 번 남기고 수집을 끈다. Windows 에디터에서도 동작한다(그 밖의 플랫폼은 `IsAvailable` false).
-  - Windows 알림을 쓰는 앱만 잡힌다. Slack 은 알림 방식을 Windows 알림 센터로, PC 카카오톡은 자체 팝업만 쓰면 잡히지 않는다(그때 A안 또는 앱별 방식을 검토).
+  - Windows 알림을 쓰는 앱은 알림 DB 로 내용까지 잡는다. PC 카카오톡처럼 자체 팝업·작업 표시줄 깜빡임만 쓰는 메신저는 창 신호로 '새 메시지'만 잡는다(`WindowSignalWatcher` 셸 훅·WinEvent → `MessengerSignalRules` → `WindowSignalTracker`, 같은 메시지의 Windows 알림과 합침, 그 메신저 창이 앞으로 오면 읽음). 규칙·진단 기록·메신저 업데이트 대응은 `docs/MESSENGER_SIGNALS.md`.
   - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
   - 읽음 표시 저장: 받은 편지함은 실행마다 알림 저장소에서 다시 채우므로, 읽은 알림의 Id·도착 시각만 `NotificationReadState`(SaveManager `notification_read`)에 남겨 다시 켜도 읽음으로 보이게 한다. 지금 편지함에 있는 읽은 알림만 저장하고(최대 편지함 용량), 제목·내용·읽은 시각은 남기지 않는다. 읽음이 바뀌면 2초 뒤 몰아서, 끌 때 한 번 더 저장한다.
   - 진단(`CollectSummary`): 알림 앱으로 등록된 앱과 지금 남은 토스트 수만 읽는다(내용은 읽지 않고 저장하지 않음). 알림 탭의 '알림이 안 와요?' 가 카카오톡이 등록된 적 없음(자체 팝업) / 등록됐지만 알림 없음(Windows 설정에서 꺼짐 등) / 정상을 알려 준다.
@@ -339,7 +339,7 @@ Mobile.UI ──► Core
 17. 하늘색 테마 + UI 크기 배율 — 코드 완료, 검증 대기
 18. 설정 창(언어, 모니터, 시작 시 실행, 항상 위, 위치 초기화, 자율 행동, 캐릭터 크기, 작업 표시줄에 붙이기, 볼륨, 백그라운드 음소거, UI 크기) — 코드 완료, 검증 대기
 19. 알림 수집 B안(wpndatabase) — 코드 완료(`ToastPayloadTests`, `NotificationInboxTests` SyncRead), 슬랙·카카오톡이 잡히는지 실제 PC 검증 대기
-20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 A안 또는 앱별 방식 검토
+20. 슬랙·카카오톡이 Windows 알림을 안 쓰면 앱별 방식 — 창 신호(자체 팝업·작업 표시줄 깜빡임)로 코드 완료(`MessengerSignalTests`), 카카오톡 실제 PC 진단 기록 확인 대기(docs/MESSENGER_SIGNALS.md)
 21. 모바일 연동 1 — Core 동기화 형식(`SyncId`, 지운 표시, `SyncMerge`, `ApplySync`, `SyncDocument`) + EditMode 테스트(`SyncMergeTests`, `SyncBookTests`) ✅
 22. 모바일 연동 2 — PC 구글 드라이브 동기화(`drive.appdata`, 설정 스위치, 비밀 모드 암호화, 백업 되돌리기 보정) + EditMode 테스트(`SyncEngineTests`, `SyncRestoreTests`) ✅ — PC 두 대 사이 실제 검증은 남음
 23. 모바일 연동 3 — 모바일 1차. 네 단계로 나눈다

@@ -1,7 +1,7 @@
 # Neko Schedule 코드 가이드(하네스)
 
 코드를 고치거나 더하기 전에 **매번** 이 문서를 먼저 읽는다. 대화가 압축된 뒤에도 같은 구조·같은 도우미로 작업하기 위한 기준이다.
-UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.md`, 기능별 결정은 `docs/ARCHITECTURE.md` 를 따른다.
+UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.md`, 메신저 알림(Windows 알림·카카오톡 같은 자체 알림 메신저의 창 신호, 메신저 업데이트 대응)은 `docs/MESSENGER_SIGNALS.md`, 기능별 결정은 `docs/ARCHITECTURE.md` 를 따른다.
 
 ## 0. 작업 순서
 
@@ -48,6 +48,7 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | `MiniJson.Parse/Get/Quote/AppendQuoted` | Core/Common/MiniJson.cs | JSON 읽기·쓰기. 문자열 이스케이프는 `AppendQuoted` 하나만 쓴다 |
 | `OAuthRedirectQuery.TryParse(url, out code, out state, out error)` | Core/Google/OAuthRedirectQuery.cs | OAuth 리디렉트 주소의 code/state/error 읽기(PC 루프백·폰 딥링크 공통) |
 | `SyncEntries` | Core/Sync/SyncEntries.cs | Book(일정·할 일·메모) 목록 공통 처리: Prepare(널 정리·90일 지난 지운 표시 정리·SyncId 채우기·NextId), IndexOf, ClaimId, Store, RemoveAt/AddTombstone, ApplySync. `SyncApply.Access<T>` 에 `SetSyncId` 를 꼭 넣는다. 새 Book 도 이것을 쓴다 |
+| `MessengerSignalRules` / `WindowSignalTracker` | Core/Notification | 자체 알림 메신저의 창 신호 → 메신저, Windows 알림과 합치기. 규칙 고치는 법은 docs/MESSENGER_SIGNALS.md |
 | `LanguageNames.GetNativeName(code)` | Core/Common/LanguageNames.cs | 언어 고르기 목록 이름 |
 
 ### 2.2 Shared (UnityEngine 필요, 데스크톱·모바일 공통)
