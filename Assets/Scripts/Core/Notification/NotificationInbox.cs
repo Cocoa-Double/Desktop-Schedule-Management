@@ -160,6 +160,7 @@ namespace DesktopSchedule.Core.Notification
         /// <summary>
         /// 플랫폼에서 사라진(알림 센터에서 지웠거나 앱이 읽음 처리한) 알림을 읽음으로 바꾸고, 바꾼 개수를 반환한다.
         /// 안 읽은 알림이 없거나 소스가 확인할 수 없으면 아무것도 하지 않는다.
+        /// Id 가 음수인 알림(메신저 창 신호로 만든 것, WindowSignalTracker)은 소스에 없으므로 건드리지 않는다.
         /// </summary>
         public int SyncRead(INotificationSource source)
         {
@@ -171,7 +172,7 @@ namespace DesktopSchedule.Core.Notification
             long minUnreadId = long.MaxValue;
             for (int i = 0; i < _items.Count; i++)
             {
-                if (_items[i].IsRead == false && _items[i].Id < minUnreadId)
+                if (_items[i].IsRead == false && _items[i].Id >= 0 && _items[i].Id < minUnreadId)
                 {
                     minUnreadId = _items[i].Id;
                 }
@@ -192,7 +193,7 @@ namespace DesktopSchedule.Core.Notification
             for (int i = 0; i < _items.Count; i++)
             {
                 NotificationItem item = _items[i];
-                if (item.IsRead || _activeBuffer.Contains(item.Id))
+                if (item.IsRead || item.Id < 0 || _activeBuffer.Contains(item.Id))
                 {
                     continue;
                 }

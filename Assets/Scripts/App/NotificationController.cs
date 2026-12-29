@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Cocoa.Lib.Save;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
@@ -24,6 +25,12 @@ namespace DesktopSchedule.App
     /// 설정에서 고르지 않은 앱의 알림은 목록에는 남기되 바로 읽음으로 두어, 알리거나 재촉하지 않습니다.
     /// 집중 중 조용히를 켜면 집중 단계 동안은 모아 두었다가, 집중이 끝날 때 한 번에 알립니다.
     /// </para>
+    /// <para>
+    /// 카카오톡처럼 Windows 알림 대신 자체 팝업·작업 표시줄 깜빡임으로 알리는 메신저는 창 신호(WindowSignalWatcher)로 받습니다.
+    /// 어느 신호를 어느 메신저로 볼지는 MessengerSignalRules(데이터 폴더의 messenger_signals.json 으로 덮어쓸 수 있음)가 정하고,
+    /// WindowSignalTracker 가 같은 메시지의 Windows 알림과 겹치지 않게 '새 메시지' 알림으로 바꿉니다. 그 메신저 창을 앞으로 가져오면 그 알림들은 읽음이 됩니다.
+    /// 메신저가 업데이트되어 안 잡히면 docs/MESSENGER_SIGNALS.md 를 따릅니다.
+    /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class NotificationController : MonoBehaviour
@@ -42,6 +49,10 @@ namespace DesktopSchedule.App
         private const float ReadSaveDelaySeconds = 2f;
 
         private const float BubbleSeconds = 8f;
+
+        //== 진단을 누르면 메신저 창 신호를 기록하는 시간과 파일(데이터 폴더)
+        private const int SignalCaptureSeconds = 60;
+        private const string SignalCaptureFileName = "messenger_signals.txt";
         private const int BodyMaxLength = 80;
 
         #endregion
@@ -74,6 +85,15 @@ namespace DesktopSchedule.App
 
         private WpnDatabaseNotificationSource _source;
         private NotificationInbox _inbox;
+
+        //== 자체 알림을 쓰는 메신저의 창 신호
+        private WindowSignalWatcher _signalWatcher;
+        private readonly WindowSignalTracker _signalTracker = new WindowSignalTracker();
+        private List<MessengerSignalRule> _signalRules;
+        private readonly List<string> _signalRuleErrors = new List<string>();
+        private readonly List<WindowSignal> _signalBuffer = new List<WindowSignal>();
+        private readonly List<NotificationItem> _signalItems = new List<NotificationItem>();
+        private readonly List<NotificationItem> _readBuffer = new List<NotificationItem>();
 
         private bool _isEnabled = true;
         private bool _isPaused;
@@ -213,6 +233,8 @@ namespace DesktopSchedule.App
         {
             _source = new WpnDatabaseNotificationSource();
             _inbox = new NotificationInbox();
+            _signalRules = LoadSignalRules();
+            _signalWatcher = new WindowSignalWatcher();
 
             //== 지난 실행에서 읽은 알림은 다시 켜도 읽음으로 보이게 한다
             LoadResult<NotificationReadState> loaded = SaveManager.Default.Load<NotificationReadState>(ReadSaveKey);
@@ -258,6 +280,7 @@ namespace DesktopSchedule.App
             }
 
             _source?.Dispose();
+            _signalWatcher?.Dispose();
         }
 
         #endregion
@@ -271,17 +294,19 @@ namespace DesktopSchedule.App
                 SaveReadState();
             }
 
-            if (_isEnabled == false || _isPaused || _source.IsAvailable == false)
+            if (_isEnabled == false || _isPaused)
             {
                 return;
             }
 
             float now = Time.unscaledTime;
-            if (now >= _nextPollTime)
+            if (_source.IsAvailable && now >= _nextPollTime)
             {
                 _nextPollTime = now + _pollSeconds;
                 Poll();
             }
+
+            PumpSignals();
 
             if (now >= _nextPokeTime)
             {
@@ -305,7 +330,9 @@ namespace DesktopSchedule.App
             bool isRead = _source != null && _source.CollectSummary(sources);
             if (isRead == false)
             {
-                return Texts.Get("notification.diag.unavailable");
+                System.Text.StringBuilder unavailable = new System.Text.StringBuilder(Texts.Get("notification.diag.unavailable"));
+                AppendSignalDiagnosis(unavailable);
+                return unavailable.ToString();
             }
 
             System.Text.StringBuilder builder = new System.Text.StringBuilder();
@@ -343,6 +370,7 @@ namespace DesktopSchedule.App
                 builder.Append(' ').Append(Texts.Get("notification.diag.sources_none"));
             }
 
+            AppendSignalDiagnosis(builder);
             return builder.ToString();
         }
 
@@ -393,6 +421,12 @@ namespace DesktopSchedule.App
                 return;
             }
 
+            AnnounceNew();
+        }
+
+        //== 새로 들어온 알림을 알린다(조용히 할 때면 모아 둔다)
+        private void AnnounceNew()
+        {
             if (_arrived.Count == 0)
             {
                 return;
@@ -407,6 +441,145 @@ namespace DesktopSchedule.App
 
             AnnounceArrived();
             _arrived.Clear();
+        }
+
+        #endregion
+
+        #region Private Helpers - Window Signals
+
+        //== 창 신호를 메신저 알림으로 바꿔 넣고, 메신저 창을 앞으로 가져왔으면 그 메신저의 창 신호 알림을 읽음으로 한다
+        private void PumpSignals()
+        {
+            if (_signalWatcher == null || _signalWatcher.IsAvailable == false)
+            {
+                return;
+            }
+
+            _signalBuffer.Clear();
+            _signalWatcher.Drain(_signalBuffer);
+            DateTime now = DateTime.Now;
+            for (int i = 0; i < _signalBuffer.Count; i++)
+            {
+                WindowSignal signal = _signalBuffer[i];
+                if (signal.Type == WindowSignalType.Foreground)
+                {
+                    if (TryGetSignalApp(signal.ProcessName, out NotificationApp shown))
+                    {
+                        MarkSignalItemsRead(shown);
+                    }
+
+                    continue;
+                }
+
+                MessengerSignalKind kind = signal.Type == WindowSignalType.Flash ? MessengerSignalKind.Flash : MessengerSignalKind.Popup;
+                if (MessengerSignalRules.TryMatch(_signalRules, signal.ProcessName, kind, signal.ClassName, signal.Width, signal.Height, signal.IsToolPopup, out NotificationApp app))
+                {
+                    _signalTracker.OnSignal(app, signal.ProcessName, now);
+                }
+            }
+
+            _signalBuffer.Clear();
+            _signalItems.Clear();
+            if (_signalTracker.Flush(now, _signalItems) == 0)
+            {
+                return;
+            }
+
+            //== 켠 직후 알림 저장소를 아직 읽기 전이면(첫 수집이 이미 있던 알림을 묶어 알림) 그 뒤로 미루지 않고 버린다
+            if (_isCatchingUp && _source.IsAvailable)
+            {
+                _signalItems.Clear();
+                return;
+            }
+
+            _arrived.Clear();
+            _inbox.AddRange(_signalItems);
+            _signalItems.Clear();
+            AnnounceNew();
+        }
+
+        //== 규칙에 나오는 프로세스면 그 메신저
+        private bool TryGetSignalApp(string processName, out NotificationApp app)
+        {
+            for (int i = 0; i < _signalRules.Count; i++)
+            {
+                if (string.Equals(_signalRules[i].ProcessName, processName, StringComparison.OrdinalIgnoreCase))
+                {
+                    app = _signalRules[i].App;
+                    return true;
+                }
+            }
+
+            app = NotificationApp.Default;
+            return false;
+        }
+
+        private void MarkSignalItemsRead(NotificationApp app)
+        {
+            _readBuffer.Clear();
+            _inbox.GetItems(app, _readBuffer, true);
+            for (int i = 0; i < _readBuffer.Count; i++)
+            {
+                if (WindowSignalTracker.IsSignalItem(_readBuffer[i]))
+                {
+                    _inbox.MarkRead(_readBuffer[i].Id);
+                }
+            }
+
+            _readBuffer.Clear();
+        }
+
+        //== 기본 규칙 + 데이터 폴더의 messenger_signals.json(있으면)
+        private List<MessengerSignalRule> LoadSignalRules()
+        {
+            string path = Path.Combine(Application.persistentDataPath, MessengerSignalRules.OverrideFileName);
+            string json = null;
+            try
+            {
+                if (File.Exists(path))
+                {
+                    json = File.ReadAllText(path);
+                }
+            }
+            catch (Exception exception)
+            {
+                _signalRuleErrors.Add(exception.Message);
+            }
+
+            List<MessengerSignalRule> rules = MessengerSignalRules.ParseOverrides(json, _signalRuleErrors);
+            for (int i = 0; i < _signalRuleErrors.Count; i++)
+            {
+                Log.Warning($"[Notification] {MessengerSignalRules.OverrideFileName}: {_signalRuleErrors[i]}");
+            }
+
+            return rules;
+        }
+
+        //== 진단 글 끝에 창 신호 상태를 붙이고, 60초 동안 메신저 창 신호를 기록하기 시작한다(사용자가 진단을 눌렀을 때만)
+        private void AppendSignalDiagnosis(System.Text.StringBuilder builder)
+        {
+            builder.Append("\n\n");
+            if (_signalWatcher == null || _signalWatcher.IsAvailable == false)
+            {
+                builder.Append(Texts.Get("notification.diag.signal_off"));
+                return;
+            }
+
+            string path = Path.Combine(Application.persistentDataPath, SignalCaptureFileName);
+            if (_signalWatcher.IsCapturing || _signalWatcher.StartCapture(SignalCaptureSeconds, path, IsSignalProcess))
+            {
+                builder.Append(Texts.Format("notification.diag.signal_capture", SignalCaptureSeconds, path));
+            }
+
+            if (_signalRuleErrors.Count > 0)
+            {
+                builder.Append('\n').Append(Texts.Format("notification.diag.signal_rule_error", MessengerSignalRules.OverrideFileName, _signalRuleErrors[0]));
+            }
+        }
+
+        private bool IsSignalProcess(string processName)
+        {
+            return MessengerSignalRules.IsWatchedProcess(_signalRules, processName);
         }
 
         private void AnnounceArrived()
@@ -524,6 +697,11 @@ namespace DesktopSchedule.App
                 item.MarkRead();
                 MarkReadDirty();
                 return;
+            }
+
+            if (WindowSignalTracker.IsSignalItem(item) == false)
+            {
+                _signalTracker.OnToast(item.App, item.ArrivedAt);
             }
 
             _arrived.Add(item);
