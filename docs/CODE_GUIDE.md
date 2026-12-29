@@ -5,7 +5,7 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 
 ## 0. 작업 순서
 
-1. 이 문서 → (화면이면) `UI_GUIDE.md` → 고칠 파일을 **새로 읽는다**(압축 전 기억의 코드로 고치지 않는다).
+1. 이 문서 → (화면이면) `UI_GUIDE.md`(특히 6장 글 길이·배치 사양) → 고칠 파일을 **새로 읽는다**(압축 전 기억의 코드로 고치지 않는다).
 2. 만들려는 기능이 아래 2장 도우미에 있는지 먼저 찾는다. 있으면 그것을 쓴다. 비슷한 코드를 복사하지 않는다.
 3. 같은 일을 두 곳 이상에서 하게 되면 3장 규칙에 맞는 어셈블리에 도우미를 만들고, **이 문서 2장에 적는다**.
 4. 끝나면 5장의 점검(컴파일, 중복, 죽은 코드)을 돌린다.
@@ -73,6 +73,8 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | `UiStyles.Generation` | 〃 | 스타일을 새로 만들 때마다 오름. GUIStyle 을 키로 다른 스타일을 캐시하면 이 값이 바뀔 때 비운다 |
 | `UiTheme` | UI/Theme/UiTheme.cs | 색 토큰(밝게·어둡게). 글자는 AccentText, 채우기는 Accent |
 | `UiControls` | UI/Theme/UiControls.cs | 버튼(소리 포함)·체크·스위치·슬라이더·드롭다운. `TempContent(text)`(바로 쓰고 버림), `TextWidth`, `TextHeight`. **OnGUI 에서 `new GUIContent` 를 쓰지 않는다** |
+| `UiControls.WrappedLabel(text, style, width, minHeight)` / `WrappedButton(...)` | UI/Theme/UiControls.cs | 길이가 정해지지 않은 여러 줄 글·단추. 높이를 글에 맞춘다. 줄바꿈 스타일에 GUILayout.MinHeight 를 주지 않는다(UI_GUIDE 6장) |
+| `UiControls.OneLine` / `FitWidth` / `TitleBar(…, titleRight)`, `UiFlowRow`, `UiStyles.FormSmallLabel` | UI/Theme | 글 길이 사양(UI_GUIDE 6장)용: 한 줄 칸의 사용자 글, 언어별 단추 폭, 넘치면 다음 줄로 가는 칩·단추 줄, 단추 옆 한 줄 작은 글 |
 | `UiModalWindow` | UI/Theme/UiModalWindow.cs | 가운데 뜨는 작은 창(종료 확인, 트레이 안내, 비밀번호). Place → Begin → 내용 → End, Contains, Button |
 | `UiScreen` | UI/Theme/UiScreen.cs | 화면 좌표 → GUI 좌표(ToGui), Contains, ClampToScreen, 창 위치 저장·읽기(LoadRect/SavePosition) |
 | `ComponentHitTester<TView>` | UI/ComponentHitTester.cs | 같은 오브젝트의 창 하나에 대해 클릭을 받을지 답하는 HitTester 부모 |
@@ -89,6 +91,7 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | `MobileEditScreen` (abstract) | Mobile.UI/MobileEditScreen.cs | 고치기 화면 부모: [◀]·제목, 목록, 아래 고정 단추 줄, 오류 띠, 저장 안 하고 나가기 확인. Open 처음과 끝에 BeginOpen/EndOpen, `Signature()` 로 바뀜 판단. CreateFooterButton/CreateSaveButton |
 | `MobileDeleteGuard` | 〃 | 두 번 눌러야 지우기(4초 안). Press() 가 true 면 지운다 |
 | `MobileUi` | Mobile.UI/MobileUi.cs | 만들기 함수 전부. 배치: `DockEdge`(위·아래 띠), `Place`(고정 크기), `AddRowLayout`/`AddColumnLayout`, `CreateEvenRow`(같은 너비 칸 줄), `CreateLabeledRow`(이름 열 + 내용), `CreateDropdownButton`, `CreateRemoveButton`, `SetFlexibleWidth`, `ResetScroll`, `HideLabel`, `CreateNekoFace`, `SetButtonColors`, `FromRgb`, `WarmGlyphs` |
+| `MobileUi` 글 길이 도우미 | Mobile.UI/MobileUi.cs | `SetSingleLine`, `SetWrapped`, `SetMinHeight`, `FitHeightToContent`, `SetLabelFitted`, `SetHeaderTitle`, `MeasureWidth`, `PickFitting`, `MeasureLabelColumn`/`SetLabelWidth`(UI_GUIDE 6장) |
 | `MobileRows` | Mobile.UI/MobileRows.cs | `RowPool<T>` + 줄 뷰(ScheduleRowView·TodoRowView·TextRowView·TwoLineRowView·EmptyStateView·NekoCardView). 목록은 지우고 새로 만들지 말고 RowPool 로 다시 쓴다. `ScheduleRowView.Bind(agenda, occurrence, today, onClick)` |
 | `MobilePickers` | Mobile.UI/MobilePickers.cs | `MobileSheet`(아래에서 올라오는 판), Date/Time/Choice 고르기(`MobileChoicePicker.OpenKeys` 는 키를 받아 현지화), `MobileConfirmSheet` |
 | `MobileTheme`, `MobileSkin` | Mobile.UI | 색 팔레트(`WeekdayColor` 포함), 둥근 스프라이트·아이콘(`MobileSkin.Icon`) |

@@ -73,10 +73,27 @@ PC 설정 창과 같은 구조로 만든다.
 머리줄 168, 탭 바 160, 줄 128, 여백 40(Padding)·16(Gap)·24(RowInset), 반지름 24(작게)·36, 선 3·4.
 글자: 제목 50, 본문 42, 작은 글 36, 묶음 제목 34(굵게), 탭 이름 32.
 
-## 6. 하지 말 것
+## 6. 글 길이·배치 사양(디테일 점검 기준)
+
+화면을 만들거나 고칠 때마다 아래를 모두 지킨다. 글은 언제든 길어질 수 있다(사용자가 쓴 제목·메모·알림 본문, 번역된 글, 큰 글자 설정).
+
+1. **글마다 한 줄인지 여러 줄인지 정한다.**
+   - 한 줄 칸(목록 줄, 머리줄 제목, 단추, 탭 이름, 배지): 줄바꿈을 끄고 잘라 낸다. 데스크톱은 `wordWrap = false` + `TextClipping.Clip`, 모바일은 `HorizontalWrapMode.Overflow` 를 쓰지 않고 칸 안에서 자른다. 글 내용 전체는 누르면 나오는 화면이나 툴팁에서 보인다.
+   - 여러 줄 칸(다음 일정 카드, 안내·오류 글, 말풍선, 메모 미리보기, 알림 본문): 높이를 **글에 맞춰** 늘린다. 데스크톱은 `UiControls.WrappedLabel` / `UiControls.WrappedButton`(폭을 넘겨 `CalcHeight` 로 높이를 정함), 모바일은 `Text.preferredHeight`(또는 ContentSizeFitter·LayoutElement)로 높이를 잡는다.
+2. **줄바꿈 글에 고정 높이·최소 높이를 주지 않는다.** 데스크톱에서 `wordWrap` 스타일에 `GUILayout.Height`/`GUILayout.MinHeight` 를 주면 높이가 그 값으로 굳어 두 줄째가 잘린다(다음 일정 카드에서 실제로 생김). 한 줄일 때의 높이는 `WrappedButton(…, minHeight)` 의 minHeight 로 준다. 모바일에서 `VerticalWrapMode.Truncate` + 고정 높이 칸에 여러 줄 글을 넣지 않는다.
+3. **글이 늘어나면 아래 요소가 밀린다.** 길이가 정해지지 않은 글 아래에 절대 좌표로 다른 요소를 두지 않는다(레이아웃 흐름 또는 글 높이를 더한 위치).
+4. **가로 묶음 안의 글**: 옆 단추와 높이를 맞추되, 글 칸이 남은 폭을 쓰고(`ExpandWidth`/`flexibleWidth`) 단추는 글 길이에 맞춘 폭이다. 단추 글이 길어지는 언어(영어·러시아어 등)에서도 단추끼리 겹치거나 잘리지 않게, 고정 폭 단추는 가장 긴 언어 기준으로 폭을 잡는다.
+5. **빠지는 요소의 자리를 비우지 않는다.** 상황에 따라 없는 단추([오늘] 등)는 나머지를 당겨 채운다.
+6. **도우미(이것만 쓴다)**
+   - 데스크톱: 한 줄 칸에 넣는 사용자 글은 `UiControls.OneLine`(줄바꿈 문자를 공백으로), 글 폭이 언어마다 다른 단추는 `UiControls.FitWidth(style, text, minWidth)`, "[안내 글][단추][단추]"·칩 줄은 `UiFlowRow`(넘치면 다음 줄로), 가로 묶음 안 여러 줄 글은 폭을 넘긴 `WrappedLabel`, 단추 옆에 안 들어가는 아래쪽 안내 글은 단추 위 줄로 올린다. 머리줄 제목은 오른쪽 단추 앞에서 자른다(`UiControls.TitleBar(rect, title, styles, titleRight)`). 개수 배지는 99+ 까지.
+   - 모바일: 한 줄 칸(줄 제목, 펼침 값, 탭 이름, 달력 고른 날 제목)은 `MobileUi.SetSingleLine`, 늘어나는 글은 레이아웃 묶음 안에서 `MobileUi.SetWrapped(text, 한 줄 높이)`(고정 높이·SetSize 금지), 떠 있는 판(오류 띠·토스트)은 `FitHeightToContent`, 고치기 화면 이름 열은 `MeasureLabelColumn`(190~323, 쓰는 이름 전부로 재서 행이 숨어도 안 움직임), 글 폭이 다른 단추는 `SetLabelFitted`, 머리줄 제목은 `SetHeaderTitle`(한 줄에 안 들어가면 50 → 42), 좁은 펼침 칸의 날짜는 `PickFitting` 으로 연도 없는 형식으로, 칩 줄은 꽉 차면 다음 줄로.
+7. **확인할 조건**: 아주 긴 제목(공백 없는 긴 글 포함), 빈 글, 빈 목록, 큰 숫자(배지 99+), 가장 긴 언어, UI 크기·글자 크기 최대, 좁은 창, 밝게·어둡게 두 테마.
+
+## 7. 하지 말 것
 
 - 화면 코드에서 `Color.white`·`new Color(...)` 로 바탕·글자 색 정하기(그림자·투명 판처럼 테마에 토큰이 있는 것은 토큰 사용).
 - 강조 **글자**에 `Accent` 쓰기(→ `AccentText`).
 - 모바일에만 다른 설정 구조 만들기(→ 3.1 의 탭·묶음에 맞춤).
 - 다시 그릴 때마다 GameObject 를 지우고 만들기(→ RowPool, SetActive).
 - `resizeTextForBestFit` (글자판을 다시 만들어 화면 전체가 깜빡임).
+- 줄바꿈 글에 고정 높이·`GUILayout.MinHeight` 주기(→ 6장 2).
