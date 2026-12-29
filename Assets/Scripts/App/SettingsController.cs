@@ -229,6 +229,8 @@ namespace DesktopSchedule.App
                 _notifications.IgnoreList.Load(_settings.NotifyIgnoreRules);
                 _notifications.IgnoreList.Changed += OnIgnoreRulesChanged;
                 _notifications.AppMuteRequested += OnAppMuteRequested;
+                _notifications.SetSeenApps(LoadSeenApps());
+                _notifications.AppSeen += OnAppSeen;
             }
 
             if (_view != null)
@@ -261,6 +263,7 @@ namespace DesktopSchedule.App
             {
                 _notifications.IgnoreList.Changed -= OnIgnoreRulesChanged;
                 _notifications.AppMuteRequested -= OnAppMuteRequested;
+                _notifications.AppSeen -= OnAppSeen;
             }
 
         }
@@ -329,17 +332,24 @@ namespace DesktopSchedule.App
                 .Choice("settings.imminent", "settings.imminent.desc", () => Options(_imminentOptions), () => NearestIndex(ImminentMinutes, _settings.ImminentMinutes), SetImminent, () => _imminent != null);
 
             SettingsPage notification = new SettingsPage("settings.tab.notification")
-                .Header("settings.section.collect")
+                .Header("settings.section.messenger_notify")
                 .Toggle("settings.notify_enabled", "settings.notify_enabled.desc", () => _settings.IsNotifyEnabled, value => SetNotify(() => _settings.IsNotifyEnabled = value), CanNotify)
                 .Header("settings.section.messengers")
+                .Note("settings.notify_none_seen", "settings.notify_none_seen.desc")
+                .When(() => IsNotifySeen(null) == false)
                 .Toggle("settings.notify_slack", "settings.notify_slack.desc", () => _settings.IsNotifySlack, value => SetNotify(() => _settings.IsNotifySlack = value), IsNotifyOn)
                 .WithBadge(Badge(NotificationApp.Slack).Initial, Badge(NotificationApp.Slack).BadgeColor)
+                .WithIcon(() => Icon(NotificationApp.Slack))
+                .When(() => IsNotifySeen(NotificationApp.Slack))
                 .Toggle("settings.notify_kakaotalk", "settings.notify_kakaotalk.desc", () => _settings.IsNotifyKakaoTalk, value => SetNotify(() => _settings.IsNotifyKakaoTalk = value), IsNotifyOn)
-                .WithBadge(Badge(NotificationApp.KakaoTalk).Initial, Badge(NotificationApp.KakaoTalk).BadgeColor);
+                .WithBadge(Badge(NotificationApp.KakaoTalk).Initial, Badge(NotificationApp.KakaoTalk).BadgeColor)
+                .WithIcon(() => Icon(NotificationApp.KakaoTalk))
+                .When(() => IsNotifySeen(NotificationApp.KakaoTalk));
             AddMessengerToggles(notification);
             notification
                 .Toggle("settings.notify_etc", "settings.notify_etc.desc", () => _settings.IsNotifyEtc, value => SetNotify(() => _settings.IsNotifyEtc = value), IsNotifyOn)
                 .WithBadge(Badge(NotificationApp.Etc).Initial, Badge(NotificationApp.Etc).BadgeColor)
+                .When(() => IsNotifySeen(NotificationApp.Etc))
                 .Header("settings.section.reaction")
                 .Toggle("settings.notify_show_content", "settings.notify_show_content.desc", () => _settings.IsNotifyContentShown, value => SetNotify(() => _settings.IsNotifyContentShown = value), IsNotifyOn)
                 .Toggle("settings.notify_quiet_focus", "settings.notify_quiet_focus.desc", () => _settings.IsNotifyQuietInFocus, value => SetNotify(() => _settings.IsNotifyQuietInFocus = value), IsNotifyOn)
@@ -417,15 +427,14 @@ namespace DesktopSchedule.App
                     .Choice("settings.idle_sleep", "settings.idle_sleep.desc", () => Options(_idleSleepOptions), () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep);
             }
 
-            //== 탭 일곱(모바일과 같은 순서, docs/UI_GUIDE.md 3.1): 일반(시스템·단축키) · 화면·글자(화면 모드·UI 크기·글자 크기·언어, 창: 모니터·항상 위·커서 키링·위치 초기화·안내 다시 보기) · 소리·알람 · 캐릭터 · 업무·할 일(AI 정리) · 메신저 알림 · 데이터·보안(백업)
+            //== 탭 여섯(모바일과 같은 순서, docs/UI_GUIDE.md 3.1): 일반(시스템·단축키) · 화면·글자(화면 모드·UI 크기·글자 크기·언어, 창: 모니터·항상 위·커서 키링·위치 초기화·안내 다시 보기) · 소리·알람(메신저 알림 포함) · 캐릭터 · 업무·할 일(AI 정리) · 데이터·보안(백업)
             List<SettingsPage> pages = new List<SettingsPage>
             {
                 SettingsPage.Combine("settings.tab.general", general, hotkey),
                 display,
-                SettingsPage.Combine("settings.tab.sound", sound),
+                SettingsPage.Combine("settings.tab.sound", sound, notification),
                 character,
                 SettingsPage.Combine("settings.tab.work_todo", _workMode != null ? _workMode.BuildSettingsPage() : null, _ai != null ? _ai.BuildSettingsPage() : null),
-                notification,
                 SettingsPage.Combine("settings.tab.data_security", security, backup)
             };
 
@@ -670,14 +679,65 @@ namespace DesktopSchedule.App
                 }
 
                 string key = info.Key;
+                NotificationApp app = info.App;
                 page.Toggle(info.NameKey, null, () => IsMessengerWatched(key), value => SetNotify(() => SetMessengerWatched(key, value)), IsNotifyOn)
-                    .WithBadge(info.Initial, info.BadgeColor);
+                    .WithBadge(info.Initial, info.BadgeColor)
+                    .WithIcon(() => Icon(app))
+                    .When(() => IsNotifySeen(app));
             }
         }
 
         private static NotificationApps.Info Badge(NotificationApp app)
         {
             return NotificationApps.Get(app);
+        }
+
+        private Texture Icon(NotificationApp app)
+        {
+            return _notifications != null ? _notifications.Icons.Get(app) : null;
+        }
+
+        //== 그 메신저를 본 적이 있는지(null 이면 하나라도). 알림을 못 모으는 PC 면 줄이 의미 없으므로 본 것처럼 다 보인다(줄은 꺼진 채)
+        private bool IsNotifySeen(NotificationApp? app)
+        {
+            if (_notifications == null || CanNotify() == false)
+            {
+                return true;
+            }
+
+            return app.HasValue ? _notifications.IsAppSeen(app.Value) : _notifications.HasSeenAnyApp;
+        }
+
+        private List<NotificationApp> LoadSeenApps()
+        {
+            List<NotificationApp> apps = new List<NotificationApp>();
+            if (_settings.NotifySeenApps == null)
+            {
+                return apps;
+            }
+
+            for (int i = 0; i < _settings.NotifySeenApps.Count; i++)
+            {
+                NotificationApps.TryParse(_settings.NotifySeenApps[i], out NotificationApp app);
+                apps.Add(app);
+            }
+
+            return apps;
+        }
+
+        private void OnAppSeen(NotificationApp app)
+        {
+            if (_settings.NotifySeenApps == null)
+            {
+                _settings.NotifySeenApps = new List<string>();
+            }
+
+            string key = NotificationApps.Get(app).Key;
+            if (_settings.NotifySeenApps.Contains(key) == false)
+            {
+                _settings.NotifySeenApps.Add(key);
+                Save();
+            }
         }
 
         private bool IsMessengerWatched(string key)
@@ -873,6 +933,8 @@ namespace DesktopSchedule.App
                     return "settings.section.display";
                 case "settings.tab.hotkey":
                     return "settings.tab.general";
+                case "settings.tab.notification":
+                    return "settings.tab.sound";
                 default:
                     return titleKey;
             }

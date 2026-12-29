@@ -80,6 +80,17 @@ namespace DesktopSchedule.UI.Settings
             return this;
         }
 
+        /// <summary>바로 앞에 더한 줄의 배지 자리에 그림(앱 아이콘 등)을 그립니다. get 이 null 을 주면 글자 배지(WithBadge)를 씁니다.</summary>
+        public SettingsPage WithIcon(Func<UnityEngine.Texture> get)
+        {
+            if (_rows.Count > 0)
+            {
+                _rows[_rows.Count - 1].BadgeIconGetter = get;
+            }
+
+            return this;
+        }
+
         /// <summary>바로 앞에 더한 줄의 설명을 매번 get 으로 받아 보입니다(동기화 상태처럼 바뀌는 글). 고정 설명 키보다 먼저 씁니다.</summary>
         public SettingsPage WithDescription(Func<string> get)
         {
@@ -170,6 +181,9 @@ namespace DesktopSchedule.UI.Settings
 
         /// <summary>배지 색 0xRRGGBB.</summary>
         public int BadgeColor { get; set; }
+
+        /// <summary>배지 자리에 그릴 그림(앱 아이콘). null 을 주면 글자 배지.</summary>
+        public Func<UnityEngine.Texture> BadgeIconGetter { get; set; }
 
         /// <summary>이름 아래 작은 설명. 비우면 없음.</summary>
         public string DescriptionKey { get; }

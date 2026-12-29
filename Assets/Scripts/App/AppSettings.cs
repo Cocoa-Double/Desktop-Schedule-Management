@@ -79,6 +79,9 @@ namespace DesktopSchedule.App
         //== 안 읽은 알림이 있는 앱을 캐릭터 머리 위에 동그라미로 띄우기
         public bool IsNotifyHeadBadges = true;
 
+        //== 알림을 보냈거나 이 앱과 함께 켜진 적 있는 메신저 키(NotificationApps.Info.Key, 기타는 "etc"). 이 앱들만 설정 줄을 보인다. 언제·얼마나는 남기지 않는다
+        public List<string> NotifySeenApps = new List<string>();
+
         //== 알림 탭에서 '이 대화 무시'로 고른 알림(앱 키 + 제목). 사용자가 고른 것만 들어가고, 설정에서 모두 풀 수 있다
         public List<NotificationIgnoreRule> NotifyIgnoreRules = new List<NotificationIgnoreRule>();
 

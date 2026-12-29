@@ -9,6 +9,7 @@ using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Platform.Windows;
 using DesktopSchedule.UI.Bubble;
 using DesktopSchedule.UI.Dashboard;
+using DesktopSchedule.UI.Theme;
 using UnityEngine;
 
 namespace DesktopSchedule.App
@@ -37,6 +38,11 @@ namespace DesktopSchedule.App
     /// 안 읽은 알림이 있는 앱은 캐릭터 머리 위 동그라미(BubblePresenter.HeadBadges)로 띄웁니다. 누르면 그 앱만 고른 알림 탭, 오른쪽 단추는 그 앱 모두 읽음입니다.
     /// 발표·방해 금지 중과 수집을 끈 동안은 동그라미를 감춥니다.
     /// </para>
+    /// <para>
+    /// 앱 아이콘은 이 PC 에 설치된 앱에서 받습니다(AppIconCache, 알림의 앱 식별자 또는 켜져 있는 실행 파일). 저장소에 로고 파일을 넣지 않습니다.
+    /// 알림을 보냈거나 이 앱과 함께 켜진 적이 있는 메신저만 '본 앱'(SeenApps)으로 두어 설정 줄을 보입니다. 30초마다 아직 못 본 메신저의 실행 파일 이름(NotificationApps.ProcessNames)이 켜져 있는지만 봅니다.
+    /// 본 앱은 앱 키만 설정에 남기고, 언제·얼마나 켜졌는지는 남기지 않습니다(사용 기록을 남기지 않는 원칙).
+    /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
     public sealed class NotificationController : MonoBehaviour
@@ -45,6 +51,9 @@ namespace DesktopSchedule.App
 
         //== 같은 알림 묶음을 재촉하는 최대 횟수
         private const int MaxPokes = 2;
+
+        //== 아직 못 본 메신저가 켜져 있는지 보는 간격(초)
+        private const float ProcessScanSeconds = 30f;
 
         #endregion
 
@@ -137,6 +146,11 @@ namespace DesktopSchedule.App
         private readonly List<HeadBadge> _headBadgeBuffer = new List<HeadBadge>();
         private bool _isHeadBadgesDirty = true;
 
+        //== 설치된 앱에서 받은 아이콘, 알림을 보냈거나 함께 켜진 적 있는 메신저(기타 포함)
+        private readonly AppIconCache _icons = new AppIconCache();
+        private readonly HashSet<NotificationApp> _seenApps = new HashSet<NotificationApp>();
+        private float _nextProcessScanTime;
+
         #endregion
 
         #region Events
@@ -146,6 +160,9 @@ namespace DesktopSchedule.App
 
         /// <summary>알림 탭에서 '이 앱 알림 끄기'를 눌렀습니다. 설정이 그 앱을 끄고 저장합니다.</summary>
         public event Action<NotificationApp> AppMuteRequested;
+
+        /// <summary>처음 본 메신저(알림을 보냈거나 함께 켜짐). 설정이 앱 키를 저장하고 그 줄을 보입니다. 기타는 Etc.</summary>
+        public event Action<NotificationApp> AppSeen;
 
         #endregion
 
@@ -239,6 +256,18 @@ namespace DesktopSchedule.App
         /// <summary>안 읽은 알림이 있는 앱을 캐릭터 머리 위에 동그라미로 띄울지.</summary>
         public bool IsHeadBadgesShown { get; set; } = true;
 
+        /// <summary>설치된 앱에서 받은 메신저 아이콘.</summary>
+        public AppIconCache Icons
+        {
+            get { return _icons; }
+        }
+
+        /// <summary>본 메신저가 하나라도 있는지.</summary>
+        public bool HasSeenAnyApp
+        {
+            get { return _seenApps.Count > 0; }
+        }
+
         /// <summary>무시할 알림 목록(앱 + 제목). 설정이 불러오고, Changed 때 저장합니다.</summary>
         public NotificationIgnoreList IgnoreList
         {
@@ -272,6 +301,7 @@ namespace DesktopSchedule.App
             _inbox.NotificationAdded += OnAdded;
             _inbox.NotificationRead += OnRead;
             _inbox.NotificationRemoved += OnRemoved;
+            UiAppIcons.Provider = GetIcon;
         }
 
         private void OnApplicationQuit()
@@ -322,6 +352,12 @@ namespace DesktopSchedule.App
 
             _source?.Dispose();
             _signalWatcher?.Dispose();
+            if (UiAppIcons.Provider == (Func<NotificationApp, Texture>)GetIcon)
+            {
+                UiAppIcons.Provider = null;
+            }
+
+            _icons.Dispose();
         }
 
         #endregion
@@ -336,6 +372,7 @@ namespace DesktopSchedule.App
             }
 
             UpdateHeadBadges();
+            _icons.Tick();
 
             if (_isEnabled == false || _isPaused)
             {
@@ -343,6 +380,7 @@ namespace DesktopSchedule.App
             }
 
             float now = Time.unscaledTime;
+            ScanProcesses(now);
             if (_source.IsAvailable && now >= _nextPollTime)
             {
                 _nextPollTime = now + _pollSeconds;
@@ -433,6 +471,26 @@ namespace DesktopSchedule.App
         public void MarkAllRead()
         {
             _inbox.MarkAllRead();
+        }
+
+        /// <summary>그 메신저를 본 적이 있는지(알림을 보냈거나 이 앱과 함께 켜짐). 기타·미분류는 Etc 로 묻습니다.</summary>
+        public bool IsAppSeen(NotificationApp app)
+        {
+            return _seenApps.Contains(SeenKey(app));
+        }
+
+        /// <summary>저장해 둔 본 메신저를 넣습니다(AppSeen 은 부르지 않음).</summary>
+        public void SetSeenApps(IEnumerable<NotificationApp> apps)
+        {
+            if (apps == null)
+            {
+                return;
+            }
+
+            foreach (NotificationApp app in apps)
+            {
+                _seenApps.Add(SeenKey(app));
+            }
         }
 
         /// <summary>그 앱 알림을 모두 읽음으로 합니다. 기타(Etc)는 목록에 없는 앱 전부, null 이면 모든 알림.</summary>
@@ -586,6 +644,7 @@ namespace DesktopSchedule.App
                 {
                     if (TryGetSignalApp(signal.ProcessName, out NotificationApp shown))
                     {
+                        MarkSeen(shown);
                         MarkSignalItemsRead(shown);
                     }
 
@@ -595,6 +654,7 @@ namespace DesktopSchedule.App
                 MessengerSignalKind kind = signal.Type == WindowSignalType.Flash ? MessengerSignalKind.Flash : MessengerSignalKind.Popup;
                 if (MessengerSignalRules.TryMatch(_signalRules, signal.ProcessName, kind, signal.ClassName, signal.Width, signal.Height, signal.IsToolPopup, out NotificationApp app))
                 {
+                    MarkSeen(app);
                     _signalTracker.OnSignal(app, signal.ProcessName, now);
                 }
             }
@@ -807,6 +867,10 @@ namespace DesktopSchedule.App
         //== 고르지 않은 앱은 목록에만 남기고 바로 읽음으로 둔다
         private void OnAdded(NotificationItem item)
         {
+            //== 꺼 두었거나 이미 읽은 알림이어도 그 앱은 이 PC 에 있다
+            MarkSeen(item.App);
+            _icons.OfferAppId(item.App, item.SourceAppId);
+
             //== 지난 실행에서 이미 읽은 알림
             if (item.IsRead)
             {
@@ -904,6 +968,50 @@ namespace DesktopSchedule.App
             if (UnreadCount > 0)
             {
                 Announce(Texts.Format("bubble.notify.focus_done", count), Texts.Get("bubble.notify.title"), false);
+            }
+        }
+
+        private Texture GetIcon(NotificationApp app)
+        {
+            return _icons.Get(app);
+        }
+
+        private static NotificationApp SeenKey(NotificationApp app)
+        {
+            return NotificationApps.IsMessenger(app) ? app : NotificationApp.Etc;
+        }
+
+        private void MarkSeen(NotificationApp app)
+        {
+            NotificationApp key = SeenKey(app);
+            if (_seenApps.Add(key))
+            {
+                AppSeen?.Invoke(key);
+            }
+        }
+
+        //== 아직 못 봤거나 아이콘이 없는 메신저가 지금 켜져 있으면 본 것으로 두고 그 실행 파일에서 아이콘을 받는다. 켜져 있는지만 보고 남기지 않는다
+        private void ScanProcesses(float now)
+        {
+            if (now < _nextProcessScanTime || WindowsAppIcons.IsAvailable == false)
+            {
+                return;
+            }
+
+            _nextProcessScanTime = now + ProcessScanSeconds;
+            for (int i = 0; i < NotificationApps.All.Count; i++)
+            {
+                NotificationApps.Info info = NotificationApps.All[i];
+                if (_seenApps.Contains(info.App) && _icons.Has(info.App))
+                {
+                    continue;
+                }
+
+                if (WindowsAppIcons.TryFindRunning(info.ProcessNames, out string path))
+                {
+                    MarkSeen(info.App);
+                    _icons.OfferFile(info.App, path);
+                }
             }
         }
 

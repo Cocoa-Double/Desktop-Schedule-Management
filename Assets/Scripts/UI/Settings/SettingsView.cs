@@ -376,7 +376,19 @@ namespace DesktopSchedule.UI.Settings
             if (badge > 0f)
             {
                 float size = s.Px(BadgeSize);
-                UiBadge.Draw(new Rect(rect.x + padding, Mathf.Round(rect.y + (rect.height - size) * 0.5f), size, size), row.BadgeText, row.BadgeColor, s);
+                Rect badgeRect = new Rect(rect.x + padding, Mathf.Round(rect.y + (rect.height - size) * 0.5f), size, size);
+                Texture icon = row.BadgeIconGetter != null ? row.BadgeIconGetter() : null;
+                if (icon != null)
+                {
+                    if (Event.current.type == EventType.Repaint)
+                    {
+                        GUI.DrawTexture(badgeRect, icon, ScaleMode.ScaleToFit, true);
+                    }
+                }
+                else
+                {
+                    UiBadge.Draw(badgeRect, row.BadgeText, row.BadgeColor, s);
+                }
             }
 
             //== 소수 좌표면 글이 흐려지고 줄마다 반 픽셀씩 어긋나 보이므로 정수로 맞춘다
@@ -749,7 +761,7 @@ namespace DesktopSchedule.UI.Settings
         //== 배지가 있으면 배지와 그 뒤 간격만큼 글 칸을 줄인다
         private float BadgeWidth(SettingsRow row)
         {
-            return string.IsNullOrEmpty(row.BadgeText) ? 0f : _styles.Px(BadgeSize + 8f);
+            return string.IsNullOrEmpty(row.BadgeText) && row.BadgeIconGetter == null ? 0f : _styles.Px(BadgeSize + 8f);
         }
 
         private float ControlWidth(SettingsRow row)

@@ -8,7 +8,7 @@ using UnityEngine;
 namespace DesktopSchedule.UI.Bubble
 {
     /// <summary>
-    /// 캐릭터 머리 위에 안 읽은 알림이 있는 앱을 동그라미로 띄웁니다. 동그라미 위에는 그 앱의 안 읽은 개수를 붙입니다.
+    /// 캐릭터 머리 위에 안 읽은 알림이 있는 앱을 띄웁니다. 이 PC 에 설치된 앱의 아이콘(UiAppIcons)을 그대로 그리고, 없으면 짧은 이름 동그라미를 그립니다. 위에는 그 앱의 안 읽은 개수를 붙입니다.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -147,8 +147,18 @@ namespace DesktopSchedule.UI.Bubble
             for (int i = 0; i < _badges.Count; i++)
             {
                 HeadBadge badge = _badges[i];
-                int color = badge.IsMore ? NotificationApps.Get(NotificationApp.Etc).BadgeColor : NotificationApps.Get(badge.App).BadgeColor;
-                UiBadge.DrawRound(_circleRects[i], _labels[i], color, _styles, _labelFontSize);
+                //== 설치된 앱의 아이콘이 있으면 자르지 않고 원래 모양 그대로, 없으면 짧은 이름 동그라미
+                Texture icon = badge.IsMore ? null : UiAppIcons.Get(badge.App);
+                if (icon != null)
+                {
+                    GUI.DrawTexture(_circleRects[i], icon, ScaleMode.ScaleToFit, true);
+                }
+                else
+                {
+                    int color = badge.IsMore ? NotificationApps.Get(NotificationApp.Etc).BadgeColor : NotificationApps.Get(badge.App).BadgeColor;
+                    UiBadge.DrawRound(_circleRects[i], _labels[i], color, _styles, _labelFontSize);
+                }
+
                 UiBadge.DrawRound(_countRects[i], HeadBadgeLayout.CountText(badge.Count), UiBadge.ToRgb(UiTheme.Error), _styles, CountFontSize());
             }
 

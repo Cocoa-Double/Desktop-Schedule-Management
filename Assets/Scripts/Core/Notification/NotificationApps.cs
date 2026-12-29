@@ -15,12 +15,13 @@ namespace DesktopSchedule.Core.Notification
 
         public readonly struct Info
         {
-            public Info(NotificationApp app, string key, string initial, int badgeColor)
+            public Info(NotificationApp app, string key, string initial, int badgeColor, params string[] processNames)
             {
                 App = app;
                 Key = key;
                 Initial = initial;
                 BadgeColor = badgeColor;
+                ProcessNames = processNames ?? new string[0];
             }
 
             public NotificationApp App { get; }
@@ -33,6 +34,9 @@ namespace DesktopSchedule.Core.Notification
 
             //== 배지 색 0xRRGGBB
             public int BadgeColor { get; }
+
+            //== 실행 파일 이름(.exe 없이, 대소문자 무관). 켜져 있는지 보고 아이콘을 받을 때 쓴다. 메신저가 이름을 바꾸면 여기를 고친다(docs/MESSENGER_SIGNALS.md)
+            public IReadOnlyList<string> ProcessNames { get; }
 
             public string NameKey
             {
@@ -53,17 +57,17 @@ namespace DesktopSchedule.Core.Notification
         //== 설정·필터에 보이는 순서
         private static readonly Info[] Messengers =
         {
-            new Info(NotificationApp.Slack, "slack", "S", 0x611F69),
-            new Info(NotificationApp.KakaoTalk, "kakaotalk", "K", 0xE0B800),
-            new Info(NotificationApp.Teams, "teams", "T", 0x5059C9),
-            new Info(NotificationApp.Discord, "discord", "D", 0x5865F2),
-            new Info(NotificationApp.Telegram, "telegram", "T", 0x2AA3DF),
-            new Info(NotificationApp.Line, "line", "L", 0x06A845),
-            new Info(NotificationApp.WhatsApp, "whatsapp", "W", 0x1FA855),
-            new Info(NotificationApp.KakaoWork, "kakaowork", "W", 0xD99A00),
-            new Info(NotificationApp.NaverWorks, "naverworks", "N", 0x00A84E),
-            new Info(NotificationApp.Jandi, "jandi", "J", 0x2A9DF4),
-            new Info(NotificationApp.Claude, "claude", "C", 0xB85A3C),
+            new Info(NotificationApp.Slack, "slack", "S", 0x611F69, "slack"),
+            new Info(NotificationApp.KakaoTalk, "kakaotalk", "K", 0xE0B800, "KakaoTalk"),
+            new Info(NotificationApp.Teams, "teams", "T", 0x5059C9, "ms-teams", "Teams"),
+            new Info(NotificationApp.Discord, "discord", "D", 0x5865F2, "Discord"),
+            new Info(NotificationApp.Telegram, "telegram", "T", 0x2AA3DF, "Telegram"),
+            new Info(NotificationApp.Line, "line", "L", 0x06A845, "LINE"),
+            new Info(NotificationApp.WhatsApp, "whatsapp", "W", 0x1FA855, "WhatsApp", "WhatsApp.Root"),
+            new Info(NotificationApp.KakaoWork, "kakaowork", "W", 0xD99A00, "KakaoWork"),
+            new Info(NotificationApp.NaverWorks, "naverworks", "N", 0x00A84E, "NAVER WORKS", "NaverWorks"),
+            new Info(NotificationApp.Jandi, "jandi", "J", 0x2A9DF4, "JANDI"),
+            new Info(NotificationApp.Claude, "claude", "C", 0xB85A3C, "claude"),
         };
 
         private static readonly Info EtcInfo = new Info(NotificationApp.Etc, "etc", "…", 0x7D8FA3);

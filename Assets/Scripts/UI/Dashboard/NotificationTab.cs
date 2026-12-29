@@ -12,7 +12,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// </summary>
     /// <remarks>
     /// 받은 편지함(NotificationInbox)을 그대로 읽습니다. 수집과 읽음 동기화는 앱이 하고, 목록은 받은 편지함이 바뀌었을 때 Layout 에서만 다시 읽습니다.
-    /// 안 읽은 알림은 앞에 ● 을 붙입니다. 수집을 못 하거나 꺼져 있으면 그 이유를 보여 줍니다.
+    /// 줄 앞에는 앱 아이콘(이 PC 에 설치된 앱에서 받은 것, 없으면 글자 배지, UiAppIcons)을 둡니다. 안 읽은 알림은 앞에 ● 을 붙입니다. 수집을 못 하거나 꺼져 있으면 그 이유를 보여 줍니다.
     /// 줄 끝 […] 을 누르면 그 줄 아래에 [이 대화 무시]/[무시 풀기]·[이 앱 알림 끄기] 단추가 펼쳐집니다(SetIgnore 로 연결했을 때). 무시하는 대화의 알림은 앞에 표시를 붙입니다.
     /// </remarks>
     public sealed class NotificationTab
@@ -246,12 +246,11 @@ namespace DesktopSchedule.UI.Dashboard
             for (int i = 0; i < _items.Count; i++)
             {
                 NotificationItem item = _items[i];
-                NotificationApps.Info info = NotificationApps.Get(item.App);
                 GUILayout.BeginHorizontal();
                 //== 배지 칸은 목록 줄 단추와 같은 바깥 여백(위 3)을 두어 배지 가운데가 줄 글 가운데와 같은 높이에 선다
                 GUILayout.BeginVertical(_badgeCell, GUILayout.Width(badgeSize), GUILayout.Height(rowHeight));
                 GUILayout.FlexibleSpace();
-                UiBadge.Layout(badgeSize, info.Initial, info.BadgeColor, styles);
+                UiAppIcons.Layout(badgeSize, item.App, styles);
                 GUILayout.FlexibleSpace();
                 GUILayout.EndVertical();
                 GUILayout.Space(styles.Px(6f));
