@@ -3143,6 +3143,114 @@ MonoBehaviour:
     m_Key: notification.diag.signal_rule_error
     m_Metadata:
       m_Items: []
+  - m_Id: 4128497331548160
+    m_Key: notification.app.claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879808
+    m_Key: notification.short.slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879809
+    m_Key: notification.short.kakaotalk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879810
+    m_Key: notification.short.teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879811
+    m_Key: notification.short.discord
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879812
+    m_Key: notification.short.telegram
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879813
+    m_Key: notification.short.line
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879814
+    m_Key: notification.short.whatsapp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879815
+    m_Key: notification.short.kakaowork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879816
+    m_Key: notification.short.naverworks
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879817
+    m_Key: notification.short.jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879818
+    m_Key: notification.short.claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879819
+    m_Key: notification.short.etc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879820
+    m_Key: notification.head.hover
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268416
+    m_Key: notification.head.more
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268417
+    m_Key: notification.ignore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268418
+    m_Key: notification.unignore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268419
+    m_Key: notification.mute_app
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268420
+    m_Key: notification.ignore_untitled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268421
+    m_Key: notification.ignored_mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268422
+    m_Key: settings.notify_head_badges
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268423
+    m_Key: settings.notify_head_badges.desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268424
+    m_Key: settings.section.ignore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268425
+    m_Key: settings.notify_ignored
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268426
+    m_Key: settings.notify_ignored.clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268427
+    m_Key: settings.notify_ignored.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268428
+    m_Key: settings.notify_ignored.list_more
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

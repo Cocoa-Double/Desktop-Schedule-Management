@@ -3289,6 +3289,119 @@ MonoBehaviour:
     m_Localized: "Probl\xE8me lors de la lecture de {0} : {1}"
     m_Metadata:
       m_Items: []
+  - m_Id: 4128497331548160
+    m_Localized: Claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879808
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879809
+    m_Localized: Kakao
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879810
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879811
+    m_Localized: Disc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879812
+    m_Localized: TG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879813
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879814
+    m_Localized: WA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879815
+    m_Localized: KWork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879816
+    m_Localized: Works
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879817
+    m_Localized: Jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879818
+    m_Localized: C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879819
+    m_Localized: "\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879820
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268416
+    m_Localized: '{0} autres applis'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268417
+    m_Localized: Ignorer cette discussion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268418
+    m_Localized: Ne plus ignorer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268419
+    m_Localized: "D\xE9sactiver {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268420
+    m_Localized: "Cette notification n'a pas d'exp\xE9diteur : impossible d'ignorer
+      seulement cette discussion. D\xE9sactivez plut\xF4t l'appli."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268421
+    m_Localized: "[Ignor\xE9]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268422
+    m_Localized: "Afficher les applis au-dessus de la t\xEAte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268423
+    m_Localized: "Affiche les applis ayant des notifications non lues en cercles
+      avec leur nombre au-dessus de la t\xEAte du chat. Clic pour ne voir que cette
+      appli, clic droit pour tout marquer comme lu. Masqu\xE9 pendant une pr\xE9sentation."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268424
+    m_Localized: "Notifications ignor\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268425
+    m_Localized: "Discussions ignor\xE9es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268426
+    m_Localized: Tout retirer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268427
+    m_Localized: "Dans l'onglet Notifications, appuyez sur [\u2026] en fin de ligne
+      \u2192 [Ignorer cette discussion] pour ne plus \xEAtre averti par cet exp\xE9diteur
+      ou cette discussion."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268428
+    m_Localized: '{0} et {1} autres'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

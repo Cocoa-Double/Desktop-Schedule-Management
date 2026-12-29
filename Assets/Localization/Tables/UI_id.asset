@@ -3248,6 +3248,118 @@ MonoBehaviour:
     m_Localized: 'Ada masalah saat membaca {0}: {1}'
     m_Metadata:
       m_Items: []
+  - m_Id: 4128497331548160
+    m_Localized: Claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879808
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879809
+    m_Localized: Kakao
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879810
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879811
+    m_Localized: Disc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879812
+    m_Localized: TG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879813
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879814
+    m_Localized: WA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879815
+    m_Localized: KWork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879816
+    m_Localized: Works
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879817
+    m_Localized: Jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879818
+    m_Localized: C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879819
+    m_Localized: "\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879820
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268416
+    m_Localized: '{0} aplikasi lain'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268417
+    m_Localized: Abaikan obrolan ini
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268418
+    m_Localized: Berhenti mengabaikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268419
+    m_Localized: Matikan {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268420
+    m_Localized: Notifikasi ini tidak punya pengirim, jadi obrolannya tidak bisa
+      diabaikan sendiri. Matikan aplikasinya.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268421
+    m_Localized: '[Diabaikan]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268422
+    m_Localized: Tampilkan aplikasi di atas kepala
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268423
+    m_Localized: Menampilkan aplikasi dengan notifikasi belum dibaca sebagai lingkaran
+      beserta jumlahnya di atas kepala kucing. Klik untuk melihat aplikasi itu saja,
+      klik kanan untuk menandai semua dibaca. Disembunyikan saat presentasi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268424
+    m_Localized: Notifikasi yang diabaikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268425
+    m_Localized: Obrolan yang diabaikan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268426
+    m_Localized: Hapus semua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268427
+    m_Localized: "Di tab Notifikasi, tekan [\u2026] di ujung baris \u2192 [Abaikan
+      obrolan ini] agar tidak ada pemberitahuan lagi dari pengirim atau obrolan itu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268428
+    m_Localized: '{0} dan {1} lainnya'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

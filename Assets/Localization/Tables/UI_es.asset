@@ -3263,6 +3263,118 @@ MonoBehaviour:
     m_Localized: 'Hubo un problema al leer {0}: {1}'
     m_Metadata:
       m_Items: []
+  - m_Id: 4128497331548160
+    m_Localized: Claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879808
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879809
+    m_Localized: Kakao
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879810
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879811
+    m_Localized: Disc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879812
+    m_Localized: TG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879813
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879814
+    m_Localized: WA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879815
+    m_Localized: KWork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879816
+    m_Localized: Works
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879817
+    m_Localized: Jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879818
+    m_Localized: C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879819
+    m_Localized: "\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879820
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268416
+    m_Localized: "{0} apps m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268417
+    m_Localized: Ignorar este chat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268418
+    m_Localized: Dejar de ignorar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268419
+    m_Localized: Desactivar {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268420
+    m_Localized: "Este aviso no tiene remitente, as\xED que no se puede ignorar solo
+      ese chat. Desactiva la app."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268421
+    m_Localized: '[Ignorado]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268422
+    m_Localized: Mostrar apps sobre la cabeza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268423
+    m_Localized: "Muestra las apps con avisos sin leer como c\xEDrculos con el n\xFAmero
+      sobre la cabeza del gato. Clic para ver solo esa app; clic derecho para marcarlos
+      como le\xEDdos. Se oculta al presentar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268424
+    m_Localized: Avisos ignorados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268425
+    m_Localized: Chats ignorados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268426
+    m_Localized: Quitar todos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268427
+    m_Localized: "En la pesta\xF1a Avisos, pulsa [\u2026] al final de una fila \u2192
+      [Ignorar este chat] para dejar de recibir alertas de ese remitente o chat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268428
+    m_Localized: "{0} y {1} m\xE1s"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -3266,6 +3266,119 @@ MonoBehaviour:
     m_Localized: 'Beim Lesen von {0} gab es ein Problem: {1}'
     m_Metadata:
       m_Items: []
+  - m_Id: 4128497331548160
+    m_Localized: Claude
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879808
+    m_Localized: Slack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879809
+    m_Localized: Kakao
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879810
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879811
+    m_Localized: Disc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879812
+    m_Localized: TG
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879813
+    m_Localized: LINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879814
+    m_Localized: WA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879815
+    m_Localized: KWork
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879816
+    m_Localized: Works
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879817
+    m_Localized: Jandi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879818
+    m_Localized: C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879819
+    m_Localized: "\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497381879820
+    m_Localized: "{0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268416
+    m_Localized: '{0} weitere Apps'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268417
+    m_Localized: Diesen Chat ignorieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268418
+    m_Localized: Nicht mehr ignorieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268419
+    m_Localized: '{0} ausschalten'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268420
+    m_Localized: "Diese Benachrichtigung hat keinen Absender, daher l\xE4sst sich
+      der Chat nicht einzeln ignorieren. Schalte stattdessen die App aus."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268421
+    m_Localized: '[Ignoriert]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268422
+    m_Localized: "Apps \xFCber dem Kopf zeigen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268423
+    m_Localized: "Zeigt Apps mit ungelesenen Benachrichtigungen als Kreise mit Anzahl
+      \xFCber dem Kopf der Katze. Klick zeigt nur diese App, Rechtsklick markiert
+      alles als gelesen. Beim Pr\xE4sentieren ausgeblendet."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268424
+    m_Localized: Ignorierte Benachrichtigungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268425
+    m_Localized: Ignorierte Chats
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268426
+    m_Localized: Alle aufheben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268427
+    m_Localized: "Im Tab Benachrichtigungen am Zeilenende [\u2026] \u2192 [Diesen
+      Chat ignorieren] dr\xFCcken, dann gibt es von diesem Absender oder Chat keine
+      Hinweise mehr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4128497390268428
+    m_Localized: '{0} und {1} weitere'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
