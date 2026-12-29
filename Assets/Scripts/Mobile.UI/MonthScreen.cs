@@ -116,8 +116,9 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.AddRowLayout(panelHeader, MobileTheme.Gap, TextAnchor.MiddleLeft, false, false);
             _dayTitle = MobileUi.CreateText("DayTitle", panelHeader, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
             MobileUi.SetBold(_dayTitle);
-            LayoutElement dayTitleElement = _dayTitle.gameObject.AddComponent<LayoutElement>();
-            dayTitleElement.flexibleWidth = 1f;
+            //== 고른 날 제목은 한 줄(길면 잘림): 여러 줄이 되면 판 머리를 넘어 목록을 덮는다
+            MobileUi.SetFlexibleWidth(_dayTitle);
+            MobileUi.SetSingleLine(_dayTitle);
             _newButton = MobileUi.CreateButton("New", panelHeader, string.Empty, MobileTheme.SmallSize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, () => NewScheduleRequested?.Invoke(_selected));
             MobileUi.SetBold(_newButton.GetComponentInChildren<Text>());
             MobileUi.SetSize(_newButton, MobileTheme.RowHeight * 0.75f, NewButtonWidth);
@@ -158,8 +159,7 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             _gridKey = gridKey;
-            MobileUi.ApplyFont(_title);
-            _title.text = Texts.FormatDate(month, "format.month_title");
+            MobileUi.SetHeaderTitle(_title, Texts.FormatDate(month, "format.month_title"));
             CollectDots(schedules, gridStart, weekCount * 7);
 
             //== 요일 이름과 6주×7칸은 처음 한 번만 만들고, 달을 옮기면 글·색·점만 바꾼다
@@ -363,10 +363,8 @@ namespace DesktopSchedule.Mobile.UI
             string title = Texts.FormatDate(_selected, "format.day_title");
             _dayTitle.text = _selected == today ? title + " · " + Texts.Get("common.today") : title;
             MobileUi.SetBold(_dayTitle);
-            MobileUi.SetLabel(_newButton, Texts.Get("schedule.new_button"));
             //== 긴 언어에서 두 줄로 꺾이지 않게 글 길이에 맞춰 넓힌다
-            float newWidth = Mathf.Max(NewButtonWidth, _newButton.GetComponentInChildren<Text>().preferredWidth + MobileTheme.Padding * 1.6f);
-            MobileUi.SetSize(_newButton, MobileTheme.RowHeight * 0.75f, newWidth);
+            MobileUi.SetLabelFitted(_newButton, Texts.Get("schedule.new_button"), NewButtonWidth, MobileTheme.Padding * 0.8f);
 
             //== 고른 날을 바꿀 때마다 줄을 만들지 않고 다시 쓴다
             if (_rows == null)

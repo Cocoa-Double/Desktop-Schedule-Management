@@ -58,7 +58,9 @@ namespace DesktopSchedule.Mobile.UI
                 Button button = MobileUi.CreateButton("Tab" + i, bar.transform, string.Empty, TabLabelSize, Color.clear, MobileTheme.RowPressed, MobileTheme.InkMuted, () => Selected?.Invoke(index));
                 Text label = button.GetComponentInChildren<Text>();
                 label.alignment = TextAnchor.LowerCenter;
-                label.rectTransform.offsetMin = new Vector2(0f, 6f);
+                //== 이름은 아래 가장자리의 한 줄 칸(길면 잘림): 두 줄로 꺾이면 위로 자라 아이콘을 덮는다
+                MobileUi.DockEdge(label.rectTransform, false, MobileUi.SingleLineHeight(TabLabelSize), 6f);
+                label.verticalOverflow = VerticalWrapMode.Truncate;
 
                 //== 고른 탭은 아이콘 뒤에 흰 알약(데스크톱 옆 탭의 고른 칸과 같은 흰 판 + 하늘색 테두리)
                 Image pill = MobileUi.CreateImage("Pill", button.transform, Color.white);

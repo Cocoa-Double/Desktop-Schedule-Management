@@ -652,8 +652,7 @@ namespace DesktopSchedule.Mobile.UI
         public MobileConfirmSheet(RectTransform parent) : base("ConfirmSheet", parent)
         {
             _message = MobileUi.CreateText("Message", Content, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            LayoutElement size = MobileUi.SetSize(_message, MobileTheme.RowHeight);
-            size.preferredHeight = -1f;
+            MobileUi.SetWrapped(_message, MobileTheme.RowHeight);
             RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _cancelButton = MobileUi.CreateButton("Cancel", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
             _confirmButton = MobileUi.CreateButton("Confirm", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Error, MobileTheme.ErrorPressed, MobileTheme.InkOnAccent, Confirm);

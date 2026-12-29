@@ -69,8 +69,9 @@ namespace DesktopSchedule.Mobile.UI
             _textSize = MobileUi.SetSize(_textField, MinTextHeight);
             _textField.onValueChanged.AddListener(_ => FitText());
 
+            //== 안내 글은 긴 언어에서 여러 줄이 되면 그만큼 높아진다
             _hint = MobileUi.CreateText("Hint", List, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted);
-            MobileUi.SetSize(_hint, MobileTheme.RowHeight * 0.8f);
+            MobileUi.SetWrapped(_hint, MobileTheme.RowHeight * 0.8f);
 
             _tagsLabel = MobileUi.CreateText("TagsLabel", List, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
             MobileUi.SetSize(_tagsLabel, MobileTheme.SectionHeight * 0.7f);
@@ -117,7 +118,7 @@ namespace DesktopSchedule.Mobile.UI
             _pinLabel.text = Texts.Get("memo.field.pin");
             _pinSwitch.IsOn = _isPinned;
             _deleteButton.gameObject.SetActive(isNew == false);
-            MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete"));
+            SetFooterLabel(_deleteButton, Texts.Get("common.delete"));
             MobileUi.SetLabel(_saveButton, Texts.Get("common.save"));
             LayoutRebuilder.ForceRebuildLayoutImmediate(List);
             FitText();
@@ -184,7 +185,7 @@ namespace DesktopSchedule.Mobile.UI
 
             if (DeleteGuard.Press() == false)
             {
-                MobileUi.SetLabel(_deleteButton, Texts.Get("memo.delete_confirm") + "?");
+                SetFooterLabel(_deleteButton, Texts.Get("memo.delete_confirm") + "?");
                 return;
             }
 

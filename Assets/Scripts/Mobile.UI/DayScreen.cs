@@ -130,10 +130,9 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>내용을 그립니다. 날짜가 바뀌었으면 목록을 맨 위로 올립니다.</summary>
         public void Show(DayAgenda agenda, bool scrollToTop)
         {
-            string title = Texts.FormatDate(agenda.Day, "format.day_title");
-            MobileUi.ApplyFont(_title);
-            _title.text = title;
+            //== [오늘] 단추가 긴 언어에서 넓어지면 제목 칸이 줄어드므로 단추를 먼저 맞춘다
             _today.Show(agenda.IsToday);
+            MobileUi.SetHeaderTitle(_title, Texts.FormatDate(agenda.Day, "format.day_title"));
             //== 앞의 '+' 는 아이콘으로 그리므로 글에서 뺀다
             MobileUi.ApplyFont(_newLabel);
             _newLabel.text = Texts.Get("schedule.new_button").TrimStart('+', '＋', ' ');
@@ -146,7 +145,7 @@ namespace DesktopSchedule.Mobile.UI
                 PlaceShadow();
             }
 
-            MobileUi.SetLabel(_quickButton, Texts.Get("todo.add"));
+            MobileUi.SetLabelFitted(_quickButton, Texts.Get("todo.add"), MobileUi.InputBarButtonWidth);
             MobileUi.SetPlaceholder(_quick, Texts.Get("mobile.quick.placeholder"));
 
             //== 줄은 지우지 않고 다시 쓴다(날짜를 넘길 때 깜빡임·끊김이 없게)

@@ -74,7 +74,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.CreateHeaderIconButton(Header, "Prev", MobileIcon.ChevronLeft, () => onMove(-1));
             Text title = MobileUi.CreateHeaderTitle(Header, 2);
             MobileUi.CreateHeaderIconButton(Header, "Next", MobileIcon.ChevronRight, () => onMove(1));
-            today = new HeaderTodayButton(Header, onToday);
+            today = new HeaderTodayButton(Header, onToday, title);
             return title;
         }
 
@@ -146,8 +146,7 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>머리줄 제목과 검색 줄 안내 글을 지금 언어로 넣습니다(그릴 때마다).</summary>
         protected void ApplyHeaderTexts(string title, string placeholder)
         {
-            MobileUi.ApplyFont(_title);
-            _title.text = title;
+            MobileUi.SetHeaderTitle(_title, title);
             MobileUi.SetPlaceholder(_search, placeholder);
         }
 

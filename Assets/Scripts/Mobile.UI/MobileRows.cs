@@ -136,7 +136,8 @@ namespace DesktopSchedule.Mobile.UI
             _when.fontSize = MobileTheme.SmallSize;
             _when.color = MobileTheme.InkMuted;
             _when.alignment = TextAnchor.MiddleLeft;
-            _when.horizontalOverflow = HorizontalWrapMode.Overflow;
+            //== 시각 칸은 너비가 정해져 있어 긴 글('Toute la journée')은 넘쳐 제목을 덮지 않고 칸 안에서 두 줄로 꺾는다(줄 높이에 두 줄까지 들어감)
+            _when.horizontalOverflow = HorizontalWrapMode.Wrap;
             float whenLeft = inset + StripWidth + MobileTheme.Gap * 1.5f;
             RectTransform whenRect = _when.rectTransform;
             MobileUi.Stretch(whenRect);
@@ -150,6 +151,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(titleRect);
             titleRect.offsetMin = new Vector2(whenLeft + WhenWidth + MobileTheme.Gap, 0f);
             titleRect.offsetMax = new Vector2(-inset, 0f);
+            MobileUi.SetSingleLine(_title);
 
             //== 오른쪽 D-Day 배지(글 길이에 맞춘 알약)
             _badge = MobileUi.CreateImage("Badge", Button.transform, Color.white);
@@ -211,7 +213,7 @@ namespace DesktopSchedule.Mobile.UI
             if (_titleRight != titleRight)
             {
                 _titleRight = titleRight;
-                _title.rectTransform.offsetMax = new Vector2(-titleRight, 0f);
+                _title.rectTransform.offsetMax = new Vector2(-titleRight, _title.rectTransform.offsetMax.y);
             }
 
             if (_stripColor != color)
@@ -291,6 +293,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(labelRect);
             labelRect.offsetMin = new Vector2(inset + MobileTheme.CheckSize + MobileTheme.Gap * 1.5f, 0f);
             labelRect.offsetMax = new Vector2(-inset, 0f);
+            MobileUi.SetSingleLine(_label);
         }
 
         #endregion
@@ -340,9 +343,18 @@ namespace DesktopSchedule.Mobile.UI
 
     /// <summary>
     /// 목록의 두 줄 행(위: 굵은 제목, 아래: 흐린 설명). 누르면 Bind 로 넣은 동작. 설명이 비면 한 줄 높이입니다. 메모장·찾기 화면이 RowPool 로 다시 씁니다.
+    /// 제목과 설명은 각각 한 줄 칸이라 길면 잘립니다(전체는 눌러서 여는 화면에서).
     /// </summary>
     public sealed class TwoLineRowView
     {
+        #region Constants
+
+        //== 설명이 있을 때 제목 칸(행 높이 0.45~1)과 설명 칸(0~0.45)의 세로 가운데
+        private const float TitleCenterWithDetail = 0.725f;
+        private const float DetailCenter = 0.225f;
+
+        #endregion
+
         #region Fields
 
         private readonly Text _title;
@@ -369,6 +381,7 @@ namespace DesktopSchedule.Mobile.UI
             titleRect.anchorMax = Vector2.one;
             titleRect.offsetMin = new Vector2(inset, 0f);
             titleRect.offsetMax = new Vector2(-inset, 0f);
+            MobileUi.SetSingleLine(_title);
 
             _detail = MobileUi.CreateText("Detail", Button.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted);
             RectTransform detailRect = _detail.rectTransform;
@@ -376,6 +389,7 @@ namespace DesktopSchedule.Mobile.UI
             detailRect.anchorMax = new Vector2(1f, 0.45f);
             detailRect.offsetMin = new Vector2(inset, 0f);
             detailRect.offsetMax = new Vector2(-inset, 0f);
+            MobileUi.SetSingleLine(_detail, DetailCenter);
             _detail.gameObject.SetActive(false);
         }
 
@@ -405,7 +419,7 @@ namespace DesktopSchedule.Mobile.UI
                 float height = hasDetail ? MobileTheme.RowHeight * 1.35f : MobileTheme.RowHeight;
                 _size.minHeight = height;
                 _size.preferredHeight = height;
-                _title.rectTransform.anchorMin = new Vector2(0f, hasDetail ? 0.45f : 0f);
+                MobileUi.SetSingleLine(_title, hasDetail ? TitleCenterWithDetail : 0.5f);
                 _detail.gameObject.SetActive(hasDetail);
             }
 
@@ -423,7 +437,7 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
     }
 
-    /// <summary>글 한 줄(구역 제목, 빈 목록 안내).</summary>
+    /// <summary>글 줄(구역 제목, 빈 목록 안내). 높이는 height 이상이고, 글이 길면(긴 언어·큰 글자) 줄 수만큼 늘어납니다.</summary>
     public sealed class TextRowView
     {
         #region Initialization
@@ -432,7 +446,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             Text = MobileUi.CreateText(isBold ? "Section" : "Empty", parent, string.Empty, size, color, alignment);
             MobileUi.SetBold(Text, isBold);
-            MobileUi.SetSize(Text, height);
+            MobileUi.SetWrapped(Text, height);
         }
 
         #endregion
@@ -464,6 +478,9 @@ namespace DesktopSchedule.Mobile.UI
     /// 머리줄의 [오늘] 단추: 하늘색 머리줄 위 흰 알약 칩(파란 굵은 글). 이미 오늘이면 칩을 흐리게 하고 누를 수 없게 합니다(자리는 남겨 제목이 움직이지 않음).
     /// 하루·달력 화면이 함께 씁니다.
     /// </summary>
+    /// <remarks>
+    /// 칩은 글 길이에 맞춥니다. 글이 단추 너비(HeaderButtonWidth)를 넘는 언어('Aujourd'hui')에서는 단추가 넓어지고, 그만큼 제목 칸의 오른쪽을 줄입니다(제목이 칩에 덮이지 않게).
+    /// </remarks>
     public sealed class HeaderTodayButton
     {
         #region Constants
@@ -478,13 +495,19 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _button;
         private readonly Image _chip;
         private readonly Text _label;
+        private readonly Text _title;
+        private readonly float _titleRight;
+        private float _width = MobileTheme.HeaderButtonWidth;
 
         #endregion
 
         #region Initialization
 
-        public HeaderTodayButton(Transform header, Action onClick)
+        /// <param name="title">같은 머리줄의 제목(MobileUi.CreateHeaderTitle). 단추가 넓어지면 제목 칸 오른쪽을 그만큼 줄입니다.</param>
+        public HeaderTodayButton(Transform header, Action onClick, Text title)
         {
+            _title = title;
+            _titleRight = title != null ? -title.rectTransform.offsetMax.x : 0f;
             _button = MobileUi.CreateHeaderButton(header, "Today", string.Empty, onClick);
             _label = _button.GetComponentInChildren<Text>();
             _label.fontSize = MobileTheme.SmallSize;
@@ -520,9 +543,22 @@ namespace DesktopSchedule.Mobile.UI
             _label.color = isToday ? MobileTheme.InkMuted : MobileTheme.AccentText;
             MobileUi.SetBold(_label, true);
             _chip.color = new Color(1f, 1f, 1f, isToday ? 0.45f : 1f);
-            float width = Mathf.Min(MobileTheme.HeaderButtonWidth - 8f, Mathf.Max(MinChipWidth, _label.preferredWidth + MobileTheme.Padding));
+            float width = Mathf.Max(MinChipWidth, _label.preferredWidth + MobileTheme.Padding);
             _chip.rectTransform.sizeDelta = new Vector2(width, ChipHeight);
             _button.interactable = isToday == false;
+
+            //== 칩이 단추보다 넓으면(긴 언어) 단추를 넓히고 제목 칸을 그만큼 줄인다
+            float buttonWidth = Mathf.Max(MobileTheme.HeaderButtonWidth, width + 8f);
+            if (_width != buttonWidth)
+            {
+                _width = buttonWidth;
+                MobileUi.SetSize(_button, MobileUi.HeaderButtonHeight, buttonWidth);
+                if (_title != null)
+                {
+                    RectTransform titleRect = _title.rectTransform;
+                    titleRect.offsetMax = new Vector2(-(_titleRight + buttonWidth - MobileTheme.HeaderButtonWidth), titleRect.offsetMax.y);
+                }
+            }
         }
 
         #endregion
@@ -531,6 +567,7 @@ namespace DesktopSchedule.Mobile.UI
     /// <summary>
     /// 빈 목록 안내: 가운데 Neko 얼굴과 흐린 안내 글. 할 일·메모·찾기 화면이 씁니다(그림이 없으면 글만).
     /// </summary>
+    /// <remarks>높이는 Height 이상이고, 안내 글이 길면(여러 줄·긴 언어) 줄 수만큼 늘어납니다.</remarks>
     public sealed class EmptyStateView
     {
         #region Constants
@@ -551,15 +588,23 @@ namespace DesktopSchedule.Mobile.UI
         public EmptyStateView(Transform parent)
         {
             RectTransform root = MobileUi.CreateRect("EmptyState", parent);
-            MobileUi.SetSize(root, Height);
             GameObject = root.gameObject;
 
-            Image face = MobileUi.CreateNekoFace(root, new Vector2(0.5f, 1f), FaceSize, new Vector2(0f, -MobileTheme.Gap * 3f));
+            //== 위에서부터 [여백][얼굴][Gap][글]. 글 칸은 한 줄일 때 Height 를 채우는 높이 이상
+            Image face = MobileUi.CreateNekoFace(root, new Vector2(0.5f, 1f), FaceSize, Vector2.zero);
+            float top = face != null ? MobileTheme.Gap * 3f : MobileTheme.Gap * 4f;
+            int padding = Mathf.RoundToInt(MobileTheme.Padding);
+            VerticalLayoutGroup column = MobileUi.AddColumnLayout(root, MobileTheme.Gap, TextAnchor.UpperCenter);
+            column.padding = new RectOffset(padding, padding, Mathf.RoundToInt(top), 0);
+            if (face != null)
+            {
+                //== 너비는 줄을 채우지만 preserveAspect 라 가운데 정사각형으로 그려진다
+                MobileUi.SetSize(face, FaceSize);
+            }
+
             _text = MobileUi.CreateText("Text", root, string.Empty, MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.UpperCenter);
-            RectTransform textRect = _text.rectTransform;
-            MobileUi.Stretch(textRect);
-            textRect.offsetMin = new Vector2(MobileTheme.Padding, 0f);
-            textRect.offsetMax = new Vector2(-MobileTheme.Padding, -(MobileTheme.Gap * 4f + (face != null ? FaceSize : 0f)));
+            float used = top + (face != null ? FaceSize + MobileTheme.Gap : 0f);
+            MobileUi.SetWrapped(_text, Height - used);
         }
 
         #endregion
@@ -585,12 +630,14 @@ namespace DesktopSchedule.Mobile.UI
     /// <summary>
     /// 하루 화면 맨 위 Neko 말풍선(오늘을 볼 때만): 왼쪽에 Neko 얼굴, 오른쪽 말풍선에 다음 일정이나 남은 일정이 없다는 말.
     /// </summary>
+    /// <remarks>말풍선은 한 줄이면 Height 높이이고, 일정 제목이 길어 여러 줄이 되면 줄 수만큼 높아집니다(얼굴은 세로 가운데).</remarks>
     public sealed class NekoCardView
     {
         #region Constants
 
         private const float FaceSize = 128f;
         private const float Height = 152f;
+        private const float TextVerticalPadding = 16f;
 
         #endregion
 
@@ -604,26 +651,34 @@ namespace DesktopSchedule.Mobile.UI
 
         public NekoCardView(Transform parent)
         {
+            //== 얼굴은 왼쪽 세로 가운데에 고정하고, 말풍선만 레이아웃으로 늘린다. 줄 높이 = 위아래 Gap + 말풍선 높이(한 줄이면 Height)
             RectTransform root = MobileUi.CreateRect("NekoCard", parent);
-            MobileUi.SetSize(root, Height);
+            MobileUi.SetMinHeight(root, Height);
             GameObject = root.gameObject;
 
             Image face = MobileUi.CreateNekoFace(root, new Vector2(0f, 0.5f), FaceSize, Vector2.zero);
-            float bubbleLeft = face != null ? FaceSize + MobileTheme.Gap : 0f;
+            if (face != null)
+            {
+                face.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            }
+
+            int gap = Mathf.RoundToInt(MobileTheme.Gap);
+            int bubbleLeft = face != null ? Mathf.RoundToInt(FaceSize + MobileTheme.Gap) : 0;
+            HorizontalLayoutGroup row = MobileUi.AddRowLayout(root, 0f, TextAnchor.MiddleLeft, false, false);
+            row.padding = new RectOffset(bubbleLeft, 0, gap, gap);
 
             Image bubble = MobileUi.CreateImage("Bubble", root, Color.white);
             MobileSkin.Apply(bubble, MobileTheme.Field, MobileTheme.RowBorder, MobileTheme.Radius, MobileTheme.Line);
             bubble.raycastTarget = false;
-            RectTransform bubbleRect = bubble.rectTransform;
-            MobileUi.Stretch(bubbleRect);
-            bubbleRect.offsetMin = new Vector2(bubbleLeft, MobileTheme.Gap);
-            bubbleRect.offsetMax = new Vector2(0f, -MobileTheme.Gap);
+            MobileUi.SetMinHeight(bubble, Height - MobileTheme.Gap * 2f);
+            MobileUi.SetFlexibleWidth(bubble);
+            int inset = Mathf.RoundToInt(MobileTheme.Padding * 0.75f);
+            int vertical = Mathf.RoundToInt(TextVerticalPadding);
+            VerticalLayoutGroup column = MobileUi.AddColumnLayout(bubble, 0f, TextAnchor.MiddleLeft);
+            column.padding = new RectOffset(inset, inset, vertical, vertical);
 
-            _text = MobileUi.CreateText("Text", bubbleRect, string.Empty, MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            RectTransform textRect = _text.rectTransform;
-            MobileUi.Stretch(textRect);
-            textRect.offsetMin = new Vector2(MobileTheme.Padding * 0.75f, 0f);
-            textRect.offsetMax = new Vector2(-MobileTheme.Padding * 0.75f, 0f);
+            _text = MobileUi.CreateText("Text", bubble.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            MobileUi.SetWrapped(_text, 0f);
         }
 
         #endregion

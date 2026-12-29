@@ -31,6 +31,10 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>단추 줄의 보조 단추([삭제]·[보내기]) 너비.</summary>
         protected const float FooterSideButtonWidth = 220f;
 
+        /// <summary>오류 띠의 한 줄일 때 높이와 글 위아래 여백.</summary>
+        private const float ErrorBannerHeight = MobileTheme.RowHeight * 0.8f;
+        private const float ErrorBannerPadding = 8f;
+
         #endregion
 
         #region Fields
@@ -68,18 +72,20 @@ namespace DesktopSchedule.Mobile.UI
             _footer = footer.rectTransform;
             MobileUi.DockEdge(_footer, false, FooterHeight);
             HorizontalLayoutGroup footerRow = MobileUi.AddRowLayout(footer, MobileTheme.Gap, TextAnchor.UpperLeft, false, true);
-            int padding = Mathf.RoundToInt(MobileTheme.Padding);
-            footerRow.padding = new RectOffset(padding, padding, Mathf.RoundToInt(MobileTheme.Gap * 1.25f), Mathf.RoundToInt(MobileTheme.Gap * 1.5f));
+            int footerPadding = Mathf.RoundToInt(MobileTheme.Padding);
+            footerRow.padding = new RectOffset(footerPadding, footerPadding, Mathf.RoundToInt(MobileTheme.Gap * 1.25f), Mathf.RoundToInt(MobileTheme.Gap * 1.5f));
             MobileUi.AddEdgeLine(_footer, true);
 
-            //== 오류·삭제 확인 글은 목록 끝이 아니라 단추 줄 바로 위에 띄운다(목록 끝은 스크롤해야 보여서 저장이 안 되는 이유를 모른다)
+            //== 오류·삭제 확인 글은 목록 끝이 아니라 단추 줄 바로 위에 띄운다(목록 끝은 스크롤해야 보여서 저장이 안 되는 이유를 모른다).
+            //   한 줄이면 ErrorBannerHeight, 글이 길면(긴 언어) 줄 수만큼 위로 늘어난다
             Image banner = MobileUi.CreateImage("ErrorBanner", Root, MobileTheme.Panel);
             _errorBanner = banner.rectTransform;
-            MobileUi.DockEdge(_errorBanner, false, MobileTheme.RowHeight * 0.8f, FooterHeight);
+            MobileUi.DockEdge(_errorBanner, false, ErrorBannerHeight, FooterHeight);
+            int padding = Mathf.RoundToInt(MobileTheme.Padding);
+            int vertical = Mathf.RoundToInt(ErrorBannerPadding);
+            MobileUi.FitHeightToContent(_errorBanner, new RectOffset(padding, padding, vertical, vertical), TextAnchor.MiddleLeft);
             _error = MobileUi.CreateText("Error", _errorBanner, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
-            MobileUi.Stretch(_error.rectTransform);
-            _error.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
-            _error.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);
+            MobileUi.SetWrapped(_error, ErrorBannerHeight - ErrorBannerPadding * 2f);
             _errorBanner.gameObject.SetActive(false);
 
             _confirm = new MobileConfirmSheet(Root);
@@ -180,11 +186,16 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>제목을 지금 언어로 넣습니다.</summary>
         protected void SetTitle(string text)
         {
-            MobileUi.ApplyFont(_title);
-            _title.text = text;
+            MobileUi.SetHeaderTitle(_title, text);
         }
 
-        /// <summary>단추 줄의 보조 단추(Field 바탕, 너비 FooterSideButtonWidth). 글은 열 때 SetLabel 로 넣습니다.</summary>
+        /// <summary>단추 줄 보조 단추의 글을 넣습니다. 긴 글('Supprimer ?')은 단추가 넓어지고 [저장]이 남는 너비를 씁니다.</summary>
+        protected static void SetFooterLabel(Button button, string text)
+        {
+            MobileUi.SetLabelFitted(button, text, FooterSideButtonWidth);
+        }
+
+        /// <summary>단추 줄의 보조 단추(Field 바탕, 너비 FooterSideButtonWidth 이상). 글은 열 때 SetFooterLabel 로 넣습니다.</summary>
         protected Button CreateFooterButton(string name, Color ink, Action onClick)
         {
             Button button = MobileUi.CreateButton(name, _footer, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, ink, onClick);

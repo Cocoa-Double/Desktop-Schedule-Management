@@ -51,6 +51,7 @@ namespace DesktopSchedule.Mobile.UI
             _label.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
             _label.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);
             _label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            _label.verticalOverflow = VerticalWrapMode.Overflow;
             _root.gameObject.SetActive(false);
         }
 
@@ -63,10 +64,15 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(_label);
             _label.text = message ?? string.Empty;
 
-            //== 글 길이에 맞춘 너비(부모 너비 - 양쪽 여백까지). 넘치면 두 줄로 꺾인다
+            //== 글 길이에 맞춘 너비(부모 너비 - 양쪽 여백까지). 넘치면 줄을 바꾸고 줄 수만큼 높아진다(위로 늘어남)
             float maxWidth = ((RectTransform)_root.parent).rect.width - MobileTheme.Padding * 2f;
             float width = Mathf.Clamp(_label.preferredWidth + MobileTheme.Padding * 2f, MinWidth, Mathf.Max(MinWidth, maxWidth));
             _root.sizeDelta = new Vector2(width, Height);
+            float height = Mathf.Max(Height, Mathf.Ceil(_label.preferredHeight) + MobileTheme.Gap * 2f);
+            if (height > Height)
+            {
+                _root.sizeDelta = new Vector2(width, height);
+            }
 
             bool wasShown = _root.gameObject.activeSelf && _hideAt >= 0f;
             _root.gameObject.SetActive(true);

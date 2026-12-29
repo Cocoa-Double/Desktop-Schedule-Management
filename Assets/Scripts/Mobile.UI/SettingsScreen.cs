@@ -183,8 +183,7 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>글을 지금 언어로 다시 만듭니다(언어가 바뀌었을 때). 고른 탭은 그대로 둡니다.</summary>
         public void Rebuild()
         {
-            MobileUi.ApplyFont(_title);
-            _title.text = Texts.Get("settings.title");
+            MobileUi.SetHeaderTitle(_title, Texts.Get("settings.title"));
             ApplyTabs();
             BuildContent();
         }
@@ -375,6 +374,7 @@ namespace DesktopSchedule.Mobile.UI
             //== 상태 글은 설명 아래(설명 자리)에 두고, 길면(로그인 안내 등) 줄 수만큼 카드가 늘어난다
             RectTransform syncCard = AddStackedCard("Sync", "settings.drive_sync", "settings.drive_sync.desc");
             _status = MobileUi.CreateText("Status", syncCard, _statusText, MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.UpperLeft);
+            MobileUi.SetWrapped(_status, 0f);
 
             //== 브라우저 로그인을 기다리는 동안에는 같은 자리 단추가 [로그인 취소]가 된다
             _syncButton = MobileUi.CreateButton("SyncNow", syncCard, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSyncClicked);
@@ -394,7 +394,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             Text section = MobileUi.CreateText("Section", _list, "▶ " + Texts.Get(key), MobileTheme.SectionSize, MobileTheme.AccentText, TextAnchor.LowerLeft);
             MobileUi.SetBold(section);
-            MobileUi.SetSize(section, MobileTheme.SectionHeight);
+            MobileUi.SetWrapped(section, MobileTheme.SectionHeight);
         }
 
         #endregion
@@ -439,6 +439,7 @@ namespace DesktopSchedule.Mobile.UI
             labelElement.minWidth = 0f;
             labelElement.preferredWidth = 0f;
             labelElement.flexibleWidth = 1f;
+            MobileUi.SetWrapped(label, 0f);
             MobileUi.CreateIcon(dropdown.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, DropdownIconSize);
             return card.gameObject;
         }
@@ -507,12 +508,14 @@ namespace DesktopSchedule.Mobile.UI
         {
             Text title = MobileUi.CreateText("Title", parent, Texts.Get(titleKey), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
             MobileUi.SetBold(title);
+            MobileUi.SetWrapped(title, 0f);
             if (string.IsNullOrEmpty(descriptionKey))
             {
                 return;
             }
 
-            MobileUi.CreateText("Description", parent, Texts.Get(descriptionKey), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.UpperLeft);
+            Text description = MobileUi.CreateText("Description", parent, Texts.Get(descriptionKey), MobileTheme.SmallSize, MobileTheme.InkMuted, TextAnchor.UpperLeft);
+            MobileUi.SetWrapped(description, 0f);
         }
 
         #endregion

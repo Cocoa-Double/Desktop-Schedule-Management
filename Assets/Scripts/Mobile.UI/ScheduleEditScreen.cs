@@ -29,6 +29,14 @@ namespace DesktopSchedule.Mobile.UI
         private const float TimeButtonWidth = 250f;
         private const float FieldRowHeight = 120f;
         private const float ChipHeight = 88f;
+        private const float HintHeight = 52f;
+
+        //== 이름 열의 모든 이름(가장 긴 이름에 열 너비를 맞춤)
+        private static readonly string[] LabelKeys =
+        {
+            "schedule.field.all_day", "schedule.field.start", "schedule.field.end", "schedule.field.lunar", "schedule.field.color", "schedule.field.alarm", "schedule.field.shared",
+            "schedule.field.dday", "schedule.field.location", "schedule.field.link", "schedule.field.repeat", "schedule.field.repeat_until", "schedule.field.memo"
+        };
 
         private static readonly int[] AlarmChoices = { -1, 0, 5, 10, 30, 60, 1440, 10080 };
 
@@ -48,6 +56,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private RectTransform _body;
         private Text _memoLabel;
+        private float _labelWidth;
         private readonly MobileDatePicker _datePicker;
         private readonly MobileTimePicker _timePicker;
         private readonly MobileChoicePicker _choicePicker;
@@ -245,8 +254,7 @@ namespace DesktopSchedule.Mobile.UI
             if (_occurrenceDay.HasValue)
             {
                 Text note = MobileUi.CreateText("Occurrence", _body, Texts.Format("mobile.edit.occurrence", Texts.FormatDate(_occurrenceDay.Value, "format.picker_date")), MobileTheme.SmallSize, MobileTheme.AccentText, TextAnchor.MiddleLeft);
-                LayoutElement noteSize = MobileUi.SetSize(note, MobileTheme.RowHeight * 0.6f);
-                noteSize.preferredHeight = -1f;
+                MobileUi.SetWrapped(note, MobileTheme.RowHeight * 0.6f);
             }
 
             AddSeparator();
@@ -293,8 +301,11 @@ namespace DesktopSchedule.Mobile.UI
 
             if (_isDDay)
             {
+                //== 안내 글이 길면(긴 언어) 줄이 그만큼 높아진다
                 RectTransform row = AddRow("schedule.field.dday");
+                MobileUi.SetMinHeight(row, FieldRowHeight);
                 Text hint = MobileUi.CreateText("DDay", row, Texts.Format("schedule.dday_hint", ScheduleText.FormatDDay(_startDate, DateTime.Now.Date)), MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+                MobileUi.SetWrapped(hint, 0f);
                 MobileUi.SetFlexibleWidth(hint);
                 AddRemove(row, () =>
                 {
@@ -384,22 +395,32 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(_memoField.textComponent);
             MobileUi.ApplyFont(_memoLabel);
             _memoLabel.text = Texts.Get("schedule.field.memo");
+
+            //== 이름 열 너비(언어마다 가장 긴 이름에 맞춤). 메모 이름은 같은 글꼴·크기라 재는 데 쓴다
+            string[] labels = new string[LabelKeys.Length];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                labels[i] = Texts.Get(LabelKeys[i]);
+            }
+
+            _labelWidth = MobileUi.MeasureLabelColumn(_memoLabel, labels);
+            MobileUi.SetLabelWidth(_memoLabel, _labelWidth);
         }
 
         //== 단추 줄: 고칠 때만 [삭제](와 보낼 곳이 있으면 [보내기]), 늘 [저장]. 글은 지금 언어로(누른 [삭제?]도 되돌림)
         private void RefreshFooter(bool isNew)
         {
             _deleteButton.gameObject.SetActive(isNew == false);
-            MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete"));
+            SetFooterLabel(_deleteButton, Texts.Get("common.delete"));
             _sendButton.gameObject.SetActive(isNew == false && SendRequested != null);
-            MobileUi.SetLabel(_sendButton, Texts.Get("schedule.send"));
+            SetFooterLabel(_sendButton, Texts.Get("schedule.send"));
             MobileUi.SetLabel(_saveButton, Texts.Get("common.save"));
         }
 
         //== [이름 열][내용] 한 줄. 내용을 놓을 곳을 돌려준다
         private RectTransform AddRow(string labelKey, float height = FieldRowHeight, Transform parent = null)
         {
-            RectTransform row = MobileUi.CreateLabeledRow("Row", parent != null ? parent : _body, Texts.Get(labelKey), height, out Text label);
+            RectTransform row = MobileUi.CreateLabeledRow("Row", parent != null ? parent : _body, Texts.Get(labelKey), height, out Text label, _labelWidth);
             if (height > FieldRowHeight)
             {
                 label.alignment = TextAnchor.UpperLeft;
@@ -420,11 +441,14 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.MakeRowToggle(row, toggle);
         }
 
-        //== [날짜 ▼][시각 ▼]
+        //== [날짜 ▼][시각 ▼]. 좁은 화면·긴 언어에서 연도까지 든 날짜가 칸을 넘으면 연도 없는 날짜로 쓴다(잘려서 요일·날이 안 보이지 않게)
         private void AddDateTimeRow(string labelKey, DateTime date, TimeSpan time, Action openDate, Action openTime)
         {
             RectTransform row = AddRow(labelKey);
-            Button dateButton = MobileUi.CreateDropdownButton(row, Texts.FormatDate(date, "format.picker_date"), openDate);
+            float listPadding = MobileTheme.Padding * 2f;
+            float dateWidth = List.rect.width - listPadding - _labelWidth - MobileTheme.Gap - (_isAllDay ? 0f : MobileTheme.Gap + TimeButtonWidth) - MobileUi.DropdownTextInset;
+            string dateText = MobileUi.PickFitting(_memoLabel, dateWidth, Texts.FormatDate(date, "format.picker_date"), Texts.FormatDate(date, "format.day_title"));
+            Button dateButton = MobileUi.CreateDropdownButton(row, dateText, openDate);
             if (_isAllDay == false)
             {
                 Button timeButton = MobileUi.CreateDropdownButton(row, DateTimeInput.FormatTime(date + time), openTime);
@@ -444,14 +468,14 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(remove, FieldRowHeight, FieldRowHeight);
         }
 
-        //== 입력 열에 맞춘 작은 안내 글
+        //== 입력 열에 맞춘 작은 안내 글. 길면(긴 언어) 줄 수만큼 높아진다
         private void AddHint(string text)
         {
             RectTransform slot = MobileUi.CreateRect("HintRow", _body);
-            MobileUi.SetSize(slot, 52f);
+            VerticalLayoutGroup layout = MobileUi.AddColumnLayout(slot, 0f);
+            layout.padding = new RectOffset(Mathf.RoundToInt(_labelWidth + MobileTheme.Gap), 0, 0, 0);
             Text hint = MobileUi.CreateText("Hint", slot, text, MobileTheme.SmallSize - 4, MobileTheme.InkMuted, TextAnchor.UpperLeft);
-            MobileUi.Stretch(hint.rectTransform);
-            hint.rectTransform.offsetMin = new Vector2(MobileTheme.LabelWidth + MobileTheme.Gap, 0f);
+            MobileUi.SetWrapped(hint, HintHeight);
         }
 
         private void AddSeparator()
@@ -498,7 +522,7 @@ namespace DesktopSchedule.Mobile.UI
             }
         }
 
-        //== [+] 칩: 반복 · D-Day · 장소 · 링크 중 아직 줄이 없는 것
+        //== [+] 칩: 반복 · D-Day · 장소 · 링크 중 아직 줄이 없는 것. 한 줄에 넘치면(긴 언어·좁은 화면) 다음 줄로 넘긴다
         private void AddChips()
         {
             if (_showRepeat && _isDDay && _showLocation && _showLink)
@@ -507,12 +531,11 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             AddSeparator();
-            RectTransform row = MobileUi.CreateRect("Chips", _body);
-            MobileUi.AddRowLayout(row, MobileTheme.Gap, TextAnchor.MiddleLeft, false, true);
-            MobileUi.SetSize(row, ChipHeight);
+            RectTransform row = null;
+            float used = 0f;
             if (_showRepeat == false)
             {
-                AddChip(row, "schedule.field.repeat", () =>
+                AddChip(ref row, ref used, "schedule.field.repeat", () =>
                 {
                     _showRepeat = true;
                     Rebuild();
@@ -522,7 +545,7 @@ namespace DesktopSchedule.Mobile.UI
 
             if (_isDDay == false)
             {
-                AddChip(row, "schedule.field.dday", () =>
+                AddChip(ref row, ref used, "schedule.field.dday", () =>
                 {
                     _isDDay = true;
                     Rebuild();
@@ -531,7 +554,7 @@ namespace DesktopSchedule.Mobile.UI
 
             if (_showLocation == false)
             {
-                AddChip(row, "schedule.field.location", () =>
+                AddChip(ref row, ref used, "schedule.field.location", () =>
                 {
                     _showLocation = true;
                     Rebuild();
@@ -540,7 +563,7 @@ namespace DesktopSchedule.Mobile.UI
 
             if (_showLink == false)
             {
-                AddChip(row, "schedule.field.link", () =>
+                AddChip(ref row, ref used, "schedule.field.link", () =>
                 {
                     _showLink = true;
                     Rebuild();
@@ -548,8 +571,14 @@ namespace DesktopSchedule.Mobile.UI
             }
         }
 
-        private static void AddChip(Transform row, string key, Action onClick)
+        //== 칩 하나를 지금 줄에 붙인다. 줄이 없거나 이 칩이 줄 너비를 넘기면 새 줄을 만들어 옮긴다(칩이 눌려 글이 꺾이지 않게)
+        private void AddChip(ref RectTransform row, ref float used, string key, Action onClick)
         {
+            if (row == null)
+            {
+                row = CreateChipRow();
+            }
+
             string text = "+ " + Texts.Get(key);
             Button chip = MobileUi.CreateButton("Chip", row, text, MobileTheme.SmallSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
             //== 칩은 알약 모양(높이의 반이 반지름)
@@ -558,6 +587,24 @@ namespace DesktopSchedule.Mobile.UI
             LayoutElement element = chip.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = label.preferredWidth + 56f;
             element.flexibleWidth = 0f;
+
+            float available = List.rect.width - MobileTheme.Padding * 2f;
+            if (used > 0f && available > 0f && used + MobileTheme.Gap + element.preferredWidth > available)
+            {
+                row = CreateChipRow();
+                chip.transform.SetParent(row, false);
+                used = 0f;
+            }
+
+            used += (used > 0f ? MobileTheme.Gap : 0f) + element.preferredWidth;
+        }
+
+        private RectTransform CreateChipRow()
+        {
+            RectTransform row = MobileUi.CreateRect("Chips", _body);
+            MobileUi.AddRowLayout(row, MobileTheme.Gap, TextAnchor.MiddleLeft, false, true);
+            MobileUi.SetSize(row, ChipHeight);
+            return row;
         }
 
         #endregion
@@ -794,7 +841,7 @@ namespace DesktopSchedule.Mobile.UI
             if (DeleteGuard.Press() == false)
             {
                 ShowError(Texts.Get(_source.IsRepeating ? "schedule.delete_confirm_series" : "schedule.delete_confirm"));
-                MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete") + "?");
+                SetFooterLabel(_deleteButton, Texts.Get("common.delete") + "?");
                 return;
             }
 

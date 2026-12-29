@@ -24,6 +24,18 @@ namespace DesktopSchedule.Mobile.UI
 
         private const string DestroyedName = "(Destroyed)";
 
+        /// <summary>한 줄 칸 높이 = 글자 크기 × 이 값. 어떤 글꼴이든 한 줄(줄 높이 0.9~1.75배)은 들어가고 두 줄은 들어가지 않습니다.</summary>
+        private const float SingleLineRatio = 1.75f;
+
+        /// <summary>이름 열이 가장 긴 이름에 맞춰 넓어질 수 있는 한계(그보다 긴 이름은 두 줄로 꺾임).</summary>
+        private const float MaxLabelWidth = MobileTheme.LabelWidth * 1.7f;
+
+        /// <summary>아래 입력 줄 [추가] 단추의 기본 너비(긴 언어에서는 SetLabelFitted 로 넓어짐).</summary>
+        public const float InputBarButtonWidth = MobileTheme.HeaderButtonWidth * 1.4f;
+
+        /// <summary>CreateDropdownButton 글 칸의 왼쪽(28)·오른쪽(▼ 자리 60) 여백 합. 글이 들어갈 너비 = 단추 너비 - 이 값.</summary>
+        public const float DropdownTextInset = 88f;
+
         /// <summary>미리 그려 둘 글 크기(기준 해상도 픽셀). 화면에서 쓰는 크기들입니다.</summary>
         private static readonly int[] WarmSizes = { MobileTheme.TitleSize, MobileTheme.BodySize, MobileTheme.SmallSize, MobileTheme.SectionSize, MobileTheme.TabLabelSize, MobileTheme.SmallSize - 4 };
 
@@ -448,6 +460,10 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>
         /// 머리줄 제목. 제목은 줄 전체의 가운데에 놓고(양쪽 단추 수와 상관없이 가운데), 그 자리에는 늘어나는 빈칸을 넣어 앞 단추는 왼쪽 끝, 뒤 단추는 오른쪽 끝으로 밀립니다.
         /// </summary>
+        /// <remarks>
+        /// 제목 바로 옆 단추는 늘 선 그림 단추(◀▶·＋)라 그림 양옆이 비어 있으므로, 제목 칸은 그 빈자리까지 씁니다(긴 날짜가 덜 꺾이게).
+        /// 글은 SetHeaderTitle 로 넣습니다(한 줄에 안 들어가면 한 단계 작은 글자).
+        /// </remarks>
         /// <param name="buttonsPerSide">한쪽 단추 수(제목이 단추와 겹치지 않게 비울 폭).</param>
         public static Text CreateHeaderTitle(Transform header, int buttonsPerSide = 1)
         {
@@ -466,9 +482,167 @@ namespace DesktopSchedule.Mobile.UI
             RectTransform rect = title.rectTransform;
             Stretch(rect);
             float side = MobileTheme.Gap + buttonsPerSide * (MobileTheme.HeaderButtonWidth + MobileTheme.Gap);
+            if (buttonsPerSide > 0)
+            {
+                //== 옆 그림 단추의 그림 바깥 빈자리(반 Gap 은 남김)
+                side -= (MobileTheme.HeaderButtonWidth - MobileTheme.IconSize) * 0.5f - MobileTheme.Gap * 0.5f;
+            }
+
             rect.offsetMin = new Vector2(side, 0f);
             rect.offsetMax = new Vector2(-side, 0f);
             return title;
+        }
+
+        /// <summary>
+        /// 머리줄 제목 글을 넣습니다. 제목 크기(TitleSize)로 한 줄에 들어가지 않으면 본문 크기(BodySize)로 한 단계 줄이고, 그래도 길면 두 줄로 꺾습니다(머리줄에 두 줄까지 들어감).
+        /// </summary>
+        /// <remarks>두 크기는 WarmGlyphs 가 미리 그려 두는 크기라 글자판을 새로 만들지 않습니다(resizeTextForBestFit 과 다름). 칸 너비를 아직 모르면(배치 전) 제목 크기로 둡니다.</remarks>
+        public static void SetHeaderTitle(Text title, string text)
+        {
+            ApplyFont(title);
+            title.text = text ?? string.Empty;
+            title.fontSize = MobileTheme.TitleSize;
+            float width = title.rectTransform.rect.width;
+            if (width > 0f && title.preferredWidth > width)
+            {
+                title.fontSize = MobileTheme.BodySize;
+            }
+        }
+
+        /// <summary>한 줄 칸의 높이(글자 크기 × 1.75). 이 높이의 Wrap + Truncate 글은 칸 너비에서 한 줄로 잘립니다.</summary>
+        public static float SingleLineHeight(int fontSize)
+        {
+            return Mathf.Ceil(fontSize * SingleLineRatio);
+        }
+
+        /// <summary>
+        /// 글을 한 줄 칸으로 만듭니다(목록 줄 제목, 펼침 단추 글 등). 칸 너비를 넘는 낱말은 줄을 바꾸지 않고 잘려 보이지 않으며, 칸 밖으로 넘치지도 않습니다(HorizontalWrapMode.Overflow 를 쓰지 않음).
+        /// </summary>
+        /// <remarks>
+        /// 레이아웃 그룹 안의 글은 LayoutElement 높이를, 앵커로 놓인 글은 앵커 세로 위치 anchorY 에 한 줄 높이로 다시 놓습니다(가로 앵커·여백은 그대로). 글자 크기를 바꾼 뒤에 부릅니다.
+        /// 앵커로 놓인 글의 offsetMax/offsetMin 을 나중에 바꿀 때는 y 값을 그대로 둡니다.
+        /// </remarks>
+        /// <param name="anchorY">앵커로 놓인 글의 세로 가운데(0 아래 ~ 1 위). 두 줄 행의 위 칸은 0.725 처럼 그 칸의 가운데.</param>
+        public static void SetSingleLine(Text text, float anchorY = 0.5f)
+        {
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            float height = SingleLineHeight(text.fontSize);
+            LayoutElement element = text.GetComponent<LayoutElement>();
+            Transform parent = text.transform.parent;
+            bool isInLayout = parent != null && parent.GetComponent<LayoutGroup>() != null && (element == null || element.ignoreLayout == false);
+            if (isInLayout)
+            {
+                if (element == null)
+                {
+                    element = text.gameObject.AddComponent<LayoutElement>();
+                }
+
+                element.minHeight = height;
+                element.preferredHeight = height;
+                element.flexibleHeight = 0f;
+                return;
+            }
+
+            RectTransform rect = text.rectTransform;
+            rect.anchorMin = new Vector2(rect.anchorMin.x, anchorY);
+            rect.anchorMax = new Vector2(rect.anchorMax.x, anchorY);
+            rect.pivot = new Vector2(rect.pivot.x, 0.5f);
+            rect.sizeDelta = new Vector2(rect.sizeDelta.x, height);
+            rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, 0f);
+        }
+
+        /// <summary>
+        /// 여러 줄 글(안내·오류·말풍선·빈 목록 글): 레이아웃 그룹 안에서 높이가 글 줄 수만큼 늘어납니다. minHeight 는 한 줄일 때의 높이(이보다 작아지지 않음).
+        /// </summary>
+        /// <remarks>부모가 childControlHeight 인 레이아웃 그룹이어야 합니다. 고정 높이(SetSize) 칸에 여러 줄 글을 넣지 않습니다(두 줄째가 잘림, UI_GUIDE 6장).</remarks>
+        public static LayoutElement SetWrapped(Text text, float minHeight)
+        {
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            return SetMinHeight(text, minHeight);
+        }
+
+        /// <summary>레이아웃 그룹 안에서 최소 높이만 정합니다. 내용(글·자식 레이아웃)이 더 높으면 그만큼 늘어납니다.</summary>
+        public static LayoutElement SetMinHeight(Component target, float minHeight)
+        {
+            LayoutElement element = target.GetComponent<LayoutElement>();
+            if (element == null)
+            {
+                element = target.gameObject.AddComponent<LayoutElement>();
+            }
+
+            element.minHeight = minHeight;
+            element.preferredHeight = -1f;
+            element.flexibleHeight = 0f;
+            return element;
+        }
+
+        /// <summary>
+        /// 판의 높이를 안의 내용(세로 쌓기)에 맞춥니다: VerticalLayoutGroup + ContentSizeFitter. 판은 피벗 쪽(위·아래 붙임이면 그 가장자리)을 고정한 채 늘어납니다.
+        /// </summary>
+        public static VerticalLayoutGroup FitHeightToContent(RectTransform panel, RectOffset padding, TextAnchor alignment)
+        {
+            VerticalLayoutGroup layout = AddColumnLayout(panel, 0f, alignment);
+            layout.padding = padding;
+            ContentSizeFitter fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            return layout;
+        }
+
+        /// <summary>
+        /// 글 단추의 글을 바꾸고 너비를 글에 맞춥니다(minWidth 보다 좁아지지 않음). 긴 언어(fr·de·ru 등)에서 고정 너비 단추 글이 두 줄로 꺾이지 않게 합니다.
+        /// </summary>
+        /// <param name="inset">글 양옆 여백(한쪽).</param>
+        public static void SetLabelFitted(Button button, string text, float minWidth, float inset = MobileTheme.Padding * 0.6f)
+        {
+            SetLabel(button, text);
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label == null)
+            {
+                return;
+            }
+
+            float width = Mathf.Max(minWidth, Mathf.Ceil(label.preferredWidth) + inset * 2f);
+            LayoutElement element = button.GetComponent<LayoutElement>();
+            if (element == null)
+            {
+                element = button.gameObject.AddComponent<LayoutElement>();
+            }
+
+            if (element.preferredWidth != width)
+            {
+                element.minWidth = width;
+                element.preferredWidth = width;
+                element.flexibleWidth = 0f;
+            }
+        }
+
+        /// <summary>reference 글과 같은 글꼴·크기·굵기로 text 를 한 줄로 쓸 때의 너비(배치와 상관없이 잴 수 있음).</summary>
+        public static float MeasureWidth(Text reference, string text)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return 0f;
+            }
+
+            TextGenerationSettings settings = reference.GetGenerationSettings(Vector2.zero);
+            return reference.cachedTextGeneratorForLayout.GetPreferredWidth(text, settings) / reference.pixelsPerUnit;
+        }
+
+        /// <summary>
+        /// 너비 width 인 한 줄 칸에 들어가는 첫 글을 고릅니다(예: 연도가 있는 날짜 → 연도 없는 날짜). 다 넘치면 마지막 글, width 를 아직 모르면(0 이하) 첫 글.
+        /// </summary>
+        /// <param name="reference">칸에 쓸 글과 같은 글꼴·크기의 글(재기용).</param>
+        public static string PickFitting(Text reference, float width, string preferred, string shorter)
+        {
+            if (width <= 0f || MeasureWidth(reference, preferred) <= width)
+            {
+                return preferred;
+            }
+
+            return shorter;
         }
 
         /// <summary>
@@ -539,7 +713,7 @@ namespace DesktopSchedule.Mobile.UI
 
             field.onSubmit.AddListener(_ => Send());
             button = CreateButton("Add", bar.transform, buttonLabel, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, Send);
-            SetSize(button, height, MobileTheme.HeaderButtonWidth * 1.4f);
+            SetSize(button, height, InputBarButtonWidth);
             return field;
         }
 
@@ -723,31 +897,60 @@ namespace DesktopSchedule.Mobile.UI
         #region Public API - Field Rows
 
         /// <summary>
-        /// [이름 열][내용] 한 줄(일정 고치기·할 일 고치기). 이름은 LabelWidth 너비로 고정되고, 내용은 돌려주는 줄에 이어 붙입니다.
+        /// [이름 열][내용] 한 줄(일정 고치기·할 일 고치기). 이름은 labelWidth(0 이하면 LabelWidth) 너비로 고정되고, 내용은 돌려주는 줄에 이어 붙입니다.
         /// </summary>
-        public static RectTransform CreateLabeledRow(string name, Transform parent, string label, float height, out Text labelText)
+        /// <remarks>긴 언어에서 이름이 글자 단위로 꺾이지 않게 화면마다 MeasureLabelColumn 으로 잰 너비를 넘깁니다.</remarks>
+        public static RectTransform CreateLabeledRow(string name, Transform parent, string label, float height, out Text labelText, float labelWidth = 0f)
         {
             RectTransform row = CreateRect(name, parent);
             AddRowLayout(row, MobileTheme.Gap, TextAnchor.MiddleLeft, false, true);
             SetSize(row, height);
             labelText = CreateText("Label", row, label, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            LayoutElement element = labelText.gameObject.AddComponent<LayoutElement>();
-            element.minWidth = MobileTheme.LabelWidth;
-            element.preferredWidth = MobileTheme.LabelWidth;
-            element.flexibleWidth = 0f;
+            SetLabelWidth(labelText, labelWidth);
             return row;
         }
 
-        /// <summary>눌러서 고르는 칸: 흰 칸(Field + FieldBorder)에 왼쪽 글, 오른쪽 작은 ▼. 늘어나며 줄을 채웁니다.</summary>
+        /// <summary>CreateLabeledRow 이름 열의 너비를 바꿉니다(0 이하면 LabelWidth).</summary>
+        public static void SetLabelWidth(Text label, float width)
+        {
+            float safeWidth = width > 0f ? width : MobileTheme.LabelWidth;
+            LayoutElement element = label.GetComponent<LayoutElement>();
+            if (element == null)
+            {
+                element = label.gameObject.AddComponent<LayoutElement>();
+            }
+
+            element.minWidth = safeWidth;
+            element.preferredWidth = safeWidth;
+            element.flexibleWidth = 0f;
+        }
+
+        /// <summary>
+        /// 이름 열 너비: 이름들 중 가장 긴 것이 한 줄에 들어가는 너비(LabelWidth 보다 좁아지지 않고, LabelWidth × 1.7 을 넘으면 그 너비에서 두 줄로 꺾임).
+        /// 보이는 줄과 상관없이 그 화면의 모든 이름으로 재므로 줄을 켜고 꺼도 열이 움직이지 않습니다.
+        /// </summary>
+        /// <param name="reference">이름과 같은 글꼴·크기의 글(BodySize 보통 굵기, 글꼴을 지금 언어로 맞춘 뒤).</param>
+        public static float MeasureLabelColumn(Text reference, params string[] labels)
+        {
+            float width = MobileTheme.LabelWidth;
+            for (int i = 0; i < labels.Length; i++)
+            {
+                width = Mathf.Max(width, Mathf.Ceil(MeasureWidth(reference, labels[i])) + 2f);
+            }
+
+            return Mathf.Min(width, MaxLabelWidth);
+        }
+
+        /// <summary>눌러서 고르는 칸: 흰 칸(Field + FieldBorder)에 왼쪽 글(한 줄, 넘치면 ▼ 앞에서 잘림), 오른쪽 작은 ▼. 늘어나며 줄을 채웁니다.</summary>
         public static Button CreateDropdownButton(Transform parent, string text, Action onClick)
         {
             Button button = CreateButton("Dropdown", parent, text, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
             MobileSkin.Apply(button.image, MobileTheme.Field, MobileTheme.FieldBorder, MobileTheme.SmallRadius, MobileTheme.Line);
             Text label = button.GetComponentInChildren<Text>();
             label.alignment = TextAnchor.MiddleLeft;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.offsetMin = new Vector2(28f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-60f, 0f);
+            label.rectTransform.offsetMax = new Vector2(28f - DropdownTextInset, 0f);
+            SetSingleLine(label);
             Image arrow = CreateIcon(button.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, 36f);
             Place(arrow.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(36f, 36f), new Vector2(-20f, 0f));
             SetFlexibleWidth(button);

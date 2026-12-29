@@ -84,9 +84,8 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Show(IReadOnlyList<TodoEntry> todos)
         {
-            MobileUi.ApplyFont(_title);
-            _title.text = Texts.Get("dashboard.tab.todo");
-            MobileUi.SetLabel(_addButton, Texts.Get("todo.add"));
+            MobileUi.SetHeaderTitle(_title, Texts.Get("dashboard.tab.todo"));
+            MobileUi.SetLabelFitted(_addButton, Texts.Get("todo.add"), MobileUi.InputBarButtonWidth);
             MobileUi.SetPlaceholder(_input, Texts.Get("mobile.todo.placeholder"));
 
             _done.Clear();

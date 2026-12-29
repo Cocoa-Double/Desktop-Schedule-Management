@@ -86,7 +86,7 @@ namespace DesktopSchedule.Mobile.UI
             });
 
             _error = MobileUi.CreateText("Error", Content, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
-            MobileUi.SetSize(_error, MobileTheme.RowHeight * 0.5f);
+            MobileUi.SetWrapped(_error, MobileTheme.RowHeight * 0.5f);
 
             RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _deleteButton = MobileUi.CreateButton("Delete", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
@@ -131,16 +131,30 @@ namespace DesktopSchedule.Mobile.UI
         {
             MobileUi.ApplyFont(_dueLabel);
             _dueLabel.text = Texts.Get("todo.field.due");
-            MobileUi.SetLabel(_dueButton, _due.HasValue ? Texts.FormatDate(_due.Value, "format.picker_date") : Texts.Get("todo.field.due_none"));
+            MobileUi.ApplyFont(_timeLabel);
+            _timeLabel.text = Texts.Get("picker.time");
+
+            //== 이름 열은 두 이름 중 긴 쪽에 맞춘다(긴 언어에서 글자 단위로 꺾이지 않게)
+            float labelWidth = MobileUi.MeasureLabelColumn(_dueLabel, _dueLabel.text, _timeLabel.text);
+            MobileUi.SetLabelWidth(_dueLabel, labelWidth);
+            MobileUi.SetLabelWidth(_timeLabel, labelWidth);
+
+            MobileUi.SetLabel(_dueButton, _due.HasValue ? FormatDue(_due.Value, labelWidth) : Texts.Get("todo.field.due_none"));
             _dueClear.gameObject.SetActive(_due.HasValue);
 
             //== 시각은 날짜가 있을 때만
             _timeRow.SetActive(_due.HasValue);
-            MobileUi.ApplyFont(_timeLabel);
-            _timeLabel.text = Texts.Get("picker.time");
             string time = _due.HasValue && _dueTime.HasValue ? DateTimeInput.FormatTime(_due.Value + _dueTime.Value) : "-";
             MobileUi.SetLabel(_timeButton, time);
             _timeClear.gameObject.SetActive(_dueTime.HasValue);
+        }
+
+        //== 연도까지 든 날짜가 칸을 넘으면(좁은 화면·긴 언어) 연도 없는 날짜. 칸 너비 = 판 - 안쪽 여백 - 이름 열 - [×] - 사이 여백
+        private string FormatDue(DateTime due, float labelWidth)
+        {
+            RectOffset padding = Content.GetComponent<VerticalLayoutGroup>().padding;
+            float width = Content.rect.width - padding.horizontal - labelWidth - RemoveWidth - MobileTheme.Gap * 2f - MobileUi.DropdownTextInset;
+            return MobileUi.PickFitting(_dueLabel, width, Texts.FormatDate(due, "format.picker_date"), Texts.FormatDate(due, "format.day_title"));
         }
 
         private void OpenDate()
