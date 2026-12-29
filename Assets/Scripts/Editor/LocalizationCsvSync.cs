@@ -83,6 +83,24 @@ namespace DesktopSchedule.Editor
 
         #endregion
 
+        #region Internal Methods
+
+        /// <summary>
+        /// 빌드 직전에 부릅니다. CSV 를 지금 바로 테이블로 옮깁니다(바뀐 것이 없어도). 컴파일·임포트 중이면 옮기지 못하고 false.
+        /// </summary>
+        internal static bool SyncForBuild()
+        {
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                return false;
+            }
+
+            Sync(false);
+            return true;
+        }
+
+        #endregion
+
         #region Private Helpers - Sync
 
         private static void SyncIfChanged()

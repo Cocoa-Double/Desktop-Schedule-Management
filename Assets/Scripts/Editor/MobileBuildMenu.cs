@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.AddressableAssets.Build;
+using UnityEditor.AddressableAssets.Settings;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
@@ -15,7 +18,13 @@ namespace DesktopSchedule.Editor
     /// <para>
     /// 모바일 씬(Assets/Scenes/Mobile.unity)은 빈 씬입니다. 열리면 MobileBoot 가 화면을 코드로 만듭니다.
     /// 빌드 설정의 씬 목록은 데스크톱(Main)용으로 두고, 모바일 빌드는 이 메뉴가 Mobile 씬 하나만 넣어 만듭니다. PC 빌드는 빌드 설정의 켜진 씬(모바일 씬 제외)으로 만듭니다.
-    /// '모두 빌드'는 지금 빌드 대상부터 만들어 대상 바꾸기를 한 번으로 줄이고, 끝난 뒤 대상은 마지막 것(다른 쪽)으로 남습니다.
+    /// '모두 빌드'는 지금 빌드 대상이 아닌 쪽을 먼저 만들고 지금 대상을 마지막에 만들어, 끝나면 빌드 대상이 처음 것으로 돌아옵니다
+    /// (안드로이드 대상으로 남으면 에디터에서 데스크톱 씬을 실행할 때 Windows 코드가 빠진 채로 돌기 때문).
+    /// </para>
+    /// <para>
+    /// 빌드 결과가 최신이 되도록 빌드마다 먼저 준비합니다(PrepareBuild): 열린 씬·에셋 저장, 바깥에서 바뀐 파일 다시 읽기(AssetDatabase.Refresh),
+    /// 컴파일 중이거나 컴파일 오류가 있으면 멈춤(옛 스크립트로 빌드되지 않게), UI.csv → String Table 동기화.
+    /// 그리고 대상마다 Addressables 내용(현지화 테이블 등)을 그 대상으로 다시 만든 뒤 플레이어를 빌드합니다(BuildAddressables). 끝난 시각을 콘솔과 결과 창에 남깁니다.
     /// </para>
     /// <para>
     /// 빌드 전에 점검합니다(Preflight): 제품·패키지 이름을 ProjectIdentity 값으로 맞추고(안드로이드 personal.cocoa.neko_schedule, 아이폰 personal.cocoa.nekoschedule),
@@ -52,27 +61,27 @@ namespace DesktopSchedule.Editor
         [MenuItem("Tools/Neko Schedule/PC·안드로이드 모두 빌드", false, 0)]
         private static void BuildAll()
         {
-            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() == false)
+            if (PrepareBuild("PC·안드로이드 모두 빌드") == false)
             {
                 return;
             }
 
-            //== 지금 대상부터 만든다(대상 바꾸기는 오래 걸려 한 번만)
-            bool isAndroidFirst = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
+            //== 지금 대상이 아닌 쪽을 먼저, 지금 대상을 마지막에 만든다(끝나면 대상이 처음 것으로 돌아옴)
+            bool isAndroidActive = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
             bool isWindowsOk;
             bool isAndroidOk;
-            if (isAndroidFirst)
+            if (isAndroidActive)
             {
-                isAndroidOk = BuildAndroidApk(false);
                 isWindowsOk = BuildWindows(false);
+                isAndroidOk = BuildAndroidApk(false);
             }
             else
             {
-                isWindowsOk = BuildWindows(false);
                 isAndroidOk = BuildAndroidApk(false);
+                isWindowsOk = BuildWindows(false);
             }
 
-            string result = $"PC: {(isWindowsOk ? "성공" : "실패")}\n안드로이드: {(isAndroidOk ? "성공" : "실패")}";
+            string result = $"PC: {(isWindowsOk ? "성공" : "실패")}\n안드로이드: {(isAndroidOk ? "성공" : "실패")}\n({System.DateTime.Now:HH:mm:ss} 빌드)";
             Debug.Log("[Build] 모두 빌드 끝. " + result.Replace("\n", ", "));
             if (EditorUtility.DisplayDialog("PC·안드로이드 모두 빌드", result + (isWindowsOk && isAndroidOk ? string.Empty : "\n\n실패한 쪽은 콘솔을 확인해 주세요."), "Builds 폴더 열기", "닫기"))
             {
@@ -83,7 +92,10 @@ namespace DesktopSchedule.Editor
         [MenuItem("Tools/Neko Schedule/모바일/안드로이드 빌드 (APK)")]
         private static void BuildAndroid()
         {
-            BuildAndroidApk(true);
+            if (PrepareBuild("모바일 빌드"))
+            {
+                BuildAndroidApk(true);
+            }
         }
 
         [MenuItem("Tools/Neko Schedule/모바일/빌드 설정 점검")]
@@ -103,6 +115,57 @@ namespace DesktopSchedule.Editor
         #endregion
 
         #region Private Helpers
+
+        //== 빌드가 최신 파일로 되도록 준비한다. 멈춰야 하면 창으로 알리고 false
+        private static bool PrepareBuild(string title)
+        {
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo() == false)
+            {
+                return false;
+            }
+
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorUtility.DisplayDialog(title, "바뀐 스크립트·에셋을 아직 읽는 중입니다(컴파일·임포트).\n끝난 뒤 다시 눌러 주세요. 지금 빌드하면 옛 코드로 만들어질 수 있습니다.", "확인");
+                return false;
+            }
+
+            if (EditorUtility.scriptCompilationFailed)
+            {
+                EditorUtility.DisplayDialog(title, "스크립트 컴파일 오류가 있습니다. 콘솔의 오류를 고친 뒤 다시 빌드해 주세요.", "확인");
+                return false;
+            }
+
+            if (LocalizationCsvSync.SyncForBuild() == false)
+            {
+                Debug.LogWarning("[Build] 문자열 동기화를 하지 못했다(컴파일·임포트 중). 마지막으로 동기화한 String Table 로 빌드한다.");
+            }
+
+            AssetDatabase.SaveAssets();
+            return true;
+        }
+
+        //== 지금 빌드 대상으로 Addressables 내용(현지화 테이블 등)을 다시 만든다. Addressables 설정이 없으면 건너뛴다
+        private static bool BuildAddressables(string target)
+        {
+            AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
+            if (settings == null)
+            {
+                return true;
+            }
+
+            AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
+            if (result != null && string.IsNullOrEmpty(result.Error) == false)
+            {
+                Debug.LogError($"[Build] {target} Addressables 내용 빌드 실패: {result.Error}");
+                return false;
+            }
+
+            Debug.Log($"[Build] {target} Addressables 내용을 다시 만들었다.");
+            return true;
+        }
 
         private static bool BuildAndroidApk(bool isRevealed)
         {
@@ -146,6 +209,11 @@ namespace DesktopSchedule.Editor
                 Debug.Log("[Build] " + notes[i]);
             }
 
+            if (BuildAddressables("PC") == false)
+            {
+                return false;
+            }
+
             Directory.CreateDirectory(WindowsFolder);
             string path = WindowsFolder + "/" + PlayerSettings.productName + ".exe";
             BuildPlayerOptions options = new BuildPlayerOptions
@@ -164,7 +232,7 @@ namespace DesktopSchedule.Editor
                 return false;
             }
 
-            Debug.Log($"[Build] PC 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
+            Debug.Log($"[Build] PC 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss}, {System.DateTime.Now:HH:mm:ss} 끝)");
             if (isRevealed)
             {
                 EditorUtility.RevealInFinder(path);
@@ -195,6 +263,11 @@ namespace DesktopSchedule.Editor
             }
 
             if (hasClient == false && EditorUtility.DisplayDialog("모바일 빌드", $"구글 클라이언트 파일({GoogleClientPath})이 없습니다.\n이대로 빌드하면 휴대폰에서 구글 로그인·동기화를 할 수 없습니다(docs/MOBILE_SETUP.md).", "그래도 빌드", "취소") == false)
+            {
+                return false;
+            }
+
+            if (BuildAddressables(target.ToString()) == false)
             {
                 return false;
             }
@@ -236,7 +309,7 @@ namespace DesktopSchedule.Editor
 
             if (summary.result == BuildResult.Succeeded)
             {
-                Debug.Log($"[Mobile] {target} 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss})");
+                Debug.Log($"[Mobile] {target} 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss}, {System.DateTime.Now:HH:mm:ss} 끝)");
                 if (isRevealed)
                 {
                     EditorUtility.RevealInFinder(path);

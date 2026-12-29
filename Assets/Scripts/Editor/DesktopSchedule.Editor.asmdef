@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.Editor",
     "rootNamespace": "DesktopSchedule.Editor",
-    "references": ["DesktopSchedule.Core", "Unity.Localization", "Unity.Localization.Editor"],
+    "references": ["DesktopSchedule.Core", "Unity.Localization", "Unity.Localization.Editor", "Unity.Addressables", "Unity.Addressables.Editor"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
