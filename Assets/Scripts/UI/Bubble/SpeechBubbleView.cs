@@ -55,6 +55,10 @@ namespace DesktopSchedule.UI.Bubble
         private Rect _rect;
         private bool _hasRect;
 
+        //== 본문을 줄로 나눈 것(너비 재기용). 본문이 바뀔 때만 다시 나눈다
+        private string _bodyLinesSource;
+        private string[] _bodyLines;
+
         private UiStyles _styles;
         private GUIStyle _bubbleStyle;
         private GUIStyle _titleStyle;
@@ -148,14 +152,14 @@ namespace DesktopSchedule.UI.Bubble
 
             if (string.IsNullOrEmpty(_current.Title) == false)
             {
-                float titleHeight = _titleStyle.CalcHeight(new GUIContent(_current.Title), width);
+                float titleHeight = UiControls.TextHeight(_titleStyle, _current.Title, width);
                 GUI.Label(new Rect(x, y, width, titleHeight), _current.Title, _titleStyle);
                 y += titleHeight + _styles.Px(2f);
             }
 
             if (string.IsNullOrEmpty(_current.Body) == false)
             {
-                float bodyHeight = _bodyStyle.CalcHeight(new GUIContent(_current.Body), width);
+                float bodyHeight = UiControls.TextHeight(_bodyStyle, _current.Body, width);
                 GUI.Label(new Rect(x, y, width, bodyHeight), _current.Body, _bodyStyle);
                 y += bodyHeight + _styles.Px(2f);
             }
@@ -243,7 +247,7 @@ namespace DesktopSchedule.UI.Bubble
 
         public bool ContainsScreenPoint(Vector2 screenPosition)
         {
-            return _current != null && _hasRect && _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return _current != null && _hasRect && UiScreen.Contains(_rect, screenPosition);
         }
 
         #endregion
@@ -279,7 +283,7 @@ namespace DesktopSchedule.UI.Bubble
             float y = _rect.yMax - padding - height;
             for (int i = count - 1; i >= 0; i--)
             {
-                float width = _actionStyle.CalcSize(new GUIContent(_current.Actions[i].Label)).x + _styles.Px(16f);
+                float width = UiControls.TextWidth(_actionStyle, _current.Actions[i].Label) + _styles.Px(16f);
                 _actionRects.Insert(0, new Rect(xMax - width, y, width, height));
                 xMax -= width + gap;
             }
@@ -300,7 +304,7 @@ namespace DesktopSchedule.UI.Bubble
 
         private float HintHeight(float width)
         {
-            return _hintStyle.CalcHeight(new GUIContent(_current.ClickHint), width) + _styles.Px(4f);
+            return UiControls.TextHeight(_hintStyle, _current.ClickHint, width) + _styles.Px(4f);
         }
 
         private float ActionRowHeight()
@@ -333,12 +337,12 @@ namespace DesktopSchedule.UI.Bubble
             float height = padding * 2f;
             if (string.IsNullOrEmpty(_current.Title) == false)
             {
-                height += _titleStyle.CalcHeight(new GUIContent(_current.Title), inner) + _styles.Px(2f);
+                height += UiControls.TextHeight(_titleStyle, _current.Title, inner) + _styles.Px(2f);
             }
 
             if (string.IsNullOrEmpty(_current.Body) == false)
             {
-                height += _bodyStyle.CalcHeight(new GUIContent(_current.Body), inner) + _styles.Px(2f);
+                height += UiControls.TextHeight(_bodyStyle, _current.Body, inner) + _styles.Px(2f);
             }
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
@@ -370,21 +374,27 @@ namespace DesktopSchedule.UI.Bubble
             float width = 0f;
             if (string.IsNullOrEmpty(_current.Title) == false)
             {
-                width = Mathf.Max(width, _titleStyle.CalcSize(new GUIContent(_current.Title)).x);
+                width = Mathf.Max(width, UiControls.TextWidth(_titleStyle, _current.Title));
             }
 
             if (string.IsNullOrEmpty(_current.Body) == false)
             {
-                string[] lines = _current.Body.Split('\n');
+                if (ReferenceEquals(_bodyLinesSource, _current.Body) == false)
+                {
+                    _bodyLinesSource = _current.Body;
+                    _bodyLines = _current.Body.Split('\n');
+                }
+
+                string[] lines = _bodyLines;
                 for (int i = 0; i < lines.Length; i++)
                 {
-                    width = Mathf.Max(width, _bodyStyle.CalcSize(new GUIContent(lines[i])).x);
+                    width = Mathf.Max(width, UiControls.TextWidth(_bodyStyle, lines[i]));
                 }
             }
 
             if (_current.OnClick != null && string.IsNullOrEmpty(_current.ClickHint) == false)
             {
-                width = Mathf.Max(width, _hintStyle.CalcSize(new GUIContent(_current.ClickHint)).x);
+                width = Mathf.Max(width, UiControls.TextWidth(_hintStyle, _current.ClickHint));
             }
 
             if (HasActions())
@@ -392,7 +402,7 @@ namespace DesktopSchedule.UI.Bubble
                 float actions = 0f;
                 for (int i = 0; i < _current.Actions.Count; i++)
                 {
-                    actions += _actionStyle.CalcSize(new GUIContent(_current.Actions[i].Label)).x + _styles.Px(22f);
+                    actions += UiControls.TextWidth(_actionStyle, _current.Actions[i].Label) + _styles.Px(22f);
                 }
 
                 width = Mathf.Max(width, actions);

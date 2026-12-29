@@ -205,21 +205,8 @@ namespace DesktopSchedule.UI.Dashboard
 
             _formSource = styles.TextField;
             RectOffset fieldMargin = styles.TextField.margin;
-            _formLabel = new GUIStyle(styles.Label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
-            _formMessage = new GUIStyle(styles.SmallLabel)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = true,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
+            _formLabel = styles.FormLabel;
+            _formMessage = styles.CreateFormText(styles.SmallLabel, true);
             _barCell = new GUIStyle { margin = new RectOffset(fieldMargin.left, fieldMargin.right, 0, 0) };
         }
 

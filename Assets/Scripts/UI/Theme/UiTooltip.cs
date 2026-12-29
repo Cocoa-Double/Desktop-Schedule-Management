@@ -87,7 +87,7 @@ namespace DesktopSchedule.UI.Theme
             }
 
             EnsureStyle(styles);
-            GUIContent content = new GUIContent(text);
+            GUIContent content = UiControls.TempContent(text);
             float maxWidth = Mathf.Min(styles.Px(MaxWidth), bounds.width - styles.Px(8f));
             Vector2 size = _style.CalcSize(content);
             if (size.x > maxWidth)

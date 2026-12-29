@@ -130,7 +130,7 @@ namespace DesktopSchedule.UI.Onboarding
 
         public bool ContainsScreenPoint(Vector2 screenPosition)
         {
-            return _isOpen && _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return _isOpen && UiScreen.Contains(_rect, screenPosition);
         }
 
         #endregion

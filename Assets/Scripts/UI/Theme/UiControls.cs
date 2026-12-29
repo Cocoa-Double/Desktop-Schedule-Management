@@ -32,8 +32,12 @@ namespace DesktopSchedule.UI.Theme
         //== 원본 모양마다 오른쪽 여백을 넓힌 복사본. 원본이 바뀌면(배율) 새로 만든다
         private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> _dropdownPadded = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
         private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> _marginOnly = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+        private static int _styleGeneration = -1;
         private static GUIStyle _dropdownArrowSource;
         private static GUIStyle _dropdownArrow;
+
+        //== 글 크기를 잴 때 다시 쓰는 GUIContent. OnGUI 마다 new GUIContent 를 만들지 않게 한다
+        private static readonly GUIContent _tempContent = new GUIContent();
 
         #endregion
 
@@ -145,6 +149,33 @@ namespace DesktopSchedule.UI.Theme
 
         #endregion
 
+        #region Public API - Measure
+
+        /// <summary>
+        /// text 를 담은 임시 GUIContent. 바로 재거나 그릴 때만 쓰고 들고 있지 않습니다(다음 호출에서 글이 바뀜).
+        /// </summary>
+        public static GUIContent TempContent(string text)
+        {
+            _tempContent.text = text;
+            _tempContent.image = null;
+            _tempContent.tooltip = null;
+            return _tempContent;
+        }
+
+        /// <summary>style 로 한 줄에 그렸을 때의 글 너비(여백 포함, style.CalcSize 의 x).</summary>
+        public static float TextWidth(GUIStyle style, string text)
+        {
+            return style.CalcSize(TempContent(text)).x;
+        }
+
+        /// <summary>style 로 width 너비에 그렸을 때의 높이(style.CalcHeight).</summary>
+        public static float TextHeight(GUIStyle style, string text, float width)
+        {
+            return style.CalcHeight(TempContent(text), width);
+        }
+
+        #endregion
+
         #region Public API - Window
 
         /// <summary>창 위쪽 제목 띠. 제목과 오른쪽 닫기(×) 단추를 그리고, 닫기를 눌렀으면 true.</summary>
@@ -175,7 +206,7 @@ namespace DesktopSchedule.UI.Theme
         /// <param name="minHeight">글이 한 줄이어도 차지할 높이(옆 단추와 맞출 때).</param>
         public static void WrappedLabel(string text, GUIStyle style, float width, float minHeight = 0f)
         {
-            GUIContent content = new GUIContent(text ?? string.Empty);
+            GUIContent content = TempContent(text ?? string.Empty);
             float height = Mathf.Max(minHeight, Mathf.Ceil(style.CalcHeight(content, width)));
             Rect rect = GUILayoutUtility.GetRect(width, height, style, GUILayout.Width(width), GUILayout.Height(height));
             GUI.Label(rect, content, style);
@@ -334,9 +365,23 @@ namespace DesktopSchedule.UI.Theme
 
         #region Private Helpers
 
+        //== 스타일이 새로 만들어졌으면 옛 스타일을 키로 한 캐시를 비운다(UiStyles.Generation)
+        private static void ForgetOldStyles()
+        {
+            if (_styleGeneration == UiStyles.Generation)
+            {
+                return;
+            }
+
+            _styleGeneration = UiStyles.Generation;
+            _marginOnly.Clear();
+            _dropdownPadded.Clear();
+        }
+
         //== 바깥 여백만 원본과 같은 빈 모양(자리 잡기용)
         private static GUIStyle MarginOnly(GUIStyle source)
         {
+            ForgetOldStyles();
             if (_marginOnly.TryGetValue(source, out GUIStyle style))
             {
                 return style;
@@ -349,6 +394,7 @@ namespace DesktopSchedule.UI.Theme
 
         private static GUIStyle DropdownPadded(GUIStyle style, UiStyles styles)
         {
+            ForgetOldStyles();
             if (_dropdownPadded.TryGetValue(style, out GUIStyle padded))
             {
                 return padded;

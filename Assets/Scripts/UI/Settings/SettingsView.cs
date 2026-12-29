@@ -82,7 +82,6 @@ namespace DesktopSchedule.UI.Settings
 
         //== 펼친 드롭다운. 없으면 null
         private SettingsChoiceRow _popupRow;
-        private Rect _popupAnchor;
         private Rect _popupRect;
         private int _popupFirst;
         private IReadOnlyList<string> _popupOptions;
@@ -243,18 +242,6 @@ namespace DesktopSchedule.UI.Settings
             UiControls.Play(UiSound.Close);
         }
 
-        public void Toggle()
-        {
-            if (_isOpen)
-            {
-                Close();
-            }
-            else
-            {
-                Open();
-            }
-        }
-
         public bool ContainsScreenPoint(Vector2 screenPosition)
         {
             if (_isOpen == false || _hasRect == false)
@@ -262,7 +249,7 @@ namespace DesktopSchedule.UI.Settings
                 return false;
             }
 
-            Vector2 gui = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+            Vector2 gui = UiScreen.ToGui(screenPosition);
             return _rect.Contains(gui) || (_popupRow != null && _popupRect.Contains(gui));
         }
 
@@ -374,8 +361,8 @@ namespace DesktopSchedule.UI.Settings
             float badge = BadgeWidth(row);
             float textWidth = rect.width - controlWidth - padding * 3f - badge;
             string description = GetDescription(row, isEnabled);
-            float labelHeight = s.StrongLabel.CalcHeight(new GUIContent(Texts.Get(row.LabelKey)), textWidth);
-            float descHeight = string.IsNullOrEmpty(description) ? 0f : s.SmallLabel.CalcHeight(new GUIContent(description), textWidth);
+            float labelHeight = UiControls.TextHeight(s.StrongLabel, Texts.Get(row.LabelKey), textWidth);
+            float descHeight = string.IsNullOrEmpty(description) ? 0f : UiControls.TextHeight(s.SmallLabel, description, textWidth);
             float textTop = rect.y + (rect.height - labelHeight - descHeight) * 0.5f;
             float textLeft = rect.x + padding + badge;
 
@@ -577,7 +564,6 @@ namespace DesktopSchedule.UI.Settings
         {
             UiStyles s = _styles;
             _popupRow = row;
-            _popupAnchor = anchor;
             _popupOptions = options;
 
             int visible = Mathf.Min(PopupMaxVisible, options.Count);
@@ -682,7 +668,7 @@ namespace DesktopSchedule.UI.Settings
             float width = 0f;
             for (int i = 0; i < options.Count; i++)
             {
-                width = Mathf.Max(width, _styles.DropdownItemSelected.CalcSize(new GUIContent(options[i])).x);
+                width = Mathf.Max(width, UiControls.TextWidth(_styles.DropdownItemSelected, options[i]));
             }
 
             return width;
@@ -721,11 +707,11 @@ namespace DesktopSchedule.UI.Settings
 
             float padding = s.Px(RowPadding);
             float textWidth = width - ControlWidth(row) - padding * 3f - BadgeWidth(row);
-            float height = s.StrongLabel.CalcHeight(new GUIContent(Texts.Get(row.LabelKey)), textWidth);
+            float height = UiControls.TextHeight(s.StrongLabel, Texts.Get(row.LabelKey), textWidth);
             string description = GetDescription(row, row.IsEnabled);
             if (string.IsNullOrEmpty(description) == false)
             {
-                height += s.SmallLabel.CalcHeight(new GUIContent(description), textWidth);
+                height += UiControls.TextHeight(s.SmallLabel, description, textWidth);
             }
 
             return Mathf.Max(s.Px(RowMinHeight), height + padding * 2f);
@@ -749,7 +735,7 @@ namespace DesktopSchedule.UI.Settings
                 case SettingsSliderRow slider:
                     return s.Px(SliderWidth) + (slider.Format != null ? s.Px(SliderValueWidth) : 0f);
                 case SettingsButtonRow button:
-                    return Mathf.Max(s.Px(96f), s.Button.CalcSize(new GUIContent(Texts.Get(button.ButtonKey))).x + s.Px(8f));
+                    return Mathf.Max(s.Px(96f), UiControls.TextWidth(s.Button, Texts.Get(button.ButtonKey)) + s.Px(8f));
                 case SettingsHotkeyRow _:
                     return s.Px(DropdownWidth);
                 case SettingsTextRow _:
@@ -811,13 +797,11 @@ namespace DesktopSchedule.UI.Settings
             if (_hasRect)
             {
                 _rect.size = size;
-                _rect = ClampToScreen(_rect);
+                _rect = UiScreen.ClampToScreen(_rect);
                 return;
             }
 
-            float x = PlayerPrefs.GetFloat(PositionKeyX, (Screen.width - size.x) * 0.5f);
-            float y = PlayerPrefs.GetFloat(PositionKeyY, (Screen.height - size.y) * 0.5f);
-            _rect = ClampToScreen(new Rect(x, y, size.x, size.y));
+            _rect = UiScreen.LoadRect(PositionKeyX, PositionKeyY, size, new Vector2((Screen.width - size.x) * 0.5f, (Screen.height - size.y) * 0.5f));
             _hasRect = true;
         }
 
@@ -841,7 +825,7 @@ namespace DesktopSchedule.UI.Settings
                     if (_isDragging)
                     {
                         _rect.position = current.mousePosition - _dragOffset;
-                        _rect = ClampToScreen(_rect);
+                        _rect = UiScreen.ClampToScreen(_rect);
                         current.Use();
                     }
 
@@ -858,13 +842,6 @@ namespace DesktopSchedule.UI.Settings
             }
         }
 
-        private static Rect ClampToScreen(Rect rect)
-        {
-            rect.x = Mathf.Clamp(rect.x, 0f, Mathf.Max(0f, Screen.width - rect.width));
-            rect.y = Mathf.Clamp(rect.y, 0f, Mathf.Max(0f, Screen.height - rect.height));
-            return rect;
-        }
-
         private void SavePosition()
         {
             if (_hasRect == false)
@@ -872,9 +849,7 @@ namespace DesktopSchedule.UI.Settings
                 return;
             }
 
-            PlayerPrefs.SetFloat(PositionKeyX, _rect.x);
-            PlayerPrefs.SetFloat(PositionKeyY, _rect.y);
-            PlayerPrefs.Save();
+            UiScreen.SavePosition(PositionKeyX, PositionKeyY, _rect.position);
         }
 
         #endregion

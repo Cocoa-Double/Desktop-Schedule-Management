@@ -53,12 +53,6 @@ namespace DesktopSchedule.App
             get { return _isRunning; }
         }
 
-        /// <summary>공유 캘린더를 만든 적이 있는지(자동으로 올리는지).</summary>
-        public bool IsSetUp
-        {
-            get { return SharedCalendarStore.Exists(); }
-        }
-
         #endregion
 
         #region Initialization

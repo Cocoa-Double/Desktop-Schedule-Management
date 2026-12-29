@@ -284,22 +284,6 @@ namespace DesktopSchedule.App
             DesktopWindow.Current?.Focus();
         }
 
-        public void Toggle()
-        {
-            if (_view == null)
-            {
-                return;
-            }
-
-            if (_view.IsOpen)
-            {
-                _view.Close();
-                return;
-            }
-
-            Open();
-        }
-
         public void ResetCharacterPosition()
         {
             if (_placement != null)
@@ -318,7 +302,7 @@ namespace DesktopSchedule.App
                 .Header("settings.section.system")
                 .Toggle("settings.workplace", "settings.workplace.desc", () => _settings.IsWorkplace, SetWorkplace)
                 .Toggle("settings.launch_on_startup", "settings.launch_on_startup.desc", () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported)
-                .Choice("settings.quit_action", "settings.quit_action.desc", GetQuitActionOptions, () => QuitAction, index => QuitAction = index, () => _tray != null)
+                .Choice("settings.quit_action", "settings.quit_action.desc", () => Options(_quitActionOptions), () => QuitAction, index => QuitAction = index, () => _tray != null)
                 .Toggle("settings.start_in_tray", "settings.start_in_tray.desc", () => _settings.IsStartInTray, SetStartInTray, () => _tray != null);
 
             SettingsPage character = new SettingsPage("settings.tab.character")
@@ -327,8 +311,8 @@ namespace DesktopSchedule.App
                 .Toggle("settings.taskbar_attach", "settings.taskbar_attach.desc", () => _settings.IsTaskbarAttached, SetTaskbarAttached, () => _placement != null)
                 .Toggle("settings.glance", "settings.glance.desc", () => _settings.IsGlanceOnClick, SetGlanceOnClick)
                 .Header("settings.section.graphics")
-                .Choice("settings.character_scale", null, GetCharacterScaleOptions, () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null)
-                .Choice("settings.imminent", "settings.imminent.desc", GetImminentOptions, () => NearestIndex(ImminentMinutes, _settings.ImminentMinutes), SetImminent, () => _imminent != null);
+                .Choice("settings.character_scale", null, () => Options(_characterScaleOptions), () => NearestIndex(CharacterScales, _settings.CharacterScale), SetCharacterScale, () => _placement != null)
+                .Choice("settings.imminent", "settings.imminent.desc", () => Options(_imminentOptions), () => NearestIndex(ImminentMinutes, _settings.ImminentMinutes), SetImminent, () => _imminent != null);
 
             SettingsPage notification = new SettingsPage("settings.tab.notification")
                 .Header("settings.section.collect")
@@ -345,7 +329,7 @@ namespace DesktopSchedule.App
                 .Header("settings.section.reaction")
                 .Toggle("settings.notify_show_content", "settings.notify_show_content.desc", () => _settings.IsNotifyContentShown, value => SetNotify(() => _settings.IsNotifyContentShown = value), IsNotifyOn)
                 .Toggle("settings.notify_quiet_focus", "settings.notify_quiet_focus.desc", () => _settings.IsNotifyQuietInFocus, value => SetNotify(() => _settings.IsNotifyQuietInFocus = value), IsNotifyOn)
-                .Choice("settings.notify_poke", "settings.notify_poke.desc", GetPokeOptions, () => NearestIndex(PokeMinutes, _settings.NotifyPokeMinutes), index => SetNotify(() => _settings.NotifyPokeMinutes = PokeMinutes[Mathf.Clamp(index, 0, PokeMinutes.Length - 1)]), IsNotifyOn);
+                .Choice("settings.notify_poke", "settings.notify_poke.desc", () => Options(_pokeOptions), () => NearestIndex(PokeMinutes, _settings.NotifyPokeMinutes), index => SetNotify(() => _settings.NotifyPokeMinutes = PokeMinutes[Mathf.Clamp(index, 0, PokeMinutes.Length - 1)]), IsNotifyOn);
 
             SettingsPage sound = new SettingsPage("settings.tab.sound")
                 .Header("settings.section.volume")
@@ -362,12 +346,12 @@ namespace DesktopSchedule.App
 
             SettingsPage display = new SettingsPage("settings.section.display")
                 .Header("settings.section.display")
-                .Choice("settings.theme", "settings.theme.desc", GetThemeOptions, () => Mathf.Clamp(_settings.ThemeMode, 0, ThemeKeys.Length - 1), SetThemeMode)
-                .Choice("settings.ui_scale", "settings.ui_scale.desc", GetUiScaleOptions, () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
-                .Choice("settings.font_size", "settings.font_size.desc", GetFontSizeOptions, () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize)
-                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
+                .Choice("settings.theme", "settings.theme.desc", () => Options(_themeOptions), () => Mathf.Clamp(_settings.ThemeMode, 0, ThemeKeys.Length - 1), SetThemeMode)
+                .Choice("settings.ui_scale", "settings.ui_scale.desc", () => Options(_uiScaleOptions), () => NearestIndex(UiScales, _settings.UiScale), SetUiScale)
+                .Choice("settings.font_size", "settings.font_size.desc", () => Options(_fontSizeOptions), () => Mathf.Clamp(_settings.FontSize, 0, FontFactors.Length - 1), SetFontSize)
+                .Choice("settings.language", null, () => Options(_languageOptions), GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
                 .Header("settings.section.window")
-                .Choice("settings.monitor", "settings.monitor.desc", GetMonitorOptions, GetMonitorIndex, SetMonitor, CanChooseMonitor)
+                .Choice("settings.monitor", "settings.monitor.desc", () => Options(_monitorOptions), GetMonitorIndex, SetMonitor, CanChooseMonitor)
                 .Toggle("settings.always_on_top", null, () => _window != null && _window.Settings.alwaysOnTop, value => _window?.SetAlwaysOnTop(value), () => _window != null)
                 .Toggle("settings.cursor_charm", "settings.cursor_charm.desc", () => _settings.IsCursorCharm, SetCursorCharm, () => _cursorCharm != null)
                 .Button("settings.reset_position", "settings.reset_position.desc", "settings.reset_position.button", ResetCharacterPosition, () => _placement != null)
@@ -412,7 +396,7 @@ namespace DesktopSchedule.App
                     .Button("settings.data_folder", null, "settings.open_folder.button", () => OpenFolder(Application.persistentDataPath))
                     .Button("settings.backup_folder", null, "settings.open_folder.button", () => OpenFolder(BackupService.GetDefaultFolder()))
                     .Header("settings.section.idle_lock")
-                    .Choice("settings.idle_sleep", "settings.idle_sleep.desc", GetIdleSleepOptions, () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep);
+                    .Choice("settings.idle_sleep", "settings.idle_sleep.desc", () => Options(_idleSleepOptions), () => NearestIndex(IdleSleepMinutes, _settings.IdleSleepMinutes), SetIdleSleep);
             }
 
             //== 탭 일곱(모바일과 같은 순서, docs/UI_GUIDE.md 3.1): 일반(시스템·단축키) · 화면·글자(화면 모드·UI 크기·글자 크기·언어, 창: 모니터·항상 위·커서 키링·위치 초기화·안내 다시 보기) · 소리·알람 · 캐릭터 · 업무·할 일(AI 정리) · 메신저 알림 · 데이터·보안(백업)
@@ -476,23 +460,9 @@ namespace DesktopSchedule.App
             FillScaleOptions(_characterScaleOptions, CharacterScales);
             FillScaleOptions(_uiScaleOptions, UiScales);
 
-            _fontSizeOptions.Clear();
-            for (int i = 0; i < FontSizeKeys.Length; i++)
-            {
-                _fontSizeOptions.Add(Texts.Get(FontSizeKeys[i]));
-            }
-
-            _themeOptions.Clear();
-            for (int i = 0; i < ThemeKeys.Length; i++)
-            {
-                _themeOptions.Add(Texts.Get(ThemeKeys[i]));
-            }
-
-            _quitActionOptions.Clear();
-            for (int i = 0; i < QuitActionKeys.Length; i++)
-            {
-                _quitActionOptions.Add(Texts.Get(QuitActionKeys[i]));
-            }
+            FillKeyOptions(_fontSizeOptions, FontSizeKeys);
+            FillKeyOptions(_themeOptions, ThemeKeys);
+            FillKeyOptions(_quitActionOptions, QuitActionKeys);
 
             _imminentOptions.Clear();
             for (int i = 0; i < ImminentMinutes.Length; i++)
@@ -510,6 +480,16 @@ namespace DesktopSchedule.App
             for (int i = 0; i < PokeMinutes.Length; i++)
             {
                 _pokeOptions.Add(PokeMinutes[i] == 0 ? Texts.Get("settings.poke.off") : Texts.Format("duration.minutes", PokeMinutes[i]));
+            }
+        }
+
+        //== 현지화 키 목록을 지금 언어의 글로
+        private static void FillKeyOptions(List<string> options, string[] keys)
+        {
+            options.Clear();
+            for (int i = 0; i < keys.Length; i++)
+            {
+                options.Add(Texts.Get(keys[i]));
             }
         }
 
@@ -534,70 +514,17 @@ namespace DesktopSchedule.App
             return hash;
         }
 
-        private IReadOnlyList<string> GetLanguageOptions()
+        //== 설정 줄의 고르기 목록. 언어·모니터가 바뀌었으면 먼저 다시 채운다
+        private IReadOnlyList<string> Options(List<string> options)
         {
             RefreshOptions();
-            return _languageOptions;
-        }
-
-        private IReadOnlyList<string> GetMonitorOptions()
-        {
-            RefreshOptions();
-            return _monitorOptions;
-        }
-
-        private IReadOnlyList<string> GetCharacterScaleOptions()
-        {
-            RefreshOptions();
-            return _characterScaleOptions;
-        }
-
-        private IReadOnlyList<string> GetUiScaleOptions()
-        {
-            RefreshOptions();
-            return _uiScaleOptions;
+            return options;
         }
 
         private void SetStartInTray(bool value)
         {
             _settings.IsStartInTray = value;
             Save();
-        }
-
-        private IReadOnlyList<string> GetQuitActionOptions()
-        {
-            RefreshOptions();
-            return _quitActionOptions;
-        }
-
-        private IReadOnlyList<string> GetFontSizeOptions()
-        {
-            RefreshOptions();
-            return _fontSizeOptions;
-        }
-
-        private IReadOnlyList<string> GetThemeOptions()
-        {
-            RefreshOptions();
-            return _themeOptions;
-        }
-
-        private IReadOnlyList<string> GetPokeOptions()
-        {
-            RefreshOptions();
-            return _pokeOptions;
-        }
-
-        private IReadOnlyList<string> GetImminentOptions()
-        {
-            RefreshOptions();
-            return _imminentOptions;
-        }
-
-        private IReadOnlyList<string> GetIdleSleepOptions()
-        {
-            RefreshOptions();
-            return _idleSleepOptions;
         }
 
         private int GetLanguageIndex()
@@ -1016,7 +943,7 @@ namespace DesktopSchedule.App
         private IReadOnlyList<OnboardingStep> BuildOnboardingSteps()
         {
             SettingsPage welcome = new SettingsPage("onboarding.welcome.title")
-                .Choice("settings.language", null, GetLanguageOptions, GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
+                .Choice("settings.language", null, () => Options(_languageOptions), GetLanguageIndex, SetLanguage, () => _localization != null && _languageCodes.Count > 0)
                 .Toggle("settings.workplace", "settings.workplace.desc", () => _settings.IsWorkplace, SetWorkplace)
                 .Toggle("settings.launch_on_startup", null, () => _window != null && _window.Settings.launchOnStartup, value => _window?.SetLaunchOnStartup(value), () => _window != null && DesktopStartup.IsSupported);
 

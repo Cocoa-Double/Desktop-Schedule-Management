@@ -1,4 +1,3 @@
-using Cocoa.Lib.Desktop;
 using UnityEngine;
 
 namespace DesktopSchedule.UI.Dashboard
@@ -12,41 +11,18 @@ namespace DesktopSchedule.UI.Dashboard
     /// </remarks>
     [RequireComponent(typeof(DashboardView))]
     [DisallowMultipleComponent]
-    public sealed class DashboardHitTester : DesktopHitTesterBehaviour
+    public sealed class DashboardHitTester : ComponentHitTester<DashboardView>
     {
-        #region Fields
+        #region Protected Methods
 
-        private DashboardView _view;
-
-        #endregion
-
-        #region Properties
-
-        public override bool IsActive
+        protected override bool IsViewOpen(DashboardView view)
         {
-            get { return isActiveAndEnabled && View != null && View.IsOpen; }
+            return view.IsOpen;
         }
 
-        private DashboardView View
+        protected override bool IsViewHit(DashboardView view, Vector2 screenPoint)
         {
-            get
-            {
-                if (_view == null)
-                {
-                    _view = GetComponent<DashboardView>();
-                }
-
-                return _view;
-            }
-        }
-
-        #endregion
-
-        #region Public API
-
-        public override DesktopHitResult HitTest(Vector2 screenPoint)
-        {
-            return View != null && View.ContainsScreenPoint(screenPoint) ? DesktopHitResult.Hit : DesktopHitResult.Miss;
+            return view.ContainsScreenPoint(screenPoint);
         }
 
         #endregion

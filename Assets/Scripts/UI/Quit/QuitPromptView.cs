@@ -49,11 +49,8 @@ namespace DesktopSchedule.UI.Quit
         private bool _canTray;
         private bool _isRemember;
         private Action<Choice, bool> _onChosen;
-        private Rect _rect;
+        private readonly UiModalWindow _window = new UiModalWindow();
         private UiStyles _styles;
-
-        //== 지난 그리기에서 잰 내용 높이. 창 높이가 모자라 아래가 잘리지 않게 한다
-        private float _contentHeight;
 
         #endregion
 
@@ -112,7 +109,7 @@ namespace DesktopSchedule.UI.Quit
 
         public bool ContainsScreenPoint(Vector2 screenPosition)
         {
-            return _isOpen && _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return _isOpen && _window.Contains(screenPosition);
         }
 
         #endregion
@@ -122,38 +119,21 @@ namespace DesktopSchedule.UI.Quit
         private void UpdateRect()
         {
             UiStyles s = _styles;
-            float width = Mathf.Min(_width * s.Scale, Screen.width);
-            float padding = s.Px(20f);
-            float textWidth = width - padding * 2f;
-            float height = padding * 2f
-                + s.Title.CalcHeight(new GUIContent(Texts.Get("quit.title")), textWidth)
+            float textWidth = UiModalWindow.InnerWidth(s, _width);
+            float height = UiControls.TextHeight(s.Title, Texts.Get("quit.title"), textWidth)
                 + s.Px(6f)
-                + s.Label.CalcHeight(new GUIContent(Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray")), textWidth)
+                + UiControls.TextHeight(s.Label, Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray"), textWidth)
                 + s.Px(12f)
                 + s.Px(28f)
                 + s.Px(12f)
-                + s.Px(34f);
-            //== 글꼴·여백 때문에 어림이 모자라면 지난번 실제로 잰 높이를 쓴다
-            height = Mathf.Max(height, _contentHeight + padding * 2f);
-            height = Mathf.Min(height, Screen.height);
-            _rect = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+                + s.Px(UiModalWindow.ButtonHeight);
+            _window.Place(s, _width, height);
         }
 
         private void DrawWindow()
         {
             UiStyles s = _styles;
-            if (Event.current.type == EventType.Repaint)
-            {
-                s.Window.Draw(_rect, false, false, false, false);
-            }
-
-            float padding = s.Px(20f);
-            Rect area = new Rect(_rect.x + padding, _rect.y + padding, _rect.width - padding * 2f, _rect.height - padding * 2f);
-            GUILayout.BeginArea(area);
-            GUILayout.BeginVertical();
-
-            //== 글은 바깥 여백(좌우 4)을 뺀 너비로 준다. area 너비 그대로 주면 오른쪽으로 여백만큼 넘쳐 가운데 제목이 단추 줄보다 오른쪽으로 밀린다
-            float textWidth = area.width - s.Label.margin.horizontal;
+            float textWidth = _window.Begin(s);
             GUILayout.Label(Texts.Get("quit.title"), s.Title, GUILayout.Width(textWidth));
             GUILayout.Space(s.Px(6f));
             GUILayout.Label(Texts.Get(_canTray ? "quit.body" : "quit.body_no_tray"), s.Label, GUILayout.Width(textWidth));
@@ -167,12 +147,7 @@ namespace DesktopSchedule.UI.Quit
             Rect switchCell = GUILayoutUtility.GetRect(GUIContent.none, s.TextField, GUILayout.Width(switchWidth), GUILayout.Height(rowHeight));
             float switchHeight = s.Px(26f);
             Rect switchRect = new Rect(switchCell.x, Mathf.Round(switchCell.y + (switchCell.height - switchHeight) * 0.5f), switchWidth, switchHeight);
-            bool remember = UiControls.Switch(switchRect, _isRemember, s);
-            if (remember != _isRemember)
-            {
-                _isRemember = remember;
-            }
-
+            _isRemember = UiControls.Switch(switchRect, _isRemember, s);
             GUILayout.EndHorizontal();
             GUILayout.Space(s.Px(12f));
 
@@ -180,34 +155,24 @@ namespace DesktopSchedule.UI.Quit
             GUILayout.BeginHorizontal();
             bool wasEnabled = GUI.enabled;
             GUI.enabled = wasEnabled && _canTray;
-            if (UiControls.LayoutButton(Texts.Get("quit.to_tray"), s.Button, GUILayout.Height(s.Px(34f))))
+            if (UiModalWindow.Button(Texts.Get("quit.to_tray"), s.Button, s))
             {
                 Choose(Choice.Tray);
             }
 
             GUI.enabled = wasEnabled;
-            if (UiControls.LayoutButton(Texts.Get("quit.quit"), s.SecondaryButton, GUILayout.Height(s.Px(34f))))
+            if (UiModalWindow.Button(Texts.Get("quit.quit"), s.SecondaryButton, s))
             {
                 Choose(Choice.Quit);
             }
 
-            if (UiControls.LayoutButton(Texts.Get("common.cancel"), s.SecondaryButton, GUILayout.Height(s.Px(34f))))
+            if (UiModalWindow.Button(Texts.Get("common.cancel"), s.SecondaryButton, s))
             {
                 Choose(Choice.Cancel);
             }
 
             GUILayout.EndHorizontal();
-            GUILayout.EndVertical();
-            if (Event.current.type == EventType.Repaint)
-            {
-                float measured = GUILayoutUtility.GetLastRect().yMax;
-                if (Mathf.Abs(measured - _contentHeight) > 0.5f)
-                {
-                    _contentHeight = measured;
-                }
-            }
-
-            GUILayout.EndArea();
+            _window.End();
         }
 
         //== 닫기는 다음 Layout 에, 콜백은 그 뒤에 부른다(그리는 도중에 앱이 창을 숨기거나 끄지 않게)

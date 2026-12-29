@@ -12,6 +12,7 @@ namespace DesktopSchedule.UI.Theme
 
         //== UI 크기(UiStyles)와 색마다 한 번만 만든다
         private static readonly Dictionary<(UiStyles, int), GUIStyle> _styles = new Dictionary<(UiStyles, int), GUIStyle>();
+        private static int _styleGeneration = -1;
 
         #endregion
 
@@ -25,7 +26,7 @@ namespace DesktopSchedule.UI.Theme
                 return;
             }
 
-            GetStyle(rgb, styles).Draw(rect, new GUIContent(text), false, false, false, false);
+            GetStyle(rgb, styles).Draw(rect, UiControls.TempContent(text), false, false, false, false);
         }
 
         /// <summary>GUILayout 흐름에 정사각 배지를 하나 놓습니다.</summary>
@@ -41,6 +42,13 @@ namespace DesktopSchedule.UI.Theme
 
         private static GUIStyle GetStyle(int rgb, UiStyles styles)
         {
+            //== 스타일이 새로 만들어졌으면 옛 UiStyles 를 키로 한 것은 버린다
+            if (_styleGeneration != UiStyles.Generation)
+            {
+                _styleGeneration = UiStyles.Generation;
+                _styles.Clear();
+            }
+
             if (_styles.TryGetValue((styles, rgb), out GUIStyle style))
             {
                 return style;

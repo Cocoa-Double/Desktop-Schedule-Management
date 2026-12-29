@@ -336,9 +336,9 @@ namespace DesktopSchedule.App
             }
 
             ScheduleEntry entry = next.Entry;
-            string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            string title = ScheduleText.TitleOf(entry);
             string when = next.StartAt.Date == now.Date ? DateTimeInput.FormatTime(next.StartAt) : Texts.FormatDate(next.StartAt, "format.month_day") + " " + DateTimeInput.FormatTime(next.StartAt);
-            string label = Texts.Format("menu.next_schedule", when + " " + Shorten(title), FormatRemaining(next.StartAt - now));
+            string label = Texts.Format("menu.next_schedule", when + " " + Shorten(title), DurationText.FormatRemaining(next.StartAt - now));
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenSchedule) : null;
             _items.Add(ContextMenuItem.CreateHeader(label, open));
             return true;
@@ -452,20 +452,6 @@ namespace DesktopSchedule.App
 
             HotkeyBinding binding = _hotkeys.Get(command);
             return binding.IsEmpty ? null : binding.ToString();
-        }
-
-        //== 남은 시간: 1시간 안이면 'n분 뒤', 넘으면 'n시간 m분 뒤'
-        private static string FormatRemaining(TimeSpan span)
-        {
-            int minutes = Mathf.Max(1, (int)Math.Ceiling(span.TotalMinutes));
-            if (minutes < 60)
-            {
-                return Texts.Format("duration.minutes", minutes);
-            }
-
-            int hours = minutes / 60;
-            int rest = minutes % 60;
-            return rest == 0 ? Texts.Format("duration.hours", hours) : Texts.Format("duration.hours_minutes", hours, rest);
         }
 
         //== 트레이 처리가 있으면 설정에 따라 묻거나 트레이로 보내거나 끄고, 없으면 바로 끈다

@@ -46,6 +46,10 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly DeferredActions _deferred = new DeferredActions();
         private readonly List<SearchHit> _results = new List<SearchHit>();
 
+        //== 결과 줄 글. 검색을 다시 돌릴 때마다 _resultsVersion 을 올려 캐시를 비운다
+        private readonly RowTextCache _rowTexts = new RowTextCache();
+        private int _resultsVersion;
+
         //== 보이는 순서(종류별 묶음)대로 늘어놓은 결과. ↑·↓·Enter 가 쓴다
         private readonly List<SearchHit> _ordered = new List<SearchHit>();
         private readonly UiEnterKey _enter = new UiEnterKey();
@@ -145,6 +149,7 @@ namespace DesktopSchedule.UI.Dashboard
                 GlobalSearch.Run(_query, _schedules?.GetAll(), _todos?.GetAll(), _memos?.GetAll(), _clock.Now, _results);
                 _appliedQuery = _query;
                 _isDirty = false;
+                _resultsVersion++;
                 RebuildOrder();
             }
 
@@ -224,6 +229,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             GUILayout.Space(styles.Px(4f));
             GUILayout.Label(Texts.Format(headerKey, count), styles.SectionHeader);
+            _rowTexts.Validate(_results.Count, _resultsVersion);
             for (int i = 0; i < _results.Count; i++)
             {
                 SearchHit hit = _results[i];
@@ -232,11 +238,17 @@ namespace DesktopSchedule.UI.Dashboard
                     continue;
                 }
 
+                if (_rowTexts.TryGet(i, out string rowText) == false)
+                {
+                    rowText = FormatRow(hit);
+                    _rowTexts.Set(i, rowText);
+                }
+
                 //== 끝낸 할 일은 왼쪽에 체크 상자 그림을 그리고 그만큼 글을 민다. ↑·↓ 로 고른 줄은 진하게
                 bool isSelected = _drawIndex == _selected;
                 _drawIndex++;
                 GUIStyle rowStyle = hit.IsDone ? DoneRow(styles, isSelected) : (isSelected ? styles.SelectedRow : styles.Row);
-                if (UiControls.LayoutButton(FormatRow(hit), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(UiControls.FieldHeight))))
+                if (UiControls.LayoutButton(rowText, rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.MinHeight(styles.Px(UiControls.FieldHeight))))
                 {
                     _deferred.Add(() => Opened?.Invoke(hit));
                 }
@@ -247,7 +259,7 @@ namespace DesktopSchedule.UI.Dashboard
                     //== 가로는 다른 줄의 글 시작점(Row 안쪽 왼쪽 여백)에 둔다
                     Rect row = GUILayoutUtility.GetLastRect();
                     float box = Mathf.Round(styles.Px(CheckSize));
-                    float textHeight = rowStyle.CalcHeight(new GUIContent(FormatRow(hit)), row.width) - rowStyle.padding.vertical;
+                    float textHeight = UiControls.TextHeight(rowStyle, rowText, row.width) - rowStyle.padding.vertical;
                     float textTop = row.y + rowStyle.padding.top + Mathf.Max(0f, (row.height - rowStyle.padding.vertical - textHeight) * 0.5f);
                     float top = textTop + Mathf.Max(0f, (rowStyle.lineHeight - box) * 0.5f);
                     GUI.DrawTexture(new Rect(Mathf.Round(row.x + styles.Row.padding.left), Mathf.Round(top), box, box), UiTextures.Checkbox(true), ScaleMode.StretchToFill, true);

@@ -283,9 +283,7 @@ namespace DesktopSchedule.App
 
         private async UniTaskVoid UnlockAsync(string password)
         {
-            SecretRecord stored = SecretVault.LoadRecord();
-            bool isRight = await UniTask.RunOnThreadPool(() => SecretLock.TryUnlock(stored, password, out _));
-            await UniTask.SwitchToMainThread();
+            bool isRight = await IsRightPasswordAsync(password);
             if (this == null)
             {
                 return;
@@ -428,6 +426,15 @@ namespace DesktopSchedule.App
             Finish(isDone, isChange ? "secret.done.changed" : "secret.done.enabled");
         }
 
+        //== 저장된 기록으로 비밀번호가 맞는지 작업 스레드에서 확인하고(느린 키 유도) 메인 스레드로 돌아온다
+        private static async UniTask<bool> IsRightPasswordAsync(string password)
+        {
+            SecretRecord stored = SecretVault.LoadRecord();
+            bool isRight = await UniTask.RunOnThreadPool(() => SecretLock.TryUnlock(stored, password, out _));
+            await UniTask.SwitchToMainThread();
+            return isRight;
+        }
+
         private void SubmitDisable(string current)
         {
             if (string.IsNullOrEmpty(current))
@@ -441,9 +448,7 @@ namespace DesktopSchedule.App
 
         private async UniTaskVoid DisableAsync(string current)
         {
-            SecretRecord stored = SecretVault.LoadRecord();
-            bool isRight = await UniTask.RunOnThreadPool(() => SecretLock.TryUnlock(stored, current, out _));
-            await UniTask.SwitchToMainThread();
+            bool isRight = await IsRightPasswordAsync(current);
             if (this == null)
             {
                 return;

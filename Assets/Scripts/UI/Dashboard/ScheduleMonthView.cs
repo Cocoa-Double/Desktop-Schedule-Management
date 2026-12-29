@@ -58,8 +58,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         //== 끝낸 할 일도 끝낸 날에 보일지(하루 탭)
         private readonly bool _isDoneTodoVisible;
-        private readonly string[] _dayNames = new string[7];
-        private readonly DayOfWeek[] _dayOfWeeks = new DayOfWeek[7];
+        private readonly WeekdayHeader _weekdays = new WeekdayHeader();
 
         //== 달력에 놓을 항목과, 같은 번호의 원본(일정 발생 또는 할 일)
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
@@ -78,8 +77,6 @@ namespace DesktopSchedule.UI.Dashboard
         private int _laidOutLanes;
         private bool _isDirty = true;
         private bool _isLayoutDirty = true;
-        private int _dayNamesVersion = -1;
-        private DayOfWeek _firstDayOfWeek = DayOfWeek.Sunday;
 
         //== D-Day 를 셀 오늘(Draw 마다 받음)
         private DateTime _today;
@@ -124,11 +121,16 @@ namespace DesktopSchedule.UI.Dashboard
         public void Draw(UiStyles styles, DateTime month, DateTime selected, DateTime today, Action<DateTime> onPickDay, Action<ScheduleEntry, DateTime> onPickEntry, Action<long> onPickTodo)
         {
             EnsureStyles(styles);
-            RefreshDayNames();
+            //== 언어가 바뀌면 주 시작 요일이 달라질 수 있어 다시 놓는다
+            if (_weekdays.Refresh())
+            {
+                _isDirty = true;
+            }
+
             _today = today.Date;
 
-            DateTime gridStart = CalendarGrid.GetGridStart(month, _firstDayOfWeek);
-            int weeks = CalendarGrid.GetWeekCount(month, _firstDayOfWeek);
+            DateTime gridStart = CalendarGrid.GetGridStart(month, _weekdays.FirstDayOfWeek);
+            int weeks = CalendarGrid.GetWeekCount(month, _weekdays.FirstDayOfWeek);
             if (Event.current.type == EventType.Layout && (_isDirty || gridStart != _loadedGridStart || weeks != _loadedWeeks))
             {
                 Load(gridStart, weeks);
@@ -231,8 +233,8 @@ namespace DesktopSchedule.UI.Dashboard
             float width = names.width / 7f;
             for (int i = 0; i < 7; i++)
             {
-                _dayName.normal.textColor = DayColor(_dayOfWeeks[i], UiTheme.InkMuted);
-                GUI.Label(new Rect(names.x + width * i, names.y, width, height), _dayNames[i], _dayName);
+                _dayName.normal.textColor = DayColor(_weekdays.DayAt(i), UiTheme.InkMuted);
+                GUI.Label(new Rect(names.x + width * i, names.y, width, height), _weekdays.NameAt(i), _dayName);
             }
 
             UiControls.DrawLine(new Rect(names.x, names.yMax - 1f, names.width, 1f), UiTheme.RowBorder);
@@ -274,7 +276,7 @@ namespace DesktopSchedule.UI.Dashboard
                         UiControls.DrawRounded(Inset(cell, 1f), UiTheme.WithAlpha(UiTheme.RowHover, 0.6f), styles.Px(6f));
                     }
 
-                    string number = day.Day.ToString(CultureInfo.InvariantCulture);
+                    string number = WeekdayHeader.DayNumber(day.Day);
                     Rect numberRect = new Rect(cell.x, cell.y + styles.Px(1f), cell.width, numberHeight);
                     if (day == today.Date)
                     {
@@ -299,7 +301,11 @@ namespace DesktopSchedule.UI.Dashboard
                         Rect moreRect = new Rect(cell.x + styles.Px(2f), cell.y + numberHeight + laneGap + (laneHeight + laneGap) * (_laidOutLanes - 1), cell.width - styles.Px(4f), laneHeight);
                         _moreText.normal.textColor = UiTheme.WithAlpha(UiTheme.InkMuted, isInMonth ? 1f : 0.5f);
                         GUI.Label(moreRect, "+" + more.ToString(CultureInfo.InvariantCulture), _moreText);
-                        UiTooltip.Register(moreRect, Texts.Format("tooltip.more", more));
+                        //== 툴팁 글은 커서가 올라갔을 때만 만든다(Register 도 같은 조건)
+                        if (moreRect.Contains(mouse))
+                        {
+                            UiTooltip.Register(moreRect, Texts.Format("tooltip.more", more));
+                        }
                     }
                 }
             }
@@ -417,7 +423,7 @@ namespace DesktopSchedule.UI.Dashboard
             builder.Append(string.IsNullOrWhiteSpace(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title.Trim());
             if (entry.IsDDay)
             {
-                builder.Append("  ").Append(FormatDDay(occurrence.StartAt, _today));
+                builder.Append("  ").Append(ScheduleText.FormatDDay(occurrence.StartAt, _today));
             }
 
             builder.Append('\n').Append(FormatTooltipTime(occurrence));
@@ -464,13 +470,6 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             return startDay + " " + DateTimeInput.FormatTime(start) + " – " + DateTimeInput.FormatTime(end);
-        }
-
-        //== 남은 날: 오늘이면 D-Day, 앞이면 D-3, 지났으면 D+2
-        private static string FormatDDay(DateTime date, DateTime today)
-        {
-            int days = (date.Date - today.Date).Days;
-            return days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days);
         }
 
         //== '장소: 회의실 A' 처럼 이름과 값. 값이 비면 쓰지 않는다
@@ -598,8 +597,7 @@ namespace DesktopSchedule.UI.Dashboard
             ScheduleEntry entry = source.Todo == null ? source.Occurrence.Entry : null;
             if (entry != null && entry.IsDDay)
             {
-                int days = (source.Occurrence.StartAt.Date - _today).Days;
-                title = (days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days)) + " " + title;
+                title = ScheduleText.FormatDDay(source.Occurrence.StartAt, _today) + " " + title;
             }
 
             return title;
@@ -618,25 +616,6 @@ namespace DesktopSchedule.UI.Dashboard
         #endregion
 
         #region Private Helpers - Styles
-
-        private void RefreshDayNames()
-        {
-            if (_dayNamesVersion == Texts.Version)
-            {
-                return;
-            }
-
-            DateTimeFormatInfo format = (Texts.Culture ?? CultureInfo.InvariantCulture).DateTimeFormat;
-            _firstDayOfWeek = format.FirstDayOfWeek;
-            for (int i = 0; i < 7; i++)
-            {
-                _dayOfWeeks[i] = (DayOfWeek)(((int)_firstDayOfWeek + i) % 7);
-                _dayNames[i] = format.AbbreviatedDayNames[(int)_dayOfWeeks[i]];
-            }
-
-            _dayNamesVersion = Texts.Version;
-            _isDirty = true;
-        }
 
         private void EnsureStyles(UiStyles styles)
         {

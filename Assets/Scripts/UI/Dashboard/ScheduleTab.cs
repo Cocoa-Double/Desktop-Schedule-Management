@@ -53,6 +53,10 @@ namespace DesktopSchedule.UI.Dashboard
         private DateTime _day;
         private readonly List<ScheduleOccurrence> _occurrences = new List<ScheduleOccurrence>();
 
+        //== 하루 목록 줄 글. 목록을 다시 읽을 때마다 _listVersion 을 올려 캐시를 비운다
+        private readonly RowTextCache _rowTexts = new RowTextCache();
+        private int _listVersion;
+
         //== 그날이 기한인 안 끝낸 할 일. 할 일 저장소가 없으면 늘 비어 있다
         private readonly ITodoRepository _todos;
         private readonly List<TodoEntry> _dueTodos = new List<TodoEntry>();
@@ -125,6 +129,9 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _formHeader;
         private GUIStyle _formPrimary;
         private GUIStyle _formValue;
+
+        //== 칸 이름 열 너비. 글 모양(언어·배율)이 바뀔 때만 다시 잰다
+        private float _labelWidth;
 
         //== 제목 칸(크게)과 비었을 때 흐린 안내 글. 원본이 바뀌면(배율) 다시 만든다
         private const string TitleControl = "ScheduleTitle";
@@ -248,6 +255,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 ScheduleRecurrence.Collect(_repository.GetAll(), _day, _day.AddDays(1), _occurrences);
                 TodoCalendar.CollectDue(_todos?.GetAll(), _day, _dueTodos);
+                _listVersion++;
                 _isDirty = false;
             }
 
@@ -405,7 +413,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static float ButtonWidth(UiStyles styles, string text)
         {
-            return Mathf.Max(styles.Px(52f), styles.SecondaryButton.CalcSize(new GUIContent(text)).x + styles.Px(12f));
+            return Mathf.Max(styles.Px(52f), UiControls.TextWidth(styles.SecondaryButton, text) + styles.Px(12f));
         }
 
         private GUIStyle HeaderTitle(UiStyles styles)
@@ -444,12 +452,22 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             float rowHeight = styles.Px(34f);
+
+            //== 줄 글은 알람까지 남은 시간이 들어가 초 단위로만 다시 만든다
+            DateTime now = _clock.Now;
+            _rowTexts.Validate(_occurrences.Count, _listVersion, now.Ticks / TimeSpan.TicksPerSecond);
             for (int i = 0; i < _occurrences.Count; i++)
             {
                 ScheduleOccurrence occurrence = _occurrences[i];
                 ScheduleEntry entry = occurrence.Entry;
                 GUILayout.BeginHorizontal();
-                if (UiControls.LayoutButton(FormatRow(occurrence, _clock.Now), RichRow(styles), GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (_rowTexts.TryGet(i, out string rowText) == false)
+                {
+                    rowText = FormatRow(occurrence, now);
+                    _rowTexts.Set(i, rowText);
+                }
+
+                if (UiControls.LayoutButton(rowText, RichRow(styles), GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     _deferred.Add(() => BeginEdit(entry));
                 }
@@ -711,7 +729,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 GUILayout.BeginHorizontal();
                 FieldLabel(Texts.Get("schedule.field.dday"), labelWidth, h);
-                string dday = hasStartDate ? FormatDDay(startDate, today) : string.Empty;
+                string dday = hasStartDate ? ScheduleText.FormatDDay(startDate, today) : string.Empty;
                 GUILayout.Label(Texts.Format("schedule.dday_hint", dday), _formValue, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
                 if (RemoveButton(h))
                 {
@@ -745,7 +763,7 @@ namespace DesktopSchedule.UI.Dashboard
                 _link = GUILayout.TextField(_link ?? string.Empty, styles.TextField, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(h));
 
                 //== 열기 단추는 자리를 늘 잡아 주소를 고치는 동안 칸 너비가 바뀌지 않게 한다
-                string url = ToOpenableUrl(_link);
+                string url = ScheduleText.ToOpenableUrl(_link);
                 bool wasEnabled = GUI.enabled;
                 GUI.enabled = wasEnabled && url != null;
                 if (UiControls.LayoutButton(Texts.Get("schedule.link.open"), _formButton, GUILayout.ExpandWidth(false), GUILayout.Height(h)) && url != null)
@@ -1112,7 +1130,7 @@ namespace DesktopSchedule.UI.Dashboard
 
         private static float ChipWidth(GUIStyle chip, string key)
         {
-            return Mathf.Ceil(chip.CalcSize(new GUIContent("+ " + Texts.Get(key))).x);
+            return Mathf.Ceil(UiControls.TextWidth(chip, "+ " + Texts.Get(key)));
         }
 
         //== 칩을 누르면 그 줄을 연다. 반복은 '매주' 처럼 바로 고를 수 있게 목록을 펼친다
@@ -1313,31 +1331,7 @@ namespace DesktopSchedule.UI.Dashboard
                 start = parsed;
             }
 
-            DateTime alarmAt = date.Date.Add(start).AddMinutes(-GetSelectedAlarmMinutes());
-            string day = Texts.FormatDate(alarmAt, "format.day_title");
-            string time = DateTimeInput.FormatTime(alarmAt);
-            return alarmAt > now
-                ? Texts.Format("schedule.alarm_at", day, time, FormatDuration(alarmAt - now))
-                : Texts.Format("schedule.alarm_at_past", day, time);
-        }
-
-        //== 남은 시간: 1시간 안이면 분, 하루 안이면 시간(·분), 그보다 길면 일
-        private static string FormatDuration(TimeSpan span)
-        {
-            int minutes = Math.Max(1, (int)Math.Ceiling(span.TotalMinutes));
-            if (minutes < 60)
-            {
-                return Texts.Format("duration.minutes", minutes);
-            }
-
-            if (minutes < 24 * 60)
-            {
-                int hours = minutes / 60;
-                int rest = minutes % 60;
-                return rest == 0 ? Texts.Format("duration.hours", hours) : Texts.Format("duration.hours_minutes", hours, rest);
-            }
-
-            return Texts.Format("duration.days", (int)Math.Floor(span.TotalDays));
+            return ScheduleText.FormatAlarmMoment(date.Date.Add(start).AddMinutes(-GetSelectedAlarmMinutes()), now);
         }
 
         private GUIStyle CenteredStrong(UiStyles styles)
@@ -1500,14 +1494,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             _formSource = styles.TextField;
             RectOffset fieldMargin = styles.TextField.margin;
-            _formLabel = new GUIStyle(styles.Label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
+            _formLabel = styles.FormLabel;
             _formHint = new GUIStyle(styles.SmallLabel)
             {
                 alignment = TextAnchor.UpperLeft,
@@ -1524,13 +1511,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom)
             };
-            _formHeader = new GUIStyle(styles.SectionHeader)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
+            _formHeader = styles.FormHeader;
             _formValue = new GUIStyle(_formLabel);
             _formValue.normal.textColor = UiTheme.InkMuted;
             _titleField = new GUIStyle(styles.TextField)
@@ -1544,6 +1525,7 @@ namespace DesktopSchedule.UI.Dashboard
             _titleHint.normal.background = null;
             _titleHint.normal.textColor = UiTheme.WithAlpha(UiTheme.InkMuted, 0.6f);
             _colorButton = null;
+            _labelWidth = MeasureLabelWidth(styles);
         }
 
         private GUIStyle TitleField(UiStyles styles)
@@ -1577,10 +1559,15 @@ namespace DesktopSchedule.UI.Dashboard
             return _richRow;
         }
 
-        //== 언어마다 낱말 길이가 달라 가장 긴 칸 이름에 맞춘다
         private float LabelWidth(UiStyles styles)
         {
             EnsureFormStyles(styles);
+            return _labelWidth;
+        }
+
+        //== 언어마다 낱말 길이가 달라 가장 긴 칸 이름에 맞춘다
+        private float MeasureLabelWidth(UiStyles styles)
+        {
             float width = styles.Px(48f);
             string[] keys =
             {
@@ -1591,7 +1578,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             for (int i = 0; i < keys.Length; i++)
             {
-                width = Mathf.Max(width, _formLabel.CalcSize(new GUIContent(Texts.Get(keys[i]))).x);
+                width = Mathf.Max(width, UiControls.TextWidth(_formLabel, Texts.Get(keys[i])));
             }
 
             return Mathf.Ceil(width + styles.Px(6f));
@@ -1718,13 +1705,13 @@ namespace DesktopSchedule.UI.Dashboard
                 DateTime alarmAt = occurrence.StartAt.AddMinutes(-entry.AlarmMinutesBefore);
                 if (alarmAt > now)
                 {
-                    alarm = "  · " + Texts.Format("schedule.row.alarm_in", FormatDuration(alarmAt - now));
+                    alarm = "  · " + Texts.Format("schedule.row.alarm_in", DurationText.FormatRemaining(alarmAt - now, true));
                 }
             }
 
             string google = entry.HasGoogleEvent && entry.NeedsGooglePush == false ? "  · " + Texts.Get("schedule.row.google") : string.Empty;
-            string title = EscapeRich(string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
-            string dday = entry.IsDDay ? "  <b>" + FormatDDay(occurrence.StartAt.Date, now.Date) + "</b>" : string.Empty;
+            string title = EscapeRich(ScheduleText.TitleOf(entry));
+            string dday = entry.IsDDay ? "  <b>" + ScheduleText.FormatDDay(occurrence.StartAt.Date, now.Date) + "</b>" : string.Empty;
             string place = string.IsNullOrWhiteSpace(entry.Location) ? string.Empty : "  · " + EscapeRich(entry.Location.Trim());
             string dot = "<color=" + ScheduleColors.Get(entry.Color).Hex + ">●</color> ";
             return $"{dot}{time}  {title}{dday}<color=#6F8FB0>{place}{alarm}{google}</color>";
@@ -1753,13 +1740,6 @@ namespace DesktopSchedule.UI.Dashboard
             return $"{DateTimeInput.FormatTime(occurrence.StartAt)}–{DateTimeInput.FormatTime(occurrence.EndAt)}";
         }
 
-        //== 남은 날: 오늘이면 D-Day, 앞이면 D-3, 지났으면 D+2
-        private static string FormatDDay(DateTime date, DateTime today)
-        {
-            int days = (date.Date - today.Date).Days;
-            return days == 0 ? "D-Day" : days > 0 ? "D-" + days : "D+" + (-days);
-        }
-
         //== 음력 11월 14일 / 음력 윤2월 1일. 음력으로 바꿀 수 없는 날이면 그 안내
         private static string FormatLunar(DateTime date)
         {
@@ -1781,28 +1761,6 @@ namespace DesktopSchedule.UI.Dashboard
         {
             int rgb = swatch.Rgb;
             return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f);
-        }
-
-        //== 열 수 있는 주소(http·https·mailto). 'www.' 처럼 앞이 빠졌으면 https:// 를 붙인다. 아니면 null
-        private static string ToOpenableUrl(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return null;
-            }
-
-            string url = text.Trim();
-            if (url.IndexOf(' ') >= 0)
-            {
-                return null;
-            }
-
-            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
-            {
-                return url;
-            }
-
-            return url.IndexOf('.') > 0 && url.IndexOf("://", StringComparison.Ordinal) < 0 ? "https://" + url : null;
         }
 
         //== 리치 텍스트로 그리는 줄에서 사용자 글의 < 가 태그로 읽히지 않게

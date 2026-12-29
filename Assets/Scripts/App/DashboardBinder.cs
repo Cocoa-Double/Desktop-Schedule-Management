@@ -149,49 +149,19 @@ namespace DesktopSchedule.App
 
         public void OpenNewSchedule()
         {
-            if (_view == null || AppLock.BlockIfLocked())
-            {
-                return;
-            }
-
-            _view.OpenNewSchedule();
-            FocusDesktopWindow();
+            Open(view => view.OpenNewSchedule());
         }
 
         /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
         public void OpenSearch()
         {
-            if (_view == null || AppLock.BlockIfLocked())
-            {
-                return;
-            }
-
-            _view.OpenSearch();
-            FocusDesktopWindow();
-        }
-
-        /// <summary>할 일 탭의 오늘 목록을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다. 여러 줄을 붙여 넣으면 나눠서 넣습니다.</summary>
-        public void OpenTodayTodo()
-        {
-            if (_view == null || AppLock.BlockIfLocked())
-            {
-                return;
-            }
-
-            _view.OpenTodayTodoInput();
-            FocusDesktopWindow();
+            Open(view => view.OpenSearch());
         }
 
         /// <summary>할 일 탭을 열고 바로 쓸 수 있게 입력 칸에 초점을 둡니다.</summary>
         public void OpenTodo()
         {
-            if (_view == null || AppLock.BlockIfLocked())
-            {
-                return;
-            }
-
-            _view.OpenTodoInput();
-            FocusDesktopWindow();
+            Open(view => view.OpenTodoInput());
         }
 
         public void OpenMemo()
@@ -201,13 +171,7 @@ namespace DesktopSchedule.App
 
         public void OpenNewMemo()
         {
-            if (_view == null || AppLock.BlockIfLocked())
-            {
-                return;
-            }
-
-            _view.OpenNewMemo();
-            FocusDesktopWindow();
+            Open(view => view.OpenNewMemo());
         }
 
         public void OpenFocus()
@@ -226,12 +190,18 @@ namespace DesktopSchedule.App
 
         private void Open(DashboardView.Tab tab)
         {
+            Open(view => view.Open(tab));
+        }
+
+        //== 잠겨 있지 않으면 창을 열고(open) 앱 창을 앞으로 가져온다
+        private void Open(Action<DashboardView> open)
+        {
             if (_view == null || AppLock.BlockIfLocked())
             {
                 return;
             }
 
-            _view.Open(tab);
+            open(_view);
             FocusDesktopWindow();
         }
 

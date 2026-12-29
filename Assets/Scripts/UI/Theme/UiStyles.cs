@@ -97,6 +97,16 @@ namespace DesktopSchedule.UI.Theme
 
         #endregion
 
+        #region Properties - Form
+
+        /// <summary>편집 양식의 칸 이름. Label 과 같은 글이되 한 줄(잘라 냄)이고, 바깥 여백이 입력 칸(TextField)과 같아 칸과 한 줄에 맞습니다.</summary>
+        public GUIStyle FormLabel { get; private set; }
+
+        /// <summary>편집 양식의 묶음 제목. SectionHeader 와 같은 글이되 바깥 여백이 입력 칸과 같습니다.</summary>
+        public GUIStyle FormHeader { get; private set; }
+
+        #endregion
+
         #region Properties - Menu, Bubble
 
         public GUIStyle MenuPanel { get; private set; }
@@ -111,6 +121,12 @@ namespace DesktopSchedule.UI.Theme
 
         #region Public API
 
+        /// <summary>
+        /// 스타일을 새로 만들 때마다(배율·글자 크기·언어·테마가 바뀌면) 올라가는 번호.
+        /// 스타일을 키로 다른 GUIStyle 을 캐시하는 곳은 이 값이 바뀌면 캐시를 비웁니다(옛 스타일이 쌓이지 않게).
+        /// </summary>
+        public static int Generation { get; private set; }
+
         /// <summary>기본 글자 크기(배율 1 기준)의 스타일. OnGUI 안에서만 부릅니다.</summary>
         public static UiStyles Get(int baseFontSize)
         {
@@ -119,6 +135,7 @@ namespace DesktopSchedule.UI.Theme
             if (Mathf.Approximately(scale, _cacheScale) == false || Mathf.Approximately(fontFactor, _cacheFontFactor) == false || _cacheTextVersion != Texts.Version || _cacheThemeVersion != UiTheme.Version)
             {
                 _cache.Clear();
+                Generation++;
                 _cacheThemeVersion = UiTheme.Version;
                 _cacheScale = scale;
                 _cacheFontFactor = fontFactor;
@@ -139,6 +156,21 @@ namespace DesktopSchedule.UI.Theme
         public void Begin()
         {
             GUI.skin = Skin;
+        }
+
+        /// <summary>
+        /// source 글 모양을 입력 칸(TextField)과 같은 바깥 여백, 안쪽 여백 없음, 왼쪽 가운데 맞춤으로 복사합니다. 편집 양식에서 칸 옆·아래에 두는 글에 씁니다.
+        /// </summary>
+        /// <remarks>새 GUIStyle 을 만들므로 화면 쪽에서 UiStyles 가 바뀔 때만 불러 캐시합니다.</remarks>
+        public GUIStyle CreateFormText(GUIStyle source, bool wordWrap)
+        {
+            return new GUIStyle(source)
+            {
+                alignment = TextAnchor.MiddleLeft,
+                wordWrap = wordWrap,
+                margin = CopyOffset(TextField.margin),
+                padding = new RectOffset()
+            };
         }
 
         /// <summary>배율 1 기준 픽셀을 지금 배율로.</summary>
@@ -227,12 +259,10 @@ namespace DesktopSchedule.UI.Theme
             s.Row.alignment = TextAnchor.MiddleLeft;
             s.Row.wordWrap = false;
             s.Row.clipping = TextClipping.Clip;
-            s.Row.clipping = TextClipping.Clip;
             s.Row.padding = Offset(s, 10f, 10f, 6f, 6f);
             s.SelectedRow = ButtonStyle(s, size, UiTheme.InkOnAccent, UiTheme.Accent, UiTheme.AccentHover, UiTheme.AccentPressed, smallRadius);
             s.SelectedRow.alignment = TextAnchor.MiddleLeft;
             s.SelectedRow.wordWrap = false;
-            s.SelectedRow.clipping = TextClipping.Clip;
             s.SelectedRow.clipping = TextClipping.Clip;
             s.SelectedRow.padding = s.Row.padding;
             s.SelectedRow.fontStyle = FontStyle.Bold;
@@ -257,6 +287,11 @@ namespace DesktopSchedule.UI.Theme
             s.TextField.margin = Offset(s, 4f, 4f, 3f, 3f);
             s.TextField.clipping = TextClipping.Clip;
             s.TextArea = new GUIStyle(s.TextField) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+
+            //== 편집 양식 글: 바깥 여백을 입력 칸과 같게
+            s.FormLabel = s.CreateFormText(s.Label, false);
+            s.FormLabel.clipping = TextClipping.Clip;
+            s.FormHeader = s.CreateFormText(s.SectionHeader, false);
 
             s.Dropdown = ButtonStyle(s, size, UiTheme.Ink, UiTheme.Field, UiTheme.Field, UiTheme.Row, smallRadius);
             s.Dropdown.normal.background = field;
@@ -385,6 +420,11 @@ namespace DesktopSchedule.UI.Theme
             style.onHover.textColor = color;
             style.onActive.textColor = color;
             style.onFocused.textColor = color;
+        }
+
+        private static RectOffset CopyOffset(RectOffset source)
+        {
+            return new RectOffset(source.left, source.right, source.top, source.bottom);
         }
 
         private static RectOffset Offset(UiStyles s, float left, float right, float top, float bottom)

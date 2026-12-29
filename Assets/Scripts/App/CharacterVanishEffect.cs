@@ -50,15 +50,6 @@ namespace DesktopSchedule.App
 
         #endregion
 
-        #region Properties
-
-        public bool IsPlaying
-        {
-            get { return _running != null; }
-        }
-
-        #endregion
-
         #region Unity Events
 
         private void OnDisable()

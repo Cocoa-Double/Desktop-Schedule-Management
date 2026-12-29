@@ -204,21 +204,9 @@ namespace DesktopSchedule.UI.Quick
             UiIme.Disable();
         }
 
-        public void Toggle()
-        {
-            if (_isOpen)
-            {
-                Close();
-            }
-            else
-            {
-                Open();
-            }
-        }
-
         public bool ContainsScreenPoint(Vector2 screenPosition)
         {
-            return _isOpen && _hasRect && _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return _isOpen && _hasRect && UiScreen.Contains(_rect, screenPosition);
         }
 
         #endregion
@@ -234,7 +222,7 @@ namespace DesktopSchedule.UI.Quick
             {
                 string label = Texts.Get(KindKeys[i]);
                 GUIStyle style = KindOrder[i] == shown ? _styles.SelectedChip : _styles.Chip;
-                float chipWidth = style.CalcSize(new GUIContent(label)).x + _styles.Px(8f);
+                float chipWidth = UiControls.TextWidth(style, label) + _styles.Px(8f);
                 if (UiControls.Button(new Rect(x, y, chipWidth, height), label, style))
                 {
                     _forcedKind = KindOrder[i];
@@ -245,7 +233,7 @@ namespace DesktopSchedule.UI.Quick
             }
 
             string tabHint = Texts.Get("quick.tab_hint");
-            float hintWidth = _helpStyle.CalcSize(new GUIContent(tabHint)).x;
+            float hintWidth = UiControls.TextWidth(_helpStyle, tabHint);
             GUI.Label(new Rect(_rect.xMax - _styles.Px(Padding) - hintWidth, y, hintWidth, height), tabHint, _helpStyle);
         }
 

@@ -58,6 +58,9 @@ namespace DesktopSchedule.UI.Dashboard
         private GUIStyle _smallText;
         private GUIStyle _formHeader;
 
+        //== 칸 이름 열 너비. 글 모양(언어·배율)이 바뀔 때만 다시 잰다
+        private float _labelWidth;
+
         #endregion
 
         #region Events
@@ -120,7 +123,7 @@ namespace DesktopSchedule.UI.Dashboard
             //== 이름 열(검색·태그)은 가장 긴 이름에 맞춘 한 너비로 두어 칸 시작점을 맞춘다
             EnsureFormStyles(styles);
             float listWidth = UiControls.ListWidth(contentWidth, styles);
-            float labelWidth = LabelWidth();
+            float labelWidth = _labelWidth;
             DrawSearch(styles, listWidth, labelWidth);
             DrawTagButtons(styles, listWidth);
             DrawExport(styles, listWidth);
@@ -199,7 +202,7 @@ namespace DesktopSchedule.UI.Dashboard
                 string label = $"#{tag} {_tagCounts[i].Value}";
                 bool isSelected = ContainsTag(query, tag);
                 GUIStyle style = isSelected ? styles.SelectedChip : styles.Chip;
-                float width = style.CalcSize(new GUIContent(label)).x;
+                float width = UiControls.TextWidth(style, label);
 
                 if (lineWidth > 0f && lineWidth + width > maxWidth)
                 {
@@ -341,36 +344,17 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             _formSource = styles.TextField;
-            RectOffset fieldMargin = styles.TextField.margin;
-            _formLabel = new GUIStyle(styles.Label)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                clipping = TextClipping.Clip,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
-            _smallText = new GUIStyle(styles.SmallLabel)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
-            _formHeader = new GUIStyle(styles.SectionHeader)
-            {
-                alignment = TextAnchor.MiddleLeft,
-                wordWrap = false,
-                margin = new RectOffset(fieldMargin.left, fieldMargin.right, fieldMargin.top, fieldMargin.bottom),
-                padding = new RectOffset()
-            };
+            _formLabel = styles.FormLabel;
+            _smallText = styles.CreateFormText(styles.SmallLabel, false);
+            _formHeader = styles.FormHeader;
+            _labelWidth = MeasureLabelWidth();
         }
 
         //== 언어마다 낱말 길이가 달라 검색·태그 중 긴 이름에 맞춘다
-        private float LabelWidth()
+        private float MeasureLabelWidth()
         {
-            float search = _formLabel.CalcSize(new GUIContent(Texts.Get("memo.search"))).x;
-            float tags = _formLabel.CalcSize(new GUIContent(Texts.Get("memo.field.tags"))).x;
+            float search = UiControls.TextWidth(_formLabel, Texts.Get("memo.search"));
+            float tags = UiControls.TextWidth(_formLabel, Texts.Get("memo.field.tags"));
             return Mathf.Ceil(Mathf.Max(search, tags));
         }
 

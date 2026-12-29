@@ -86,15 +86,6 @@ namespace DesktopSchedule.App
             }
         }
 
-        public bool HasIcsFiles
-        {
-            get
-            {
-                RefreshIcsIfStale();
-                return _icsPaths.Count > 0;
-            }
-        }
-
         public int SelectedIcsIndex
         {
             get { return _icsIndex; }

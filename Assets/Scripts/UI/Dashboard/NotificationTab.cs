@@ -32,6 +32,10 @@ namespace DesktopSchedule.UI.Dashboard
 
         private readonly List<NotificationItem> _items = new List<NotificationItem>();
 
+        //== 목록 줄 글. 목록을 다시 읽을 때마다 _listVersion 을 올려 캐시를 비운다
+        private readonly RowTextCache _rowTexts = new RowTextCache();
+        private int _listVersion;
+
         //== 필터 칸: 전체 + 알림이 있는 메신저 + 기타. 알림이 오갈 때마다 Layout 에서 다시 만든다
         private readonly List<NotificationApp?> _filterApps = new List<NotificationApp?>();
         private readonly List<NotificationApp> _presentApps = new List<NotificationApp>();
@@ -190,6 +194,9 @@ namespace DesktopSchedule.UI.Dashboard
 
             float rowHeight = styles.Px(34f);
             float badgeSize = styles.Px(22f);
+
+            //== 줄 글은 목록이 그대로면 같은 초 안에서는 지난번 것을 쓴다
+            _rowTexts.Validate(_items.Count, _listVersion, (long)Time.unscaledTime);
             for (int i = 0; i < _items.Count; i++)
             {
                 NotificationItem item = _items[i];
@@ -202,7 +209,12 @@ namespace DesktopSchedule.UI.Dashboard
                 GUILayout.FlexibleSpace();
                 GUILayout.EndVertical();
                 GUILayout.Space(styles.Px(6f));
-                string row = FormatRow(item);
+                if (_rowTexts.TryGet(i, out string row) == false)
+                {
+                    row = FormatRow(item);
+                    _rowTexts.Set(i, row);
+                }
+
                 GUIStyle rowStyle = item.IsRead ? styles.Row : styles.SelectedRow;
                 if (UiControls.LayoutButton(row, rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
@@ -214,7 +226,7 @@ namespace DesktopSchedule.UI.Dashboard
                 if (isRepaint)
                 {
                     Rect rect = GUILayoutUtility.GetLastRect();
-                    if (rect.Contains(Event.current.mousePosition) && rowStyle.CalcSize(new GUIContent(row)).x > rect.width)
+                    if (rect.Contains(Event.current.mousePosition) && UiControls.TextWidth(rowStyle, row) > rect.width)
                     {
                         hovered = item;
                         hoveredRect = GUIUtility.GUIToScreenRect(rect);
@@ -278,6 +290,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             RebuildFilters();
+            _listVersion++;
             _isDirty = false;
         }
 
@@ -384,9 +397,9 @@ namespace DesktopSchedule.UI.Dashboard
             //== 긴 공지는 앞부분만. 전체는 메신저에서 본다
             string body = NotificationText.Excerpt(hovered.Body, DetailMaxLines, DetailMaxChars);
             float textWidth = width - padding * 2f;
-            float headerHeight = _detailSmall.CalcHeight(new GUIContent(header), textWidth);
-            float titleHeight = _detailTitle.CalcHeight(new GUIContent(title), textWidth);
-            float bodyHeight = body.Length > 0 ? _detailBody.CalcHeight(new GUIContent(body), textWidth) : 0f;
+            float headerHeight = UiControls.TextHeight(_detailSmall, header, textWidth);
+            float titleHeight = UiControls.TextHeight(_detailTitle, title, textWidth);
+            float bodyHeight = body.Length > 0 ? UiControls.TextHeight(_detailBody, body, textWidth) : 0f;
             float height = Mathf.Min(listRect.height, headerHeight + titleHeight + bodyHeight + padding * 2f + styles.Px(4f));
 
             float y = row.yMax + styles.Px(2f);

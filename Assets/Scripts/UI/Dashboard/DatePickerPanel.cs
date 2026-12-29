@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.UI.Theme;
@@ -37,9 +36,7 @@ namespace DesktopSchedule.UI.Dashboard
         #region Fields
 
         private readonly DeferredActions _deferred = new DeferredActions();
-        private readonly string[] _dayNames = new string[7];
-        private int _dayNamesVersion = -1;
-        private DayOfWeek _firstDayOfWeek = DayOfWeek.Sunday;
+        private readonly WeekdayHeader _weekdays = new WeekdayHeader();
 
         private bool _isOpen;
         private bool _allowTime;
@@ -147,7 +144,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             EnsureStyles(styles);
-            RefreshDayNames();
+            _weekdays.Refresh();
 
             Result result = Result.None;
             GUILayout.BeginVertical(_box);
@@ -183,7 +180,7 @@ namespace DesktopSchedule.UI.Dashboard
         {
             float height = styles.Px(28f);
             float arrow = styles.Px(32f);
-            float todayWidth = Mathf.Max(styles.Px(56f), styles.SecondaryButton.CalcSize(new GUIContent(Texts.Get("common.today"))).x + styles.Px(8f));
+            float todayWidth = Mathf.Max(styles.Px(56f), UiControls.TextWidth(styles.SecondaryButton, Texts.Get("common.today")) + styles.Px(8f));
             Rect line = GUILayoutUtility.GetRect(0f, height, GUILayout.ExpandWidth(true));
 
             if (UiControls.Button(new Rect(line.x, line.y, arrow, height), "◀", styles.SecondaryButton))
@@ -216,13 +213,13 @@ namespace DesktopSchedule.UI.Dashboard
             float width = names.width / 7f;
             for (int i = 0; i < 7; i++)
             {
-                DayOfWeek dayOfWeek = (DayOfWeek)(((int)_firstDayOfWeek + i) % 7);
+                DayOfWeek dayOfWeek = _weekdays.DayAt(i);
                 _dayName.normal.textColor = dayOfWeek == DayOfWeek.Sunday ? SundayColor : dayOfWeek == DayOfWeek.Saturday ? SaturdayColor : UiTheme.InkMuted;
-                GUI.Label(new Rect(names.x + width * i, names.y, width, nameHeight), _dayNames[i], _dayName);
+                GUI.Label(new Rect(names.x + width * i, names.y, width, nameHeight), _weekdays.NameAt(i), _dayName);
             }
 
-            DateTime gridStart = CalendarGrid.GetGridStart(_month, _firstDayOfWeek);
-            int weeks = CalendarGrid.GetWeekCount(_month, _firstDayOfWeek);
+            DateTime gridStart = CalendarGrid.GetGridStart(_month, _weekdays.FirstDayOfWeek);
+            int weeks = CalendarGrid.GetWeekCount(_month, _weekdays.FirstDayOfWeek);
             float cellHeight = styles.Px(28f);
             for (int week = 0; week < weeks; week++)
             {
@@ -231,7 +228,7 @@ namespace DesktopSchedule.UI.Dashboard
                 {
                     DateTime day = gridStart.AddDays(week * 7 + column);
                     Rect cell = new Rect(line.x + width * column + 1f, line.y + 1f, width - 2f, cellHeight - 2f);
-                    string label = day.Day.ToString(CultureInfo.InvariantCulture);
+                    string label = WeekdayHeader.DayNumber(day.Day);
 
                     //== 앞뒤 달 날짜는 자리만 채운다(회색, 누를 수 없음)
                     if (day.Month != _month.Month)
@@ -322,23 +319,6 @@ namespace DesktopSchedule.UI.Dashboard
         private static string FormatMonth(DateTime month)
         {
             return Texts.FormatDate(month, "format.month_title");
-        }
-
-        private void RefreshDayNames()
-        {
-            if (_dayNamesVersion == Texts.Version)
-            {
-                return;
-            }
-
-            DateTimeFormatInfo format = (Texts.Culture ?? CultureInfo.InvariantCulture).DateTimeFormat;
-            _firstDayOfWeek = format.FirstDayOfWeek;
-            for (int i = 0; i < 7; i++)
-            {
-                _dayNames[i] = format.AbbreviatedDayNames[((int)_firstDayOfWeek + i) % 7];
-            }
-
-            _dayNamesVersion = Texts.Version;
         }
 
         private void EnsureStyles(UiStyles styles)

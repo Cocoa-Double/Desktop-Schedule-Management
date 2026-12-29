@@ -1,4 +1,3 @@
-using Cocoa.Lib.Desktop;
 using UnityEngine;
 
 namespace DesktopSchedule.UI
@@ -13,41 +12,19 @@ namespace DesktopSchedule.UI
     /// </remarks>
     [RequireComponent(typeof(ContextMenuView))]
     [DisallowMultipleComponent]
-    public sealed class ContextMenuHitTester : DesktopHitTesterBehaviour
+    public sealed class ContextMenuHitTester : ComponentHitTester<ContextMenuView>
     {
-        #region Fields
+        #region Protected Methods
 
-        private ContextMenuView _menuView;
-
-        #endregion
-
-        #region Properties
-
-        public override bool IsActive
+        protected override bool IsViewOpen(ContextMenuView view)
         {
-            get { return isActiveAndEnabled && MenuView != null && MenuView.IsOpen; }
+            return view.IsOpen;
         }
 
-        private ContextMenuView MenuView
+        //== 메뉴가 열려 있으면 화면 어디든 받는다(바깥 클릭으로 메뉴를 닫기 위해)
+        protected override bool IsViewHit(ContextMenuView view, Vector2 screenPoint)
         {
-            get
-            {
-                if (_menuView == null)
-                {
-                    _menuView = GetComponent<ContextMenuView>();
-                }
-
-                return _menuView;
-            }
-        }
-
-        #endregion
-
-        #region Public API
-
-        public override DesktopHitResult HitTest(Vector2 screenPoint)
-        {
-            return MenuView != null && MenuView.IsOpen ? DesktopHitResult.Hit : DesktopHitResult.Miss;
+            return view.IsOpen;
         }
 
         #endregion

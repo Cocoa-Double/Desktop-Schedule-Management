@@ -59,6 +59,10 @@ namespace DesktopSchedule.UI.Dashboard
         private readonly List<TodoEntry> _entries = new List<TodoEntry>();
         private int _doneCount;
         private bool _isDirty = true;
+
+        //== 목록 줄 글. 목록을 다시 읽을 때마다 _listVersion 을 올려 캐시를 비운다
+        private readonly RowTextCache _rowTexts = new RowTextCache();
+        private int _listVersion;
         private bool _isTodayView = true;
         private Vector2 _listScroll;
         private float _contentWidth;
@@ -150,17 +154,6 @@ namespace DesktopSchedule.UI.Dashboard
         {
             _deferred.Add(() =>
             {
-                ClearInput();
-                _isFocusRequested = true;
-            });
-        }
-
-        /// <summary>오늘 목록으로 바꾸고 입력 칸에 바로 쓸 수 있게 한다(메뉴의 '오늘 할 일 추가').</summary>
-        public void FocusTodayInput()
-        {
-            _deferred.Add(() =>
-            {
-                SetTodayView(true);
                 ClearInput();
                 _isFocusRequested = true;
             });
@@ -445,6 +438,9 @@ namespace DesktopSchedule.UI.Dashboard
             EnsureRichStyles(styles);
             float rowHeight = styles.Px(32f);
             DateTime now = _clock.Now;
+
+            //== 줄 글은 목록·고른 항목이 그대로면 같은 초 안에서는 지난번 것을 쓴다
+            _rowTexts.Validate(_entries.Count, _listVersion, _editingId, _memoId, now.Ticks / TimeSpan.TicksPerSecond);
             for (int i = 0; i < _entries.Count; i++)
             {
                 TodoEntry entry = _entries[i];
@@ -457,7 +453,13 @@ namespace DesktopSchedule.UI.Dashboard
 
                 bool isSelected = entry.Id == _editingId || entry.Id == _memoId;
                 GUIStyle rowStyle = isSelected ? _richSelectedRow : _richRow;
-                if (UiControls.LayoutButton(FormatRow(entry, now, isSelected), rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
+                if (_rowTexts.TryGet(i, out string rowText) == false)
+                {
+                    rowText = FormatRow(entry, now, isSelected);
+                    _rowTexts.Set(i, rowText);
+                }
+
+                if (UiControls.LayoutButton(rowText, rowStyle, GUILayout.MinWidth(0f), GUILayout.ExpandWidth(true), GUILayout.Height(rowHeight)))
                 {
                     //== 끝낸 할 일은 메모를, 안 끝낸 할 일은 고치기를 연다
                     _deferred.Add(() =>
@@ -1118,6 +1120,7 @@ namespace DesktopSchedule.UI.Dashboard
                 }
             }
 
+            _listVersion++;
             _isDirty = false;
         }
 

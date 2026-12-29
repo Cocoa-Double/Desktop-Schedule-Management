@@ -134,11 +134,6 @@ namespace DesktopSchedule.UI.Dashboard
             get { return _isOpen; }
         }
 
-        public Tab CurrentTab
-        {
-            get { return _tab; }
-        }
-
         #endregion
 
         #region Unity Events
@@ -164,7 +159,7 @@ namespace DesktopSchedule.UI.Dashboard
             }
 
             _rect = GUI.Window(WindowId, _rect, DrawWindow, GUIContent.none, _styles.Window);
-            _rect = ClampToScreen(_rect);
+            _rect = UiScreen.ClampToScreen(_rect);
             UiIme.Sync();
         }
 
@@ -293,13 +288,6 @@ namespace DesktopSchedule.UI.Dashboard
             _todoTab?.FocusInput();
         }
 
-        /// <summary>할 일 탭의 오늘 목록을 열고 입력 칸에 초점을 둡니다.</summary>
-        public void OpenTodayTodoInput()
-        {
-            Open(Tab.Todo);
-            _todoTab?.FocusTodayInput();
-        }
-
         /// <summary>찾기 탭을 열고 검색 칸에 초점을 둡니다.</summary>
         public void OpenSearch()
         {
@@ -349,7 +337,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return false;
             }
 
-            return _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return UiScreen.Contains(_rect, screenPosition);
         }
 
         #endregion
@@ -496,7 +484,7 @@ namespace DesktopSchedule.UI.Dashboard
                 int unread = _notificationTab.UnreadCount;
                 string label = unread > 0 ? Texts.Format("dashboard.title.notifications_count", unread) : Texts.Get("dashboard.title.notifications");
                 GUIStyle style = _tab == Tab.Notification ? _titleButtonOn : _titleButton;
-                float w = style.CalcSize(new GUIContent(label)).x;
+                float w = UiControls.TextWidth(style, label);
                 x -= w;
                 if (UiControls.Button(new Rect(x, y, w, h), label, style))
                 {
@@ -510,7 +498,7 @@ namespace DesktopSchedule.UI.Dashboard
             {
                 string label = Texts.Get("dashboard.title.search");
                 GUIStyle style = _tab == Tab.Search ? _titleButtonOn : _titleButton;
-                float w = style.CalcSize(new GUIContent(label)).x;
+                float w = UiControls.TextWidth(style, label);
                 x -= w;
                 if (UiControls.Button(new Rect(x, y, w, h), label, style))
                 {
@@ -591,7 +579,7 @@ namespace DesktopSchedule.UI.Dashboard
                         _gripStyle = new GUIStyle(s.MutedLabel) { alignment = TextAnchor.LowerRight, wordWrap = false, padding = new RectOffset(), margin = new RectOffset() };
                     }
 
-                    _gripStyle.Draw(grip, new GUIContent("◢"), false, false, false, false);
+                    _gripStyle.Draw(grip, UiControls.TempContent("◢"), false, false, false, false);
                     UiTooltip.Register(grip, Texts.Get("tooltip.resize"));
                     break;
             }
@@ -624,17 +612,8 @@ namespace DesktopSchedule.UI.Dashboard
 
             float defaultX = Screen.width - size.x - 40f;
             float defaultY = Screen.height - size.y - 120f;
-            float x = PlayerPrefs.GetFloat(PositionKeyX, defaultX);
-            float y = PlayerPrefs.GetFloat(PositionKeyY, defaultY);
-            _rect = ClampToScreen(new Rect(x, y, size.x, size.y));
+            _rect = UiScreen.LoadRect(PositionKeyX, PositionKeyY, size, new Vector2(defaultX, defaultY));
             _hasRect = true;
-        }
-
-        private static Rect ClampToScreen(Rect rect)
-        {
-            rect.x = Mathf.Clamp(rect.x, 0f, Mathf.Max(0f, Screen.width - rect.width));
-            rect.y = Mathf.Clamp(rect.y, 0f, Mathf.Max(0f, Screen.height - rect.height));
-            return rect;
         }
 
         private void SavePosition()
@@ -644,9 +623,7 @@ namespace DesktopSchedule.UI.Dashboard
                 return;
             }
 
-            PlayerPrefs.SetFloat(PositionKeyX, _rect.x);
-            PlayerPrefs.SetFloat(PositionKeyY, _rect.y);
-            PlayerPrefs.Save();
+            UiScreen.SavePosition(PositionKeyX, PositionKeyY, _rect.position);
         }
 
         #endregion

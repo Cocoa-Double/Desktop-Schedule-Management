@@ -190,12 +190,6 @@ namespace DesktopSchedule.App
         /// <summary>고양이를 한 번 눌렀을 때 '지금·다음' 요약을 띄울지(설정 '누르면 오늘 요약'). SettingsController 가 넣습니다.</summary>
         public static bool IsGlanceEnabled { get; set; } = true;
 
-        /// <summary>말풍선이 떠 있는지.</summary>
-        public bool IsShowing
-        {
-            get { return _bubble != null && _bubble.IsOpen; }
-        }
-
         #endregion
 
         #region Public API
@@ -234,8 +228,8 @@ namespace DesktopSchedule.App
             if (next.HasValue)
             {
                 ScheduleEntry entry = next.Value.Entry;
-                string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
-                line = Texts.Format("bubble.glance.next", DateTimeInput.FormatTime(next.Value.StartAt) + " " + title, FormatRemaining(next.Value.StartAt - now));
+                string title = ScheduleText.TitleOf(entry);
+                line = Texts.Format("bubble.glance.next", DateTimeInput.FormatTime(next.Value.StartAt) + " " + title, DurationText.FormatRemaining(next.Value.StartAt - now));
             }
             else
             {
@@ -295,7 +289,7 @@ namespace DesktopSchedule.App
             }
 
             //== 발표·화면 공유 중에는 일정 제목을 보이지 않는다
-            string title = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_title") : string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            string title = QuietMode.IsQuiet || AppLock.IsLocked ? Texts.Get("bubble.alarm.quiet_title") : ScheduleText.TitleOf(entry);
             DateTime now = DateTime.Now;
             string body;
             if (entry.IsAllDay)
@@ -312,7 +306,7 @@ namespace DesktopSchedule.App
                 string when = entry.StartAt.Date == now.Date
                     ? DateTimeInput.FormatTime(entry.StartAt)
                     : Texts.FormatDate(entry.StartAt, "format.day_title") + " " + DateTimeInput.FormatTime(entry.StartAt);
-                body = Texts.Format("bubble.alarm.before", when, FormatMinutes(minutes));
+                body = Texts.Format("bubble.alarm.before", when, DurationText.FormatLead(minutes));
             }
             else if (entry.StartAt < now.AddMinutes(-1))
             {
@@ -571,7 +565,7 @@ namespace DesktopSchedule.App
             {
                 ScheduleEntry entry = next.Value.Entry;
                 string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(next.Value.StartAt);
-                string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+                string title = ScheduleText.TitleOf(entry);
                 body = Texts.Format("bubble.brief.next", when + " " + title);
             }
 
@@ -586,36 +580,6 @@ namespace DesktopSchedule.App
         private Action OpenFocus()
         {
             return _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenFocus) : null;
-        }
-
-        //== 남은 시간: 1시간 안이면 'n분', 넘으면 'n시간 m분'
-        private static string FormatRemaining(TimeSpan span)
-        {
-            int minutes = Mathf.Max(1, (int)Math.Ceiling(span.TotalMinutes));
-            if (minutes < 60)
-            {
-                return Texts.Format("duration.minutes", minutes);
-            }
-
-            int hours = minutes / 60;
-            int rest = minutes % 60;
-            return rest == 0 ? Texts.Format("duration.hours", hours) : Texts.Format("duration.hours_minutes", hours, rest);
-        }
-
-        private static string FormatMinutes(int minutes)
-        {
-            //== 하루가 넘으면 날 수로(하루 전·1주일 전 알람). 몇 분 어긋나도 반올림한 날 수로 말한다
-            if (minutes >= 24 * 60)
-            {
-                return Texts.Format("duration.days", Mathf.RoundToInt(minutes / (24f * 60f)));
-            }
-
-            if (minutes >= 60 && minutes % 60 == 0)
-            {
-                return Texts.Format("duration.hours", minutes / 60);
-            }
-
-            return Texts.Format("duration.minutes", minutes);
         }
 
         #endregion

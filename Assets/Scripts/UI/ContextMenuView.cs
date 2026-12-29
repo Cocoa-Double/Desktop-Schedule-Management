@@ -154,7 +154,7 @@ namespace DesktopSchedule.UI
                 return;
             }
 
-            _anchor = new Vector2(screenPosition.x, Screen.height - screenPosition.y);
+            _anchor = UiScreen.ToGui(screenPosition);
             _isLayoutDirty = true;
             _openedFrame = Time.frameCount;
             _isOpen = true;
@@ -180,7 +180,7 @@ namespace DesktopSchedule.UI
                 return false;
             }
 
-            return _rect.Contains(new Vector2(screenPosition.x, Screen.height - screenPosition.y));
+            return UiScreen.Contains(_rect, screenPosition);
         }
 
         #endregion
@@ -301,10 +301,10 @@ namespace DesktopSchedule.UI
                 }
 
                 GUIStyle style = GetItemStyle(item);
-                float textWidth = style.CalcSize(new GUIContent(item.Label)).x + s.Px(ItemTextPadding);
+                float textWidth = UiControls.TextWidth(style, item.Label) + s.Px(ItemTextPadding);
                 if (string.IsNullOrEmpty(item.Shortcut) == false)
                 {
-                    textWidth += _shortcutLabel.CalcSize(new GUIContent(item.Shortcut)).x + s.Px(ShortcutGap);
+                    textWidth += UiControls.TextWidth(_shortcutLabel, item.Shortcut) + s.Px(ShortcutGap);
                 }
 
                 width = Mathf.Max(width, textWidth);

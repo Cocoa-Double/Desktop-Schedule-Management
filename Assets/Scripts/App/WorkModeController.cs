@@ -111,11 +111,6 @@ namespace DesktopSchedule.App
             get { return _period; }
         }
 
-        public bool IsWorkModeEnabled
-        {
-            get { return _settings != null && _settings.IsEnabled; }
-        }
-
         #endregion
 
         #region Initialization
@@ -285,7 +280,7 @@ namespace DesktopSchedule.App
                 {
                     ScheduleEntry entry = _occurrences[i].Entry;
                     string when = entry.IsAllDay ? Texts.Get("schedule.field.all_day") : DateTimeInput.FormatTime(_occurrences[i].StartAt);
-                    string title = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+                    string title = ScheduleText.TitleOf(entry);
                     body = Texts.Format("work.bubble.tomorrow_first", when + " " + title);
                     break;
                 }
@@ -359,7 +354,7 @@ namespace DesktopSchedule.App
             }
 
             ScheduleEntry first = _heldAlarms[0];
-            string title = string.IsNullOrEmpty(first.Title) ? Texts.Get("schedule.untitled") : first.Title;
+            string title = ScheduleText.TitleOf(first);
             string body = count == 1 ? Texts.Format("work.bubble.held_one", DateTimeInput.FormatTime(first.StartAt) + " " + title) : Texts.Format("work.bubble.held_many", count, title);
             Action open = _dashboard != null && _dashboard.IsReady ? new Action(_dashboard.OpenSchedule) : null;
             _bubbles.Say(Texts.Get("work.bubble.held_title"), body, open, open != null ? Texts.Get("bubble.hint.schedule") : null, WakeSummarySeconds);
