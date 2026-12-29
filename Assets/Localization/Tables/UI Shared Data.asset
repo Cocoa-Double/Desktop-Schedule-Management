@@ -3127,6 +3127,22 @@ MonoBehaviour:
     m_Key: settings.theme.dark
     m_Metadata:
       m_Items: []
+  - m_Id: 4092859290955776
+    m_Key: notification.signal.body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Key: notification.diag.signal_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Key: notification.diag.signal_capture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Key: notification.diag.signal_rule_error
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

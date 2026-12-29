@@ -1465,9 +1465,10 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: KakaoTalk has never sent a Windows notification. It may be using
-      only its own pop-ups. Check KakaoTalk's notification settings for the Windows
-      notification option, and make sure KakaoTalk is on in Windows Settings > System
+    m_Localized: KakaoTalk has never sent a Windows notification. If it alerts with
+      its own pop-ups or taskbar flashing, you'll still get a 'new message' alert
+      from those signals (without the content). To see the content, switch KakaoTalk
+      to Windows notifications and turn KakaoTalk on in Windows Settings > System
       > Notifications.
     m_Metadata:
       m_Items: []
@@ -3226,6 +3227,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Dark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: New message. Check the messenger for the content.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: Messenger window signals (KakaoTalk's own pop-ups, taskbar flashing)
+      only work in the Windows build.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: 'Recording messenger window signals for {0} seconds. Receive a message
+      meanwhile. Log: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: 'There was a problem reading {0}: {1}'
     m_Metadata:
       m_Items: []
   references:

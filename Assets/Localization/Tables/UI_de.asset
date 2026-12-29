@@ -1468,10 +1468,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "KakaoTalk hat noch nie eine Windows-Benachrichtigung gesendet und
-      nutzt vielleicht nur eigene Pop-ups. Pr\xFCfe in KakaoTalk die Option f\xFCr
-      Windows-Benachrichtigungen und ob KakaoTalk unter Windows-Einstellungen > System
-      > Benachrichtigungen an ist."
+    m_Localized: "KakaoTalk hat noch nie eine Windows-Benachrichtigung gesendet.
+      Meldet es sich mit eigenen Pop-ups oder Blinken in der Taskleiste, bekommst
+      du \xFCber diese Signale trotzdem einen Hinweis auf neue Nachrichten (ohne
+      Inhalt). F\xFCr den Inhalt stelle KakaoTalk auf Windows-Benachrichtigungen
+      um und aktiviere es unter Windows-Einstellungen > System > Benachrichtigungen."
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3245,6 +3246,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Dunkel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: Neue Nachricht. Den Inhalt siehst du im Messenger.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: Messenger-Fenstersignale (eigene KakaoTalk-Pop-ups, Blinken in der
+      Taskleiste) gibt es nur im Windows-Build.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: 'Messenger-Fenstersignale werden {0} Sekunden lang aufgezeichnet.
+      Empfange in der Zeit eine Nachricht. Protokoll: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: 'Beim Lesen von {0} gab es ein Problem: {1}'
     m_Metadata:
       m_Items: []
   references:

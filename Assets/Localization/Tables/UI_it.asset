@@ -1469,9 +1469,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: 'KakaoTalk non ha mai inviato notifiche di Windows: forse usa solo
-      i suoi pop-up. Controlla nelle sue impostazioni l''opzione per le notifiche
-      di Windows e che sia attivo in Impostazioni di Windows > Sistema > Notifiche.'
+    m_Localized: KakaoTalk non ha mai inviato notifiche di Windows. Se avvisa con
+      i propri popup o con il lampeggio della barra delle applicazioni, riceverai
+      comunque un avviso di nuovi messaggi da questi segnali (senza contenuto). Per
+      vedere il contenuto, usa le notifiche di Windows nelle impostazioni di KakaoTalk
+      e attivalo in Impostazioni di Windows > Sistema > Notifiche.
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3233,6 +3235,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Scuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: Nuovo messaggio. Controlla il contenuto nell'app di messaggistica.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: I segnali delle finestre di messaggistica (popup di KakaoTalk, lampeggio
+      nella barra delle applicazioni) funzionano solo nella versione Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: 'Registro dei segnali delle finestre di messaggistica per {0} secondi.
+      Nel frattempo ricevi un messaggio. Registro: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: "Si \xE8 verificato un problema leggendo {0}: {1}"
     m_Metadata:
       m_Items: []
   references:

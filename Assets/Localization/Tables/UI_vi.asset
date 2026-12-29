@@ -1515,11 +1515,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "KakaoTalk ch\u01B0a t\u1EEBng g\u1EEDi th\xF4ng b\xE1o Windows,
-      c\xF3 th\u1EC3 ch\u1EC9 d\xF9ng c\u1EEDa s\u1ED5 b\u1EADt l\xEAn ri\xEAng.
-      H\xE3y ki\u1EC3m tra t\xF9y ch\u1ECDn th\xF4ng b\xE1o Windows trong KakaoTalk
-      v\xE0 b\u1EADt KakaoTalk trong C\xE0i \u0111\u1EB7t Windows > H\u1EC7 th\u1ED1ng
-      > Th\xF4ng b\xE1o."
+    m_Localized: "KakaoTalk ch\u01B0a t\u1EEBng g\u1EEDi th\xF4ng b\xE1o Windows.
+      N\u1EBFu n\xF3 b\xE1o b\u1EB1ng c\u1EEDa s\u1ED5 b\u1EADt l\xEAn ri\xEAng ho\u1EB7c
+      nh\u1EA5p nh\xE1y thanh t\xE1c v\u1EE5, b\u1EA1n v\u1EABn \u0111\u01B0\u1EE3c
+      b\xE1o c\xF3 tin nh\u1EAFn m\u1EDBi qua c\xE1c t\xEDn hi\u1EC7u \u0111\xF3
+      (kh\xF4ng c\xF3 n\u1ED9i dung). \u0110\u1EC3 xem n\u1ED9i dung, h\xE3y d\xF9ng
+      th\xF4ng b\xE1o Windows trong c\xE0i \u0111\u1EB7t KakaoTalk v\xE0 b\u1EADt
+      KakaoTalk trong C\xE0i \u0111\u1EB7t Windows > H\u1EC7 th\u1ED1ng > Th\xF4ng
+      b\xE1o."
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3396,6 +3399,28 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: "T\u1ED1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: "C\xF3 tin nh\u1EAFn m\u1EDBi. H\xE3y xem n\u1ED9i dung trong \u1EE9ng
+      d\u1EE5ng nh\u1EAFn tin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: "T\xEDn hi\u1EC7u c\u1EEDa s\u1ED5 c\u1EE7a \u1EE9ng d\u1EE5ng nh\u1EAFn
+      tin (c\u1EEDa s\u1ED5 b\u1EADt l\xEAn ri\xEAng c\u1EE7a KakaoTalk, nh\u1EA5p
+      nh\xE1y thanh t\xE1c v\u1EE5) ch\u1EC9 ho\u1EA1t \u0111\u1ED9ng tr\xEAn b\u1EA3n
+      Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: "\u0110ang ghi t\xEDn hi\u1EC7u c\u1EEDa s\u1ED5 \u1EE9ng d\u1EE5ng
+      nh\u1EAFn tin trong {0} gi\xE2y. H\xE3y nh\u1EADn m\u1ED9t tin nh\u1EAFn trong
+      l\xFAc n\xE0y. Nh\u1EADt k\xFD: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: "C\xF3 l\u1ED7i khi \u0111\u1ECDc {0}: {1}"
     m_Metadata:
       m_Items: []
   references:

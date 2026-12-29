@@ -1470,10 +1470,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "KakaoTalk nunca ha enviado un aviso de Windows; puede que solo
-      use sus propias ventanas. Revisa en sus ajustes de notificaci\xF3n la opci\xF3n
-      de avisos de Windows y que est\xE9 activado en Configuraci\xF3n de Windows
-      > Sistema > Notificaciones."
+    m_Localized: "KakaoTalk nunca ha enviado una notificaci\xF3n de Windows. Si avisa
+      con sus propias ventanas o con el parpadeo de la barra de tareas, igualmente
+      te avisaremos de mensajes nuevos con esas se\xF1ales (sin el contenido). Para
+      ver el contenido, usa notificaciones de Windows en los ajustes de KakaoTalk
+      y act\xEDvalo en Configuraci\xF3n de Windows > Sistema > Notificaciones."
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3241,6 +3242,25 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Oscuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: "Mensaje nuevo. Mira el contenido en la app de mensajer\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: "Las se\xF1ales de ventana de mensajer\xEDa (ventanas propias de
+      KakaoTalk, parpadeo en la barra de tareas) solo funcionan en la versi\xF3n
+      de Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: "Registrando se\xF1ales de ventana de mensajer\xEDa durante {0}
+      s. Recibe un mensaje mientras tanto. Registro: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: 'Hubo un problema al leer {0}: {1}'
     m_Metadata:
       m_Items: []
   references:

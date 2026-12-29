@@ -1472,10 +1472,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "O KakaoTalk nunca enviou notifica\xE7\xE3o do Windows; talvez use
-      s\xF3 pop-ups pr\xF3prios. Veja nas configura\xE7\xF5es dele a op\xE7\xE3o
-      de notifica\xE7\xF5es do Windows e se est\xE1 ativado em Configura\xE7\xF5es
-      do Windows > Sistema > Notifica\xE7\xF5es."
+    m_Localized: "O KakaoTalk nunca enviou notifica\xE7\xF5es do Windows. Se ele
+      avisa com pop-ups pr\xF3prios ou piscando na barra de tarefas, voc\xEA ainda
+      recebe um aviso de nova mensagem por esses sinais (sem o conte\xFAdo). Para
+      ver o conte\xFAdo, use notifica\xE7\xF5es do Windows nas configura\xE7\xF5es
+      do KakaoTalk e ative-o em Configura\xE7\xF5es do Windows > Sistema > Notifica\xE7\xF5es."
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3246,6 +3247,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Escuro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: "Nova mensagem. Veja o conte\xFAdo no mensageiro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: "Os sinais de janela dos mensageiros (pop-ups pr\xF3prios do KakaoTalk,
+      piscar na barra de tarefas) s\xF3 funcionam na vers\xE3o para Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: 'Gravando sinais de janela dos mensageiros por {0} s. Receba uma
+      mensagem nesse meio-tempo. Registro: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: 'Houve um problema ao ler {0}: {1}'
     m_Metadata:
       m_Items: []
   references:

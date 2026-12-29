@@ -1479,10 +1479,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "KakaoTalk n'a jamais envoy\xE9 de notification Windows ; il utilise
-      peut-\xEAtre seulement ses propres pop-ups. V\xE9rifie l'option de notifications
-      Windows dans KakaoTalk et qu'il est activ\xE9 dans Param\xE8tres Windows >
-      Syst\xE8me > Notifications."
+    m_Localized: "KakaoTalk n'a jamais envoy\xE9 de notification Windows. S'il pr\xE9vient
+      par ses propres fen\xEAtres ou par le clignotement de la barre des t\xE2ches,
+      vous serez quand m\xEAme averti des nouveaux messages gr\xE2ce \xE0 ces signaux
+      (sans le contenu). Pour voir le contenu, choisissez les notifications Windows
+      dans KakaoTalk et activez-le dans Param\xE8tres Windows > Syst\xE8me > Notifications."
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3267,6 +3268,25 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Sombre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: Nouveau message. Consultez le contenu dans la messagerie.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: "Les signaux de fen\xEAtre des messageries (fen\xEAtres propres
+      \xE0 KakaoTalk, clignotement de la barre des t\xE2ches) ne fonctionnent que
+      dans la version Windows."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: "Enregistrement des signaux de fen\xEAtre des messageries pendant
+      {0} s. Recevez un message pendant ce temps. Journal : {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: "Probl\xE8me lors de la lecture de {0} : {1}"
     m_Metadata:
       m_Items: []
   references:

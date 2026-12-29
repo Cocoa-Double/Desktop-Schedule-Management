@@ -1466,9 +1466,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: KakaoTalk belum pernah mengirim notifikasi Windows; mungkin hanya
-      memakai pop-up sendiri. Periksa opsi notifikasi Windows di pengaturan KakaoTalk
-      dan pastikan aktif di Pengaturan Windows > Sistem > Notifikasi.
+    m_Localized: KakaoTalk belum pernah mengirim notifikasi Windows. Jika ia memberi
+      tahu lewat pop-up sendiri atau kedipan taskbar, kamu tetap mendapat pemberitahuan
+      pesan baru dari sinyal itu (tanpa isi). Untuk melihat isi, gunakan notifikasi
+      Windows di pengaturan KakaoTalk dan aktifkan KakaoTalk di Pengaturan Windows
+      > Sistem > Notifikasi.
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3226,6 +3228,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: Gelap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: Pesan baru. Lihat isinya di aplikasi pesan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: Sinyal jendela aplikasi pesan (pop-up KakaoTalk sendiri, kedipan
+      taskbar) hanya berfungsi di versi Windows.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: 'Merekam sinyal jendela aplikasi pesan selama {0} detik. Terima
+      satu pesan selama itu. Log: {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: 'Ada masalah saat membaca {0}: {1}'
     m_Metadata:
       m_Items: []
   references:

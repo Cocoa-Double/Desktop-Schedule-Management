@@ -1470,10 +1470,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806865
-    m_Localized: "KakaoTalk \u5F9E\u672A\u767C\u9001\u904E Windows \u901A\u77E5\uFF0C\u53EF\u80FD\u53EA\u7528\u81EA\u5E36\u5F48\u7A97\u63D0\u9192\u3002\u8ACB\u5728
-      KakaoTalk \u901A\u77E5\u8A2D\u5B9A\u4E2D\u78BA\u8A8D\u662F\u5426\u4F7F\u7528
-      Windows \u901A\u77E5\uFF0C\u4E26\u5728 Windows \u8A2D\u5B9A > \u7CFB\u7D71
-      > \u901A\u77E5 \u4E2D\u78BA\u8A8D\u5DF2\u958B\u555F KakaoTalk\u3002"
+    m_Localized: "KakaoTalk \u5F9E\u672A\u50B3\u9001\u904E Windows \u901A\u77E5\u3002\u5982\u679C\u5B83\u7528\u81EA\u5E36\u5F48\u51FA\u8996\u7A97\u6216\u5DE5\u4F5C\u5217\u9583\u720D\u63D0\u9192,\u4E5F\u6703\u6839\u64DA\u9019\u4E9B\u8A0A\u865F\u63D0\u793A\u65B0\u8A0A\u606F(\u770B\u4E0D\u5230\u5167\u5BB9)\u3002\u8981\u770B\u5230\u5167\u5BB9,\u8ACB\u5728
+      KakaoTalk \u901A\u77E5\u8A2D\u5B9A\u4E2D\u4F7F\u7528 Windows \u901A\u77E5\u65B9\u5F0F,\u4E26\u5728
+      Windows \u8A2D\u5B9A > \u7CFB\u7D71 > \u901A\u77E5\u4E2D\u958B\u555F KakaoTalk\u3002"
     m_Metadata:
       m_Items: []
   - m_Id: 218844537806866
@@ -3203,6 +3202,24 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 3832028032610307
     m_Localized: "\u6DF1\u8272"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859290955776
+    m_Localized: "\u6709\u65B0\u8A0A\u606F\u3002\u8ACB\u5728\u901A\u8A0A\u8EDF\u9AD4\u4E2D\u67E5\u770B\u5167\u5BB9\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898816
+    m_Localized: "\u901A\u8A0A\u8EDF\u9AD4\u8996\u7A97\u8A0A\u865F(KakaoTalk \u81EA\u5E36\u5F48\u51FA\u8996\u7A97\u3001\u5DE5\u4F5C\u5217\u9583\u720D)\u50C5\u5728
+      Windows \u7248\u672C\u4E2D\u63A5\u6536\u3002"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898817
+    m_Localized: "\u5C07\u8A18\u9304\u901A\u8A0A\u8EDF\u9AD4\u8996\u7A97\u8A0A\u865F
+      {0} \u79D2\u3002\u671F\u9593\u8ACB\u63A5\u6536\u4E00\u5247\u8A0A\u606F\u3002\u8A18\u9304:{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4092859332898818
+    m_Localized: "\u8B80\u53D6 {0} \u6642\u767C\u751F\u554F\u984C:{1}"
     m_Metadata:
       m_Items: []
   references:
