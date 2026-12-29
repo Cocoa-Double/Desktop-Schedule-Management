@@ -55,7 +55,7 @@ PC 설정 창과 같은 구조로 만든다.
 
 ## 4. 공통 컴포넌트(모바일)
 
-`MobileUi` 의 만들기 함수만 쓴다. 새 모양이 필요하면 `MobileUi`·`MobileRows` 에 함수를 추가하고 이 문서에 적는다.
+`MobileUi` 의 만들기 함수만 쓴다. 새 모양이 필요하면 `MobileUi`·`MobileRows` 에 함수를 추가하고 이 문서에 적는다. 전체 도우미 목록(화면 부모 클래스 `MobileScreen`·`MobileEditScreen`, 배치 함수 `DockEdge`·`CreateLabeledRow` 등, 데스크톱 `UiModalWindow`·`UiScreen`·`RowTextCache`)은 `docs/CODE_GUIDE.md` 2장.
 
 | 컴포넌트 | 함수 | 비고 |
 |---|---|---|
