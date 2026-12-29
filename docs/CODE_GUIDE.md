@@ -50,6 +50,8 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | `SyncEntries` | Core/Sync/SyncEntries.cs | Book(일정·할 일·메모) 목록 공통 처리: Prepare(널 정리·90일 지난 지운 표시 정리·SyncId 채우기·NextId), IndexOf, ClaimId, Store, RemoveAt/AddTombstone, ApplySync. `SyncApply.Access<T>` 에 `SetSyncId` 를 꼭 넣는다. 새 Book 도 이것을 쓴다 |
 | `NotificationIgnoreList` | Core/Notification | 무시할 알림(앱 키 + 제목). 알림을 '무시'로 거를 때는 이것만 쓴다(IsIgnored). 저장은 설정(AppSettings.NotifyIgnoreRules) |
 | `HeadBadgeLayout` / `NotificationHeadBadgesView` | Core/Notification, UI/Bubble | 머리 위 알림 동그라미의 개수 모으기·호 배치(순수 계산)와 그리기. 동그라미 수·간격을 바꿀 때는 Core 쪽과 테스트를 같이 |
+| `UiAppIcons` / `AppIconCache` / `WindowsAppIcons` | UI/Theme, App, Platform.Windows | 메신저 아이콘. 그릴 때는 `UiAppIcons.Draw/Layout/Get` 만 쓴다(없으면 글자 배지). 로고 파일을 저장소에 넣지 않고 설치된 앱에서 받는다 |
+| `NotificationController.IsAppSeen` | App | 본 메신저만 설정 줄을 보일 때(`SettingsPage.When`). 실행 파일 이름은 `NotificationApps.ProcessNames` |
 | `UiBadge.DrawRound` | UI/Theme | 동그라미·알약 배지(Surface 테두리). 바탕화면 위에 떠 있는 배지는 이것으로 |
 | `MessengerSignalRules` / `WindowSignalTracker` | Core/Notification | 자체 알림 메신저의 창 신호 → 메신저, Windows 알림과 합치기. 규칙 고치는 법은 docs/MESSENGER_SIGNALS.md |
 | `LanguageNames.GetNativeName(code)` | Core/Common/LanguageNames.cs | 언어 고르기 목록 이름 |

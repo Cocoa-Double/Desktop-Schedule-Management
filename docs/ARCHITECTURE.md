@@ -188,6 +188,8 @@ Mobile.UI ──► Core
   - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디·Claude(데스크톱 앱, 메신저는 아니지만 '그 외 앱'에 섞이지 않게 따로 켜고 끔)를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
   - 읽음 표시 저장: 받은 편지함은 실행마다 알림 저장소에서 다시 채우므로, 읽은 알림의 Id·도착 시각만 `NotificationReadState`(SaveManager `notification_read`)에 남겨 다시 켜도 읽음으로 보이게 한다. 지금 편지함에 있는 읽은 알림만 저장하고(최대 편지함 용량), 제목·내용·읽은 시각은 남기지 않는다. 읽음이 바뀌면 2초 뒤 몰아서, 끌 때 한 번 더 저장한다.
   - 무시할 알림: 알림 탭 줄 끝 […] → [이 대화 무시] 는 그 앱 + 제목(보낸 사람·대화방)을 `NotificationIgnoreList` 에 넣고, 지금 안 읽은 같은 대화도 읽음으로 한다. [이 앱 알림 끄기] 는 설정의 그 앱 줄을 끈다. 목록은 사용자가 고른 설정이라 `AppSettings.NotifyIgnoreRules` 에 저장한다(자동으로 쌓는 기록이 아님, 설정 > 메신저 알림 > 무시하는 대화에서 모두 풀기).
+  - 앱 아이콘: 이 PC 에 설치된 앱에서 실행 중에 받는다(`Platform.Windows/WindowsAppIcons`: AUMID 면 셸 "shell:AppsFolder\{AUMID}", 경로면 그 파일 → IShellItemImageFactory → RGBA, `App/AppIconCache` 가 한 프레임에 하나씩 텍스처로, `UI/Theme/UiAppIcons` 로 그림). 저장소에 로고 파일을 넣지 않고 아이콘을 파일로 남기지 않는다. 없으면 글자 배지.
+  - 본 메신저: 알림을 보냈거나(꺼 둔 앱·이미 읽은 알림 포함) 메신저 창 신호가 왔거나, 30초마다 아직 못 본 메신저의 실행 파일 이름(`NotificationApps.ProcessNames`)이 켜져 있으면 본 것으로 둔다. 앱 키만 `AppSettings.NotifySeenApps` 에 남기고(언제·얼마나는 남기지 않음) 본 메신저만 설정 줄을 보인다. 메신저 알림 설정은 '소리·알람' 탭에 있다.
   - 머리 위 동그라미: 안 읽은 알림이 있는 앱을 캐릭터 머리 위에 띄운다(`NotificationHeadBadgesView`, 말풍선 오브젝트에 실행 중에 붙임). 누르면 그 앱만 고른 알림 탭, 오른쪽 단추는 그 앱 모두 읽음. 말풍선이 떠 있는 동안·발표 중·수집 끔·캐릭터 숨김이면 감춘다. 설정 '머리 위에 알림 앱 표시'.
   - 진단(`CollectSummary`): 알림 앱으로 등록된 앱과 지금 남은 토스트 수만 읽는다(내용은 읽지 않고 저장하지 않음). 알림 탭의 '알림이 안 와요?' 가 카카오톡이 등록된 적 없음(자체 팝업) / 등록됐지만 알림 없음(Windows 설정에서 꺼짐 등) / 정상을 알려 준다.
   - A안 `UserNotificationListener`(WinRT)는 패키지 ID 가 필요해 별도 .NET 헬퍼 + IPC 가 필요하므로 보류.

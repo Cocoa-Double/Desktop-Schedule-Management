@@ -70,20 +70,26 @@
    - `Tests/EditMode/Notification/MessengerSignalTests` 에 그 경우를 더한다.
    - 이 문서 2장의 '마지막 확인'을 고친다.
 
+## 3.5 실행 파일 이름(본 메신저·아이콘)
+
+설정에서 메신저 줄은 그 메신저를 본 적이 있어야 보인다. 알림이 오기 전에도 알아보도록, 30초마다 `NotificationApps` 의 `ProcessNames`(실행 파일 이름, .exe 없이) 중 켜져 있는 것을 찾고 그 실행 파일에서 아이콘도 받는다.
+메신저가 실행 파일 이름을 바꾸면(예: 새 Teams 는 `ms-teams`) 작업 관리자 > 세부 정보에서 이름을 보고 `ProcessNames` 에 더한다. 이름이 틀려도 알림이 한 번 오면 그때 본 것으로 되고, 아이콘은 알림의 앱 식별자로 받는다.
+
 ## 4. 새 메신저 더하기
 
 1. `NotificationApp` 에 값을 **뒤에** 붙인다(저장된 숫자라 순서를 바꾸지 않는다).
-2. `NotificationApps.Messengers` 에 키·배지 글자·색을 더한다.
-3. UI.csv 에 `notification.app.{키}` 를 14개 언어로 더한다.
+2. `NotificationApps.Messengers` 에 키·배지 글자·색·실행 파일 이름(ProcessNames)을 더한다. 아이콘은 설치된 앱에서 받으므로 그림 파일은 넣지 않는다.
+3. UI.csv 에 `notification.app.{키}`·`notification.short.{키}` 를 14개 언어로 더한다.
 4. Windows 알림을 쓰는 메신저면 `NotificationAppResolver.CreateDefault` 에 AUMID 키워드를 넣는다. 짧은 이름은 RegisterToken 으로 넣는다.
 5. 자체 알림을 쓰는 메신저면 3장의 방법으로 진단 기록을 받아 `MessengerSignalRules` 에 규칙을 넣는다.
-6. 설정의 메신저 켜기/끄기는 `NotificationApps.All` 을 따라 저절로 나온다.
+6. 설정의 메신저 켜기/끄기는 `NotificationApps.All` 을 따라 저절로 나온다(그 메신저를 본 뒤에만 보임).
 
 ## 5. 지킬 것
 
 - **기록하지 않는다.** 창 신호는 받는 그때 쓰고 버린다. 어느 앱이 앞에 있었는지, 언제 무엇을 했는지 저장하지 않는다(CLAUDE.md, ARCHITECTURE §0).
   - 진단 기록은 사용자가 눌렀을 때만, 60초 동안, 규칙에 나오는 메신저 프로세스의 클래스·크기·신호 종류만 남긴다.
   - 창 제목·내용은 읽지 않는다.
+  - 실행 파일 이름 확인(3.5)은 켜져 있는지만 그 순간 보고, 본 메신저의 앱 키만 남긴다(언제·얼마나는 남기지 않음).
 - **창 신호로는 내용을 알 수 없다.** 말풍선·목록에는 '새 메시지'만 보인다. 내용이 필요하면 메신저를 Windows 알림 방식으로 쓰게 안내한다(진단 글).
 - **훅 콜백은 정적 메서드에 `[AOT.MonoPInvokeCallback]` 을 붙인다(IL2CPP).** 대리자는 정적 필드에 잡아 둔다(가비지 수집 방지).
 - **창 신호 코드는 `#if UNITY_STANDALONE_WIN && !UNITY_EDITOR` 안에 둔다.**
