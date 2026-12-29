@@ -67,6 +67,7 @@ namespace DesktopSchedule.Data.Google
 
         private readonly TcpListener _listener;
         private bool _isDisposed;
+        private string _expectedState;
 
         #endregion
 
@@ -120,6 +121,13 @@ namespace DesktopSchedule.Data.Google
 
                         if (TryParseCallback(target, out Callback callback))
                         {
+                            //== 이 로그인의 state 가 아닌 응답은 버리고 계속 기다린다(다른 프로그램이 포트를 찾아 보낸 가짜 응답으로 로그인이 끊기지 않게)
+                            if (_expectedState != null && callback.State != _expectedState)
+                            {
+                                await WriteResponseAsync(client, 400, string.Empty);
+                                continue;
+                            }
+
                             await WriteResponseAsync(client, 200, callback.HasCode ? DoneHtml : FailHtml);
                             return callback;
                         }
@@ -128,6 +136,11 @@ namespace DesktopSchedule.Data.Google
                     }
                 }
             }
+        }
+
+        public void ExpectState(string state)
+        {
+            _expectedState = state;
         }
 
         public void Dispose()

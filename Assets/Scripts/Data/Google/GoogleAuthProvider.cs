@@ -220,6 +220,7 @@ namespace DesktopSchedule.Data.Google
                     + "&access_type=offline"
                     + "&prompt=consent";
 
+                receiver.ExpectState(state);
                 Log.Info("[Google] 브라우저에서 구글 로그인을 기다린다.");
                 Application.OpenURL(url);
 

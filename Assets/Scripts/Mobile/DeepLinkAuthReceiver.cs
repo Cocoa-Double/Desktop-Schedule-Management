@@ -28,6 +28,7 @@ namespace DesktopSchedule.Mobile
         private readonly string _scheme;
         private readonly UniTaskCompletionSource<LoopbackAuthReceiver.Callback> _completion = new UniTaskCompletionSource<LoopbackAuthReceiver.Callback>();
         private bool _isDisposed;
+        private string _expectedState;
         private static DeepLinkAuthReceiver _waiting;
 
         #endregion
@@ -82,6 +83,11 @@ namespace DesktopSchedule.Mobile
             }
         }
 
+        public void ExpectState(string state)
+        {
+            _expectedState = state;
+        }
+
         public void Dispose()
         {
             if (_isDisposed)
@@ -129,6 +135,13 @@ namespace DesktopSchedule.Mobile
             }
 
             OAuthRedirectQuery.TryParse(url, out string code, out string state, out string error);
+
+            //== 다른 앱이 같은 스킴으로 보낸 가짜 응답은 버리고 계속 기다린다(로그인이 끊기지 않게)
+            if (_expectedState != null && state != _expectedState)
+            {
+                return;
+            }
+
             if (string.IsNullOrEmpty(code) && string.IsNullOrEmpty(error))
             {
                 error = "no_code";

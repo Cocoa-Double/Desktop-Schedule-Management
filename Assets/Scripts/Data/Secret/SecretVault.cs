@@ -32,6 +32,9 @@ namespace DesktopSchedule.Data.Secret
         private const string RecordKey = "lock";
         private const string NextRecordKey = "lock_next";
 
+        //== 비밀번호를 잊어 초기화할 때 함께 지우는 로그인·키 폴더(GoogleTokenStore, SyncPasswordStore·SyncDeviceStore, AiKeyStore)
+        private static readonly string[] CredentialFolders = { "google", "sync", "ai" };
+
         //== 암호화한 백업 파일의 첫 줄
         public const string BackupMarker = "DSENC1";
         private static readonly byte[] BackupAssociatedData = Encoding.UTF8.GetBytes("DesktopSchedule.Backup");
@@ -164,9 +167,18 @@ namespace DesktopSchedule.Data.Secret
         /// <summary>
         /// 비밀번호를 잊었을 때: 암호화된 앱 데이터와 잠금 기록을 지우고 처음부터 시작합니다. 되돌릴 수 없습니다. 문서 폴더의 백업 파일은 남깁니다.
         /// </summary>
+        /// <remarks>
+        /// 구글 로그인 토큰, 동기화 비밀번호·솔트, AI API 키도 함께 지웁니다. 남겨 두면 비밀번호를 모르는 사람이 초기화한 뒤
+        /// 드라이브 동기화를 켜서 다른 기기의 데이터를 그대로 받아 열 수 있기 때문입니다(비밀 모드 우회).
+        /// </remarks>
         public static void ResetEverything()
         {
             new FileSaveStorage().DeleteAll();
+            for (int i = 0; i < CredentialFolders.Length; i++)
+            {
+                new FileSaveStorage(CredentialFolders[i], ".dat").DeleteAll();
+            }
+
             Records.Delete(RecordKey);
             Records.Delete(NextRecordKey);
             SetCurrentKey(null);

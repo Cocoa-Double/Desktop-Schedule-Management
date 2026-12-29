@@ -11,7 +11,7 @@ namespace DesktopSchedule.Data.Ai
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 실행: <c>claude -p --output-format json --max-turns 1 --permission-mode dontAsk</c>. 지시문과 정리할 글은 표준 입력으로 보냅니다(CliRunner). 답은 JSON 의 result, 실패는 is_error 로 압니다.
+    /// 실행: <c>claude -p --output-format json --max-turns 1 --permission-mode dontAsk --strict-mcp-config --disallowedTools "*"</c>(도구·MCP 없이 글만 답함). 지시문과 정리할 글은 표준 입력으로 보냅니다(CliRunner). 답은 JSON 의 result, 실패는 is_error 로 압니다.
     /// </para>
     /// <para>
     /// 구독으로 돌도록 ANTHROPIC_API_KEY 환경 변수는 지우고 실행합니다(있으면 Claude Code 가 구독 대신 그 키로 결제함). --bare 도 쓰지 않습니다(bare 는 구독 로그인을 쓰지 않음).
@@ -26,7 +26,8 @@ namespace DesktopSchedule.Data.Ai
         #region Constants
 
         private const int TimeoutMilliseconds = 120_000;
-        private const string Arguments = "-p --output-format json --max-turns 1 --permission-mode dontAsk";
+        //== 도구·MCP 서버를 모두 빼서(--disallowedTools "*", --strict-mcp-config) 정리할 글에 섞인 지시로 사용자가 허용해 둔 도구가 실행되지 않게 한다
+        private const string Arguments = "-p --output-format json --max-turns 1 --permission-mode dontAsk --strict-mcp-config --disallowedTools \"*\"";
         private static readonly string[] RemovedVariables = { "ANTHROPIC_API_KEY" };
 
         #endregion

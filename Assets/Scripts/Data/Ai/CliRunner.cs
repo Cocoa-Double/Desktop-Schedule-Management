@@ -26,7 +26,14 @@ namespace DesktopSchedule.Data.Ai
             string[] folders = path.Split(Path.PathSeparator);
             for (int i = 0; i < folders.Length; i++)
             {
-                string found = FindIn(folders[i].Trim().Trim('"'), name);
+                //== 상대 경로(현재 폴더 기준)는 보지 않는다(작업 폴더에 같은 이름 실행 파일을 두어 바꿔치기하지 못하게)
+                string folder = folders[i].Trim().Trim('"');
+                if (folder.Length == 0 || Path.IsPathRooted(folder) == false)
+                {
+                    continue;
+                }
+
+                string found = FindIn(folder, name);
                 if (found != null)
                 {
                     return found;

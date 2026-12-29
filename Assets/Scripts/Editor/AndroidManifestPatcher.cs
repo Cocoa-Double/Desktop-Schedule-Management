@@ -18,6 +18,7 @@ namespace DesktopSchedule.Editor
     /// <item>.ics 보내기: 읽기 전용 파일 제공자(personal.cocoa.nekoschedule.IcsFileProvider, exported=false, grantUriPermissions=true).</item>
     /// <item>구글 로그인: Assets/Resources/google_mobile.json 이 있으면 그 클라이언트 ID 를 뒤집은 스킴의 딥링크 intent-filter(DeepLinkAuthReceiver).</item>
     /// <item>앱 이름: 폰에 보일 이름을 AppName(Neko Schedule) 으로(launcher 의 strings.xml app_name). 제품 이름과 같지만 직접 맞춰 둡니다.</item>
+    /// <item>백업 끄기: application 에 allowBackup=false 와 dataExtractionRules(모든 영역 제외). 로그인 토큰·동기화 비밀번호 파일이 백업·기기 옮기기로 나가지 않게 합니다.</item>
     /// <item>홈 위젯: personal.cocoa.nekoschedule.NekoWidget receiver 와 그 레이아웃·크기 정보·배경·이름 리소스(res 에 파일로 씀). 자바는 R 대신 이름으로 찾습니다.</item>
     /// </list>
     /// <para>그레이들 프로젝트는 빌드마다 새로 만들어지지만, 같은 항목이 이미 있으면 다시 넣지 않습니다.</para>
@@ -27,6 +28,16 @@ namespace DesktopSchedule.Editor
         #region Constants
 
         private const string AndroidNs = "http://schemas.android.com/apk/res/android";
+
+        //== 안드로이드 12+ 의 클라우드 백업·기기 간 옮기기에서 앱 데이터를 모두 뺀다(allowBackup=false 는 기기 간 옮기기를 막지 못함)
+        private const string BackupRulesFile = "neko_data_extraction_rules";
+        private const string BackupRulesResource = "@xml/" + BackupRulesFile;
+        private const string BackupRulesXml =
+            "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+            "<data-extraction-rules>\n" +
+            "  <cloud-backup>\n    <exclude domain=\"root\"/>\n    <exclude domain=\"file\"/>\n    <exclude domain=\"database\"/>\n    <exclude domain=\"sharedpref\"/>\n    <exclude domain=\"external\"/>\n  </cloud-backup>\n" +
+            "  <device-transfer>\n    <exclude domain=\"root\"/>\n    <exclude domain=\"file\"/>\n    <exclude domain=\"database\"/>\n    <exclude domain=\"sharedpref\"/>\n    <exclude domain=\"external\"/>\n  </device-transfer>\n" +
+            "</data-extraction-rules>\n";
         private const string ProviderName = "personal.cocoa.nekoschedule.IcsFileProvider";
         private const string WidgetName = "personal.cocoa.nekoschedule.NekoWidget";
         private const int WidgetItemCount = 6;
@@ -102,6 +113,19 @@ namespace DesktopSchedule.Editor
             XmlElement application = (XmlElement)activity.ParentNode;
             bool isChanged = false;
 
+            //== 백업 끄기: 데이터 폴더(로그인 토큰·동기화 비밀번호 파일 포함)가 구글 자동 백업·adb 백업·기기 간 옮기기로 나가지 않게
+            if (application.GetAttribute("allowBackup", AndroidNs) != "false")
+            {
+                SetAndroid(application, "allowBackup", "false");
+                isChanged = true;
+            }
+
+            if (application.GetAttribute("dataExtractionRules", AndroidNs) != BackupRulesResource)
+            {
+                SetAndroid(application, "dataExtractionRules", BackupRulesResource);
+                isChanged = true;
+            }
+
             //== .ics 열기(VIEW)와 공유받기(SEND)
             if (HasCalendarFilter(activity, ns) == false)
             {
@@ -158,7 +182,9 @@ namespace DesktopSchedule.Editor
                 isChanged = true;
             }
 
-            WriteWidgetResources(Path.Combine(Path.GetDirectoryName(manifestPath) ?? string.Empty, "res"));
+            string res = Path.Combine(Path.GetDirectoryName(manifestPath) ?? string.Empty, "res");
+            WriteWidgetResources(res);
+            Write(res, "xml", BackupRulesFile + ".xml", BackupRulesXml);
 
             if (isChanged)
             {

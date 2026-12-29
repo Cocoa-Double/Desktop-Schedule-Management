@@ -274,7 +274,7 @@ namespace DesktopSchedule.Data.Google
             NetworkResult<CalendarResponse> created = await _calendarClient.SendAsync<CalendarResponse>(NetworkRequest.Post("/calendars", bytes).WithRetry(RetryPolicy.None), cancellationToken);
             if (created.IsSuccess == false || created.Value == null || string.IsNullOrEmpty(created.Value.id))
             {
-                Log.Error($"[Google] 공유 캘린더를 만들지 못했다: {created}\n{created.Error.RawBody}");
+                Log.Error($"[Google] 공유 캘린더를 만들지 못했다: {created}\n{Brief(created.Error.RawBody)}");
                 return false;
             }
 
@@ -486,7 +486,20 @@ namespace DesktopSchedule.Data.Google
         private static void Fail(GooglePushResult result, ScheduleEntry entry, NetworkResult<EventResponse> response)
         {
             result.Failed++;
-            Log.Error($"[Google] '{entry.Title}' 올리기 실패: {response}\n{response.Error.RawBody}");
+            //== 로그는 배포 빌드에도 남으므로 일정 제목은 적지 않고(비밀 모드여도 남음) 번호만, 서버 응답은 앞부분만
+            Log.Error($"[Google] 일정 #{entry.Id} 올리기 실패: {response}\n{Brief(response.Error.RawBody)}");
+        }
+
+        //== 서버 오류 응답 앞부분(진단용). 길면 자른다
+        private static string Brief(string body)
+        {
+            const int MaxLength = 300;
+            if (string.IsNullOrEmpty(body))
+            {
+                return string.Empty;
+            }
+
+            return body.Length > MaxLength ? body.Substring(0, MaxLength) + "…" : body;
         }
 
         #endregion

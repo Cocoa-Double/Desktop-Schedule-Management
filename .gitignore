@@ -140,3 +140,9 @@ crashlytics-build.properties
 # 모바일 구글 로그인 클라이언트 ID(개인 프로젝트 값)
 /Assets/Resources/google_mobile.json
 /Assets/Resources/google_mobile.json.meta
+
+# 서명 키·비밀 파일(저장소에 올리지 않음)
+*.keystore
+*.jks
+keystore.properties
+google_client.json

@@ -474,6 +474,11 @@ namespace DesktopSchedule.Editor
                 missing.Add("휴대폰 알림 수신기");
             }
 
+            if (text.Contains("android:allowBackup=\"false\"") == false)
+            {
+                missing.Add("백업 끄기");
+            }
+
             string scheme = ReadGoogleScheme();
             if (scheme != null && text.Contains("android:scheme=\"" + scheme + "\"") == false)
             {

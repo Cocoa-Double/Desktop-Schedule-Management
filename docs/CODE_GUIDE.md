@@ -64,7 +64,7 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | 이름 | 파일 | 쓰임 |
 |---|---|---|
 | `JsonRepositoryBase<TData>` | Data/JsonRepositoryBase.cs | SaveManager 로 저장하는 Book 저장소의 부모. 하위는 BookData/BookCount/LoadBook(필요하면 PrepareReplace)만 구현. 바꾸는 메서드는 `if (RejectIfReadOnly()) return ...;` 로 시작. LoadStatus/IsReadOnly/Changed/Reload/Export/Replace 는 상속 |
-| `ProtectedStringStore` (internal) | Data/ProtectedStringStore.cs | 사용자·PC 별로 암호화한 작은 문자열(토큰·키·비밀번호) 파일. `new ProtectedStringStore(folder, appSecret)`. **이미 쓰는 저장소의 folder·appSecret·키 이름은 절대 바꾸지 않는다**(읽지 못하게 됨) |
+| `ProtectedStringStore` (internal) | Data/ProtectedStringStore.cs | 작은 비밀 글(토큰·키·비밀번호) 파일. 값은 운영체제 보호(`SecretProtection.Current`: Windows `DpapiSecretProtector`, 안드로이드 `AndroidKeystoreProtector`)로 감싼다. 바깥 키(appSecret + 사용자·PC 이름)는 공개 저장소라 비밀이 아니다. `new ProtectedStringStore(folder, appSecret)`. **이미 쓰는 저장소의 folder·appSecret·키 이름은 절대 바꾸지 않는다**(읽지 못하게 됨) |
 
 ### 2.4 데스크톱 UI (IMGUI)
 

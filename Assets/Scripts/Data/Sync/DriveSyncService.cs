@@ -358,6 +358,12 @@ namespace DesktopSchedule.Data.Sync
                 Log.Warning($"[Sync] {name} 은 알 수 없는 형식이다.");
                 return null;
             }
+            else if (_cipher != null)
+            {
+                //== 동기화 비밀번호를 정했으면 암호화되지 않은 파일은 받지 않는다(비밀번호 없이 드라이브에 쓴 파일로 일정을 넣거나 바꾸지 못하게)
+                Log.Warning($"[Sync] {name} 은 암호화되지 않았는데 이 기기는 동기화 비밀번호를 쓴다. 그 기기에도 같은 동기화 비밀번호를 넣어 주세요.");
+                return null;
+            }
 
             try
             {

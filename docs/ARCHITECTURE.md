@@ -130,7 +130,7 @@ Mobile.UI ──► Core
 - 반복 일정은 `recurrence` 에 RRULE 하나(FREQ=DAILY / WEEKLY;BYDAY=MO..FR / WEEKLY / MONTHLY / YEARLY, 끝 날짜는 UNTIL — 종일은 날짜, 시간 일정은 그날 끝을 UTC 로). 구글은 반복하는 시간 일정에 시간대 이름을 요구하므로, 처음 한 번 `GET /calendars/{id}` 로 캘린더 `timeZone` 을 받아 start·end 에 넣는다(못 받으면 UTC).
 - 통신은 CocoaLib `NetworkClient`(재시도, 401 이면 토큰 갱신 후 재요청). 추가(POST)는 중복을 막으려고 재시도하지 않는다.
 - 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`, 드라이브 동기화는 `drive.appdata` 를 더한다(`include_granted_scopes`). 토큰 응답의 허락받은 범위를 함께 저장해(`HasScope`) 없는 범위가 필요할 때만 다시 로그인한다.
-- 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 CocoaLib `EncryptedSaveStorage` 로 저장(키는 Windows 사용자·PC 이름에 묶임). 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
+- 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 `ProtectedStringStore` 로 저장(Windows DPAPI·안드로이드 Keystore 로 감싼 뒤 CocoaLib `EncryptedSaveStorage` 파일. 예전 방식 값은 읽을 때 옮김). 비밀번호를 잊어 비밀 모드를 초기화하면 토큰·동기화 비밀번호·AI 키도 지운다. 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
 - OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
 - 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과는 말풍선으로 알린다.
 - 공유 캘린더: 일정마다 '공유' 스위치(`ScheduleEntry.IsShared`, 동기화됨)를 켠 일정만 앱이 만든 '공유 캘린더'에 올린다. 같은 `GoogleCalendarPusher` 를 `GoogleCalendarTarget.Shared` 로 쓰고, 범위는 이 앱이 만든 캘린더만 다루는 `calendar.app.created`. 공유 캘린더 ID 는 `SharedCalendarStore`(persistentDataPath/share, 평문, 동기화 안 함). 구글에서 캘린더를 지웠으면 새로 만들고 다시 올린다.
