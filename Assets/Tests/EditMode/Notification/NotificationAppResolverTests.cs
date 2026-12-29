@@ -42,6 +42,8 @@ namespace DesktopSchedule.Tests.Notification
         [TestCase("com.worksmobile.works", NotificationApp.NaverWorks)]
         [TestCase("5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App", NotificationApp.WhatsApp)]
         [TestCase("com.tosslab.jandi", NotificationApp.Jandi)]
+        [TestCase("com.squirrel.AnthropicClaude.claude", NotificationApp.Claude)]
+        [TestCase("Claude_pzs8sxrjxfjjc!Claude", NotificationApp.Claude)]
         public void Resolve_KnownMessengers(string id, NotificationApp expected)
         {
             Assert.AreEqual(expected, Resolve(id));
@@ -50,6 +52,7 @@ namespace DesktopSchedule.Tests.Notification
         [TestCase("Microsoft.Windows.Pipeline")]
         [TestCase("Contoso.OnlineBanking")]
         [TestCase("Microsoft.SteamsTool")]
+        [TestCase("Contoso.Claudette")]
         public void Resolve_ShortNamesNeedWholeToken(string id)
         {
             Assert.AreEqual(NotificationApp.Etc, Resolve(id));

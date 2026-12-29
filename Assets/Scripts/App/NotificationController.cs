@@ -7,6 +7,7 @@ using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Platform.Windows;
+using DesktopSchedule.UI.Bubble;
 using DesktopSchedule.UI.Dashboard;
 using UnityEngine;
 
@@ -30,6 +31,11 @@ namespace DesktopSchedule.App
     /// 어느 신호를 어느 메신저로 볼지는 MessengerSignalRules(데이터 폴더의 messenger_signals.json 으로 덮어쓸 수 있음)가 정하고,
     /// WindowSignalTracker 가 같은 메시지의 Windows 알림과 겹치지 않게 '새 메시지' 알림으로 바꿉니다. 그 메신저 창을 앞으로 가져오면 그 알림들은 읽음이 됩니다.
     /// 메신저가 업데이트되어 안 잡히면 docs/MESSENGER_SIGNALS.md 를 따릅니다.
+    /// </para>
+    /// <para>
+    /// 사용자가 '이 대화 무시'로 고른 알림(NotificationIgnoreList, 앱 + 제목)은 꺼 둔 앱처럼 목록에만 읽음으로 남깁니다. 목록은 설정이 저장하고 불러옵니다.
+    /// 안 읽은 알림이 있는 앱은 캐릭터 머리 위 동그라미(BubblePresenter.HeadBadges)로 띄웁니다. 누르면 그 앱만 고른 알림 탭, 오른쪽 단추는 그 앱 모두 읽음입니다.
+    /// 발표·방해 금지 중과 수집을 끈 동안은 동그라미를 감춥니다.
     /// </para>
     /// </remarks>
     [DisallowMultipleComponent]
@@ -123,12 +129,23 @@ namespace DesktopSchedule.App
 
         private readonly List<NotificationItem> _arrived = new List<NotificationItem>();
 
+        //== 사용자가 고른 무시할 알림(앱 + 제목). 설정이 불러오고 저장한다(Awake 전에 설정이 넣을 수 있게 바로 만든다)
+        private readonly NotificationIgnoreList _ignoreList = new NotificationIgnoreList();
+
+        //== 머리 위 동그라미. 안 읽은 수가 바뀌면 다음 Update 에서 한 번만 다시 센다
+        private NotificationHeadBadgesView _headBadges;
+        private readonly List<HeadBadge> _headBadgeBuffer = new List<HeadBadge>();
+        private bool _isHeadBadgesDirty = true;
+
         #endregion
 
         #region Events
 
         /// <summary>안 읽은 알림 수가 바뀌었을 수 있습니다(새 알림, 읽음).</summary>
         public event Action UnreadChanged;
+
+        /// <summary>알림 탭에서 '이 앱 알림 끄기'를 눌렀습니다. 설정이 그 앱을 끄고 저장합니다.</summary>
+        public event Action<NotificationApp> AppMuteRequested;
 
         #endregion
 
@@ -219,6 +236,15 @@ namespace DesktopSchedule.App
             }
         }
 
+        /// <summary>안 읽은 알림이 있는 앱을 캐릭터 머리 위에 동그라미로 띄울지.</summary>
+        public bool IsHeadBadgesShown { get; set; } = true;
+
+        /// <summary>무시할 알림 목록(앱 + 제목). 설정이 불러오고, Changed 때 저장합니다.</summary>
+        public NotificationIgnoreList IgnoreList
+        {
+            get { return _ignoreList; }
+        }
+
         /// <summary>안 읽은 알림 수.</summary>
         public int UnreadCount
         {
@@ -245,6 +271,7 @@ namespace DesktopSchedule.App
 
             _inbox.NotificationAdded += OnAdded;
             _inbox.NotificationRead += OnRead;
+            _inbox.NotificationRemoved += OnRemoved;
         }
 
         private void OnApplicationQuit()
@@ -263,6 +290,13 @@ namespace DesktopSchedule.App
             {
                 Log.Warning($"[Notification] 알림 저장소를 읽을 수 없어 알림 수집을 하지 않는다: {_source.DatabasePath}");
             }
+
+            _headBadges = _bubbles != null ? _bubbles.HeadBadges : null;
+            if (_headBadges != null)
+            {
+                _headBadges.Clicked += OnHeadBadgeClicked;
+                _headBadges.ReadRequested += OnHeadBadgeReadRequested;
+            }
         }
 
         private void OnDestroy()
@@ -272,6 +306,13 @@ namespace DesktopSchedule.App
             {
                 _inbox.NotificationAdded -= OnAdded;
                 _inbox.NotificationRead -= OnRead;
+                _inbox.NotificationRemoved -= OnRemoved;
+            }
+
+            if (_headBadges != null)
+            {
+                _headBadges.Clicked -= OnHeadBadgeClicked;
+                _headBadges.ReadRequested -= OnHeadBadgeReadRequested;
             }
 
             if (_focus != null && _focus.Timer != null)
@@ -293,6 +334,8 @@ namespace DesktopSchedule.App
             {
                 SaveReadState();
             }
+
+            UpdateHeadBadges();
 
             if (_isEnabled == false || _isPaused)
             {
@@ -390,6 +433,84 @@ namespace DesktopSchedule.App
         public void MarkAllRead()
         {
             _inbox.MarkAllRead();
+        }
+
+        /// <summary>그 앱 알림을 모두 읽음으로 합니다. 기타(Etc)는 목록에 없는 앱 전부, null 이면 모든 알림.</summary>
+        public void MarkAppRead(NotificationApp? app)
+        {
+            if (app.HasValue == false)
+            {
+                _inbox.MarkAllRead();
+                return;
+            }
+
+            if (app.Value != NotificationApp.Etc)
+            {
+                _inbox.MarkAllRead(app.Value);
+                return;
+            }
+
+            _readBuffer.Clear();
+            IReadOnlyList<NotificationItem> items = _inbox.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].IsRead == false && NotificationApps.IsMessenger(items[i].App) == false)
+                {
+                    _readBuffer.Add(items[i]);
+                }
+            }
+
+            for (int i = 0; i < _readBuffer.Count; i++)
+            {
+                _inbox.MarkRead(_readBuffer[i].Id);
+            }
+
+            _readBuffer.Clear();
+        }
+
+        /// <summary>이 알림과 같은 앱·제목(보낸 사람·대화방)의 알림을 앞으로 무시하고, 지금 안 읽은 것도 읽음으로 합니다. 제목이 없으면 하지 않습니다.</summary>
+        public bool Ignore(NotificationItem item)
+        {
+            if (_ignoreList.Add(item) == false)
+            {
+                return false;
+            }
+
+            _readBuffer.Clear();
+            IReadOnlyList<NotificationItem> items = _inbox.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].IsRead == false && _ignoreList.IsIgnored(items[i]))
+                {
+                    _readBuffer.Add(items[i]);
+                }
+            }
+
+            for (int i = 0; i < _readBuffer.Count; i++)
+            {
+                _inbox.MarkRead(_readBuffer[i].Id);
+            }
+
+            _readBuffer.Clear();
+            return true;
+        }
+
+        /// <summary>이 알림과 같은 앱·제목의 무시를 풉니다(이미 읽음이 된 알림은 그대로).</summary>
+        public bool Unignore(NotificationItem item)
+        {
+            return _ignoreList.Remove(item);
+        }
+
+        public bool IsIgnored(NotificationItem item)
+        {
+            return _ignoreList.IsIgnored(item);
+        }
+
+        /// <summary>그 앱 알림을 끕니다(설정에 저장은 AppMuteRequested 를 받은 설정이 함). 지금 안 읽은 그 앱 알림도 읽음으로 합니다.</summary>
+        public void MuteApp(NotificationApp app)
+        {
+            AppMuteRequested?.Invoke(app);
+            MarkAppRead(NotificationApps.IsMessenger(app) ? app : NotificationApp.Etc);
         }
 
         /// <summary>알림 이름(슬랙, 카카오톡, 기타).</summary>
@@ -692,7 +813,8 @@ namespace DesktopSchedule.App
                 return;
             }
 
-            if (IsWatched(item.App) == false)
+            //== 꺼 둔 앱과 무시하기로 한 대화
+            if (IsWatched(item.App) == false || _ignoreList.IsIgnored(item))
             {
                 item.MarkRead();
                 MarkReadDirty();
@@ -705,12 +827,19 @@ namespace DesktopSchedule.App
             }
 
             _arrived.Add(item);
+            _isHeadBadgesDirty = true;
             UnreadChanged?.Invoke();
+        }
+
+        private void OnRemoved(NotificationItem item)
+        {
+            _isHeadBadgesDirty = true;
         }
 
         private void OnRead(NotificationItem item)
         {
             MarkReadDirty();
+            _isHeadBadgesDirty = true;
             if (UnreadCount == 0)
             {
                 _nextPokeTime = float.MaxValue;
@@ -776,6 +905,38 @@ namespace DesktopSchedule.App
             {
                 Announce(Texts.Format("bubble.notify.focus_done", count), Texts.Get("bubble.notify.title"), false);
             }
+        }
+
+        //== 머리 위 동그라미: 감출지 정하고, 안 읽은 수가 바뀌었으면 다시 센다
+        private void UpdateHeadBadges()
+        {
+            if (_headBadges == null)
+            {
+                return;
+            }
+
+            _headBadges.IsHidden = IsHeadBadgesShown == false || _isEnabled == false || QuietMode.IsQuiet;
+            if (_isHeadBadgesDirty == false)
+            {
+                return;
+            }
+
+            _isHeadBadgesDirty = false;
+            HeadBadgeLayout.Collect(_inbox.Items, _headBadgeBuffer);
+            _headBadges.SetBadges(_headBadgeBuffer);
+        }
+
+        private void OnHeadBadgeClicked(NotificationApp? app)
+        {
+            if (_dashboard != null && _dashboard.IsReady)
+            {
+                _dashboard.OpenNotifications(app);
+            }
+        }
+
+        private void OnHeadBadgeReadRequested(NotificationApp? app)
+        {
+            MarkAppRead(app);
         }
 
         private bool IsWatched(NotificationApp app)

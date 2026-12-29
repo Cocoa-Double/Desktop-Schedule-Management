@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DesktopSchedule.Core.Notification
 {
     /// <summary>
-    /// 모아 볼 수 있는 메신저 목록과 앱마다의 이름 키·배지 모양.
+    /// 모아 볼 수 있는 메신저 목록과 앱마다의 이름 키·배지 모양. Claude 데스크톱 앱도 '그 외 앱'에 섞이지 않게 여기 둔다.
     /// </summary>
     /// <remarks>
     /// 배지는 상표 로고 대신 앱 이름 첫 글자와 색으로 그린다(UI 가 BadgeColor 를 색으로 바꾼다).
@@ -38,6 +38,12 @@ namespace DesktopSchedule.Core.Notification
             {
                 get { return "notification.app." + Key; }
             }
+
+            //== 머리 위 동그라미에 넣는 짧은 이름(notification.short.{Key})
+            public string ShortNameKey
+            {
+                get { return "notification.short." + Key; }
+            }
         }
 
         #endregion
@@ -57,6 +63,7 @@ namespace DesktopSchedule.Core.Notification
             new Info(NotificationApp.KakaoWork, "kakaowork", "W", 0xD99A00),
             new Info(NotificationApp.NaverWorks, "naverworks", "N", 0x00A84E),
             new Info(NotificationApp.Jandi, "jandi", "J", 0x2A9DF4),
+            new Info(NotificationApp.Claude, "claude", "C", 0xB85A3C),
         };
 
         private static readonly Info EtcInfo = new Info(NotificationApp.Etc, "etc", "…", 0x7D8FA3);
@@ -65,7 +72,7 @@ namespace DesktopSchedule.Core.Notification
 
         #region Properties
 
-        /// <summary>메신저(기타 제외) 목록.</summary>
+        /// <summary>메신저(기타 제외)와 Claude 목록. 이 순서로 설정 줄·필터 칩·머리 위 동그라미를 놓는다.</summary>
         public static IReadOnlyList<Info> All
         {
             get { return Messengers; }
@@ -93,6 +100,20 @@ namespace DesktopSchedule.Core.Notification
         public static bool IsMessenger(NotificationApp app)
         {
             return Get(app).App == app && app != NotificationApp.Etc;
+        }
+
+        /// <summary>목록 순서(설정·머리 위 배치용). 목록에 없는 앱(기타·미분류)은 맨 뒤.</summary>
+        public static int OrderOf(NotificationApp app)
+        {
+            for (int i = 0; i < Messengers.Length; i++)
+            {
+                if (Messengers[i].App == app)
+                {
+                    return i;
+                }
+            }
+
+            return Messengers.Length;
         }
 
         public static bool TryParse(string key, out NotificationApp app)

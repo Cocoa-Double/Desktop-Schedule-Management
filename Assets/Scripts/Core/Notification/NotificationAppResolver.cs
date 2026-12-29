@@ -66,6 +66,10 @@ namespace DesktopSchedule.Core.Notification
             resolver.Register("whatsapp", NotificationApp.WhatsApp);
             resolver.Register("jandi", NotificationApp.Jandi);
             resolver.Register("tosslab", NotificationApp.Jandi);
+
+            //== Claude 데스크톱 앱(설치형 com.squirrel.AnthropicClaude.claude, 스토어형 Claude_…!Claude)
+            resolver.Register("anthropic", NotificationApp.Claude);
+            resolver.RegisterToken("claude", NotificationApp.Claude);
             return resolver;
         }
 

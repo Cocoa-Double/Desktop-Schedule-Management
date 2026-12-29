@@ -66,13 +66,10 @@ namespace DesktopSchedule.UI
 
         #region Private Helpers
 
-        //== 패널은 씬에 고정이라 처음 한 번만 모은다
+        //== 실행 중에 붙는 패널(머리 위 알림 동그라미)도 있어 매번 다시 모은다. 목록을 다시 쓰므로 새로 할당하지 않는다
         private void CollectPanels()
         {
-            if (_panels.Count == 0)
-            {
-                GetComponents(_panels);
-            }
+            GetComponents(_panels);
         }
 
         //== 열려 있고 실제로 그리는 중인지(꺼진 컴포넌트는 OnGUI 가 돌지 않음)

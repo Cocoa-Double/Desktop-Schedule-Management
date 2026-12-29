@@ -13,6 +13,7 @@ namespace DesktopSchedule.App
 {
     /// <summary>
     /// 앱 소식을 캐릭터 머리 위 말풍선으로 알립니다. 알람, 집중 타이머 전환, 구글 연동 결과, 시작할 때 오늘 일정·할 일 요약.
+    /// 안 읽은 알림이 있는 앱을 머리 위에 띄우는 동그라미(HeadBadges)의 자리도 여기서 맞춥니다(내용은 NotificationController 가 넣음).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -77,9 +78,12 @@ namespace DesktopSchedule.App
 
         private readonly List<ScheduleOccurrence> _briefOccurrences = new List<ScheduleOccurrence>();
 
-        //== 말풍선이 떠 있는 동안 쓰는 캐릭터 위치 기준 머리 위 거리(흔들림 방지)
+        //== 말풍선·머리 위 알림 동그라미가 떠 있는 동안 쓰는 캐릭터 위치 기준 머리 위 거리(흔들림 방지)
         private Vector2 _anchorOffset;
         private bool _hasAnchorOffset;
+
+        //== 머리 위 알림 동그라미. 말풍선과 같은 오브젝트에 실행 중에 붙인다(같은 ScreenPanelHitTester 가 클릭을 받음)
+        private NotificationHeadBadgesView _headBadges;
 
         #endregion
 
@@ -152,7 +156,15 @@ namespace DesktopSchedule.App
 
         private void LateUpdate()
         {
-            if (_bubble == null || _characterRenderer == null || _bubble.IsOpen == false)
+            bool hasBadges = _headBadges != null && _headBadges.HasBadges;
+            if (_headBadges != null)
+            {
+                //== 말풍선이 뜨면 같은 자리라 잠시 감춘다. 캐릭터가 숨겨져 있으면(트레이·사라지기) 감춘다
+                _headBadges.IsSuppressed = _bubble != null && _bubble.IsOpen;
+                _headBadges.IsCharacterHidden = _characterRenderer == null || _characterRenderer.enabled == false || _characterRenderer.gameObject.activeInHierarchy == false;
+            }
+
+            if (_bubble == null || _characterRenderer == null || (_bubble.IsOpen == false && hasBadges == false))
             {
                 _hasAnchorOffset = false;
                 return;
@@ -180,12 +192,37 @@ namespace DesktopSchedule.App
             }
 
             Vector3 head = target.WorldToScreenPoint(new Vector3(origin.x + _anchorOffset.x, origin.y + _anchorOffset.y, bounds.center.z));
-            _bubble.SetAnchor(new Vector2(Mathf.Round(head.x), Mathf.Round(head.y)));
+            Vector2 anchor = new Vector2(Mathf.Round(head.x), Mathf.Round(head.y));
+            _bubble.SetAnchor(anchor);
+            if (_headBadges != null)
+            {
+                _headBadges.SetAnchor(anchor);
+            }
         }
 
         #endregion
 
         #region Properties
+
+        /// <summary>
+        /// 캐릭터 머리 위 알림 동그라미(안 읽은 알림이 있는 앱). 처음 부를 때 말풍선 오브젝트에 붙여 만듭니다. 말풍선이 없으면 null.
+        /// </summary>
+        public NotificationHeadBadgesView HeadBadges
+        {
+            get
+            {
+                if (_headBadges == null && _bubble != null)
+                {
+                    _headBadges = _bubble.GetComponent<NotificationHeadBadgesView>();
+                    if (_headBadges == null)
+                    {
+                        _headBadges = _bubble.gameObject.AddComponent<NotificationHeadBadgesView>();
+                    }
+                }
+
+                return _headBadges;
+            }
+        }
 
         /// <summary>고양이를 한 번 눌렀을 때 '지금·다음' 요약을 띄울지(설정 '누르면 오늘 요약'). SettingsController 가 넣습니다.</summary>
         public static bool IsGlanceEnabled { get; set; } = true;

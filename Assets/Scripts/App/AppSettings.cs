@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DesktopSchedule.Core.Notification;
 
 namespace DesktopSchedule.App
 {
@@ -74,6 +75,12 @@ namespace DesktopSchedule.App
 
         //== 안 읽은 알림 재촉 간격(분). 0 이면 안 함
         public int NotifyPokeMinutes = 10;
+
+        //== 안 읽은 알림이 있는 앱을 캐릭터 머리 위에 동그라미로 띄우기
+        public bool IsNotifyHeadBadges = true;
+
+        //== 알림 탭에서 '이 대화 무시'로 고른 알림(앱 키 + 제목). 사용자가 고른 것만 들어가고, 설정에서 모두 풀 수 있다
+        public List<NotificationIgnoreRule> NotifyIgnoreRules = new List<NotificationIgnoreRule>();
 
         //== 하루 한 번 자동 백업(문서\Desktop Schedule\Backups)
         public bool IsAutoBackup = true;

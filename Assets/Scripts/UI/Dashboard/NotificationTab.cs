@@ -13,6 +13,7 @@ namespace DesktopSchedule.UI.Dashboard
     /// <remarks>
     /// 받은 편지함(NotificationInbox)을 그대로 읽습니다. 수집과 읽음 동기화는 앱이 하고, 목록은 받은 편지함이 바뀌었을 때 Layout 에서만 다시 읽습니다.
     /// 안 읽은 알림은 앞에 ● 을 붙입니다. 수집을 못 하거나 꺼져 있으면 그 이유를 보여 줍니다.
+    /// 줄 끝 […] 을 누르면 그 줄 아래에 [이 대화 무시]/[무시 풀기]·[이 앱 알림 끄기] 단추가 펼쳐집니다(SetIgnore 로 연결했을 때). 무시하는 대화의 알림은 앞에 표시를 붙입니다.
     /// </remarks>
     public sealed class NotificationTab
     {
@@ -73,6 +74,12 @@ namespace DesktopSchedule.UI.Dashboard
         private Func<string> _diagnose;
         private string _diagnosis;
 
+        //== 무시: 목록, 무시하기(지금 안 읽은 것도 읽음으로), 앱 끄기. 펼친 줄의 알림 Id(0 이면 없음)
+        private NotificationIgnoreList _ignoreList;
+        private Action<NotificationItem> _ignore;
+        private Action<NotificationApp> _muteApp;
+        private long _menuId;
+
         #endregion
 
         #region Initialization
@@ -99,6 +106,40 @@ namespace DesktopSchedule.UI.Dashboard
             _inbox.NotificationAdded -= OnChanged;
             _inbox.NotificationRead -= OnChanged;
             _inbox.NotificationRemoved -= OnChanged;
+            if (_ignoreList != null)
+            {
+                _ignoreList.Changed -= OnIgnoreChanged;
+            }
+        }
+
+        /// <summary>
+        /// 줄마다 […] 로 펼치는 무시 단추를 켭니다. ignore 는 무시 목록에 더하고 지금 안 읽은 같은 대화도 읽음으로, muteApp 은 그 앱 알림을 끕니다.
+        /// </summary>
+        public void SetIgnore(NotificationIgnoreList ignoreList, Action<NotificationItem> ignore, Action<NotificationApp> muteApp)
+        {
+            if (_ignoreList != null)
+            {
+                _ignoreList.Changed -= OnIgnoreChanged;
+            }
+
+            _ignoreList = ignoreList;
+            _ignore = ignore;
+            _muteApp = muteApp;
+            if (_ignoreList != null)
+            {
+                _ignoreList.Changed += OnIgnoreChanged;
+            }
+
+            _isDirty = true;
+        }
+
+        /// <summary>앱 필터를 고릅니다(null 이면 전체, Etc 는 목록에 없는 앱). 머리 위 동그라미를 눌렀을 때 씁니다. OnGUI 밖에서 부릅니다.</summary>
+        public void SetFilter(NotificationApp? app)
+        {
+            _filterApp = app;
+            _menuId = 0;
+            _isDirty = true;
+            _scroll = Vector2.zero;
         }
 
         /// <summary>안 읽은 알림 수. 탭 이름에 붙입니다.</summary>
@@ -198,6 +239,7 @@ namespace DesktopSchedule.UI.Dashboard
 
             float rowHeight = styles.Px(34f);
             float badgeSize = styles.Px(22f);
+            bool hasMenu = _ignoreList != null;
 
             //== 줄 글은 목록이 그대로면 같은 초 안에서는 지난번 것을 쓴다
             _rowTexts.Validate(_items.Count, _listVersion, (long)Time.unscaledTime);
@@ -237,7 +279,18 @@ namespace DesktopSchedule.UI.Dashboard
                     }
                 }
 
+                //== […]: 그 줄 아래에 무시 단추를 펼치고 접는다
+                if (hasMenu && UiControls.LayoutButton("…", _squareButton, GUILayout.Width(rowHeight), GUILayout.Height(rowHeight)))
+                {
+                    long id = item.Id;
+                    _deferred.Add(() => _menuId = _menuId == id ? 0 : id);
+                }
+
                 GUILayout.EndHorizontal();
+                if (hasMenu && _menuId == item.Id)
+                {
+                    DrawRowMenu(styles, item, listWidth, badgeSize);
+                }
             }
 
             GUILayout.EndVertical();
@@ -292,6 +345,56 @@ namespace DesktopSchedule.UI.Dashboard
                 _deferred.Add(MarkFilteredRead);
             }
 
+            GUILayout.EndHorizontal();
+        }
+
+        //== 펼친 줄의 단추: [이 대화 무시]/[무시 풀기](제목이 있을 때) · [이 앱 알림 끄기]. 배지 칸만큼 들여 쓰고, 좁으면 다음 줄로 넘긴다
+        private void DrawRowMenu(UiStyles styles, NotificationItem item, float listWidth, float indent)
+        {
+            float left = indent + styles.Px(6f);
+            GUILayout.BeginHorizontal(GUILayout.Width(listWidth));
+            GUILayout.Space(left);
+            GUILayout.BeginVertical();
+            UiFlowRow flow = UiFlowRow.Begin(listWidth - left);
+            float height = styles.Px(28f);
+            if (NotificationIgnoreList.CanIgnore(item))
+            {
+                bool isIgnored = _ignoreList.IsIgnored(item);
+                if (flow.Button(Texts.Get(isIgnored ? "notification.unignore" : "notification.ignore"), styles.SmallButton, height))
+                {
+                    _deferred.Add(() =>
+                    {
+                        if (isIgnored)
+                        {
+                            _ignoreList.Remove(item);
+                        }
+                        else
+                        {
+                            _ignore?.Invoke(item);
+                        }
+
+                        _menuId = 0;
+                    });
+                }
+            }
+
+            if (_muteApp != null && flow.Button(Texts.Format("notification.mute_app", GetAppName(item.App)), styles.SmallButton, height))
+            {
+                NotificationApp app = item.App;
+                _deferred.Add(() =>
+                {
+                    _muteApp(app);
+                    _menuId = 0;
+                });
+            }
+
+            flow.End();
+            if (NotificationIgnoreList.CanIgnore(item) == false)
+            {
+                UiControls.WrappedLabel(Texts.Get("notification.ignore_untitled"), styles.SmallLabel, listWidth - left);
+            }
+
+            GUILayout.EndVertical();
             GUILayout.EndHorizontal();
         }
 
@@ -507,15 +610,25 @@ namespace DesktopSchedule.UI.Dashboard
             _squareButton = new GUIStyle(styles.SecondaryButton) { padding = new RectOffset() };
         }
 
-        private static string FormatRow(NotificationItem item)
+        private string FormatRow(NotificationItem item)
         {
             string mark = item.IsRead ? string.Empty : "● ";
+            if (_ignoreList != null && _ignoreList.IsIgnored(item))
+            {
+                mark = Texts.Get("notification.ignored_mark") + " ";
+            }
+
             string title = UiControls.OneLine(item.Title);
             string text = string.IsNullOrEmpty(item.Body) ? title : $"{title} — {UiControls.OneLine(item.Body)}";
             return $"{mark}{GetAppName(item.App)} · {DateTimeInput.FormatTime(item.ArrivedAt)}  {text}";
         }
 
         private void OnChanged(NotificationItem item)
+        {
+            _isDirty = true;
+        }
+
+        private void OnIgnoreChanged()
         {
             _isDirty = true;
         }

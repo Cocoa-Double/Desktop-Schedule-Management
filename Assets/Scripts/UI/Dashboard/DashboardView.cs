@@ -262,6 +262,19 @@ namespace DesktopSchedule.UI.Dashboard
             _notificationTab?.SetDiagnosis(diagnose);
         }
 
+        /// <summary>알림 탭의 무시 단추(이 대화 무시·이 앱 알림 끄기). NotificationTab.SetIgnore 를 봅니다.</summary>
+        public void SetNotificationIgnore(NotificationIgnoreList ignoreList, Action<NotificationItem> ignore, Action<NotificationApp> muteApp)
+        {
+            _notificationTab?.SetIgnore(ignoreList, ignore, muteApp);
+        }
+
+        /// <summary>알림 탭을 그 앱만 고른 채로 엽니다(null 이면 전체).</summary>
+        public void OpenNotifications(NotificationApp? app)
+        {
+            _notificationTab?.SetFilter(app);
+            Open(Tab.Notification);
+        }
+
         public void Open(Tab tab)
         {
             _deferred.Add(() => _tab = tab);

@@ -223,6 +223,14 @@ namespace DesktopSchedule.App
             _app = FindAnyObjectByType<AppBootstrap>();
             ApplyAll();
 
+            //== 무시할 알림은 설정이 들고 있다가 넣고, 알림 탭에서 바뀌면 저장한다. '이 앱 알림 끄기'도 여기서 설정을 바꾼다
+            if (_notifications != null)
+            {
+                _notifications.IgnoreList.Load(_settings.NotifyIgnoreRules);
+                _notifications.IgnoreList.Changed += OnIgnoreRulesChanged;
+                _notifications.AppMuteRequested += OnAppMuteRequested;
+            }
+
             if (_view != null)
             {
                 _view.SetPages(BuildPages());
@@ -247,6 +255,12 @@ namespace DesktopSchedule.App
             if (_onboarding != null)
             {
                 _onboarding.Finished -= OnOnboardingFinished;
+            }
+
+            if (_notifications != null)
+            {
+                _notifications.IgnoreList.Changed -= OnIgnoreRulesChanged;
+                _notifications.AppMuteRequested -= OnAppMuteRequested;
             }
 
         }
@@ -329,7 +343,11 @@ namespace DesktopSchedule.App
                 .Header("settings.section.reaction")
                 .Toggle("settings.notify_show_content", "settings.notify_show_content.desc", () => _settings.IsNotifyContentShown, value => SetNotify(() => _settings.IsNotifyContentShown = value), IsNotifyOn)
                 .Toggle("settings.notify_quiet_focus", "settings.notify_quiet_focus.desc", () => _settings.IsNotifyQuietInFocus, value => SetNotify(() => _settings.IsNotifyQuietInFocus = value), IsNotifyOn)
-                .Choice("settings.notify_poke", "settings.notify_poke.desc", () => Options(_pokeOptions), () => NearestIndex(PokeMinutes, _settings.NotifyPokeMinutes), index => SetNotify(() => _settings.NotifyPokeMinutes = PokeMinutes[Mathf.Clamp(index, 0, PokeMinutes.Length - 1)]), IsNotifyOn);
+                .Choice("settings.notify_poke", "settings.notify_poke.desc", () => Options(_pokeOptions), () => NearestIndex(PokeMinutes, _settings.NotifyPokeMinutes), index => SetNotify(() => _settings.NotifyPokeMinutes = PokeMinutes[Mathf.Clamp(index, 0, PokeMinutes.Length - 1)]), IsNotifyOn)
+                .Toggle("settings.notify_head_badges", "settings.notify_head_badges.desc", () => _settings.IsNotifyHeadBadges, value => SetNotify(() => _settings.IsNotifyHeadBadges = value), IsNotifyOn)
+                .Header("settings.section.ignore")
+                .Button("settings.notify_ignored", null, "settings.notify_ignored.clear", ClearIgnoredNotifications, () => _notifications != null && _notifications.IgnoreList.Count > 0)
+                .WithDescription(DescribeIgnoredNotifications);
 
             SettingsPage sound = new SettingsPage("settings.tab.sound")
                 .Header("settings.section.volume")
@@ -702,7 +720,67 @@ namespace DesktopSchedule.App
             _notifications.IsContentShown = _settings.IsNotifyContentShown;
             _notifications.IsQuietInFocus = _settings.IsNotifyQuietInFocus;
             _notifications.PokeMinutes = _settings.NotifyPokeMinutes;
+            _notifications.IsHeadBadgesShown = _settings.IsNotifyHeadBadges;
             _notifications.IsEnabled = _settings.IsNotifyEnabled;
+        }
+
+        private void OnIgnoreRulesChanged()
+        {
+            _settings.NotifyIgnoreRules = _notifications.IgnoreList.Capture();
+            Save();
+        }
+
+        //== 알림 탭의 '이 앱 알림 끄기': 그 앱의 설정 줄을 끈 것과 같다
+        private void OnAppMuteRequested(NotificationApp app)
+        {
+            switch (app)
+            {
+                case NotificationApp.Slack:
+                    SetNotify(() => _settings.IsNotifySlack = false);
+                    break;
+                case NotificationApp.KakaoTalk:
+                    SetNotify(() => _settings.IsNotifyKakaoTalk = false);
+                    break;
+                case NotificationApp.Default:
+                case NotificationApp.Etc:
+                    SetNotify(() => _settings.IsNotifyEtc = false);
+                    break;
+                default:
+                    string key = NotificationApps.Get(app).Key;
+                    SetNotify(() => SetMessengerWatched(key, false));
+                    break;
+            }
+        }
+
+        private void ClearIgnoredNotifications()
+        {
+            _notifications?.IgnoreList.Clear();
+        }
+
+        //== "카카오톡 · 홍길동, 슬랙 · #일반 외 3개". 없으면 무시하는 법 안내
+        private string DescribeIgnoredNotifications()
+        {
+            NotificationIgnoreList list = _notifications != null ? _notifications.IgnoreList : null;
+            if (list == null || list.Count == 0)
+            {
+                return Texts.Get("settings.notify_ignored.none");
+            }
+
+            const int shown = 4;
+            System.Text.StringBuilder builder = new System.Text.StringBuilder();
+            for (int i = 0; i < list.Count && i < shown; i++)
+            {
+                NotificationIgnoreRule rule = list.Rules[i];
+                NotificationApps.TryParse(rule.App, out NotificationApp app);
+                if (builder.Length > 0)
+                {
+                    builder.Append(", ");
+                }
+
+                builder.Append(NotificationController.GetAppName(app)).Append(" · ").Append(UiControls.OneLine(rule.Title));
+            }
+
+            return list.Count > shown ? Texts.Format("settings.notify_ignored.list_more", builder.ToString(), list.Count - shown) : builder.ToString();
         }
 
         private void SetLanguage(int index)

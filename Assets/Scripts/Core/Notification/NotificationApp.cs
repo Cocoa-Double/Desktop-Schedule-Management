@@ -20,5 +20,7 @@ namespace DesktopSchedule.Core.Notification
         KakaoWork = 9,
         NaverWorks = 10,
         Jandi = 11,
+        //== Claude 데스크톱 앱(작업 끝남 등). 메신저는 아니지만 따로 묶어 켜고 끈다
+        Claude = 12,
     }
 }

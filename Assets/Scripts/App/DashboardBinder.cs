@@ -6,6 +6,7 @@ using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Focus;
 using DesktopSchedule.Core.Memo;
+using DesktopSchedule.Core.Notification;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Data;
 using DesktopSchedule.UI.Dashboard;
@@ -98,6 +99,7 @@ namespace DesktopSchedule.App
             if (_notifications != null)
             {
                 _view.SetNotificationDiagnosis(_notifications.Diagnose);
+                _view.SetNotificationIgnore(_notifications.IgnoreList, item => _notifications.Ignore(item), _notifications.MuteApp);
             }
 
             if (_ai != null)
@@ -182,6 +184,12 @@ namespace DesktopSchedule.App
         public void OpenNotifications()
         {
             Open(DashboardView.Tab.Notification);
+        }
+
+        /// <summary>알림 탭을 그 앱만 고른 채로 엽니다(null 이면 전체). 머리 위 동그라미를 눌렀을 때.</summary>
+        public void OpenNotifications(NotificationApp? app)
+        {
+            Open(view => view.OpenNotifications(app));
         }
 
         #endregion
