@@ -1,0 +1,20 @@
+{
+    "name": "DesktopSchedule.Shared",
+    "rootNamespace": "DesktopSchedule.Shared",
+    "references": [
+        "DesktopSchedule.Core",
+        "CocoaLib",
+        "CocoaLib.Localization",
+        "Unity.Localization",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

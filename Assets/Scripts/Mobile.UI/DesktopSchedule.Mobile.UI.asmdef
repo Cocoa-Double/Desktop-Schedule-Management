@@ -1,7 +1,7 @@
 {
     "name": "DesktopSchedule.Mobile.UI",
     "rootNamespace": "DesktopSchedule.Mobile.UI",
-    "references": ["DesktopSchedule.Core", "UnityEngine.UI", "Unity.InputSystem"],
+    "references": ["DesktopSchedule.Core", "DesktopSchedule.Shared", "UnityEngine.UI", "Unity.InputSystem"],
     "includePlatforms": ["Android", "Editor", "iOS"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
