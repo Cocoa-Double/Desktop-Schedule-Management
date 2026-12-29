@@ -66,7 +66,7 @@ PC 설정 창과 같은 구조로 만든다.
 | 고르기 판 | MobileChoicePicker, MobileDatePicker, MobileTimePicker, MobileConfirmSheet | 아래에서 올라옴, 뒤로 가기로 닫힘 |
 | 단추 색 | SetButtonColors(button, background, pressed[, border], radius) | 테두리 색을 직접 줄 때(고른 탭 Surface+RowBorder, 펼침 단추 Field+FieldBorder) |
 | 설정 화면 | SettingsScreen | 옆 탭 260 + 카드. 고르는 조작(스위치·펼침·단추)은 카드 오른쪽, 글 입력·상태 글은 카드 아래 너비 전체. 카드 자체가 단추(Row/RowPressed)라 어디를 눌러도 동작 |
-| 아이콘 | MobileSkin.Icon(MobileIcon) | 24 격자, 선 굵기 2, 둥근 끝. 글자(◀▶▼×)를 아이콘 대신 쓰지 않음. 설정 아이콘은 톱니바퀴 외곽선(이 8개 + 구멍)과 오른쪽 아래 렌치 |
+| 아이콘 | MobileSkin.Icon(MobileIcon) | 24 격자, 선 굵기 2, 둥근 끝. 글자(◀▶▼×)를 아이콘 대신 쓰지 않음. 설정 아이콘은 톱니바퀴 외곽선(이 8개 + 구멍)과 오른쪽 아래 렌치이고, 코드로 그리지 않고 그림 파일 `Resources/Mobile/SettingsIcon.png`(흰색 192px, 밉맵·압축 없음)을 쓴다(코드로 그리면 안드로이드에서 제대로 안 보였음). 그림을 고칠 때도 흰색 투명 PNG 로 |
 
 ## 5. 크기(모바일, 기준 해상도 1080×1920 픽셀)
 

@@ -40,6 +40,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private const int Supersample = 2;
         private const float PixelsPerUnit = 100f * Supersample;
+        private const string SettingsIconPath = "Mobile/SettingsIcon";
 
         #endregion
 
@@ -183,11 +184,26 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>
         /// 선 그림(24 칸 격자에 굵기 2 의 선으로 그린 아이콘)을 흰색으로 만듭니다. 색은 Image.color 로 입힙니다. 크게 그리고 밉맵으로 줄여 씁니다.
         /// </summary>
+        /// <remarks>
+        /// 설정(톱니바퀴 + 렌치)은 선이 많아 코드로 그리면 안드로이드에서 제대로 보이지 않아, 같은 모양의 그림 파일(Resources/Mobile/SettingsIcon.png, 흰색 192 픽셀)을 씁니다.
+        /// </remarks>
         public static Sprite Icon(MobileIcon icon)
         {
             if (_icons.TryGetValue(icon, out Sprite cached) && cached != null)
             {
                 return cached;
+            }
+
+            if (icon == MobileIcon.Settings)
+            {
+                Sprite file = Resources.Load<Sprite>(SettingsIconPath);
+                if (file != null)
+                {
+                    _icons[icon] = file;
+                    return file;
+                }
+
+                Debug.LogError("[MobileSkin] " + SettingsIconPath + " 그림이 없다(Resources/Mobile/SettingsIcon.png).");
             }
 
             const int size = 96;
@@ -282,13 +298,6 @@ namespace DesktopSchedule.Mobile.UI
                     shapes.Add(IconShape.Ring(11f, 11f, 7f));
                     shapes.Add(IconShape.Line(16.5f, 16.5f, 20f, 20f));
                     break;
-                case MobileIcon.Settings:
-                    //== 톱니바퀴(이 8개가 붙은 외곽선 + 가운데 구멍)와 오른쪽 아래 렌치. 바퀴살만 그리면 해·문양처럼 보인다
-                    AddGear(shapes, 9.2f, 9.2f, 8f, 6.1f, 8, 9f * Mathf.Deg2Rad);
-                    shapes.Add(IconShape.Ring(9.2f, 9.2f, 2.5f));
-                    shapes.Add(IconShape.Line(14.2f, 21.4f, 17.9f, 17.6f));
-                    AddArc(shapes, 19.9f, 15.3f, 2.8f, -45f + 38f, -45f + 360f - 38f, 24);
-                    break;
                 case MobileIcon.ChevronLeft:
                     shapes.Add(IconShape.Line(15f, 5f, 8f, 12f));
                     shapes.Add(IconShape.Line(8f, 12f, 15f, 19f));
@@ -351,52 +360,6 @@ namespace DesktopSchedule.Mobile.UI
             Vector2 ab = b - a;
             float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Vector2.Dot(ab, ab));
             return (p - (a + ab * t)).magnitude;
-        }
-
-        //== 톱니바퀴 외곽선: 이 꼭대기(바깥 반지름)와 뿌리(안 반지름)를 번갈아 잇는다. 첫 이는 위쪽
-        private static void AddGear(List<IconShape> shapes, float cx, float cy, float outer, float inner, int teeth, float topHalf)
-        {
-            List<Vector2> points = new List<Vector2>();
-            float step = Mathf.PI / teeth;
-            for (int i = 0; i < teeth; i++)
-            {
-                float center = 2f * Mathf.PI * i / teeth - Mathf.PI * 0.5f;
-                AddPolar(points, cx, cy, center - step, inner);
-                AddPolar(points, cx, cy, center - topHalf * 1.6f, inner);
-                AddPolar(points, cx, cy, center - topHalf, outer);
-                AddPolar(points, cx, cy, center + topHalf, outer);
-                AddPolar(points, cx, cy, center + topHalf * 1.6f, inner);
-                AddPolar(points, cx, cy, center + step, inner);
-            }
-
-            for (int i = 0; i < points.Count; i++)
-            {
-                Vector2 a = points[i];
-                Vector2 b = points[(i + 1) % points.Count];
-                shapes.Add(IconShape.Line(a.x, a.y, b.x, b.y));
-            }
-        }
-
-        //== 원호(도 단위, 격자 좌표는 아래로 갈수록 y 가 커짐)
-        private static void AddArc(List<IconShape> shapes, float cx, float cy, float radius, float fromDegrees, float toDegrees, int segments)
-        {
-            Vector2 previous = Vector2.zero;
-            for (int i = 0; i <= segments; i++)
-            {
-                float angle = Mathf.Lerp(fromDegrees, toDegrees, i / (float)segments) * Mathf.Deg2Rad;
-                Vector2 point = new Vector2(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle));
-                if (i > 0)
-                {
-                    shapes.Add(IconShape.Line(previous.x, previous.y, point.x, point.y));
-                }
-
-                previous = point;
-            }
-        }
-
-        private static void AddPolar(List<Vector2> points, float cx, float cy, float angle, float radius)
-        {
-            points.Add(new Vector2(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle)));
         }
 
         #endregion
