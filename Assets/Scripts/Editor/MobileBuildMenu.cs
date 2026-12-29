@@ -22,6 +22,12 @@ namespace DesktopSchedule.Editor
     /// (안드로이드 대상으로 남으면 에디터에서 데스크톱 씬을 실행할 때 Windows 코드가 빠진 채로 돌기 때문).
     /// </para>
     /// <para>
+    /// 빌드는 차례(큐)로 돌립니다. 빌드 대상을 바꾼 뒤에는 **에디터 스크립트가 새 대상으로 다시 컴파일되고 다시 읽힐 때까지 기다렸다가** 빌드합니다.
+    /// 같은 호출 안에서 대상을 바꾸고 바로 빌드하면 `#if UNITY_ANDROID` 로 묶인 에디터 코드(AndroidManifestPatcher, 알림 패키지의 매니페스트 처리)가
+    /// 아직 없는 상태라 매니페스트 항목이 모두 빠진 APK 가 나옵니다(모두 빌드에서만 생기던 문제). 남은 차례는 SessionState 에 두고, 다시 읽힌 뒤
+    /// [InitializeOnLoad] 정적 생성자가 이어서 돌립니다. 다시 읽기가 없으면 30초 뒤에 그냥 이어 갑니다.
+    /// </para>
+    /// <para>
     /// 빌드 결과가 최신이 되도록 빌드마다 먼저 준비합니다(PrepareBuild): 열린 씬·에셋 저장, 바깥에서 바뀐 파일 다시 읽기(AssetDatabase.Refresh),
     /// 컴파일 중이거나 컴파일 오류가 있으면 멈춤(옛 스크립트로 빌드되지 않게), UI.csv → String Table 동기화.
     /// 그리고 대상마다 Addressables 내용(현지화 테이블 등)을 그 대상으로 다시 만든 뒤 플레이어를 빌드합니다(BuildAddressables). 끝난 시각을 콘솔과 결과 창에 남깁니다.
@@ -31,7 +37,7 @@ namespace DesktopSchedule.Editor
     /// IL2CPP·ARM64·최소 SDK 를 확인하고, 구글 클라이언트 파일(Resources/google_mobile.json)이 없으면 동기화가 안 된다고 묻습니다.
     /// </para>
     /// <para>
-    /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림). 결과물은 프로젝트 폴더의 Builds 아래(Windows, Android)에 둡니다(저장소에 올리지 않음).
+    /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림, 위의 다시 읽기 기다림 포함). 결과물은 프로젝트 폴더의 Builds 아래(Windows, Android)에 둡니다(저장소에 올리지 않음).
     /// 안드로이드 서명은 아직 디버그 키입니다(직접 배포할 때는 Player Settings 에서 키 저장소를 정함).
     /// </para>
     /// <para>
@@ -40,6 +46,7 @@ namespace DesktopSchedule.Editor
     /// 끝나는 일이 있어(이때 AndroidManifestPatcher 와 알림 패키지의 항목이 모두 빠진 APK 가 나옴), 빠졌으면 빌드 캐시를 지우고(CleanBuildCache) 한 번 다시 빌드합니다.
     /// </para>
     /// </remarks>
+    [InitializeOnLoad]
     public static class MobileBuildMenu
     {
         #region Constants
@@ -53,6 +60,32 @@ namespace DesktopSchedule.Editor
         private const string ProviderMarker = "personal.cocoa.nekoschedule.IcsFileProvider";
         private const string NotificationMarker = "com.unity.androidnotifications.UnityNotificationManager";
         private const string GoogleSuffix = ".apps.googleusercontent.com";
+
+        private const string StepAndroid = "Android";
+        private const string StepWindows = "Windows";
+        private const string QueueKey = "NekoSchedule.Build.Queue";
+        private const string ResultsKey = "NekoSchedule.Build.Results";
+        private const string TitleKey = "NekoSchedule.Build.Title";
+        private const string RevealKey = "NekoSchedule.Build.Reveal";
+        private const string AwaitReloadKey = "NekoSchedule.Build.AwaitReload";
+        private const string SwitchedAtKey = "NekoSchedule.Build.SwitchedAt";
+        private const float ReloadTimeout = 30f;
+
+        #endregion
+
+        #region Initialization
+
+        //== 빌드 대상을 바꾸느라 에디터가 다시 읽혔으면 남은 빌드 차례를 이어서 돌린다
+        static MobileBuildMenu()
+        {
+            if (string.IsNullOrEmpty(SessionState.GetString(QueueKey, string.Empty)))
+            {
+                return;
+            }
+
+            SessionState.SetBool(AwaitReloadKey, false);
+            EditorApplication.delayCall += RunQueue;
+        }
 
         #endregion
 
@@ -68,25 +101,7 @@ namespace DesktopSchedule.Editor
 
             //== 지금 대상이 아닌 쪽을 먼저, 지금 대상을 마지막에 만든다(끝나면 대상이 처음 것으로 돌아옴)
             bool isAndroidActive = EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android;
-            bool isWindowsOk;
-            bool isAndroidOk;
-            if (isAndroidActive)
-            {
-                isWindowsOk = BuildWindows(false);
-                isAndroidOk = BuildAndroidApk(false);
-            }
-            else
-            {
-                isAndroidOk = BuildAndroidApk(false);
-                isWindowsOk = BuildWindows(false);
-            }
-
-            string result = $"PC: {(isWindowsOk ? "성공" : "실패")}\n안드로이드: {(isAndroidOk ? "성공" : "실패")}\n({System.DateTime.Now:HH:mm:ss} 빌드)";
-            Debug.Log("[Build] 모두 빌드 끝. " + result.Replace("\n", ", "));
-            if (EditorUtility.DisplayDialog("PC·안드로이드 모두 빌드", result + (isWindowsOk && isAndroidOk ? string.Empty : "\n\n실패한 쪽은 콘솔을 확인해 주세요."), "Builds 폴더 열기", "닫기"))
-            {
-                EditorUtility.RevealInFinder(isWindowsOk ? WindowsFolder : AndroidPath);
-            }
+            StartQueue("PC·안드로이드 모두 빌드", isAndroidActive ? StepWindows + "," + StepAndroid : StepAndroid + "," + StepWindows, false);
         }
 
         [MenuItem("Tools/Neko Schedule/모바일/안드로이드 빌드 (APK)")]
@@ -94,7 +109,7 @@ namespace DesktopSchedule.Editor
         {
             if (PrepareBuild("모바일 빌드"))
             {
-                BuildAndroidApk(true);
+                StartQueue("모바일 빌드", StepAndroid, true);
             }
         }
 
@@ -110,6 +125,121 @@ namespace DesktopSchedule.Editor
 
             string message = notes.Count == 0 ? "고칠 것이 없습니다." : string.Join("\n\n", notes);
             EditorUtility.DisplayDialog("모바일 빌드 설정 점검", message, "확인");
+        }
+
+        #endregion
+
+        #region Private Helpers - Queue
+
+        private static void StartQueue(string title, string steps, bool isRevealed)
+        {
+            SessionState.SetString(QueueKey, steps);
+            SessionState.SetString(ResultsKey, string.Empty);
+            SessionState.SetString(TitleKey, title);
+            SessionState.SetBool(RevealKey, isRevealed);
+            SessionState.SetBool(AwaitReloadKey, false);
+            RunQueue();
+        }
+
+        //== 차례의 맨 앞을 돌린다. 대상이 다르면 바꾸고 다시 읽힐 때까지 기다린다(정적 생성자나 delayCall 이 다시 부름)
+        private static void RunQueue()
+        {
+            string queue = SessionState.GetString(QueueKey, string.Empty);
+            if (queue.Length == 0)
+            {
+                return;
+            }
+
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            {
+                EditorApplication.delayCall += RunQueue;
+                return;
+            }
+
+            if (SessionState.GetBool(AwaitReloadKey, false))
+            {
+                if (EditorApplication.timeSinceStartup - SessionState.GetFloat(SwitchedAtKey, 0f) < ReloadTimeout)
+                {
+                    EditorApplication.delayCall += RunQueue;
+                    return;
+                }
+
+                SessionState.SetBool(AwaitReloadKey, false);
+                Debug.Log("[Build] 대상을 바꾼 뒤 에디터 다시 읽기가 없어 그대로 이어 간다.");
+            }
+
+            int comma = queue.IndexOf(',');
+            string step = comma < 0 ? queue : queue.Substring(0, comma);
+            string rest = comma < 0 ? string.Empty : queue.Substring(comma + 1);
+            bool isAndroid = step == StepAndroid;
+            BuildTarget target = isAndroid ? BuildTarget.Android : BuildTarget.StandaloneWindows64;
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+            {
+                BuildTargetGroup group = isAndroid ? BuildTargetGroup.Android : BuildTargetGroup.Standalone;
+                Debug.Log($"[Build] 빌드 대상을 {target} 로 바꾼다. 에디터 스크립트가 다시 읽힌 뒤 빌드한다.");
+                if (EditorUserBuildSettings.SwitchActiveBuildTarget(group, target) == false)
+                {
+                    Debug.LogError($"[Build] {target} 로 바꾸지 못했다. Unity Hub 에서 해당 빌드 모듈을 설치했는지 확인할 것.");
+                    FinishStep(step, false, rest);
+                    return;
+                }
+
+                SessionState.SetBool(AwaitReloadKey, true);
+                SessionState.SetFloat(SwitchedAtKey, (float)EditorApplication.timeSinceStartup);
+                EditorApplication.delayCall += RunQueue;
+                return;
+            }
+
+            //== 빌드 중 에디터가 멈춰도 같은 차례를 다시 돌리지 않게 먼저 뺀다
+            SessionState.SetString(QueueKey, rest);
+            bool isRevealed = SessionState.GetBool(RevealKey, false);
+            bool isOk = isAndroid ? BuildAndroidApk(isRevealed) : BuildWindows(isRevealed);
+            FinishStep(step, isOk, rest);
+        }
+
+        private static void FinishStep(string step, bool isOk, string rest)
+        {
+            string results = SessionState.GetString(ResultsKey, string.Empty);
+            SessionState.SetString(ResultsKey, results + (results.Length > 0 ? "," : string.Empty) + step + "=" + (isOk ? "1" : "0"));
+            SessionState.SetString(QueueKey, rest);
+            if (rest.Length > 0)
+            {
+                EditorApplication.delayCall += RunQueue;
+                return;
+            }
+
+            ShowSummary();
+        }
+
+        //== 모두 빌드면 결과 창을 보이고 차례 기록을 지운다
+        private static void ShowSummary()
+        {
+            string title = SessionState.GetString(TitleKey, "빌드");
+            string[] results = SessionState.GetString(ResultsKey, string.Empty).Split(',');
+            SessionState.EraseString(ResultsKey);
+            SessionState.EraseString(TitleKey);
+            SessionState.EraseBool(RevealKey);
+            SessionState.EraseBool(AwaitReloadKey);
+            SessionState.EraseFloat(SwitchedAtKey);
+            if (results.Length < 2)
+            {
+                return;
+            }
+
+            bool isWindowsOk = false;
+            bool isAndroidOk = false;
+            for (int i = 0; i < results.Length; i++)
+            {
+                isWindowsOk |= results[i] == StepWindows + "=1";
+                isAndroidOk |= results[i] == StepAndroid + "=1";
+            }
+
+            string result = $"PC: {(isWindowsOk ? "성공" : "실패")}\n안드로이드: {(isAndroidOk ? "성공" : "실패")}\n({System.DateTime.Now:HH:mm:ss} 빌드)";
+            Debug.Log("[Build] " + title + " 끝. " + result.Replace("\n", ", "));
+            if (EditorUtility.DisplayDialog(title, result + (isWindowsOk && isAndroidOk ? string.Empty : "\n\n실패한 쪽은 콘솔을 확인해 주세요."), "Builds 폴더 열기", "닫기"))
+            {
+                EditorUtility.RevealInFinder(isWindowsOk ? WindowsFolder : AndroidPath);
+            }
         }
 
         #endregion
@@ -192,9 +322,9 @@ namespace DesktopSchedule.Editor
                 return false;
             }
 
-            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64 && EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64) == false)
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64)
             {
-                Debug.LogError("[Build] Windows 로 바꾸지 못했다. Unity Hub 에서 Windows 빌드 모듈을 확인할 것.");
+                Debug.LogError("[Build] 빌드 대상이 Windows 가 아니다(빌드 차례가 대상을 먼저 바꾼다).");
                 return false;
             }
 
@@ -249,9 +379,9 @@ namespace DesktopSchedule.Editor
                 return false;
             }
 
-            if (EditorUserBuildSettings.activeBuildTarget != target && EditorUserBuildSettings.SwitchActiveBuildTarget(group, target) == false)
+            if (EditorUserBuildSettings.activeBuildTarget != target)
             {
-                EditorUtility.DisplayDialog("모바일 빌드", $"{target} 로 바꾸지 못했습니다. Unity Hub 에서 해당 빌드 모듈을 설치했는지 확인해 주세요.", "확인");
+                Debug.LogError($"[Mobile] 빌드 대상이 {target} 가 아니다(빌드 차례가 대상을 먼저 바꾼다).");
                 return false;
             }
 
