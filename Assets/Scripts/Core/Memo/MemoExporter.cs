@@ -66,7 +66,7 @@ namespace DesktopSchedule.Core.Memo
                 }
 
                 string time = memo.UpdatedAt.ToString(TimeFormat, CultureInfo.InvariantCulture);
-                string tags = FormatTags(memo.AllTags);
+                string tags = MemoTags.Format(memo.AllTags);
                 if (format == MemoExportFormat.Markdown)
                 {
                     builder.Append("## ").Append(memo.IsPinned ? "📌 " : string.Empty).Append(memoTitle).Append('\n').Append('\n');
@@ -118,27 +118,6 @@ namespace DesktopSchedule.Core.Memo
 
             title = normalized.Substring(0, lineEnd).Trim();
             body = normalized.Substring(lineEnd + 1).Trim('\n');
-        }
-
-        private static string FormatTags(List<string> tags)
-        {
-            if (tags == null || tags.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < tags.Count; i++)
-            {
-                if (i > 0)
-                {
-                    builder.Append(' ');
-                }
-
-                builder.Append('#').Append(tags[i]);
-            }
-
-            return builder.ToString();
         }
 
         #endregion

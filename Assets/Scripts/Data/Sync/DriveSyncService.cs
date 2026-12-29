@@ -91,21 +91,10 @@ namespace DesktopSchedule.Data.Sync
             get { return _deviceId; }
         }
 
-        public bool IsSyncing
-        {
-            get { return _isSyncing; }
-        }
-
         /// <summary>합친 결과를 저장소에 반영하는 중인지. 저장소 Changed 를 이 PC 의 변경으로 세지 않을 때 씁니다.</summary>
         public bool IsApplying
         {
             get { return _isApplying; }
-        }
-
-        /// <summary>드라이브 범위로 로그인해 두었는지. 없으면 자동 동기화는 NeedsLogin 으로 끝납니다.</summary>
-        public bool HasLogin
-        {
-            get { return _auth.HasScope(GoogleAuthProvider.DriveAppDataScope); }
         }
 
         #endregion

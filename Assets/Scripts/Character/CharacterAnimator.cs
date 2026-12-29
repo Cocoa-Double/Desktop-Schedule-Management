@@ -128,14 +128,6 @@ namespace DesktopSchedule.Character
             set { _restMotion = value; }
         }
 
-        /// <summary>
-        /// 캐릭터가 화면 오른쪽을 보고 있는지. 걸어서 방향을 틀면 바뀌고, 다른 애니메이션(딴짓, 알람, 매달림 등)도 이 방향으로 뒤집어 그립니다.
-        /// </summary>
-        public bool IsFacingRight
-        {
-            get { return Renderer != null && Renderer.flipX != _isArtFacingRight; }
-        }
-
         /// <summary>지금 그림이 시트 원래 방향과 반대로(좌우 뒤집어) 그려지는지.</summary>
         public bool IsFlipped
         {

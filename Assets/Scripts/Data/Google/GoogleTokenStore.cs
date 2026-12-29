@@ -1,6 +1,4 @@
-using System;
 using Cocoa.Lib.Network;
-using Cocoa.Lib.Save;
 
 namespace DesktopSchedule.Data.Google
 {
@@ -8,7 +6,7 @@ namespace DesktopSchedule.Data.Google
     /// 구글 리프레시 토큰을 persistentDataPath/google 아래에 암호화해 저장합니다.
     /// </summary>
     /// <remarks>
-    /// CocoaLib EncryptedSaveStorage 로 감싸고, 키는 빌드에 든 값과 Windows 사용자·PC 이름으로 만듭니다.
+    /// ProtectedStringStore(CocoaLib EncryptedSaveStorage)로 감싸고, 키는 빌드에 든 값과 Windows 사용자·PC 이름으로 만듭니다.
     /// 파일만 다른 PC 나 다른 계정으로 복사하면 열리지 않습니다. 같은 PC 의 같은 사용자가 마음먹고 꺼내는 것까지 막지는 못합니다.
     /// 파일이 손상돼 열리지 않으면 토큰이 없는 것으로 보고, 다음 연동 때 다시 로그인합니다.
     /// </remarks>
@@ -28,7 +26,7 @@ namespace DesktopSchedule.Data.Google
 
         #region Fields
 
-        private readonly SaveManager _saveManager;
+        private readonly ProtectedStringStore _store;
 
         #endregion
 
@@ -36,8 +34,7 @@ namespace DesktopSchedule.Data.Google
 
         public GoogleTokenStore()
         {
-            DerivedSaveKeyProvider keys = new DerivedSaveKeyProvider(AppSecret, GetOwnerId);
-            _saveManager = new SaveManager(new EncryptedSaveStorage(new FileSaveStorage("google", ".dat"), keys));
+            _store = new ProtectedStringStore("google", AppSecret);
         }
 
         #endregion
@@ -46,8 +43,7 @@ namespace DesktopSchedule.Data.Google
 
         public string GetRefreshToken()
         {
-            LoadResult<string> result = _saveManager.Load<string>(SaveKey);
-            return result.IsSuccess && result.Value != null ? result.Value : string.Empty;
+            return _store.Get(SaveKey);
         }
 
         public void SetRefreshToken(string refreshToken)
@@ -58,40 +54,24 @@ namespace DesktopSchedule.Data.Google
                 return;
             }
 
-            _saveManager.Save(SaveKey, refreshToken);
+            _store.Set(SaveKey, refreshToken);
         }
 
         public void Clear()
         {
-            _saveManager.Delete(SaveKey);
-            _saveManager.Delete(ScopesKey);
+            _store.Delete(SaveKey);
+            _store.Delete(ScopesKey);
         }
 
         /// <summary>저장된 로그인이 허락받은 범위(공백으로 나눔). 모르면 빈 글.</summary>
         public string GetGrantedScopes()
         {
-            LoadResult<string> result = _saveManager.Load<string>(ScopesKey);
-            return result.IsSuccess && result.Value != null ? result.Value : string.Empty;
+            return _store.Get(ScopesKey);
         }
 
         public void SetGrantedScopes(string scopes)
         {
-            if (string.IsNullOrEmpty(scopes))
-            {
-                _saveManager.Delete(ScopesKey);
-                return;
-            }
-
-            _saveManager.Save(ScopesKey, scopes);
-        }
-
-        #endregion
-
-        #region Private Helpers
-
-        private static string GetOwnerId()
-        {
-            return Environment.UserName + "@" + Environment.MachineName;
+            _store.Set(ScopesKey, scopes);
         }
 
         #endregion

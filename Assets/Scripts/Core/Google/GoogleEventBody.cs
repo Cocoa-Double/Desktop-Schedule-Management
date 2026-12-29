@@ -51,7 +51,7 @@ namespace DesktopSchedule.Core.Google
             StringBuilder builder = new StringBuilder(256);
             builder.Append('{');
 
-            AppendString(builder, "summary", string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title);
+            AppendString(builder, "summary", ScheduleText.TitleOf(entry));
             builder.Append(',');
 
             string description = isShared ? BuildSharedDescription(entry) : BuildDescription(entry);
@@ -95,9 +95,9 @@ namespace DesktopSchedule.Core.Google
             string rule = entry.IsLunarRepeating ? BuildLunarDates(entry, timeZone) : BuildRecurrenceRule(entry);
             if (rule != null)
             {
-                builder.Append(",\"recurrence\":[\"");
-                AppendEscaped(builder, rule);
-                builder.Append("\"]");
+                builder.Append(",\"recurrence\":[");
+                MiniJson.AppendQuoted(builder, rule);
+                builder.Append(']');
             }
 
             builder.Append(",\"reminders\":{\"useDefault\":false");
@@ -250,9 +250,8 @@ namespace DesktopSchedule.Core.Google
             builder.Append('"');
             if (string.IsNullOrEmpty(timeZone) == false)
             {
-                builder.Append(",\"timeZone\":\"");
-                AppendEscaped(builder, timeZone);
-                builder.Append('"');
+                builder.Append(",\"timeZone\":");
+                MiniJson.AppendQuoted(builder, timeZone);
             }
 
             builder.Append('}');
@@ -260,47 +259,8 @@ namespace DesktopSchedule.Core.Google
 
         private static void AppendString(StringBuilder builder, string name, string value)
         {
-            builder.Append('"').Append(name).Append("\":\"");
-            AppendEscaped(builder, value);
-            builder.Append('"');
-        }
-
-        //== JSON 문자열 이스케이프. 따옴표, 역슬래시, 제어 문자만 바꾸고 한글 등은 그대로 둔다
-        private static void AppendEscaped(StringBuilder builder, string value)
-        {
-            for (int i = 0; i < value.Length; i++)
-            {
-                char c = value[i];
-                switch (c)
-                {
-                    case '"':
-                        builder.Append("\\\"");
-                        break;
-                    case '\\':
-                        builder.Append("\\\\");
-                        break;
-                    case '\n':
-                        builder.Append("\\n");
-                        break;
-                    case '\r':
-                        builder.Append("\\r");
-                        break;
-                    case '\t':
-                        builder.Append("\\t");
-                        break;
-                    default:
-                        if (c < 0x20)
-                        {
-                            builder.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                        }
-                        else
-                        {
-                            builder.Append(c);
-                        }
-
-                        break;
-                }
-            }
+            builder.Append('"').Append(name).Append("\":");
+            MiniJson.AppendQuoted(builder, value);
         }
 
         #endregion

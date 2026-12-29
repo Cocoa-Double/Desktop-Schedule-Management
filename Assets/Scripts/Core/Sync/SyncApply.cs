@@ -18,6 +18,9 @@ namespace DesktopSchedule.Core.Sync
         public sealed class Access<T>
         {
             public Func<T, string> GetSyncId;
+
+            //== SyncEntries(Book 공통 처리)가 전역 ID 를 채울 때만 쓴다. Apply 는 쓰지 않는다
+            public Action<T, string> SetSyncId;
             public Func<T, long> GetUpdatedTicks;
             public Func<T, long> GetId;
             public Action<T, long> SetId;

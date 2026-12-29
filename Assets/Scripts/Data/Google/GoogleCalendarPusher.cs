@@ -216,12 +216,6 @@ namespace DesktopSchedule.Data.Google
             return PendingDeletes().Count > 0;
         }
 
-        /// <summary>저장된 구글 로그인을 지웁니다. 다음에 올릴 때 다시 로그인합니다.</summary>
-        public void Logout()
-        {
-            _auth.ClearTokens();
-        }
-
         /// <summary>공유 캘린더의 구글 캘린더 설정 화면(공유·초대) 주소. 공유 캘린더를 아직 만들지 않았으면 null.</summary>
         public static string GetSharedSettingsUrl()
         {

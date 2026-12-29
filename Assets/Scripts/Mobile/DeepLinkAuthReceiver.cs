@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using DesktopSchedule.Core.Google;
 using DesktopSchedule.Data.Google;
 using UnityEngine;
 
@@ -127,38 +128,7 @@ namespace DesktopSchedule.Mobile
                 return;
             }
 
-            string code = null;
-            string state = null;
-            string error = null;
-            int query = url.IndexOf('?');
-            if (query >= 0)
-            {
-                string[] pairs = url.Substring(query + 1).Split('&');
-                for (int i = 0; i < pairs.Length; i++)
-                {
-                    int equals = pairs[i].IndexOf('=');
-                    if (equals <= 0)
-                    {
-                        continue;
-                    }
-
-                    string key = pairs[i].Substring(0, equals);
-                    string value = Uri.UnescapeDataString(pairs[i].Substring(equals + 1).Replace('+', ' '));
-                    switch (key)
-                    {
-                        case "code":
-                            code = value;
-                            break;
-                        case "state":
-                            state = value;
-                            break;
-                        case "error":
-                            error = value;
-                            break;
-                    }
-                }
-            }
-
+            OAuthRedirectQuery.TryParse(url, out string code, out string state, out string error);
             if (string.IsNullOrEmpty(code) && string.IsNullOrEmpty(error))
             {
                 error = "no_code";

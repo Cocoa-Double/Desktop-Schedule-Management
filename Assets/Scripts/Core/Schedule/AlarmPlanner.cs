@@ -9,7 +9,7 @@ namespace DesktopSchedule.Core.Schedule
     /// </summary>
     /// <remarks>
     /// 일정이 추가·수정·삭제되면 Rebuild를 다시 호출해야 한다. 이미 울린 알람은 (일정 Id, 알람 시각) 기준으로 기억하므로,
-    /// 일정 시각을 바꾸면 새 시각에 다시 울린다. 앱이 꺼져 있는 동안 지나간 알람은 MissedGrace 이내면 울리고 그보다 오래되면 건너뛴다.
+    /// 일정 시각을 바꾸면 새 시각에 다시 울린다. 앱이 꺼져 있는 동안 지나간 알람은 유예 시간(생성자 missedGrace, 기본 DefaultMissedGrace) 이내면 울리고 그보다 오래되면 건너뛴다.
     /// 반복 일정은 다음 발생 하나만 기다리고, 울리면 그다음 발생을 바로 이어 기다린다. AlarmTriggered 에는 그 발생의 시각을 가진 일정 복사본이 온다.
     /// Snooze 로 울린 알람을 N분 뒤에 한 번 더 울릴 수 있다. 다시 울림은 메모리에만 두고(앱을 끄면 사라짐), 일정이 지워지거나 알람이 꺼지면 버린다.
     /// </remarks>
@@ -81,11 +81,6 @@ namespace DesktopSchedule.Core.Schedule
         public int PendingCount
         {
             get { return _pending.Count; }
-        }
-
-        public TimeSpan MissedGrace
-        {
-            get { return _missedGrace; }
         }
 
         #endregion

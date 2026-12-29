@@ -68,32 +68,7 @@ namespace DesktopSchedule.Core.Todo
         public void Load(TodoSaveData data)
         {
             _data = data ?? new TodoSaveData();
-            if (_data.Entries == null)
-            {
-                _data.Entries = new List<TodoEntry>();
-            }
-
-            if (_data.Deleted == null)
-            {
-                _data.Deleted = new List<SyncTombstone>();
-            }
-
-            _data.Entries.RemoveAll(entry => entry == null);
-            SyncIds.CleanTombstones(_data.Deleted, (_clock.Now - SyncMerge.TombstoneLifetime).Ticks);
-            long maxId = 0;
-            for (int i = 0; i < _data.Entries.Count; i++)
-            {
-                TodoEntry entry = _data.Entries[i];
-                maxId = Math.Max(maxId, entry.Id);
-
-                //== 동기화 전에 만든 할 일에도 전역 ID 를 준다(다음 저장 때 기록됨)
-                if (string.IsNullOrEmpty(entry.SyncId))
-                {
-                    entry.SyncId = SyncIds.NewItemId();
-                }
-            }
-
-            _data.NextId = Math.Max(Math.Max(_data.NextId, 1), maxId + 1);
+            SyncEntries.Prepare(ref _data.Entries, ref _data.Deleted, ref _data.NextId, _clock.Now, Access);
             _data.Entries.Sort(Compare);
         }
 
@@ -104,7 +79,7 @@ namespace DesktopSchedule.Core.Todo
 
         public bool TryGet(long id, out TodoEntry entry)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             entry = index >= 0 ? _data.Entries[index] : null;
             return index >= 0;
         }
@@ -117,12 +92,7 @@ namespace DesktopSchedule.Core.Todo
             }
 
             long now = _clock.Now.Ticks;
-            if (entry.Id <= 0)
-            {
-                entry.Id = _data.NextId;
-            }
-
-            _data.NextId = Math.Max(_data.NextId, entry.Id + 1);
+            entry.Id = SyncEntries.ClaimId(entry.Id, ref _data.NextId);
             if (entry.CreatedTicks <= 0)
             {
                 entry.CreatedTicks = now;
@@ -141,30 +111,8 @@ namespace DesktopSchedule.Core.Todo
             entry.Text = entry.Text != null ? entry.Text.Trim() : string.Empty;
             entry.UpdatedTicks = now;
 
-            int index = IndexOf(entry.Id);
-
-            //== 전역 ID 는 한 번 정하면 바꾸지 않는다. 넘겨받은 복사본에 없으면 지금 것을, 처음이면 새로 만든다
-            if (string.IsNullOrEmpty(entry.SyncId))
-            {
-                entry.SyncId = index >= 0 && string.IsNullOrEmpty(_data.Entries[index].SyncId) == false ? _data.Entries[index].SyncId : SyncIds.NewItemId();
-            }
-
-            //== 다른 항목을 복사해 만든 새 항목은 전역 ID 까지 복사돼 온다. 같은 ID 가 둘이면 합칠 때 하나로 뭉치므로 새로 준다
-            if (IsSyncIdTaken(entry.SyncId, entry.Id))
-            {
-                entry.SyncId = SyncIds.NewItemId();
-            }
-
-            TodoEntry stored = entry.Clone();
-            if (index >= 0)
-            {
-                _data.Entries[index] = stored;
-            }
-            else
-            {
-                _data.Entries.Add(stored);
-            }
-
+            int index = SyncEntries.IndexOf(_data.Entries, entry.Id, Access);
+            SyncEntries.Store(_data.Entries, entry, index, Access);
             _data.Entries.Sort(Compare);
             Changed?.Invoke();
             return entry.Id;
@@ -172,17 +120,13 @@ namespace DesktopSchedule.Core.Todo
 
         public bool Remove(long id)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             if (index < 0)
             {
                 return false;
             }
 
-            TodoEntry removed = _data.Entries[index];
-            _data.Entries.RemoveAt(index);
-
-            //== 다른 기기에서도 지워지도록 표시를 남긴다(마지막 수정보다 늦은 시각)
-            SyncIds.AddTombstone(_data.Deleted, removed.SyncId, Math.Max(_clock.Now.Ticks, removed.UpdatedTicks));
+            SyncEntries.RemoveAt(_data.Entries, _data.Deleted, index, _clock.Now.Ticks, Access);
             Changed?.Invoke();
             return true;
         }
@@ -195,7 +139,7 @@ namespace DesktopSchedule.Core.Todo
                 TodoEntry entry = _data.Entries[i];
                 if (entry.IsDone)
                 {
-                    SyncIds.AddTombstone(_data.Deleted, entry.SyncId, Math.Max(now, entry.UpdatedTicks));
+                    SyncEntries.AddTombstone(_data.Deleted, entry, now, Access);
                 }
             }
 
@@ -239,11 +183,8 @@ namespace DesktopSchedule.Core.Todo
         /// </summary>
         public int ApplySync(IReadOnlyList<TodoEntry> merged, IReadOnlyList<SyncTombstone> deleted)
         {
-            long nextId = _data.NextId;
-            int changes = SyncApply.Apply(_data.Entries, merged, deleted, Access, ref nextId);
-            _data.NextId = nextId;
-            bool isTombstoneChanged = SyncApply.ReplaceTombstones(_data.Deleted, deleted);
-            if (changes > 0 || isTombstoneChanged)
+            int changes = SyncEntries.ApplySync(_data.Entries, _data.Deleted, merged, deleted, Access, ref _data.NextId, out bool isChanged);
+            if (isChanged)
             {
                 _data.Entries.Sort(Compare);
                 Changed?.Invoke();
@@ -259,38 +200,12 @@ namespace DesktopSchedule.Core.Todo
         private static readonly SyncApply.Access<TodoEntry> Access = new SyncApply.Access<TodoEntry>
         {
             GetSyncId = e => e.SyncId,
+            SetSyncId = (e, syncId) => e.SyncId = syncId,
             GetUpdatedTicks = e => e.UpdatedTicks,
             GetId = e => e.Id,
             SetId = (e, id) => e.Id = id,
             Clone = e => e.Clone()
         };
-
-        private bool IsSyncIdTaken(string syncId, long id)
-        {
-            List<TodoEntry> entries = _data.Entries;
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].Id != id && entries[i].SyncId == syncId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private int IndexOf(long id)
-        {
-            for (int i = 0; i < _data.Entries.Count; i++)
-            {
-                if (_data.Entries[i].Id == id)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
-        }
 
         //== 안 끝낸 것 먼저(기한 빠른 순, 기한 없는 것은 뒤, 같으면 만든 순), 끝낸 것은 최근에 끝낸 순
         private static int Compare(TodoEntry a, TodoEntry b)

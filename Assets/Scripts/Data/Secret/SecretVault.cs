@@ -189,12 +189,6 @@ namespace DesktopSchedule.Data.Secret
             return TryOpen(text, BackupAssociatedData, out json);
         }
 
-        /// <summary>백업 파일 글이 암호화된 것인지.</summary>
-        public static bool IsProtectedBackup(string text)
-        {
-            return text != null && text.StartsWith(BackupMarker, StringComparison.Ordinal);
-        }
-
         #endregion
 
         #region Private Helpers

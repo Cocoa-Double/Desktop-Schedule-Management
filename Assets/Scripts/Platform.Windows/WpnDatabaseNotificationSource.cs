@@ -39,8 +39,6 @@ namespace DesktopSchedule.Platform.Windows
 
         private const string ActiveSql = "SELECT Id FROM Notification WHERE Type = 'toast' AND Id >= ?1";
 
-        private const string MaxIdSql = "SELECT IFNULL(MAX(Id), 0) FROM Notification";
-
         //== 진단: 알림 앱으로 등록된 앱마다 지금 남아 있는 토스트 수
         private const string SummarySql =
             "SELECT h.PrimaryId, COUNT(n.Id) FROM NotificationHandler h " +
@@ -129,10 +127,7 @@ namespace DesktopSchedule.Platform.Windows
                     count++;
                 }
 
-                if (step != Sqlite.Done)
-                {
-                    ReportStepError(step);
-                }
+                IsStepDone(step);
             }
             finally
             {
@@ -164,37 +159,7 @@ namespace DesktopSchedule.Platform.Windows
                     results.Add(Sqlite.sqlite3_column_int64(statement, 0));
                 }
 
-                if (step != Sqlite.Done)
-                {
-                    ReportStepError(step);
-                    return false;
-                }
-
-                return true;
-            }
-            finally
-            {
-                Sqlite.sqlite3_finalize(statement);
-            }
-        }
-
-        /// <summary>지금 저장소에서 가장 큰 알림 ID. 읽지 못하면 -1.</summary>
-        public long GetLatestId()
-        {
-            if (IsAvailable == false || EnsureOpen() == false)
-            {
-                return -1;
-            }
-
-            IntPtr statement = Prepare(MaxIdSql);
-            if (statement == IntPtr.Zero)
-            {
-                return -1;
-            }
-
-            try
-            {
-                return Sqlite.sqlite3_step(statement) == Sqlite.Row ? Sqlite.sqlite3_column_int64(statement, 0) : -1;
+                return IsStepDone(step);
             }
             finally
             {
@@ -230,13 +195,7 @@ namespace DesktopSchedule.Platform.Windows
                     results.Add(new NotificationSourceSummary(appId, _resolver.Resolve(appId), count));
                 }
 
-                if (step != Sqlite.Done)
-                {
-                    ReportStepError(step);
-                    return false;
-                }
-
-                return true;
+                return IsStepDone(step);
             }
             finally
             {
@@ -304,6 +263,18 @@ namespace DesktopSchedule.Platform.Windows
         }
 
         //== 잠김·바쁨은 다음 폴링에서 다시 한다. 그 밖의 오류는 연결을 닫고 다음에 다시 연다
+        //== 끝까지 읽었는지. 중간에 멈췄으면 오류를 남기고 false
+        private bool IsStepDone(int step)
+        {
+            if (step != Sqlite.Done)
+            {
+                ReportStepError(step);
+                return false;
+            }
+
+            return true;
+        }
+
         private void ReportStepError(int step)
         {
             if (step == Sqlite.Busy || step == Sqlite.Locked)

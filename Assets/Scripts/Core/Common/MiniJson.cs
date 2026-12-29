@@ -111,6 +111,21 @@ namespace DesktopSchedule.Core.Common
             }
 
             StringBuilder builder = new StringBuilder(text.Length + 2);
+            AppendQuoted(builder, text);
+            return builder.ToString();
+        }
+
+        /// <summary>
+        /// 문자열을 따옴표로 감싼 JSON 문자열로 builder 에 붙인다(null 이면 null). 따옴표·역슬래시·제어 문자만 바꾸고 한글 등은 그대로 둔다.
+        /// </summary>
+        public static void AppendQuoted(StringBuilder builder, string text)
+        {
+            if (text == null)
+            {
+                builder.Append("null");
+                return;
+            }
+
             builder.Append('"');
             for (int i = 0; i < text.Length; i++)
             {
@@ -153,7 +168,6 @@ namespace DesktopSchedule.Core.Common
             }
 
             builder.Append('"');
-            return builder.ToString();
         }
 
         #endregion

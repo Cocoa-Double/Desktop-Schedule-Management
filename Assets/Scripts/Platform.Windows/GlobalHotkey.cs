@@ -23,7 +23,6 @@ namespace DesktopSchedule.Platform.Windows
         public const int VkControl = 0x11;
         public const int VkAlt = 0x12;
         public const int VkShift = 0x10;
-        public const int VkSpace = 0x20;
         public const int VkLeftWin = 0x5B;
         public const int VkRightWin = 0x5C;
 
@@ -44,7 +43,7 @@ namespace DesktopSchedule.Platform.Windows
 
         #region Initialization
 
-        /// <param name="key">가상 키 코드. 예: VkSpace</param>
+        /// <param name="key">가상 키 코드. 예: 0x20(스페이스)</param>
         public GlobalHotkey(bool useControl, bool useAlt, bool useShift, int key, bool useWin = false)
         {
             _useControl = useControl;

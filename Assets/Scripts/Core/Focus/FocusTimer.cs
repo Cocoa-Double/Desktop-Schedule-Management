@@ -77,11 +77,6 @@ namespace DesktopSchedule.Core.Focus
             get { return _isPaused; }
         }
 
-        public bool IsBreak
-        {
-            get { return _phase == FocusPhase.ShortBreak || _phase == FocusPhase.LongBreak; }
-        }
-
         /// <summary>남은 시간. 멈춰 있으면 0.</summary>
         public TimeSpan Remaining
         {

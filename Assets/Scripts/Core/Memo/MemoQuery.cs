@@ -36,11 +36,6 @@ namespace DesktopSchedule.Core.Memo
             get { return _tags; }
         }
 
-        public IReadOnlyList<string> Words
-        {
-            get { return _words; }
-        }
-
         #endregion
 
         #region Initialization

@@ -68,11 +68,6 @@ namespace DesktopSchedule.Core.Schedule
         public void Load(ScheduleSaveData data)
         {
             _data = data ?? new ScheduleSaveData();
-            if (_data.Entries == null)
-            {
-                _data.Entries = new List<ScheduleEntry>();
-            }
-
             if (_data.PendingGoogleDeleteIds == null)
             {
                 _data.PendingGoogleDeleteIds = new List<string>();
@@ -83,28 +78,7 @@ namespace DesktopSchedule.Core.Schedule
                 _data.PendingSharedDeleteIds = new List<string>();
             }
 
-            if (_data.Deleted == null)
-            {
-                _data.Deleted = new List<SyncTombstone>();
-            }
-
-            _data.Entries.RemoveAll(entry => entry == null);
-            SyncIds.CleanTombstones(_data.Deleted, (_clock.Now - SyncMerge.TombstoneLifetime).Ticks);
-
-            long maxId = 0;
-            for (int i = 0; i < _data.Entries.Count; i++)
-            {
-                ScheduleEntry entry = _data.Entries[i];
-                maxId = Math.Max(maxId, entry.Id);
-
-                //== 동기화 전에 만든 일정에도 전역 ID 를 준다(다음 저장 때 기록됨)
-                if (string.IsNullOrEmpty(entry.SyncId))
-                {
-                    entry.SyncId = SyncIds.NewItemId();
-                }
-            }
-
-            _data.NextId = Math.Max(Math.Max(_data.NextId, 1), maxId + 1);
+            SyncEntries.Prepare(ref _data.Entries, ref _data.Deleted, ref _data.NextId, _clock.Now, Access);
             _data.Entries.Sort(Compare);
         }
 
@@ -140,7 +114,7 @@ namespace DesktopSchedule.Core.Schedule
 
         public bool TryGet(long id, out ScheduleEntry entry)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             entry = index >= 0 ? _data.Entries[index] : null;
             return index >= 0;
         }
@@ -152,41 +126,14 @@ namespace DesktopSchedule.Core.Schedule
                 throw new ArgumentNullException(nameof(entry));
             }
 
-            if (entry.Id <= 0)
-            {
-                entry.Id = _data.NextId;
-            }
-
-            _data.NextId = Math.Max(_data.NextId, entry.Id + 1);
-
-            int index = IndexOf(entry.Id);
+            entry.Id = SyncEntries.ClaimId(entry.Id, ref _data.NextId);
+            int index = SyncEntries.IndexOf(_data.Entries, entry.Id, Access);
             long previousTicks = Math.Max(entry.UpdatedTicks, index >= 0 ? _data.Entries[index].UpdatedTicks : 0);
 
             //== 같은 틱에 두 번 고쳐도 수정 시각이 바뀌어야 구글에 올릴 대상으로 잡힌다
             entry.UpdatedTicks = Math.Max(_clock.Now.Ticks, previousTicks + 1);
 
-            //== 전역 ID 는 한 번 정하면 바꾸지 않는다. 넘겨받은 복사본에 없으면 지금 것을, 처음이면 새로 만든다
-            if (string.IsNullOrEmpty(entry.SyncId))
-            {
-                entry.SyncId = index >= 0 && string.IsNullOrEmpty(_data.Entries[index].SyncId) == false ? _data.Entries[index].SyncId : SyncIds.NewItemId();
-            }
-
-            //== 다른 항목을 복사해 만든 새 항목은 전역 ID 까지 복사돼 온다. 같은 ID 가 둘이면 합칠 때 하나로 뭉치므로 새로 준다
-            if (IsSyncIdTaken(entry.SyncId, entry.Id))
-            {
-                entry.SyncId = SyncIds.NewItemId();
-            }
-
-            ScheduleEntry stored = entry.Clone();
-            if (index >= 0)
-            {
-                _data.Entries[index] = stored;
-            }
-            else
-            {
-                _data.Entries.Add(stored);
-            }
-
+            SyncEntries.Store(_data.Entries, entry, index, Access);
             _data.Entries.Sort(Compare);
             Changed?.Invoke();
             return entry.Id;
@@ -194,17 +141,13 @@ namespace DesktopSchedule.Core.Schedule
 
         public bool Remove(long id)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             if (index < 0)
             {
                 return false;
             }
 
-            ScheduleEntry removed = _data.Entries[index];
-            _data.Entries.RemoveAt(index);
-
-            //== 다른 기기에서도 지워지도록 표시를 남긴다(마지막 수정보다 늦은 시각)
-            SyncIds.AddTombstone(_data.Deleted, removed.SyncId, Math.Max(_clock.Now.Ticks, removed.UpdatedTicks));
+            ScheduleEntry removed = SyncEntries.RemoveAt(_data.Entries, _data.Deleted, index, _clock.Now.Ticks, Access);
 
             //== 구글·공유 캘린더에 올라가 있던 일정은 다음에 올릴 때 거기서도 지운다
             QueueCalendarDeletes(removed);
@@ -214,7 +157,7 @@ namespace DesktopSchedule.Core.Schedule
 
         public bool MarkGooglePushed(long id, string googleEventId, long pushedUpdatedTicks)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             if (index < 0 || string.IsNullOrEmpty(googleEventId))
             {
                 return false;
@@ -240,7 +183,7 @@ namespace DesktopSchedule.Core.Schedule
 
         public bool MarkSharedPushed(long id, string sharedEventId, long pushedUpdatedTicks)
         {
-            int index = IndexOf(id);
+            int index = SyncEntries.IndexOf(_data.Entries, id, Access);
             if (index < 0)
             {
                 return false;
@@ -271,16 +214,13 @@ namespace DesktopSchedule.Core.Schedule
         public int ApplySync(IReadOnlyList<ScheduleEntry> merged, IReadOnlyList<SyncTombstone> deleted)
         {
             List<ScheduleEntry> removed = new List<ScheduleEntry>();
-            long nextId = _data.NextId;
-            int changes = SyncApply.Apply(_data.Entries, merged, deleted, Access, ref nextId, removed);
-            _data.NextId = nextId;
+            int changes = SyncEntries.ApplySync(_data.Entries, _data.Deleted, merged, deleted, Access, ref _data.NextId, out bool isChanged, removed);
             for (int i = 0; i < removed.Count; i++)
             {
                 QueueCalendarDeletes(removed[i]);
             }
 
-            bool isTombstoneChanged = SyncApply.ReplaceTombstones(_data.Deleted, deleted);
-            if (changes > 0 || isTombstoneChanged)
+            if (isChanged)
             {
                 _data.Entries.Sort(Compare);
                 Changed?.Invoke();
@@ -297,6 +237,7 @@ namespace DesktopSchedule.Core.Schedule
         private static readonly SyncApply.Access<ScheduleEntry> Access = new SyncApply.Access<ScheduleEntry>
         {
             GetSyncId = e => e.SyncId,
+            SetSyncId = (e, syncId) => e.SyncId = syncId,
             GetUpdatedTicks = e => e.UpdatedTicks,
             GetId = e => e.Id,
             SetId = (e, id) => e.Id = id,
@@ -328,34 +269,6 @@ namespace DesktopSchedule.Core.Schedule
             {
                 _data.PendingSharedDeleteIds.Add(removed.SharedEventId);
             }
-        }
-
-        private bool IsSyncIdTaken(string syncId, long id)
-        {
-            List<ScheduleEntry> entries = _data.Entries;
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].Id != id && entries[i].SyncId == syncId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private int IndexOf(long id)
-        {
-            List<ScheduleEntry> entries = _data.Entries;
-            for (int i = 0; i < entries.Count; i++)
-            {
-                if (entries[i].Id == id)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         //== 끝이 시작보다 앞서거나 같으면 시작 시점 하나로 본다

@@ -1,5 +1,4 @@
 using System;
-using Cocoa.Lib.Save;
 using DesktopSchedule.Core.Secret;
 
 namespace DesktopSchedule.Data.Sync
@@ -31,7 +30,7 @@ namespace DesktopSchedule.Data.Sync
 
         #region Fields
 
-        private readonly SaveManager _saveManager;
+        private readonly ProtectedStringStore _store;
 
         #endregion
 
@@ -39,8 +38,7 @@ namespace DesktopSchedule.Data.Sync
 
         public SyncPasswordStore()
         {
-            DerivedSaveKeyProvider keys = new DerivedSaveKeyProvider(AppSecret, GetOwnerId);
-            _saveManager = new SaveManager(new EncryptedSaveStorage(new FileSaveStorage("sync", ".dat"), keys));
+            _store = new ProtectedStringStore("sync", AppSecret);
         }
 
         #endregion
@@ -50,19 +48,18 @@ namespace DesktopSchedule.Data.Sync
         /// <summary>저장된 동기화 비밀번호. 없으면 빈 글.</summary>
         public string GetPassword()
         {
-            LoadResult<string> result = _saveManager.Load<string>(PasswordKey);
-            return result.IsSuccess && result.Value != null ? result.Value : string.Empty;
+            return _store.Get(PasswordKey);
         }
 
         /// <summary>이 PC 파일을 암호화할 때 쓸 소금. 없으면 만들어 저장합니다.</summary>
         public byte[] GetOrCreateSalt()
         {
-            LoadResult<string> result = _saveManager.Load<string>(SaltKey);
-            if (result.IsSuccess && string.IsNullOrEmpty(result.Value) == false)
+            string saved = _store.Get(SaltKey);
+            if (saved.Length > 0)
             {
                 try
                 {
-                    return Convert.FromBase64String(result.Value);
+                    return Convert.FromBase64String(saved);
                 }
                 catch (FormatException)
                 {
@@ -71,30 +68,15 @@ namespace DesktopSchedule.Data.Sync
             }
 
             byte[] salt = SecretLock.NewSalt();
-            _saveManager.Save(SaltKey, Convert.ToBase64String(salt));
+            _store.Set(SaltKey, Convert.ToBase64String(salt));
             return salt;
         }
 
         /// <summary>동기화 비밀번호를 바꿉니다. 빈 글이면 지웁니다(암호화하지 않음). 소금도 새로 만듭니다.</summary>
         public void SetPassword(string password)
         {
-            _saveManager.Delete(SaltKey);
-            if (string.IsNullOrEmpty(password))
-            {
-                _saveManager.Delete(PasswordKey);
-                return;
-            }
-
-            _saveManager.Save(PasswordKey, password);
-        }
-
-        #endregion
-
-        #region Private Helpers
-
-        private static string GetOwnerId()
-        {
-            return Environment.UserName + "@" + Environment.MachineName;
+            _store.Delete(SaltKey);
+            _store.Set(PasswordKey, password);
         }
 
         #endregion

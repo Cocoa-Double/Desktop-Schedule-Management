@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading;
 using Cocoa.Lib.Util;
 using Cysharp.Threading.Tasks;
+using DesktopSchedule.Core.Google;
 
 namespace DesktopSchedule.Data.Google
 {
@@ -217,41 +218,7 @@ namespace DesktopSchedule.Data.Google
         private static bool TryParseCallback(string target, out Callback callback)
         {
             callback = default;
-            int queryStart = target.IndexOf('?');
-            if (queryStart < 0)
-            {
-                return false;
-            }
-
-            string code = null;
-            string state = null;
-            string error = null;
-            string[] pairs = target.Substring(queryStart + 1).Split('&');
-            for (int i = 0; i < pairs.Length; i++)
-            {
-                int equals = pairs[i].IndexOf('=');
-                if (equals <= 0)
-                {
-                    continue;
-                }
-
-                string name = pairs[i].Substring(0, equals);
-                string value = Uri.UnescapeDataString(pairs[i].Substring(equals + 1).Replace('+', ' '));
-                switch (name)
-                {
-                    case "code":
-                        code = value;
-                        break;
-                    case "state":
-                        state = value;
-                        break;
-                    case "error":
-                        error = value;
-                        break;
-                }
-            }
-
-            if (code == null && error == null)
+            if (OAuthRedirectQuery.TryParse(target, out string code, out string state, out string error) == false || code == null && error == null)
             {
                 return false;
             }
