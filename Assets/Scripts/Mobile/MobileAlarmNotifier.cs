@@ -111,7 +111,7 @@ namespace DesktopSchedule.Mobile
 
         private static string TitleOf(ScheduleEntry entry)
         {
-            return string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
+            return ScheduleText.TitleOf(entry);
         }
 
         //== "15:00 시작", 종일이면 "종일", 할 일이면 "15:00까지"

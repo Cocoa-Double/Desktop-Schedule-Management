@@ -20,7 +20,7 @@ namespace DesktopSchedule.Mobile.UI
     /// (누를 때마다 42칸을 새로 만들면 화면이 깜빡인다). 아래 목록은 늘 다시 만듭니다.
     /// </para>
     /// </remarks>
-    public sealed class MonthScreen
+    public sealed class MonthScreen : MobileScreen
     {
         #region Constants
 
@@ -39,7 +39,6 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Fields
 
-        private readonly RectTransform _root;
         private readonly Text _title;
         private readonly RectTransform _weekdays;
         private readonly RectTransform _grid;
@@ -55,7 +54,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly List<GameObject> _weekRows = new List<GameObject>();
         private readonly List<Text> _weekdayLabels = new List<Text>();
         private DateTime _selected;
-        private string _gridKey;
+        private GridKey _gridKey;
 
         #endregion
 
@@ -83,38 +82,20 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Initialization
 
-        public MonthScreen(RectTransform parent)
+        public MonthScreen(RectTransform parent) : base("MonthScreen", parent)
         {
-            _root = MobileUi.CreateRect("MonthScreen", parent);
-            MobileUi.Stretch(_root);
-            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
-            MobileUi.Stretch(background.rectTransform);
-            Image header = MobileUi.CreateHeader(_root);
             //== 하루 화면과 같은 머리줄: [설정][◀] 2026년 12월 [▶][오늘]
-            MobileUi.CreateHeaderIconButton(header.transform, "Settings", MobileIcon.Settings, () => SettingsRequested?.Invoke());
-            MobileUi.CreateHeaderIconButton(header.transform, "Prev", MobileIcon.ChevronLeft, () => MonthMoved?.Invoke(-1));
-            _title = MobileUi.CreateHeaderTitle(header.transform, 2);
-            MobileUi.CreateHeaderIconButton(header.transform, "Next", MobileIcon.ChevronRight, () => MonthMoved?.Invoke(1));
-            _today = new HeaderTodayButton(header.transform, () => TodayRequested?.Invoke());
+            _title = CreateDateNavigation(() => SettingsRequested?.Invoke(), months => MonthMoved?.Invoke(months), () => TodayRequested?.Invoke(), out _today);
 
-            RectTransform body = MobileUi.CreateRect("Body", _root);
+            RectTransform body = MobileUi.CreateRect("Body", Root);
             MobileUi.FillBelowHeader(body);
-            VerticalLayoutGroup column = body.gameObject.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup column = MobileUi.AddColumnLayout(body, 0f);
             int padding = Mathf.RoundToInt(MobileTheme.Gap);
             column.padding = new RectOffset(padding, padding, padding, 0);
-            column.spacing = 0f;
-            column.childControlWidth = true;
-            column.childControlHeight = true;
-            column.childForceExpandWidth = true;
-            column.childForceExpandHeight = false;
 
-            _weekdays = CreateRow("Weekdays", body, WeekdayHeight);
+            _weekdays = MobileUi.CreateEvenRow("Weekdays", body, WeekdayHeight, 0f);
             _grid = MobileUi.CreateRect("Grid", body);
-            VerticalLayoutGroup weeks = _grid.gameObject.AddComponent<VerticalLayoutGroup>();
-            weeks.childControlWidth = true;
-            weeks.childControlHeight = true;
-            weeks.childForceExpandWidth = true;
-            weeks.childForceExpandHeight = false;
+            MobileUi.AddColumnLayout(_grid, 0f);
 
             //== 아래 목록 판(위만 둥근 흰 판, 남는 높이를 모두 차지)
             RectTransform panelSlot = MobileUi.CreateRect("PanelSlot", body);
@@ -132,13 +113,7 @@ namespace DesktopSchedule.Mobile.UI
             panelHeader.pivot = new Vector2(0.5f, 1f);
             panelHeader.sizeDelta = new Vector2(-MobileTheme.Padding * 2f, MobileTheme.RowHeight);
             panelHeader.anchoredPosition = new Vector2(0f, -MobileTheme.Gap);
-            HorizontalLayoutGroup headerRow = panelHeader.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerRow.childAlignment = TextAnchor.MiddleLeft;
-            headerRow.spacing = MobileTheme.Gap;
-            headerRow.childControlWidth = true;
-            headerRow.childControlHeight = true;
-            headerRow.childForceExpandWidth = false;
-            headerRow.childForceExpandHeight = false;
+            MobileUi.AddRowLayout(panelHeader, MobileTheme.Gap, TextAnchor.MiddleLeft, false, false);
             _dayTitle = MobileUi.CreateText("DayTitle", panelHeader, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
             MobileUi.SetBold(_dayTitle);
             LayoutElement dayTitleElement = _dayTitle.gameObject.AddComponent<LayoutElement>();
@@ -152,16 +127,6 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.Stretch(listRect);
             listRect.offsetMin = new Vector2(0f, MobileTheme.Radius);
             listRect.offsetMax = new Vector2(0f, -(MobileTheme.RowHeight + MobileTheme.Gap));
-        }
-
-        #endregion
-
-        #region Properties
-
-        public bool IsVisible
-        {
-            get { return _root.gameObject.activeSelf; }
-            set { _root.gameObject.SetActive(value); }
         }
 
         #endregion
@@ -184,8 +149,8 @@ namespace DesktopSchedule.Mobile.UI
             int weekCount = (int)Math.Ceiling((monthEnd - gridStart).TotalDays / 7.0);
             _today.Show(selected.Date == today && month.Year == today.Year && month.Month == today.Month);
 
-            string gridKey = BuildGridKey(month, today, firstDay, schedules);
-            if (gridKey == _gridKey)
+            GridKey gridKey = GridKey.Of(month, today, firstDay, schedules);
+            if (gridKey.Equals(_gridKey))
             {
                 RefreshSelection(today);
                 ShowList(agenda, today);
@@ -207,7 +172,7 @@ namespace DesktopSchedule.Mobile.UI
                 MobileUi.ApplyFont(label);
                 MobileUi.SetBold(label);
                 label.text = names[(int)day];
-                label.color = WeekdayColor(day, true);
+                label.color = MobileTheme.WeekdayColor(day, true);
             }
 
             for (int week = 0; week < MaxWeeks; week++)
@@ -230,19 +195,6 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
 
         #region Private Helpers
-
-        //== 칸을 다시 만들어야 하는지 가리는 열쇠: 달, 오늘, 주 시작 요일, 언어, 일정 수와 마지막 수정 시각
-        private static string BuildGridKey(DateTime month, DateTime today, DayOfWeek firstDay, IReadOnlyList<ScheduleEntry> schedules)
-        {
-            long latest = 0;
-            int count = schedules != null ? schedules.Count : 0;
-            for (int i = 0; i < count; i++)
-            {
-                latest = Math.Max(latest, schedules[i].UpdatedTicks);
-            }
-
-            return month.Ticks + "|" + today.Ticks + "|" + (int)firstDay + "|" + Texts.LanguageCode + "|" + count + "|" + latest;
-        }
 
         //== 고른 날만 바뀌었을 때: 동그라미와 숫자 색만 고친다
         private void RefreshSelection(DateTime today)
@@ -275,20 +227,8 @@ namespace DesktopSchedule.Mobile.UI
                 cell.Circle.color = Color.clear;
             }
 
-            cell.Number.color = isSelected ? MobileTheme.InkOnAccent : isToday ? MobileTheme.AccentText : WeekdayColor(cell.Date.DayOfWeek, cell.IsInMonth);
+            cell.Number.color = isSelected ? MobileTheme.InkOnAccent : isToday ? MobileTheme.AccentText : MobileTheme.WeekdayColor(cell.Date.DayOfWeek, cell.IsInMonth);
             MobileUi.SetBold(cell.Number, isSelected || isToday);
-        }
-
-        private static RectTransform CreateRow(string name, Transform parent, float height)
-        {
-            RectTransform row = MobileUi.CreateRect(name, parent);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-            MobileUi.SetSize(row, height);
-            return row;
         }
 
         //== 날마다 걸친 일정의 색(종일·이른 시각 먼저)
@@ -343,7 +283,7 @@ namespace DesktopSchedule.Mobile.UI
 
             for (int week = 0; week < MaxWeeks; week++)
             {
-                RectTransform row = CreateRow("Week", _grid, CellHeight);
+                RectTransform row = MobileUi.CreateEvenRow("Week", _grid, CellHeight, 0f);
                 _weekRows.Add(row.gameObject);
                 for (int i = 0; i < 7; i++)
                 {
@@ -356,17 +296,13 @@ namespace DesktopSchedule.Mobile.UI
         {
             Cell cell = new Cell();
             Button button = MobileUi.CreateButton("Day", row, string.Empty, MobileTheme.SmallSize, Color.clear, MobileTheme.Row, MobileTheme.Ink, () => DaySelected?.Invoke(cell.Date));
-            button.GetComponentInChildren<Text>().gameObject.SetActive(false);
+            MobileUi.HideLabel(button);
 
             //== 숫자 동그라미(고른 날은 강조색, 오늘은 테두리; ApplyCellState 가 칠함)
             cell.Circle = MobileUi.CreateImage("Circle", button.transform, Color.clear);
             cell.Circle.raycastTarget = false;
-            RectTransform circleRect = cell.Circle.rectTransform;
-            circleRect.anchorMin = new Vector2(0.5f, 1f);
-            circleRect.anchorMax = new Vector2(0.5f, 1f);
-            circleRect.pivot = new Vector2(0.5f, 1f);
-            circleRect.sizeDelta = new Vector2(NumberSize, NumberSize);
-            circleRect.anchoredPosition = new Vector2(0f, -6f);
+            Vector2 top = new Vector2(0.5f, 1f);
+            MobileUi.Place(cell.Circle.rectTransform, top, top, new Vector2(NumberSize, NumberSize), new Vector2(0f, -6f));
             cell.Number = MobileUi.CreateText("Number", cell.Circle.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleCenter);
             MobileUi.Stretch(cell.Number.rectTransform);
 
@@ -376,11 +312,8 @@ namespace DesktopSchedule.Mobile.UI
             {
                 Image dot = MobileUi.CreateImage("Dot", button.transform, Color.white);
                 dot.raycastTarget = false;
-                RectTransform dotRect = dot.rectTransform;
-                dotRect.anchorMin = new Vector2(0.5f, 0f);
-                dotRect.anchorMax = new Vector2(0.5f, 0f);
-                dotRect.pivot = new Vector2(0.5f, 0f);
-                dotRect.sizeDelta = new Vector2(DotSize, DotSize);
+                Vector2 bottom = new Vector2(0.5f, 0f);
+                MobileUi.Place(dot.rectTransform, bottom, bottom, new Vector2(DotSize, DotSize), Vector2.zero);
                 dot.gameObject.SetActive(false);
                 cell.Dots[i] = dot;
             }
@@ -456,36 +389,19 @@ namespace DesktopSchedule.Mobile.UI
             for (int i = 0; i < agenda.Schedules.Count; i++)
             {
                 ScheduleOccurrence occurrence = agenda.Schedules[i];
-                ScheduleEntry entry = occurrence.Entry;
-                string when = DayScreen.FormatWhen(agenda.TimeLabelOf(occurrence), occurrence);
-                string name = string.IsNullOrEmpty(entry.Title) ? Texts.Get("schedule.untitled") : entry.Title;
-                string dday = entry.IsDDay ? DayScreen.FormatDDay(occurrence.StartAt.Date, today) : null;
-                long id = entry.Id;
+                long id = occurrence.Entry.Id;
                 DateTime startAt = occurrence.StartAt;
-                _rows.Next(i).Bind(when, name, MobileUi.FromRgb(ScheduleColors.Get(entry.Color).Rgb), dday, () => ScheduleOpened?.Invoke(id, startAt));
+                _rows.Next(i).Bind(agenda, occurrence, today, () => ScheduleOpened?.Invoke(id, startAt));
             }
 
             _rows.End();
-        }
-
-        //== 일요일 빨강, 토요일 파랑. 다른 달은 흐리게
-        private static Color WeekdayColor(DayOfWeek day, bool isInMonth)
-        {
-            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.AccentText : MobileTheme.Ink;
-            if (isInMonth == false)
-            {
-                color.a = 0.35f;
-            }
-
-            return color;
         }
 
         #endregion
 
         #region Nested Types
 
-        //== 고른 날이 바뀔 때 고칠 칸의 그림들
-        //== 만들어 둔 날짜 칸 하나(달을 옮기면 날짜·점만 바꿈)
+        //== 만들어 둔 날짜 칸 하나(달을 옮기면 날짜·점만 바꿈, 고른 날이 바뀌면 동그라미·숫자 색만 바꿈)
         private sealed class Cell
         {
             public DateTime Date;
@@ -494,6 +410,45 @@ namespace DesktopSchedule.Mobile.UI
             public Image Circle;
             public Text Number;
             public Image[] Dots;
+        }
+
+        //== 칸을 다시 만들어야 하는지 가리는 열쇠: 달, 오늘, 주 시작 요일, 언어, 일정 수와 마지막 수정 시각(누를 때마다 글을 만들지 않게 값으로 비교)
+        private struct GridKey
+        {
+            private bool _isSet;
+            private DateTime _month;
+            private DateTime _today;
+            private DayOfWeek _firstDay;
+            private string _language;
+            private int _count;
+            private long _latest;
+
+            public static GridKey Of(DateTime month, DateTime today, DayOfWeek firstDay, IReadOnlyList<ScheduleEntry> schedules)
+            {
+                long latest = 0;
+                int count = schedules != null ? schedules.Count : 0;
+                for (int i = 0; i < count; i++)
+                {
+                    latest = Math.Max(latest, schedules[i].UpdatedTicks);
+                }
+
+                GridKey key = new GridKey();
+                key._isSet = true;
+                key._month = month;
+                key._today = today;
+                key._firstDay = firstDay;
+                key._language = Texts.LanguageCode ?? string.Empty;
+                key._count = count;
+                key._latest = latest;
+                return key;
+            }
+
+            public bool Equals(GridKey other)
+            {
+                //== 아직 그린 적이 없으면(빈 열쇠) 같지 않다
+                return _isSet && other._isSet && _month == other._month && _today == other._today && _firstDay == other._firstDay
+                    && _language == other._language && _count == other._count && _latest == other._latest;
+            }
         }
 
         #endregion

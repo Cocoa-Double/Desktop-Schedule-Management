@@ -1,9 +1,6 @@
 using System;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
-#if UNITY_ANDROID && !UNITY_EDITOR
-using UnityEngine;
-#endif
 
 namespace DesktopSchedule.Mobile
 {
@@ -37,12 +34,7 @@ namespace DesktopSchedule.Mobile
             {
                 string[] ids = { NewSchedule, NewTodo, NewMemo };
                 string[] labels = { Texts.Get("schedule.edit.new"), Texts.Get("mobile.shortcut.todo"), Texts.Get("memo.edit.new") };
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass shortcuts = new AndroidJavaClass(JavaClass))
-                {
-                    shortcuts.CallStatic("set", activity, ids, labels);
-                }
+                MobileAndroid.CallStatic(JavaClass, "set", ids, labels);
             }
             catch (Exception e)
             {
@@ -57,12 +49,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass shortcuts = new AndroidJavaClass(JavaClass))
-                {
-                    return shortcuts.CallStatic<string>("takeAction", activity);
-                }
+                return MobileAndroid.CallStatic<string>(JavaClass, "takeAction");
             }
             catch (Exception e)
             {

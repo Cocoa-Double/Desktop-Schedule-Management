@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Schedule;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -97,6 +98,7 @@ namespace DesktopSchedule.Mobile.UI
         private const float WhenWidth = 200f;
         private const float BadgeHeight = 52f;
         private const int BadgeTextSize = 30;
+        private const string DDayText = "D-Day";
 
         #endregion
 
@@ -110,6 +112,7 @@ namespace DesktopSchedule.Mobile.UI
         private Action _onClick;
         private Color _stripColor = Color.clear;
         private bool _isBadgeFilled;
+        private float _titleRight = -1f;
 
         #endregion
 
@@ -151,12 +154,7 @@ namespace DesktopSchedule.Mobile.UI
             //== 오른쪽 D-Day 배지(글 길이에 맞춘 알약)
             _badge = MobileUi.CreateImage("Badge", Button.transform, Color.white);
             _badge.raycastTarget = false;
-            RectTransform badgeRect = _badge.rectTransform;
-            badgeRect.anchorMin = new Vector2(1f, 0.5f);
-            badgeRect.anchorMax = new Vector2(1f, 0.5f);
-            badgeRect.pivot = new Vector2(1f, 0.5f);
-            badgeRect.anchoredPosition = new Vector2(-inset, 0f);
-            badgeRect.sizeDelta = new Vector2(BadgeHeight * 2f, BadgeHeight);
+            MobileUi.Place(_badge.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(BadgeHeight * 2f, BadgeHeight), new Vector2(-inset, 0f));
             _badgeText = MobileUi.CreateText("Text", _badge.transform, string.Empty, BadgeTextSize, MobileTheme.AccentText, TextAnchor.MiddleCenter);
             _badgeText.horizontalOverflow = HorizontalWrapMode.Overflow;
             MobileUi.Stretch(_badgeText.rectTransform);
@@ -179,6 +177,15 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Public API
 
+        /// <summary>하루 목록(DayAgenda)의 일정 하나를 그립니다: 시각 글(ScheduleText.FormatWhen), 제목, 일정 색, D-Day 일정이면 배지.</summary>
+        public ScheduleRowView Bind(DayAgenda agenda, ScheduleOccurrence occurrence, DateTime today, Action onClick)
+        {
+            ScheduleEntry entry = occurrence.Entry;
+            string when = ScheduleText.FormatWhen(agenda.TimeLabelOf(occurrence), occurrence);
+            string dday = entry.IsDDay ? ScheduleText.FormatDDay(occurrence.StartAt.Date, today) : null;
+            return Bind(when, ScheduleText.TitleOf(entry), MobileUi.FromRgb(ScheduleColors.Get(entry.Color).Rgb), dday, onClick);
+        }
+
         public ScheduleRowView Bind(string when, string title, Color color, string suffix, Action onClick)
         {
             _onClick = onClick;
@@ -194,13 +201,19 @@ namespace DesktopSchedule.Mobile.UI
                 MobileUi.ApplyFont(_badgeText);
                 MobileUi.SetBold(_badgeText, true);
                 _badgeText.text = suffix;
-                ApplyBadgeStyle(suffix == "D-Day");
+                ApplyBadgeStyle(suffix == DDayText);
                 float badgeWidth = Mathf.Max(BadgeHeight * 1.6f, _badgeText.preferredWidth + BadgeHeight * 0.8f);
                 _badge.rectTransform.sizeDelta = new Vector2(badgeWidth, BadgeHeight);
                 titleRight += badgeWidth + MobileTheme.Gap;
             }
 
-            _title.rectTransform.offsetMax = new Vector2(-titleRight, 0f);
+            //== 같은 값이면 RectTransform 을 건드리지 않는다(레이아웃 다시 계산을 피함)
+            if (_titleRight != titleRight)
+            {
+                _titleRight = titleRight;
+                _title.rectTransform.offsetMax = new Vector2(-titleRight, 0f);
+            }
+
             if (_stripColor != color)
             {
                 _stripColor = color;
@@ -261,12 +274,7 @@ namespace DesktopSchedule.Mobile.UI
             float inset = MobileTheme.RowInset;
             _check = MobileUi.CreateButton("Check", Button.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, null);
             _check.image.raycastTarget = false;
-            RectTransform checkRect = _check.image.rectTransform;
-            checkRect.anchorMin = new Vector2(0f, 0.5f);
-            checkRect.anchorMax = new Vector2(0f, 0.5f);
-            checkRect.pivot = new Vector2(0f, 0.5f);
-            checkRect.sizeDelta = new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize);
-            checkRect.anchoredPosition = new Vector2(inset, 0f);
+            MobileUi.Place(_check.image.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(MobileTheme.CheckSize, MobileTheme.CheckSize), new Vector2(inset, 0f));
 
             //== 네모만 누르기엔 작으므로 왼쪽 칸 전체(줄 높이만큼)를 체크 영역으로
             Button checkHit = MobileUi.CreateButton("CheckHit", Button.transform, string.Empty, MobileTheme.BodySize, Color.clear, Color.clear, MobileTheme.Ink, () => _onToggle?.Invoke());
@@ -325,6 +333,91 @@ namespace DesktopSchedule.Mobile.UI
             {
                 _onToggle?.Invoke();
             }
+        }
+
+        #endregion
+    }
+
+    /// <summary>
+    /// 목록의 두 줄 행(위: 굵은 제목, 아래: 흐린 설명). 누르면 Bind 로 넣은 동작. 설명이 비면 한 줄 높이입니다. 메모장·찾기 화면이 RowPool 로 다시 씁니다.
+    /// </summary>
+    public sealed class TwoLineRowView
+    {
+        #region Fields
+
+        private readonly Text _title;
+        private readonly Text _detail;
+        private readonly LayoutElement _size;
+        private Action _onClick;
+        private int _shape = -1;
+
+        #endregion
+
+        #region Initialization
+
+        public TwoLineRowView(Transform list)
+        {
+            Button = MobileUi.CreateButton("Row", list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, () => _onClick?.Invoke());
+            _size = MobileUi.SetSize(Button, MobileTheme.RowHeight);
+            MobileUi.HideLabel(Button);
+
+            float inset = MobileTheme.Padding * 0.75f;
+            _title = MobileUi.CreateText("Title", Button.transform, string.Empty, MobileTheme.BodySize, MobileTheme.Ink);
+            MobileUi.SetBold(_title);
+            RectTransform titleRect = _title.rectTransform;
+            titleRect.anchorMin = Vector2.zero;
+            titleRect.anchorMax = Vector2.one;
+            titleRect.offsetMin = new Vector2(inset, 0f);
+            titleRect.offsetMax = new Vector2(-inset, 0f);
+
+            _detail = MobileUi.CreateText("Detail", Button.transform, string.Empty, MobileTheme.SmallSize, MobileTheme.InkMuted);
+            RectTransform detailRect = _detail.rectTransform;
+            detailRect.anchorMin = new Vector2(0f, 0f);
+            detailRect.anchorMax = new Vector2(1f, 0.45f);
+            detailRect.offsetMin = new Vector2(inset, 0f);
+            detailRect.offsetMax = new Vector2(-inset, 0f);
+            _detail.gameObject.SetActive(false);
+        }
+
+        #endregion
+
+        #region Properties
+
+        public Button Button { get; }
+
+        public GameObject GameObject
+        {
+            get { return Button.gameObject; }
+        }
+
+        #endregion
+
+        #region Public API
+
+        public TwoLineRowView Bind(string title, string detail, Action onClick)
+        {
+            _onClick = onClick;
+            bool hasDetail = string.IsNullOrEmpty(detail) == false;
+            int shape = hasDetail ? 1 : 0;
+            if (_shape != shape)
+            {
+                _shape = shape;
+                float height = hasDetail ? MobileTheme.RowHeight * 1.35f : MobileTheme.RowHeight;
+                _size.minHeight = height;
+                _size.preferredHeight = height;
+                _title.rectTransform.anchorMin = new Vector2(0f, hasDetail ? 0.45f : 0f);
+                _detail.gameObject.SetActive(hasDetail);
+            }
+
+            MobileUi.ApplyFont(_title);
+            _title.text = title ?? string.Empty;
+            if (hasDetail)
+            {
+                MobileUi.ApplyFont(_detail);
+                _detail.text = detail;
+            }
+
+            return this;
         }
 
         #endregion
@@ -400,10 +493,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileSkin.Apply(_chip, MobileTheme.Field, Color.clear, ChipHeight * 0.5f, 0f);
             _chip.raycastTarget = false;
             _chip.transform.SetAsFirstSibling();
-            RectTransform chipRect = _chip.rectTransform;
-            chipRect.anchorMin = new Vector2(0.5f, 0.5f);
-            chipRect.anchorMax = new Vector2(0.5f, 0.5f);
-            chipRect.sizeDelta = new Vector2(MobileTheme.HeaderButtonWidth - MobileTheme.Gap, ChipHeight);
+            MobileUi.Place(_chip.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(MobileTheme.HeaderButtonWidth - MobileTheme.Gap, ChipHeight), Vector2.zero);
 
             //== 칩이 눌림을 보인다(오늘일 때 흐림은 칩 색 알파로 하므로 꺼진 색도 흰색)
             _button.targetGraphic = _chip;
@@ -464,21 +554,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(root, Height);
             GameObject = root.gameObject;
 
-            Sprite face = MobileTheme.NekoFace;
-            if (face != null)
-            {
-                Image image = MobileUi.CreateImage("Neko", root, Color.white);
-                image.sprite = face;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                RectTransform faceRect = image.rectTransform;
-                faceRect.anchorMin = new Vector2(0.5f, 1f);
-                faceRect.anchorMax = new Vector2(0.5f, 1f);
-                faceRect.pivot = new Vector2(0.5f, 1f);
-                faceRect.sizeDelta = new Vector2(FaceSize, FaceSize);
-                faceRect.anchoredPosition = new Vector2(0f, -MobileTheme.Gap * 3f);
-            }
-
+            Image face = MobileUi.CreateNekoFace(root, new Vector2(0.5f, 1f), FaceSize, new Vector2(0f, -MobileTheme.Gap * 3f));
             _text = MobileUi.CreateText("Text", root, string.Empty, MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.UpperCenter);
             RectTransform textRect = _text.rectTransform;
             MobileUi.Stretch(textRect);
@@ -532,22 +608,8 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.SetSize(root, Height);
             GameObject = root.gameObject;
 
-            Sprite face = MobileTheme.NekoFace;
-            float bubbleLeft = 0f;
-            if (face != null)
-            {
-                Image image = MobileUi.CreateImage("Neko", root, Color.white);
-                image.sprite = face;
-                image.preserveAspect = true;
-                image.raycastTarget = false;
-                RectTransform faceRect = image.rectTransform;
-                faceRect.anchorMin = new Vector2(0f, 0.5f);
-                faceRect.anchorMax = new Vector2(0f, 0.5f);
-                faceRect.pivot = new Vector2(0f, 0.5f);
-                faceRect.sizeDelta = new Vector2(FaceSize, FaceSize);
-                faceRect.anchoredPosition = Vector2.zero;
-                bubbleLeft = FaceSize + MobileTheme.Gap;
-            }
+            Image face = MobileUi.CreateNekoFace(root, new Vector2(0f, 0.5f), FaceSize, Vector2.zero);
+            float bubbleLeft = face != null ? FaceSize + MobileTheme.Gap : 0f;
 
             Image bubble = MobileUi.CreateImage("Bubble", root, Color.white);
             MobileSkin.Apply(bubble, MobileTheme.Field, MobileTheme.RowBorder, MobileTheme.Radius, MobileTheme.Line);

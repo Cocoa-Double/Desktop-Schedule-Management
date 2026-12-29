@@ -21,8 +21,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject activity = MobileAndroid.GetActivity())
                 using (AndroidJavaClass version = new AndroidJavaClass("android.os.Build$VERSION"))
                 {
                     string package = activity.Call<string>("getPackageName");
@@ -69,8 +68,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject activity = MobileAndroid.GetActivity())
                 using (AndroidJavaObject resources = activity.Call<AndroidJavaObject>("getResources"))
                 using (AndroidJavaObject configuration = resources.Call<AndroidJavaObject>("getConfiguration"))
                 {
@@ -96,8 +94,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject activity = MobileAndroid.GetActivity())
                 {
                     activity.Call<bool>("moveTaskToBack", true);
                 }

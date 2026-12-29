@@ -127,25 +127,6 @@ namespace DesktopSchedule.Mobile
 
         #endregion
 
-        #region Properties
-
-        public JsonScheduleRepository Schedules
-        {
-            get { return _schedules; }
-        }
-
-        public JsonTodoRepository Todos
-        {
-            get { return _todos; }
-        }
-
-        public JsonMemoRepository Memos
-        {
-            get { return _memos; }
-        }
-
-        #endregion
-
         #region Initialization
 
         private void Awake()
@@ -188,8 +169,7 @@ namespace DesktopSchedule.Mobile
         /// </summary>
         private void BuildUi()
         {
-            MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
-            MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
+            ApplyLanguageFonts();
             Canvas canvas = MobileUi.CreateCanvas("MobileCanvas");
             DontDestroyOnLoad(canvas.gameObject);
             _canvas = canvas;
@@ -297,8 +277,7 @@ namespace DesktopSchedule.Mobile
                 OpenSettings();
             }
 
-            _warmedGlyphs.Clear();
-            _needsGlyphWarm = true;
+            ResetGlyphWarm();
             _isDirty = true;
         }
 
@@ -331,8 +310,7 @@ namespace DesktopSchedule.Mobile
 
         private void OnThemeSelected(int index)
         {
-            PlayerPrefs.SetInt(ThemeModeKey, index);
-            PlayerPrefs.Save();
+            SavePref(ThemeModeKey, index);
             ApplyThemeIfChanged();
         }
 
@@ -640,20 +618,31 @@ namespace DesktopSchedule.Mobile
 
         private void OnScheduleSaved(ScheduleEntry entry)
         {
-            if (_schedules.Upsert(entry) <= 0)
-            {
-                _editScreen.ShowError(Texts.Get("schedule.error.save"));
-                return;
-            }
-
-            _editScreen.Close();
-            _toast.Show(Texts.Get("mobile.toast.saved"));
+            FinishSave(_editScreen, _schedules.Upsert(entry) > 0, "schedule.error.save");
         }
 
         private void OnScheduleDeleted(long id)
         {
             _schedules.Remove(id);
-            _editScreen.Close();
+            FinishDelete(_editScreen);
+        }
+
+        //== 저장소가 받았으면 고치기 화면을 닫고 '저장했어요', 거절했으면 화면의 단추 줄 위에 오류
+        private void FinishSave(MobileEditScreen screen, bool isSaved, string errorKey)
+        {
+            if (isSaved == false)
+            {
+                screen.ShowError(Texts.Get(errorKey));
+                return;
+            }
+
+            screen.Close();
+            _toast.Show(Texts.Get("mobile.toast.saved"));
+        }
+
+        private void FinishDelete(MobileEditScreen screen)
+        {
+            screen.Close();
             _toast.Show(Texts.Get("mobile.toast.deleted"));
         }
 
@@ -678,21 +667,13 @@ namespace DesktopSchedule.Mobile
 
         private void OnMemoSaved(MemoEntry memo)
         {
-            if (_memos.Upsert(memo) <= 0)
-            {
-                _memoEditScreen.ShowError(Texts.Get("memo.error.save"));
-                return;
-            }
-
-            _memoEditScreen.Close();
-            _toast.Show(Texts.Get("mobile.toast.saved"));
+            FinishSave(_memoEditScreen, _memos.Upsert(memo) > 0, "memo.error.save");
         }
 
         private void OnMemoDeleted(long id)
         {
             _memos.Remove(id);
-            _memoEditScreen.Close();
-            _toast.Show(Texts.Get("mobile.toast.deleted"));
+            FinishDelete(_memoEditScreen);
         }
 
         //== 찾기 결과를 누르면 그 종류의 화면으로: 일정은 고치기, 할 일은 할 일 탭(휴대폰엔 할 일 고치기 화면이 없음), 메모는 고치기
@@ -942,10 +923,8 @@ namespace DesktopSchedule.Mobile
 
         private void OnTextsChanged()
         {
-            MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
-            MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
-            _warmedGlyphs.Clear();
-            _needsGlyphWarm = true;
+            ApplyLanguageFonts();
+            ResetGlyphWarm();
             _isDirty = true;
             RequestReschedule();
             MobileShortcuts.Apply();
@@ -963,11 +942,9 @@ namespace DesktopSchedule.Mobile
         //== 화면 배율이 바뀌면 글이 다른 픽셀 크기로 그려지므로 글자판을 다시 채운다
         private void OnUiSizeSelected(int index)
         {
-            PlayerPrefs.SetInt(UiSizeKey, index);
-            PlayerPrefs.Save();
+            SavePref(UiSizeKey, index);
             MobileUi.SetUiScale(UiScales[UiSizeIndex]);
-            _warmedGlyphs.Clear();
-            _needsGlyphWarm = true;
+            ResetGlyphWarm();
             _isDirty = true;
         }
 
@@ -983,15 +960,13 @@ namespace DesktopSchedule.Mobile
 
         private void OnAlarmEnabledChanged(bool isEnabled)
         {
-            PlayerPrefs.SetInt(AlarmEnabledKey, isEnabled ? 1 : 0);
-            PlayerPrefs.Save();
+            SavePref(AlarmEnabledKey, isEnabled ? 1 : 0);
             RequestReschedule();
         }
 
         private void OnTodoAlarmEnabledChanged(bool isEnabled)
         {
-            PlayerPrefs.SetInt(TodoAlarmEnabledKey, isEnabled ? 1 : 0);
-            PlayerPrefs.Save();
+            SavePref(TodoAlarmEnabledKey, isEnabled ? 1 : 0);
             RequestReschedule();
         }
 
@@ -1110,8 +1085,7 @@ namespace DesktopSchedule.Mobile
             }
 
             Log.Info($"[Mobile] 글꼴 글자판을 다시 만들었다: {font.name}");
-            _warmedGlyphs.Clear();
-            _needsGlyphWarm = true;
+            ResetGlyphWarm();
         }
 
         private void CollectGlyphs(string text)
@@ -1129,6 +1103,27 @@ namespace DesktopSchedule.Mobile
                     _glyphBuffer.Append(c);
                 }
             }
+        }
+
+        //== 미리 넣은 글자를 잊고 다음 Refresh 에 다시 넣는다(언어·글자 크기·글자판이 바뀌었을 때)
+        private void ResetGlyphWarm()
+        {
+            _warmedGlyphs.Clear();
+            _needsGlyphWarm = true;
+        }
+
+        //== 지금 언어의 글꼴을 새로 만드는 글에 쓴다
+        private static void ApplyLanguageFonts()
+        {
+            MobileUi.Font = MobileTheme.GetFont(Texts.LanguageCode);
+            MobileUi.BoldFont = MobileTheme.GetBoldFont(Texts.LanguageCode);
+        }
+
+        //== 설정 값을 바로 저장한다(앱이 꺼져도 남게)
+        private static void SavePref(string key, int value)
+        {
+            PlayerPrefs.SetInt(key, value);
+            PlayerPrefs.Save();
         }
 
         private void CloseSettings()

@@ -16,7 +16,7 @@ namespace DesktopSchedule.Mobile.UI
     /// <para>스위치를 바꾸면 이벤트로 알리고 그 카드만 바꿉니다. 내용은 언어·글자 크기·화면 모드가 바뀔 때와 탭을 바꿀 때만 다시 만듭니다. 고른 탭은 화면을 닫았다 열어도 그대로입니다.</para>
     /// <para>동기화 비밀번호는 입력을 마쳤을 때(키보드 완료·칸 밖 누르기) PasswordChanged 로 알립니다. 데스크톱의 동기화 비밀번호와 같아야 서로 읽힙니다.</para>
     /// </remarks>
-    public sealed class SettingsScreen
+    public sealed class SettingsScreen : MobileScreen
     {
         #region Constants
 
@@ -49,7 +49,6 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Fields
 
-        private readonly RectTransform _root;
         private readonly RectTransform _list;
         private readonly Text _title;
         private readonly Button[] _tabButtons = new Button[TabKeys.Length];
@@ -108,36 +107,29 @@ namespace DesktopSchedule.Mobile.UI
 
         public bool IsOpen
         {
-            get { return _root.gameObject.activeSelf; }
+            get { return Root.gameObject.activeSelf; }
         }
 
         #endregion
 
         #region Initialization
 
-        public SettingsScreen(RectTransform parent)
+        public SettingsScreen(RectTransform parent) : base("SettingsScreen", parent)
         {
-            _root = MobileUi.CreateRect("SettingsScreen", parent);
-            MobileUi.Stretch(_root);
-            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
-            MobileUi.Stretch(background.rectTransform);
-            background.raycastTarget = true;
-
-            Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, () => BackRequested?.Invoke());
-            _title = MobileUi.CreateHeaderTitle(header.transform);
+            MobileUi.CreateHeaderIconButton(Header, "Back", MobileIcon.ChevronLeft, () => BackRequested?.Invoke());
+            _title = MobileUi.CreateHeaderTitle(Header);
 
             CreateSidebar();
 
             //== 오른쪽 내용: 옆 탭 오른쪽부터 화면 끝까지
-            _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
+            _list = MobileUi.CreateScrollList("List", Root, out ScrollRect scroll);
             RectTransform listRect = (RectTransform)scroll.transform;
             MobileUi.Stretch(listRect);
             listRect.offsetMin = new Vector2(SidebarWidth, 0f);
             listRect.offsetMax = new Vector2(0f, -MobileTheme.HeaderHeight);
 
-            _choicePicker = new MobileChoicePicker(_root);
-            _root.gameObject.SetActive(false);
+            _choicePicker = new MobileChoicePicker(Root);
+            Root.gameObject.SetActive(false);
         }
 
         #endregion
@@ -146,15 +138,15 @@ namespace DesktopSchedule.Mobile.UI
 
         public void Open()
         {
-            _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            Root.gameObject.SetActive(true);
+            Root.SetAsLastSibling();
             Rebuild();
         }
 
         public void Close()
         {
             _choicePicker.Close();
-            _root.gameObject.SetActive(false);
+            Root.gameObject.SetActive(false);
         }
 
         /// <summary>알람 설정 값(열기 전에 넣음).</summary>
@@ -236,8 +228,7 @@ namespace DesktopSchedule.Mobile.UI
         //== 왼쪽 옆 탭 열(Sidebar 바탕, 오른쪽 가장자리에 옅은 선)
         private void CreateSidebar()
         {
-            Image sidebar = MobileUi.CreateImage("Sidebar", _root, MobileTheme.Sidebar);
-            sidebar.raycastTarget = true;
+            Image sidebar = MobileUi.CreateImage("Sidebar", Root, MobileTheme.Sidebar);
             RectTransform rect = sidebar.rectTransform;
             rect.anchorMin = new Vector2(0f, 0f);
             rect.anchorMax = new Vector2(0f, 1f);
@@ -245,15 +236,9 @@ namespace DesktopSchedule.Mobile.UI
             rect.sizeDelta = new Vector2(SidebarWidth, -MobileTheme.HeaderHeight);
             rect.anchoredPosition = new Vector2(0f, -MobileTheme.HeaderHeight);
 
-            VerticalLayoutGroup layout = sidebar.gameObject.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup layout = MobileUi.AddColumnLayout(sidebar, TabSpacing);
             int padding = Mathf.RoundToInt(SidebarPadding);
             layout.padding = new RectOffset(padding, padding, padding, padding);
-            layout.spacing = TabSpacing;
-            layout.childAlignment = TextAnchor.UpperLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
 
             Image edge = MobileUi.CreateImage("Edge", rect, MobileTheme.RowBorder);
             edge.raycastTarget = false;
@@ -443,16 +428,10 @@ namespace DesktopSchedule.Mobile.UI
             dropdownElement.flexibleHeight = 0f;
 
             //== [값 글(늘어남) | ▾] 가로 배치. 긴 값(언어 이름)은 줄을 바꾸고 단추가 그만큼 높아진다
-            HorizontalLayoutGroup layout = dropdown.gameObject.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup layout = MobileUi.AddRowLayout(dropdown, MobileTheme.Gap * 0.5f, TextAnchor.MiddleLeft, false, false);
             int inset = Mathf.RoundToInt(MobileTheme.RowInset * 0.8f);
             int vertical = Mathf.RoundToInt(MobileTheme.Gap * 0.75f);
             layout.padding = new RectOffset(inset, Mathf.RoundToInt(MobileTheme.Gap), vertical, vertical);
-            layout.spacing = MobileTheme.Gap * 0.5f;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
 
             Text label = dropdown.GetComponentInChildren<Text>();
             label.alignment = TextAnchor.MiddleLeft;
@@ -479,26 +458,16 @@ namespace DesktopSchedule.Mobile.UI
         private Button CreateCardButton(string name, Action onClick)
         {
             Button card = MobileUi.CreateButton(name, _list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
-            Text empty = card.GetComponentInChildren<Text>(true);
-            if (empty != null)
-            {
-                empty.gameObject.SetActive(false);
-            }
+            MobileUi.HideLabel(card);
 
             LayoutElement element = card.gameObject.AddComponent<LayoutElement>();
             element.minHeight = MobileTheme.RowHeight;
             element.flexibleWidth = 1f;
             element.flexibleHeight = 0f;
 
-            HorizontalLayoutGroup layout = card.gameObject.AddComponent<HorizontalLayoutGroup>();
+            HorizontalLayoutGroup layout = MobileUi.AddRowLayout(card, MobileTheme.Gap, TextAnchor.MiddleLeft, false, false);
             int inset = Mathf.RoundToInt(CardInset);
             layout.padding = new RectOffset(inset, inset, inset, inset);
-            layout.spacing = MobileTheme.Gap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
             return card;
         }
 
@@ -511,15 +480,9 @@ namespace DesktopSchedule.Mobile.UI
             element.flexibleWidth = 1f;
             element.flexibleHeight = 0f;
 
-            VerticalLayoutGroup layout = card.gameObject.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup layout = MobileUi.AddColumnLayout(card, MobileTheme.Gap * 0.75f);
             int inset = Mathf.RoundToInt(CardInset);
             layout.padding = new RectOffset(inset, inset, inset, inset);
-            layout.spacing = MobileTheme.Gap * 0.75f;
-            layout.childAlignment = TextAnchor.UpperLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
 
             AddCardTexts(card.rectTransform, titleKey, descriptionKey);
             return card.rectTransform;
@@ -534,13 +497,7 @@ namespace DesktopSchedule.Mobile.UI
             element.preferredWidth = 0f;
             element.flexibleWidth = flexible;
 
-            VerticalLayoutGroup layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = CardTextSpacing;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
+            MobileUi.AddColumnLayout(column, CardTextSpacing, TextAnchor.MiddleLeft);
 
             AddCardTexts(column, titleKey, descriptionKey);
         }
@@ -564,13 +521,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private void OpenSizes()
         {
-            string[] names = new string[SizeKeys.Length];
-            for (int i = 0; i < names.Length; i++)
-            {
-                names[i] = Texts.Get(SizeKeys[i]);
-            }
-
-            _choicePicker.Open(Texts.Get("settings.font_size"), names, _sizeIndex, index =>
+            _choicePicker.OpenKeys("settings.font_size", SizeKeys, _sizeIndex, index =>
             {
                 if (index == _sizeIndex)
                 {
@@ -586,13 +537,7 @@ namespace DesktopSchedule.Mobile.UI
         //== 밝게·어둡게가 바뀌면 MobileApp 이 화면을 새 색으로 다시 만든다(이 화면도 다시 생김)
         private void OpenThemes()
         {
-            string[] names = new string[ThemeKeys.Length];
-            for (int i = 0; i < names.Length; i++)
-            {
-                names[i] = Texts.Get(ThemeKeys[i]);
-            }
-
-            _choicePicker.Open(Texts.Get("settings.theme"), names, _themeIndex, index =>
+            _choicePicker.OpenKeys("settings.theme", ThemeKeys, _themeIndex, index =>
             {
                 if (index == _themeIndex)
                 {

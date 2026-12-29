@@ -18,7 +18,6 @@ namespace DesktopSchedule.Mobile.UI
     {
         #region Constants
 
-        private const float DeleteConfirmSeconds = 4f;
         private const float RemoveWidth = 120f;
 
         #endregion
@@ -39,11 +38,11 @@ namespace DesktopSchedule.Mobile.UI
         private readonly Button _saveButton;
         private readonly MobileDatePicker _datePicker;
         private readonly MobileTimePicker _timePicker;
+        private readonly MobileDeleteGuard _deleteGuard = new MobileDeleteGuard();
 
         private TodoEntry _source;
         private DateTime? _due;
         private TimeSpan? _dueTime;
-        private float _deleteArmedUntil = float.NegativeInfinity;
 
         #endregion
 
@@ -68,19 +67,19 @@ namespace DesktopSchedule.Mobile.UI
             _textField = MobileUi.CreateInputField("Text", Content, string.Empty, MobileTheme.BodySize, false);
             MobileUi.SetSize(_textField, MobileTheme.RowHeight);
 
-            RectTransform dueRow = CreateFieldRow("Due", out _dueLabel);
-            _dueButton = CreateDropdown(dueRow, OpenDate);
-            _dueClear = CreateRemove(dueRow, () =>
+            RectTransform dueRow = MobileUi.CreateLabeledRow("Due", Content, string.Empty, MobileTheme.RowHeight, out _dueLabel);
+            _dueButton = MobileUi.CreateDropdownButton(dueRow, string.Empty, OpenDate);
+            _dueClear = MobileUi.CreateRemoveButton(dueRow, RemoveWidth, () =>
             {
                 _due = null;
                 _dueTime = null;
                 Refresh();
             });
 
-            RectTransform timeRow = CreateFieldRow("Time", out _timeLabel);
+            RectTransform timeRow = MobileUi.CreateLabeledRow("Time", Content, string.Empty, MobileTheme.RowHeight, out _timeLabel);
             _timeRow = timeRow.gameObject;
-            _timeButton = CreateDropdown(timeRow, OpenTime);
-            _timeClear = CreateRemove(timeRow, () =>
+            _timeButton = MobileUi.CreateDropdownButton(timeRow, string.Empty, OpenTime);
+            _timeClear = MobileUi.CreateRemoveButton(timeRow, RemoveWidth, () =>
             {
                 _dueTime = null;
                 Refresh();
@@ -89,7 +88,7 @@ namespace DesktopSchedule.Mobile.UI
             _error = MobileUi.CreateText("Error", Content, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
             MobileUi.SetSize(_error, MobileTheme.RowHeight * 0.5f);
 
-            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _deleteButton = MobileUi.CreateButton("Delete", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
             _saveButton = MobileUi.CreateButton("Save", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSave);
             MobileUi.SetBold(_saveButton.GetComponentInChildren<Text>());
@@ -112,7 +111,7 @@ namespace DesktopSchedule.Mobile.UI
             _source = todo;
             _due = todo.Due;
             _dueTime = todo.DueTime;
-            _deleteArmedUntil = float.NegativeInfinity;
+            _deleteGuard.Reset();
             MobileUi.ApplyFont(_caption);
             _caption.text = Texts.Get("mobile.todo.edit_title");
             MobileUi.ApplyFont(_textField.textComponent);
@@ -127,58 +126,6 @@ namespace DesktopSchedule.Mobile.UI
         #endregion
 
         #region Private Helpers
-
-        //== [이름][내용 ▼][×] 한 줄
-        private RectTransform CreateFieldRow(string name, out Text label)
-        {
-            RectTransform row = MobileUi.CreateRect(name, Content);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = MobileTheme.Gap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            MobileUi.SetSize(row, MobileTheme.RowHeight);
-            label = MobileUi.CreateText("Label", row, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            LayoutElement element = label.gameObject.AddComponent<LayoutElement>();
-            element.minWidth = MobileTheme.LabelWidth;
-            element.preferredWidth = MobileTheme.LabelWidth;
-            element.flexibleWidth = 0f;
-            return row;
-        }
-
-        private static Button CreateDropdown(Transform row, Action onClick)
-        {
-            Button button = MobileUi.CreateButton("Dropdown", row, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
-            MobileSkin.Apply(button.image, MobileTheme.Field, MobileTheme.FieldBorder, MobileTheme.SmallRadius, MobileTheme.Line);
-            Text text = button.GetComponentInChildren<Text>();
-            text.alignment = TextAnchor.MiddleLeft;
-            text.horizontalOverflow = HorizontalWrapMode.Overflow;
-            text.rectTransform.offsetMin = new Vector2(28f, 0f);
-            text.rectTransform.offsetMax = new Vector2(-60f, 0f);
-            Image arrow = MobileUi.CreateIcon(button.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, 36f);
-            RectTransform arrowRect = arrow.rectTransform;
-            arrowRect.anchorMin = new Vector2(1f, 0.5f);
-            arrowRect.anchorMax = new Vector2(1f, 0.5f);
-            arrowRect.pivot = new Vector2(1f, 0.5f);
-            arrowRect.anchoredPosition = new Vector2(-20f, 0f);
-            LayoutElement element = button.gameObject.AddComponent<LayoutElement>();
-            element.flexibleWidth = 1f;
-            element.minWidth = 0f;
-            return button;
-        }
-
-        private static Button CreateRemove(Transform row, Action onClick)
-        {
-            Button remove = MobileUi.CreateButton("Remove", row, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.InkMuted, onClick);
-            MobileUi.CreateIcon(remove.transform, MobileIcon.Close, MobileTheme.InkMuted, 48f);
-            LayoutElement element = remove.gameObject.AddComponent<LayoutElement>();
-            element.minWidth = RemoveWidth;
-            element.preferredWidth = RemoveWidth;
-            element.flexibleWidth = 0f;
-            return remove;
-        }
 
         private void Refresh()
         {
@@ -250,9 +197,8 @@ namespace DesktopSchedule.Mobile.UI
                 return;
             }
 
-            if (Time.unscaledTime > _deleteArmedUntil)
+            if (_deleteGuard.Press() == false)
             {
-                _deleteArmedUntil = Time.unscaledTime + DeleteConfirmSeconds;
                 MobileUi.SetLabel(_deleteButton, Texts.Get("memo.delete_confirm") + "?");
                 return;
             }

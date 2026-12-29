@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -46,6 +47,10 @@ namespace DesktopSchedule.Mobile.UI
 
         private static readonly Dictionary<string, Sprite> _cache = new Dictionary<string, Sprite>();
 
+        //== 둥근 판은 단추·줄을 칠할 때마다 찾으므로 글 열쇠를 만들지 않고 값으로 찾는다
+        private static readonly Dictionary<RoundedKey, Sprite> _rounded = new Dictionary<RoundedKey, Sprite>();
+        private static readonly Dictionary<MobileIcon, Sprite> _icons = new Dictionary<MobileIcon, Sprite>();
+
         #endregion
 
         #region Public API
@@ -55,14 +60,13 @@ namespace DesktopSchedule.Mobile.UI
         {
             int r = Mathf.Max(1, Mathf.RoundToInt(radius * Supersample));
             int bw = Mathf.Clamp(Mathf.RoundToInt(borderWidth * Supersample), 0, r);
-            string key = $"round/{ColorUtility.ToHtmlStringRGBA(fill)}/{ColorUtility.ToHtmlStringRGBA(border)}/{r}/{bw}";
-            if (_cache.TryGetValue(key, out Sprite cached) && cached != null)
+            RoundedKey key = new RoundedKey(fill, border, r, bw);
+            if (_rounded.TryGetValue(key, out Sprite cached) && cached != null)
             {
                 return cached;
             }
 
             int size = r * 2 + 2;
-            Texture2D texture = NewTexture(size, false);
             Color32[] pixels = new Color32[size * size];
             float half = size * 0.5f;
             float innerRadius = Mathf.Max(0f, r - bw);
@@ -71,11 +75,11 @@ namespace DesktopSchedule.Mobile.UI
                 for (int x = 0; x < size; x++)
                 {
                     Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
-                    float outerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, half, r));
+                    float outerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, Square(half), r));
                     Color color = fill;
                     if (bw > 0)
                     {
-                        float innerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, half - bw, innerRadius));
+                        float innerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, Square(half - bw), innerRadius));
                         color = Color.Lerp(border, fill, innerCoverage);
                     }
 
@@ -84,12 +88,8 @@ namespace DesktopSchedule.Mobile.UI
                 }
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            float edge = r + 1;
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(edge, edge, edge, edge));
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            _cache[key] = sprite;
+            Sprite sprite = BuildSprite(size, pixels, false, PixelsPerUnit, r + 1);
+            _rounded[key] = sprite;
             return sprite;
         }
 
@@ -110,7 +110,6 @@ namespace DesktopSchedule.Mobile.UI
 
             //== 반 크기로 그려 두고 늘려 쓴다(그림자는 흐려서 표가 나지 않음)
             int size = (r + b) * 2 + 2;
-            Texture2D texture = NewTexture(size, false);
             Color32[] pixels = new Color32[size * size];
             float half = size * 0.5f;
             for (int y = 0; y < size; y++)
@@ -118,18 +117,14 @@ namespace DesktopSchedule.Mobile.UI
                 for (int x = 0; x < size; x++)
                 {
                     Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
-                    float distance = RoundedBoxDistance(p, half - b, r);
+                    float distance = RoundedBoxDistance(p, Square(half - b), r);
                     float t = Mathf.Clamp01(distance / b);
                     float alpha = distance <= 0f ? 1f : (1f - t) * (1f - t);
                     pixels[y * size + x] = new Color(0f, 0f, 0f, alpha);
                 }
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(false, true);
-            float edge = r + b + 1;
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit * 0.5f, 0, SpriteMeshType.FullRect, new Vector4(edge, edge, edge, edge));
-            sprite.hideFlags = HideFlags.HideAndDontSave;
+            Sprite sprite = BuildSprite(size, pixels, false, PixelsPerUnit * 0.5f, r + b + 1);
             _cache[key] = sprite;
             return sprite;
         }
@@ -158,7 +153,6 @@ namespace DesktopSchedule.Mobile.UI
             Vector2 b = new Vector2(56f, 42f);
             Vector2 c = new Vector2(96f, 88f);
 
-            Texture2D texture = NewTexture(size, true);
             Color32[] pixels = new Color32[size * size];
             float half = size * 0.5f;
             for (int y = 0; y < size; y++)
@@ -166,8 +160,8 @@ namespace DesktopSchedule.Mobile.UI
                 for (int x = 0; x < size; x++)
                 {
                     Vector2 p = new Vector2(x + 0.5f - half, y + 0.5f - half);
-                    float outerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, half - 1f, radius));
-                    float innerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, half - 1f - borderWidth, radius - borderWidth));
+                    float outerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, Square(half - 1f), radius));
+                    float innerCoverage = Mathf.Clamp01(0.5f - RoundedBoxDistance(p, Square(half - 1f - borderWidth), radius - borderWidth));
                     Color color = Color.Lerp(border, fill, innerCoverage);
                     if (isChecked)
                     {
@@ -181,10 +175,7 @@ namespace DesktopSchedule.Mobile.UI
                 }
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(true, true);
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
+            Sprite sprite = BuildSprite(size, pixels, true, PixelsPerUnit, 0f);
             _cache[key] = sprite;
             return sprite;
         }
@@ -194,8 +185,7 @@ namespace DesktopSchedule.Mobile.UI
         /// </summary>
         public static Sprite Icon(MobileIcon icon)
         {
-            string key = "icon/" + icon;
-            if (_cache.TryGetValue(key, out Sprite cached) && cached != null)
+            if (_icons.TryGetValue(icon, out Sprite cached) && cached != null)
             {
                 return cached;
             }
@@ -204,7 +194,6 @@ namespace DesktopSchedule.Mobile.UI
             const float scale = size / 24f;
             const float halfStroke = 1f * scale;
             List<IconShape> shapes = IconShapes(icon);
-            Texture2D texture = NewTexture(size, true);
             Color32[] pixels = new Color32[size * size];
             for (int y = 0; y < size; y++)
             {
@@ -223,11 +212,8 @@ namespace DesktopSchedule.Mobile.UI
                 }
             }
 
-            texture.SetPixels32(pixels);
-            texture.Apply(true, true);
-            Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), PixelsPerUnit);
-            sprite.hideFlags = HideFlags.HideAndDontSave;
-            _cache[key] = sprite;
+            Sprite sprite = BuildSprite(size, pixels, true, PixelsPerUnit, 0f);
+            _icons[icon] = sprite;
             return sprite;
         }
 
@@ -328,19 +314,33 @@ namespace DesktopSchedule.Mobile.UI
             return shapes;
         }
 
-        private static Texture2D NewTexture(int size, bool mipmaps)
+        //== 정사각형 픽셀을 텍스처에 올려 스프라이트로 만든다. sliceEdge 가 0 보다 크면 그만큼을 9-slice 가장자리로 둔다(앱이 끝날 때까지 남김)
+        private static Sprite BuildSprite(int size, Color32[] pixels, bool mipmaps, float pixelsPerUnit, float sliceEdge)
         {
             Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, mipmaps);
             texture.hideFlags = HideFlags.HideAndDontSave;
             texture.wrapMode = TextureWrapMode.Clamp;
             texture.filterMode = mipmaps ? FilterMode.Trilinear : FilterMode.Bilinear;
-            return texture;
+            texture.SetPixels32(pixels);
+            texture.Apply(mipmaps, true);
+            Rect rect = new Rect(0f, 0f, size, size);
+            Vector2 pivot = new Vector2(0.5f, 0.5f);
+            Sprite sprite = sliceEdge > 0f
+                ? Sprite.Create(texture, rect, pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect, new Vector4(sliceEdge, sliceEdge, sliceEdge, sliceEdge))
+                : Sprite.Create(texture, rect, pivot, pixelsPerUnit);
+            sprite.hideFlags = HideFlags.HideAndDontSave;
+            return sprite;
         }
 
-        //== 가운데가 원점인 둥근 사각형까지의 거리(안쪽이 음수)
-        private static float RoundedBoxDistance(Vector2 p, float half, float radius)
+        private static Vector2 Square(float half)
         {
-            Vector2 q = new Vector2(Mathf.Abs(p.x) - (half - radius), Mathf.Abs(p.y) - (half - radius));
+            return new Vector2(half, half);
+        }
+
+        //== 가운데가 원점인 둥근 사각형(반 너비·반 높이 half)까지의 거리(안쪽이 음수)
+        private static float RoundedBoxDistance(Vector2 p, Vector2 half, float radius)
+        {
+            Vector2 q = new Vector2(Mathf.Abs(p.x) - (half.x - radius), Mathf.Abs(p.y) - (half.y - radius));
             Vector2 outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f));
             return outside.magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - radius;
         }
@@ -353,11 +353,6 @@ namespace DesktopSchedule.Mobile.UI
             return (p - (a + ab * t)).magnitude;
         }
 
-        #endregion
-
-        #region Nested Types
-
-        //== 선분, 고리(원 둘레), 둥근 사각형 테두리. Distance 는 선의 가운데까지 거리
         //== 톱니바퀴 외곽선: 이 꼭대기(바깥 반지름)와 뿌리(안 반지름)를 번갈아 잇는다. 첫 이는 위쪽
         private static void AddGear(List<IconShape> shapes, float cx, float cy, float outer, float inner, int teeth, float topHalf)
         {
@@ -404,6 +399,11 @@ namespace DesktopSchedule.Mobile.UI
             points.Add(new Vector2(cx + radius * Mathf.Cos(angle), cy + radius * Mathf.Sin(angle)));
         }
 
+        #endregion
+
+        #region Nested Types
+
+        //== 선분, 고리(원 둘레), 둥근 사각형 테두리. Distance 는 선의 가운데까지 거리
         private readonly struct IconShape
         {
             private readonly int _kind;
@@ -444,11 +444,57 @@ namespace DesktopSchedule.Mobile.UI
                     case 1:
                         return Mathf.Abs((p - _a).magnitude - _radius);
                     default:
-                        Vector2 d = p - _a;
-                        Vector2 q = new Vector2(Mathf.Abs(d.x) - (_b.x - _radius), Mathf.Abs(d.y) - (_b.y - _radius));
-                        Vector2 outside = new Vector2(Mathf.Max(q.x, 0f), Mathf.Max(q.y, 0f));
-                        return Mathf.Abs(outside.magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0f) - _radius);
+                        return Mathf.Abs(RoundedBoxDistance(p - _a, _b, _radius));
                 }
+            }
+        }
+
+        //== 둥근 판 스프라이트를 찾는 열쇠(색은 8비트로 맞춘 값, 반지름·테두리는 텍스처 픽셀)
+        private readonly struct RoundedKey : IEquatable<RoundedKey>
+        {
+            private readonly uint _fill;
+            private readonly uint _border;
+            private readonly int _radius;
+            private readonly int _borderWidth;
+
+            public RoundedKey(Color fill, Color border, int radius, int borderWidth)
+            {
+                _fill = Pack(fill);
+                _border = Pack(border);
+                _radius = radius;
+                _borderWidth = borderWidth;
+            }
+
+            public bool Equals(RoundedKey other)
+            {
+                return _fill == other._fill && _border == other._border && _radius == other._radius && _borderWidth == other._borderWidth;
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is RoundedKey other && Equals(other);
+            }
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int hash = (int)_fill;
+                    hash = hash * 397 ^ (int)_border;
+                    hash = hash * 397 ^ _radius;
+                    return hash * 397 ^ _borderWidth;
+                }
+            }
+
+            //== ColorUtility.ToHtmlStringRGBA 와 같은 8비트 반올림
+            private static uint Pack(Color color)
+            {
+                return (Channel(color.r) << 24) | (Channel(color.g) << 16) | (Channel(color.b) << 8) | Channel(color.a);
+            }
+
+            private static uint Channel(float value)
+            {
+                return (uint)Mathf.Clamp(Mathf.RoundToInt(value * 255f), 0, 255);
             }
         }
 

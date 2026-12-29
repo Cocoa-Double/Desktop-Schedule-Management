@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Memo;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace DesktopSchedule.Mobile.UI
 {
@@ -12,17 +11,14 @@ namespace DesktopSchedule.Mobile.UI
     /// </summary>
     /// <remarks>
     /// 검색 줄은 데스크톱 메모장과 같은 규칙입니다(MemoQuery: 띄어 쓴 낱말은 모두 들어 있어야 하고, #태그는 그 태그가 붙은 메모만).
-    /// 행은 첫 줄(제목)과, 고친 날짜·태그 한 줄을 보여 줍니다. 누르면 MemoOpened.
+    /// 행은 첫 줄(제목)과, 고친 날짜·태그 한 줄을 보여 줍니다. 누르면 MemoOpened. 글을 칠 때마다 다시 그리므로 줄은 RowPool 로 다시 씁니다.
     /// </remarks>
-    public sealed class MemoScreen
+    public sealed class MemoScreen : MobileSearchListScreen
     {
         #region Fields
 
-        private readonly RectTransform _root;
-        private readonly RectTransform _list;
-        private readonly ScrollRect _scroll;
-        private readonly Text _title;
-        private readonly InputField _search;
+        private readonly RowPool<TwoLineRowView> _rows;
+        private readonly EmptyStateView _empty;
 
         #endregion
 
@@ -32,73 +28,41 @@ namespace DesktopSchedule.Mobile.UI
 
         public event Action NewMemoRequested;
 
-        /// <summary>검색 줄의 글이 바뀌었습니다.</summary>
-        public event Action<string> QueryChanged;
-
-        #endregion
-
-        #region Properties
-
-        public bool IsVisible
-        {
-            get { return _root.gameObject.activeSelf; }
-            set { _root.gameObject.SetActive(value); }
-        }
-
-        /// <summary>지금 검색 줄의 글.</summary>
-        public string Query
-        {
-            get { return _search.text ?? string.Empty; }
-        }
-
         #endregion
 
         #region Initialization
 
-        public MemoScreen(RectTransform parent)
+        public MemoScreen(RectTransform parent) : base("MemoScreen", parent)
         {
-            _root = MobileUi.CreateRect("MemoScreen", parent);
-            MobileUi.Stretch(_root);
-            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
-            MobileUi.Stretch(background.rectTransform);
-
-            Image header = MobileUi.CreateHeader(_root);
-            _title = MobileUi.CreateHeaderTitle(header.transform);
-            MobileUi.CreateHeaderIconButton(header.transform, "New", MobileIcon.Plus, () => NewMemoRequested?.Invoke());
-
-            _search = MobileUi.CreateSearchBar(_root, text => QueryChanged?.Invoke(text));
-            _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
-            _scroll = scroll;
-            MobileUi.FillBelowSearchBar((RectTransform)scroll.transform);
+            MobileUi.CreateHeaderIconButton(Header, "New", MobileIcon.Plus, () => NewMemoRequested?.Invoke());
+            _rows = new RowPool<TwoLineRowView>(() => new TwoLineRowView(List), row => row.GameObject);
+            _empty = new EmptyStateView(List);
+            _empty.GameObject.SetActive(false);
         }
 
         #endregion
 
         #region Public API
 
-        /// <summary>목록을 맨 위로(지금 탭을 한 번 더 눌렀을 때).</summary>
-        public void ScrollToTop()
-        {
-            _scroll.StopMovement();
-            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
-        }
-
         /// <param name="memos">보여 줄 메모(이미 검색한 결과).</param>
         /// <param name="hasAny">저장소에 메모가 하나라도 있는지(빈 화면 글을 고르는 데 씀).</param>
         public void Show(IReadOnlyList<MemoEntry> memos, bool hasAny)
         {
-            MobileUi.ApplyFont(_title);
-            _title.text = Texts.Get("dashboard.tab.memo");
-            MobileUi.SetPlaceholder(_search, Texts.Get("memo.search"));
+            ApplyHeaderTexts(Texts.Get("dashboard.tab.memo"), Texts.Get("memo.search"));
 
-            MobileUi.Clear(_list);
-            if (memos.Count == 0)
+            _rows.Begin();
+            bool isEmpty = memos.Count == 0;
+            _empty.GameObject.SetActive(isEmpty);
+            if (isEmpty)
             {
                 string message = hasAny ? Texts.Get("memo.not_found") : Texts.Get("memo.empty") + "\n" + Texts.Get("memo.empty_hint");
-                new EmptyStateView(_list).Bind(message);
+                _empty.Bind(message);
+                _empty.GameObject.transform.SetAsFirstSibling();
+                _rows.End();
                 return;
             }
 
+            int order = 0;
             for (int i = 0; i < memos.Count; i++)
             {
                 MemoEntry memo = memos[i];
@@ -109,8 +73,10 @@ namespace DesktopSchedule.Mobile.UI
 
                 long id = memo.Id;
                 string title = memo.IsPinned ? Texts.Get("memo.pinned_mark") + " " + memo.Title : memo.Title;
-                MobileUi.CreateTwoLineRow(_list, title, Describe(memo), () => MemoOpened?.Invoke(id));
+                _rows.Next(order++).Bind(title, Describe(memo), () => MemoOpened?.Invoke(id));
             }
+
+            _rows.End();
         }
 
         #endregion

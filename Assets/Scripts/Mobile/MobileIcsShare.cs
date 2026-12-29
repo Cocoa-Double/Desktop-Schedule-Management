@@ -46,12 +46,7 @@ namespace DesktopSchedule.Mobile
             try
             {
 #if UNITY_ANDROID && !UNITY_EDITOR
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass share = new AndroidJavaClass(JavaClass))
-                {
-                    return share.CallStatic<bool>("share", activity, file, icsText, chooserTitle);
-                }
+                return MobileAndroid.CallStatic<bool>(JavaClass, "share", file, icsText, chooserTitle);
 #elif UNITY_EDITOR
                 string folder = Path.Combine(Application.persistentDataPath, "ics_out");
                 Directory.CreateDirectory(folder);
@@ -76,12 +71,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass share = new AndroidJavaClass(JavaClass))
-                {
-                    return share.CallStatic<string>("takeIncoming", activity);
-                }
+                return MobileAndroid.CallStatic<string>(JavaClass, "takeIncoming");
             }
             catch (Exception e)
             {

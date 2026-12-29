@@ -10,7 +10,7 @@ namespace DesktopSchedule.Mobile.UI
     /// </summary>
     /// <remarks>
     /// 꺼지면 회청색 판(Track, 테두리 없음)에 손잡이가 왼쪽, 켜지면 강조색 판에 손잡이가 오른쪽입니다. 크기는 MobileTheme.SwitchWidth × SwitchHeight 로 정해져 있어
-    /// 레이아웃 그룹 안에서 늘어나지 않습니다. 글은 언어가 바뀌면 Refresh 로 다시 씁니다.
+    /// 레이아웃 그룹 안에서 늘어나지 않습니다. 글은 IsOn 을 넣을 때 지금 언어로 다시 씁니다.
     /// </remarks>
     public sealed class MobileSwitch
     {
@@ -89,13 +89,6 @@ namespace DesktopSchedule.Mobile.UI
         {
             Toggle();
         }
-
-        /// <summary>'켜짐/꺼짐' 글을 지금 언어로 다시 씁니다.</summary>
-        public void Refresh()
-        {
-            Apply();
-        }
-
         #endregion
 
         #region Private Helpers

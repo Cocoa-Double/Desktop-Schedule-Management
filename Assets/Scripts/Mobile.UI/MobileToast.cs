@@ -39,11 +39,8 @@ namespace DesktopSchedule.Mobile.UI
             MobileSkin.Apply(background, MobileTheme.Toast, Color.clear, Height * 0.5f, 0f);
             background.raycastTarget = false;
             _root = background.rectTransform;
-            _root.anchorMin = new Vector2(0.5f, 0f);
-            _root.anchorMax = new Vector2(0.5f, 0f);
-            _root.pivot = new Vector2(0.5f, 0f);
-            _root.anchoredPosition = new Vector2(0f, MobileTheme.TabBarHeight + MobileTheme.InputBarHeight + MobileTheme.Gap);
-            _root.sizeDelta = new Vector2(MinWidth, Height);
+            Vector2 bottom = new Vector2(0.5f, 0f);
+            MobileUi.Place(_root, bottom, bottom, new Vector2(MinWidth, Height), new Vector2(0f, MobileTheme.TabBarHeight + MobileTheme.InputBarHeight + MobileTheme.Gap));
             _group = background.gameObject.AddComponent<CanvasGroup>();
             _group.blocksRaycasts = false;
             _group.interactable = false;
@@ -95,7 +92,12 @@ namespace DesktopSchedule.Mobile.UI
 
             float fadeIn = Mathf.Clamp01((now - _shownAt) / FadeSeconds);
             float fadeOut = Mathf.Clamp01((_hideAt + FadeSeconds - now) / FadeSeconds);
-            _group.alpha = Mathf.Min(fadeIn, fadeOut);
+            float alpha = Mathf.Min(fadeIn, fadeOut);
+            //== 다 보이는 동안(3초 남짓)은 같은 값을 넣지 않는다(Canvas 를 다시 그리게 하지 않게)
+            if (_group.alpha != alpha)
+            {
+                _group.alpha = alpha;
+            }
         }
 
         #endregion

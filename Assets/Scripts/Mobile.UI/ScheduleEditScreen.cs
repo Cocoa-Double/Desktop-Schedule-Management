@@ -8,7 +8,7 @@ namespace DesktopSchedule.Mobile.UI
 {
     /// <summary>
     /// 모바일 일정 쓰기·고치기 화면. 데스크톱 일정 탭과 같은 구성입니다: 왼쪽 이름 열 + 오른쪽 입력,
-    /// 제목 / 종일·시작·끝·음력 / 색상·알람·공유 / 반복·D-Day·장소·링크(쓰는 것만 줄로, 나머지는 [＋] 칩) / 메모, 아래에 고정된 [저장].
+    /// 제목 / 종일·시작·끝·음력 / 색상·알람·공유 / 반복·D-Day·장소·링크(쓰는 것만 줄로, 나머지는 [＋] 칩) / 메모, 아래에 고정된 [저장](MobileEditScreen).
     /// </summary>
     /// <remarks>
     /// <para>
@@ -18,20 +18,17 @@ namespace DesktopSchedule.Mobile.UI
     /// </para>
     /// <para>
     /// 줄이 생기거나 없어지는 바꿈(음력·반복·칩·×·알람)은 제목과 메모 사이 줄만 다시 만듭니다. 그 전에 입력 칸의 글을 상태로 옮겨 두므로 쓰던 글은 남고,
-    /// 제목·메모 칸은 처음 한 번만 만들어 그대로 씁니다.
+    /// 제목·메모 칸과 아래 단추 줄([삭제]·[보내기]·[저장])은 처음 한 번만 만들어 그대로 씁니다.
     /// 삭제는 잘못 누르지 않게 4초 안에 한 번 더 눌러야 합니다.
     /// </para>
     /// </remarks>
-    public sealed class ScheduleEditScreen
+    public sealed class ScheduleEditScreen : MobileEditScreen
     {
         #region Constants
 
-        private const float DeleteConfirmSeconds = 4f;
         private const float TimeButtonWidth = 250f;
         private const float FieldRowHeight = 120f;
-        private const float FooterHeight = 160f;
         private const float ChipHeight = 88f;
-        private const float FooterButtonHeight = 116f;
 
         private static readonly int[] AlarmChoices = { -1, 0, 5, 10, 30, 60, 1440, 10080 };
 
@@ -49,26 +46,19 @@ namespace DesktopSchedule.Mobile.UI
 
         #region Fields
 
-        private readonly RectTransform _root;
-        private readonly RectTransform _list;
-        private readonly ScrollRect _scroll;
         private RectTransform _body;
         private Text _memoLabel;
-        private readonly RectTransform _footer;
-        private readonly Text _title;
         private readonly MobileDatePicker _datePicker;
         private readonly MobileTimePicker _timePicker;
         private readonly MobileChoicePicker _choicePicker;
-        private readonly MobileConfirmSheet _confirm;
-        private string _openSignature = string.Empty;
+        private readonly Button _deleteButton;
+        private readonly Button _sendButton;
+        private readonly Button _saveButton;
         private DateTime? _occurrenceDay;
         private InputField _titleField;
         private InputField _memoField;
         private InputField _locationField;
         private InputField _linkField;
-        private Button _deleteButton;
-        private readonly RectTransform _errorBanner;
-        private readonly Text _error;
 
         private ScheduleEntry _source;
         private string _titleText = string.Empty;
@@ -90,8 +80,6 @@ namespace DesktopSchedule.Mobile.UI
         private DateTime? _repeatUntil;
         private string _color = string.Empty;
         private int _alarmMinutes;
-        private string _errorText = string.Empty;
-        private float _deleteArmedUntil = float.NegativeInfinity;
 
         #endregion
 
@@ -103,77 +91,24 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>[삭제]를 두 번 눌렀습니다. 일정 Id.</summary>
         public event Action<long> DeleteRequested;
 
-        /// <summary>[보내기]를 눌렀습니다(저장된 일정을 .ics 로 공유). 일정 Id.</summary>
+        /// <summary>[보내기]를 눌렀습니다(저장된 일정을 .ics 로 공유). 일정 Id. 구독한 쪽이 없으면 단추가 보이지 않습니다.</summary>
         public event Action<long> SendRequested;
-
-        public event Action Closed;
-
-        #endregion
-
-        #region Properties
-
-        public bool IsOpen
-        {
-            get { return _root.gameObject.activeSelf; }
-        }
 
         #endregion
 
         #region Initialization
 
-        public ScheduleEditScreen(RectTransform parent)
+        public ScheduleEditScreen(RectTransform parent) : base("ScheduleEditScreen", parent)
         {
-            _root = MobileUi.CreateRect("ScheduleEditScreen", parent);
-            MobileUi.Stretch(_root);
-            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
-            MobileUi.Stretch(background.rectTransform);
+            List.GetComponent<VerticalLayoutGroup>().spacing = MobileTheme.Gap * 0.5f;
 
-            Image header = MobileUi.CreateHeader(_root);
-            MobileUi.CreateHeaderIconButton(header.transform, "Back", MobileIcon.ChevronLeft, RequestClose);
-            _title = MobileUi.CreateHeaderTitle(header.transform);
+            _deleteButton = CreateFooterButton("Delete", MobileTheme.Error, OnDelete);
+            _sendButton = CreateFooterButton("Send", MobileTheme.Ink, OnSend);
+            _saveButton = CreateSaveButton(OnSave);
 
-            _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
-            _scroll = scroll;
-            MobileUi.FillBelowHeader((RectTransform)scroll.transform, FooterHeight);
-            VerticalLayoutGroup listLayout = _list.GetComponent<VerticalLayoutGroup>();
-            listLayout.spacing = MobileTheme.Gap * 0.5f;
-
-            //== 아래에 고정된 단추 줄(위에 옅은 선)
-            Image footer = MobileUi.CreateImage("Footer", _root, MobileTheme.Panel);
-            _footer = footer.rectTransform;
-            _footer.anchorMin = new Vector2(0f, 0f);
-            _footer.anchorMax = new Vector2(1f, 0f);
-            _footer.pivot = new Vector2(0.5f, 0f);
-            _footer.sizeDelta = new Vector2(0f, FooterHeight);
-            HorizontalLayoutGroup footerRow = footer.gameObject.AddComponent<HorizontalLayoutGroup>();
-            int padding = Mathf.RoundToInt(MobileTheme.Padding);
-            footerRow.padding = new RectOffset(padding, padding, Mathf.RoundToInt(MobileTheme.Gap * 1.25f), Mathf.RoundToInt(MobileTheme.Gap * 1.5f));
-            footerRow.spacing = MobileTheme.Gap;
-            footerRow.childControlWidth = true;
-            footerRow.childControlHeight = true;
-            footerRow.childForceExpandWidth = false;
-            footerRow.childForceExpandHeight = true;
-            MobileUi.AddEdgeLine(_footer, true).name = "Line";
-
-            //== 오류·삭제 확인 글은 목록 끝이 아니라 단추 줄 바로 위에 띄운다(목록 끝은 스크롤해야 보여서 저장이 안 되는 이유를 모른다)
-            Image banner = MobileUi.CreateImage("ErrorBanner", _root, MobileTheme.Panel);
-            _errorBanner = banner.rectTransform;
-            _errorBanner.anchorMin = new Vector2(0f, 0f);
-            _errorBanner.anchorMax = new Vector2(1f, 0f);
-            _errorBanner.pivot = new Vector2(0.5f, 0f);
-            _errorBanner.anchoredPosition = new Vector2(0f, FooterHeight);
-            _errorBanner.sizeDelta = new Vector2(0f, MobileTheme.RowHeight * 0.8f);
-            _error = MobileUi.CreateText("Error", _errorBanner, string.Empty, MobileTheme.SmallSize, MobileTheme.Error, TextAnchor.MiddleLeft);
-            MobileUi.Stretch(_error.rectTransform);
-            _error.rectTransform.offsetMin = new Vector2(MobileTheme.Padding, 0f);
-            _error.rectTransform.offsetMax = new Vector2(-MobileTheme.Padding, 0f);
-            _errorBanner.gameObject.SetActive(false);
-
-            _datePicker = new MobileDatePicker(_root);
-            _timePicker = new MobileTimePicker(_root);
-            _choicePicker = new MobileChoicePicker(_root);
-            _confirm = new MobileConfirmSheet(_root);
-            _root.gameObject.SetActive(false);
+            _datePicker = new MobileDatePicker(Root);
+            _timePicker = new MobileTimePicker(Root);
+            _choicePicker = new MobileChoicePicker(Root);
         }
 
         #endregion
@@ -187,10 +122,7 @@ namespace DesktopSchedule.Mobile.UI
             _source = entry;
             //== 반복 일정의 다른 날을 눌러 열었으면 그 날을 알려 준다(고치면 반복 전체가 바뀜)
             _occurrenceDay = entry != null && entry.IsRepeating && day.Date != entry.StartAt.Date ? day.Date : (DateTime?)null;
-            _deleteArmedUntil = float.NegativeInfinity;
-            ShowError(string.Empty);
-            _root.gameObject.SetActive(true);
-            _root.SetAsLastSibling();
+            BeginOpen();
             Load(entry, day);
 
             //== 지난번에 쓴 칸의 글이 새로 읽은 값을 덮지 않게 먼저 넣어 둔다(장소·링크 줄은 다시 만든다)
@@ -203,59 +135,22 @@ namespace DesktopSchedule.Mobile.UI
             _locationField = null;
             _linkField = null;
             Rebuild();
-            _openSignature = Signature();
-            _scroll.StopMovement();
-            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+            EndOpen();
             if (entry == null)
             {
                 _titleField.ActivateInputField();
             }
         }
 
-        /// <summary>바꾼 것이 있으면 저장하지 않고 나갈지 묻고, 없으면 바로 닫습니다([◀]·뒤로 가기).</summary>
-        public void RequestClose()
+        #endregion
+
+        #region Protected Methods
+
+        protected override void OnClosing()
         {
-            if (IsOpen == false)
-            {
-                return;
-            }
-
-            if (_confirm.IsOpen)
-            {
-                _confirm.Close();
-                return;
-            }
-
-            CaptureFields();
-            if (Signature() == _openSignature)
-            {
-                Close();
-                return;
-            }
-
-            _confirm.Open(Texts.Get("mobile.discard.title"), Texts.Get("mobile.discard.stay"), Texts.Get("mobile.discard.leave"), Close);
-        }
-
-        public void Close()
-        {
-            if (_root.gameObject.activeSelf == false)
-            {
-                return;
-            }
-
-            _confirm.Close();
             _datePicker.Close();
             _timePicker.Close();
             _choicePicker.Close();
-            _root.gameObject.SetActive(false);
-            Closed?.Invoke();
-        }
-
-        public void ShowError(string message)
-        {
-            _errorText = message ?? string.Empty;
-            _error.text = _errorText;
-            _errorBanner.gameObject.SetActive(_errorText.Length > 0);
         }
 
         #endregion
@@ -300,7 +195,7 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         //== 열 때와 비교해 바뀌었는지 볼 값(이 화면에서 고르는 모든 칸)
-        private string Signature()
+        protected override string Signature()
         {
             return string.Join("\u0001", new[]
             {
@@ -311,7 +206,7 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         //== 다시 그리기 전에 입력 칸의 글을 상태로 옮긴다
-        private void CaptureFields()
+        protected override void CaptureFields()
         {
             if (_titleField != null)
             {
@@ -344,9 +239,7 @@ namespace DesktopSchedule.Mobile.UI
             _locationField = null;
             _linkField = null;
             bool isNew = _source == null;
-            MobileUi.ApplyFont(_title);
-            MobileUi.ApplyFont(_error);
-            _title.text = Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing");
+            SetTitle(Texts.Get(isNew ? "schedule.edit.new" : "schedule.edit.existing"));
             RefreshFixedRows();
             MobileUi.Clear(_body);
             if (_occurrenceDay.HasValue)
@@ -377,9 +270,9 @@ namespace DesktopSchedule.Mobile.UI
             //== 색·알람·공유
             ScheduleColors.Swatch swatch = ScheduleColors.Get(_color);
             RectTransform colorRow = AddRow("schedule.field.color");
-            AddDropdown(colorRow, ColorLabel(swatch), OpenColor);
+            MobileUi.CreateDropdownButton(colorRow, ColorLabel(swatch), OpenColor);
             RectTransform alarmRow = AddRow("schedule.field.alarm");
-            AddDropdown(alarmRow, FormatAlarm(_alarmMinutes), OpenAlarm);
+            MobileUi.CreateDropdownButton(alarmRow, FormatAlarm(_alarmMinutes), OpenAlarm);
             if (_alarmMinutes >= 0)
             {
                 AddHint(FormatAlarmMoment());
@@ -401,8 +294,8 @@ namespace DesktopSchedule.Mobile.UI
             if (_isDDay)
             {
                 RectTransform row = AddRow("schedule.field.dday");
-                Text hint = MobileUi.CreateText("DDay", row, Texts.Format("schedule.dday_hint", DayScreen.FormatDDay(_startDate, DateTime.Now.Date)), MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-                Flex(hint.gameObject);
+                Text hint = MobileUi.CreateText("DDay", row, Texts.Format("schedule.dday_hint", ScheduleText.FormatDDay(_startDate, DateTime.Now.Date)), MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+                MobileUi.SetFlexibleWidth(hint);
                 AddRemove(row, () =>
                 {
                     _isDDay = false;
@@ -415,7 +308,7 @@ namespace DesktopSchedule.Mobile.UI
                 RectTransform row = AddRow("schedule.field.location");
                 _locationField = MobileUi.CreateInputField("Location", row, string.Empty, MobileTheme.BodySize, false);
                 _locationField.text = _location;
-                Flex(_locationField.gameObject);
+                MobileUi.SetFlexibleWidth(_locationField);
                 AddRemove(row, () =>
                 {
                     CaptureFields();
@@ -431,7 +324,7 @@ namespace DesktopSchedule.Mobile.UI
                 RectTransform row = AddRow("schedule.field.link");
                 _linkField = MobileUi.CreateInputField("Link", row, string.Empty, MobileTheme.BodySize, false);
                 _linkField.text = _link;
-                Flex(_linkField.gameObject);
+                MobileUi.SetFlexibleWidth(_linkField);
                 Button open = MobileUi.CreateButton("Open", row, Texts.Get("schedule.link.open"), MobileTheme.SmallSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.AccentText, OpenLink);
                 MobileUi.SetSize(open, FieldRowHeight, 150f);
                 AddRemove(row, () =>
@@ -447,7 +340,7 @@ namespace DesktopSchedule.Mobile.UI
             AddChips();
             AddSeparator();
 
-            BuildFooter(isNew);
+            RefreshFooter(isNew);
         }
 
         /// <summary>
@@ -457,20 +350,15 @@ namespace DesktopSchedule.Mobile.UI
         {
             if (_body == null)
             {
-                _titleField = MobileUi.CreateInputField("Title", _list, string.Empty, MobileTheme.TitleSize, false);
+                _titleField = MobileUi.CreateInputField("Title", List, string.Empty, MobileTheme.TitleSize, false);
                 _titleField.text = _titleText;
                 MobileUi.SetSize(_titleField, MobileTheme.RowHeight);
 
-                _body = MobileUi.CreateRect("Body", _list);
-                VerticalLayoutGroup bodyLayout = _body.gameObject.AddComponent<VerticalLayoutGroup>();
-                bodyLayout.spacing = MobileTheme.Gap * 0.5f;
-                bodyLayout.childControlWidth = true;
-                bodyLayout.childControlHeight = true;
-                bodyLayout.childForceExpandWidth = true;
-                bodyLayout.childForceExpandHeight = false;
+                _body = MobileUi.CreateRect("Body", List);
+                MobileUi.AddColumnLayout(_body, MobileTheme.Gap * 0.5f);
 
                 //== 메모(이름은 위에 맞춤)
-                RectTransform memoRow = AddRow("schedule.field.memo", MobileTheme.RowHeight * 2.4f, _list);
+                RectTransform memoRow = AddRow("schedule.field.memo", MobileTheme.RowHeight * 2.4f, List);
                 memoRow.GetComponent<HorizontalLayoutGroup>().childAlignment = TextAnchor.UpperLeft;
                 _memoLabel = memoRow.GetComponentInChildren<Text>();
                 _memoField = MobileUi.CreateInputField("Memo", memoRow, string.Empty, MobileTheme.BodySize, false);
@@ -481,7 +369,7 @@ namespace DesktopSchedule.Mobile.UI
                 memoText.offsetMin = new Vector2(memoText.offsetMin.x, 16f);
                 memoText.offsetMax = new Vector2(memoText.offsetMax.x, -16f);
                 _memoField.text = _memoText;
-                Flex(_memoField.gameObject);
+                MobileUi.SetFlexibleWidth(_memoField);
             }
 
             //== 언어가 바뀌었을 수 있다
@@ -498,55 +386,20 @@ namespace DesktopSchedule.Mobile.UI
             _memoLabel.text = Texts.Get("schedule.field.memo");
         }
 
-        private void BuildFooter(bool isNew)
+        //== 단추 줄: 고칠 때만 [삭제](와 보낼 곳이 있으면 [보내기]), 늘 [저장]. 글은 지금 언어로(누른 [삭제?]도 되돌림)
+        private void RefreshFooter(bool isNew)
         {
-            for (int i = _footer.childCount - 1; i >= 0; i--)
-            {
-                Transform child = _footer.GetChild(i);
-                if (child.name != "Line" && child.gameObject.activeSelf)
-                {
-                    //== 지우기는 프레임 끝에 되므로 먼저 꺼서 이번 프레임 배치에서 뺀다
-                    child.gameObject.SetActive(false);
-                    UnityEngine.Object.Destroy(child.gameObject);
-                }
-            }
-
-            _deleteButton = null;
-            if (isNew == false)
-            {
-                _deleteButton = MobileUi.CreateButton("Delete", _footer, Texts.Get("common.delete"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Error, OnDelete);
-                MobileUi.SetSize(_deleteButton, FooterButtonHeight, 220f);
-                if (SendRequested != null)
-                {
-                    long id = _source.Id;
-                    Button send = MobileUi.CreateButton("Send", _footer, Texts.Get("schedule.send"), MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => SendRequested?.Invoke(id));
-                    MobileUi.SetSize(send, FooterButtonHeight, 220f);
-                }
-            }
-
-            Button save = MobileUi.CreateButton("Save", _footer, Texts.Get("common.save"), MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, OnSave);
-            MobileUi.SetBold(save.GetComponentInChildren<Text>());
-            MobileUi.SetSize(save, FooterButtonHeight);
-            Flex(save.gameObject);
+            _deleteButton.gameObject.SetActive(isNew == false);
+            MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete"));
+            _sendButton.gameObject.SetActive(isNew == false && SendRequested != null);
+            MobileUi.SetLabel(_sendButton, Texts.Get("schedule.send"));
+            MobileUi.SetLabel(_saveButton, Texts.Get("common.save"));
         }
 
         //== [이름 열][내용] 한 줄. 내용을 놓을 곳을 돌려준다
         private RectTransform AddRow(string labelKey, float height = FieldRowHeight, Transform parent = null)
         {
-            RectTransform row = MobileUi.CreateRect("Row", parent != null ? parent : _body);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = MobileTheme.Gap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
-            MobileUi.SetSize(row, height);
-            Text label = MobileUi.CreateText("Label", row, Texts.Get(labelKey), MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
-            LayoutElement labelElement = label.gameObject.AddComponent<LayoutElement>();
-            labelElement.minWidth = MobileTheme.LabelWidth;
-            labelElement.preferredWidth = MobileTheme.LabelWidth;
-            labelElement.flexibleWidth = 0f;
+            RectTransform row = MobileUi.CreateLabeledRow("Row", parent != null ? parent : _body, Texts.Get(labelKey), height, out Text label);
             if (height > FieldRowHeight)
             {
                 label.alignment = TextAnchor.UpperLeft;
@@ -571,10 +424,10 @@ namespace DesktopSchedule.Mobile.UI
         private void AddDateTimeRow(string labelKey, DateTime date, TimeSpan time, Action openDate, Action openTime)
         {
             RectTransform row = AddRow(labelKey);
-            Button dateButton = AddDropdown(row, Texts.FormatDate(date, "format.picker_date"), openDate);
+            Button dateButton = MobileUi.CreateDropdownButton(row, Texts.FormatDate(date, "format.picker_date"), openDate);
             if (_isAllDay == false)
             {
-                Button timeButton = AddDropdown(row, DateTimeInput.FormatTime(date + time), openTime);
+                Button timeButton = MobileUi.CreateDropdownButton(row, DateTimeInput.FormatTime(date + time), openTime);
                 LayoutElement element = timeButton.GetComponent<LayoutElement>();
                 element.flexibleWidth = 0f;
                 element.minWidth = TimeButtonWidth;
@@ -584,38 +437,10 @@ namespace DesktopSchedule.Mobile.UI
             dateButton.GetComponent<LayoutElement>().flexibleWidth = 1f;
         }
 
-        //== 흰 칸에 왼쪽 글, 오른쪽 작은 ▼(눌러서 고르는 칸). 늘어나며 줄을 채운다
-        private static Button AddDropdown(Transform parent, string text, Action onClick)
-        {
-            Button button = MobileUi.CreateButton("Dropdown", parent, text, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
-            MobileUi.SetButtonColors(button, MobileTheme.Field, MobileTheme.RowPressed);
-            Image image = button.targetGraphic as Image;
-            if (image != null)
-            {
-                MobileSkin.Apply(image, MobileTheme.Field, MobileTheme.FieldBorder, MobileTheme.SmallRadius, MobileTheme.Line);
-            }
-
-            Text label = button.GetComponentInChildren<Text>();
-            label.alignment = TextAnchor.MiddleLeft;
-            label.horizontalOverflow = HorizontalWrapMode.Overflow;
-            label.rectTransform.offsetMin = new Vector2(28f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-60f, 0f);
-            Image arrow = MobileUi.CreateIcon(button.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, 36f);
-            RectTransform arrowRect = arrow.rectTransform;
-            arrowRect.anchorMin = new Vector2(1f, 0.5f);
-            arrowRect.anchorMax = new Vector2(1f, 0.5f);
-            arrowRect.pivot = new Vector2(1f, 0.5f);
-            arrowRect.sizeDelta = new Vector2(36f, 36f);
-            arrowRect.anchoredPosition = new Vector2(-20f, 0f);
-            Flex(button.gameObject);
-            return button;
-        }
-
-        //== 줄 끝의 작은 × (그 항목 빼기)
+        //== 줄 끝의 작은 × (그 항목 빼기). 줄과 같은 높이의 정사각형
         private static void AddRemove(Transform row, Action onClick)
         {
-            Button remove = MobileUi.CreateButton("Remove", row, string.Empty, MobileTheme.TitleSize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.InkMuted, onClick);
-            MobileUi.CreateIcon(remove.transform, MobileIcon.Close, MobileTheme.InkMuted, 48f);
+            Button remove = MobileUi.CreateRemoveButton(row, FieldRowHeight, onClick);
             MobileUi.SetSize(remove, FieldRowHeight, FieldRowHeight);
         }
 
@@ -645,7 +470,7 @@ namespace DesktopSchedule.Mobile.UI
         private void AddRepeatRows()
         {
             RectTransform row = AddRow("schedule.field.repeat");
-            AddDropdown(row, Texts.Get(RepeatKeys[Mathf.Clamp(_repeatIndex, 0, RepeatKeys.Length - 1)]), OpenRepeat);
+            MobileUi.CreateDropdownButton(row, Texts.Get(RepeatKeys[Mathf.Clamp(_repeatIndex, 0, RepeatKeys.Length - 1)]), OpenRepeat);
             AddRemove(row, () =>
             {
                 _repeatIndex = 0;
@@ -666,7 +491,7 @@ namespace DesktopSchedule.Mobile.UI
 
             RectTransform untilRow = AddRow("schedule.field.repeat_until");
             string untilText = _repeatUntil.HasValue ? Texts.FormatDate(_repeatUntil.Value, "format.picker_date") : Texts.Get("schedule.repeat_until_hint");
-            AddDropdown(untilRow, untilText, OpenRepeatUntil);
+            MobileUi.CreateDropdownButton(untilRow, untilText, OpenRepeatUntil);
             if (_source != null && _source.IsRepeating)
             {
                 AddHint(Texts.Get("schedule.repeat_edit_hint"));
@@ -683,13 +508,7 @@ namespace DesktopSchedule.Mobile.UI
 
             AddSeparator();
             RectTransform row = MobileUi.CreateRect("Chips", _body);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = MobileTheme.Gap;
-            layout.childAlignment = TextAnchor.MiddleLeft;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = true;
+            MobileUi.AddRowLayout(row, MobileTheme.Gap, TextAnchor.MiddleLeft, false, true);
             MobileUi.SetSize(row, ChipHeight);
             if (_showRepeat == false)
             {
@@ -739,18 +558,6 @@ namespace DesktopSchedule.Mobile.UI
             LayoutElement element = chip.gameObject.AddComponent<LayoutElement>();
             element.preferredWidth = label.preferredWidth + 56f;
             element.flexibleWidth = 0f;
-        }
-
-        private static void Flex(GameObject target)
-        {
-            LayoutElement element = target.GetComponent<LayoutElement>();
-            if (element == null)
-            {
-                element = target.AddComponent<LayoutElement>();
-            }
-
-            element.flexibleWidth = 1f;
-            element.minWidth = 0f;
         }
 
         #endregion
@@ -869,13 +676,7 @@ namespace DesktopSchedule.Mobile.UI
 
         private void OpenRepeat()
         {
-            string[] labels = new string[RepeatKeys.Length];
-            for (int i = 0; i < labels.Length; i++)
-            {
-                labels[i] = Texts.Get(RepeatKeys[i]);
-            }
-
-            _choicePicker.Open(Texts.Get("schedule.field.repeat"), labels, _repeatIndex, index =>
+            _choicePicker.OpenKeys("schedule.field.repeat", RepeatKeys, _repeatIndex, index =>
             {
                 _repeatIndex = index;
                 if (index == 0)
@@ -904,7 +705,7 @@ namespace DesktopSchedule.Mobile.UI
         private void OpenLink()
         {
             CaptureFields();
-            string url = ToOpenableUrl(_link);
+            string url = ScheduleText.ToOpenableUrl(_link);
             if (url != null)
             {
                 Application.OpenURL(url);
@@ -990,19 +791,22 @@ namespace DesktopSchedule.Mobile.UI
                 return;
             }
 
-            if (Time.unscaledTime > _deleteArmedUntil)
+            if (DeleteGuard.Press() == false)
             {
-                _deleteArmedUntil = Time.unscaledTime + DeleteConfirmSeconds;
                 ShowError(Texts.Get(_source.IsRepeating ? "schedule.delete_confirm_series" : "schedule.delete_confirm"));
-                if (_deleteButton != null)
-                {
-                    MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete") + "?");
-                }
-
+                MobileUi.SetLabel(_deleteButton, Texts.Get("common.delete") + "?");
                 return;
             }
 
             DeleteRequested?.Invoke(_source.Id);
+        }
+
+        private void OnSend()
+        {
+            if (_source != null)
+            {
+                SendRequested?.Invoke(_source.Id);
+            }
         }
 
         #endregion
@@ -1020,31 +824,7 @@ namespace DesktopSchedule.Mobile.UI
         {
             DateTime now = DateTime.Now;
             TimeSpan start = _isAllDay ? TimeSpan.Zero : _startTime;
-            DateTime alarmAt = _startDate.Add(start).AddMinutes(-_alarmMinutes);
-            string day = Texts.FormatDate(alarmAt, "format.day_title");
-            string time = DateTimeInput.FormatTime(alarmAt);
-            return alarmAt > now
-                ? Texts.Format("schedule.alarm_at", day, time, FormatDuration(alarmAt - now))
-                : Texts.Format("schedule.alarm_at_past", day, time);
-        }
-
-        //== 남은 시간: 1시간 안이면 분, 하루 안이면 시간(·분), 그보다 길면 일
-        private static string FormatDuration(TimeSpan span)
-        {
-            int minutes = Math.Max(1, (int)Math.Ceiling(span.TotalMinutes));
-            if (minutes < 60)
-            {
-                return Texts.Format("duration.minutes", minutes);
-            }
-
-            if (minutes < 24 * 60)
-            {
-                int hours = minutes / 60;
-                int rest = minutes % 60;
-                return rest == 0 ? Texts.Format("duration.hours", hours) : Texts.Format("duration.hours_minutes", hours, rest);
-            }
-
-            return Texts.Format("duration.days", (int)Math.Floor(span.TotalDays));
+            return ScheduleText.FormatAlarmMoment(_startDate.Add(start).AddMinutes(-_alarmMinutes), now);
         }
 
         //== 음력 11월 14일 / 음력 윤2월 1일
@@ -1056,28 +836,6 @@ namespace DesktopSchedule.Mobile.UI
             }
 
             return Texts.Format(lunar.IsLeapMonth ? "schedule.lunar_date_leap" : "schedule.lunar_date", lunar.Month, lunar.Day);
-        }
-
-        //== 주소로 열 수 있는 글이면 그 주소(데스크톱 ScheduleTab.ToOpenableUrl 과 같음)
-        private static string ToOpenableUrl(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-            {
-                return null;
-            }
-
-            string url = text.Trim();
-            if (url.IndexOf(' ') >= 0)
-            {
-                return null;
-            }
-
-            if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase))
-            {
-                return url;
-            }
-
-            return url.IndexOf('.') > 0 && url.IndexOf("://", StringComparison.Ordinal) < 0 ? "https://" + url : null;
         }
 
         private static string FormatAlarm(int minutes)

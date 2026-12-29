@@ -6,9 +6,6 @@ using DesktopSchedule.Core.Common;
 using DesktopSchedule.Core.Schedule;
 using DesktopSchedule.Core.Todo;
 using DesktopSchedule.Mobile.UI;
-#if UNITY_ANDROID && !UNITY_EDITOR
-using UnityEngine;
-#endif
 
 namespace DesktopSchedule.Mobile
 {
@@ -18,7 +15,7 @@ namespace DesktopSchedule.Mobile
     /// </summary>
     /// <remarks>
     /// <para>
-    /// 한 날의 줄은 하루 화면과 같은 순서(DayAgenda): 일정('15:00 제목', 시각 글은 DayScreen.FormatWhen) 다음 할 일('□ 내용'), 6줄까지이고 넘치면 마지막 줄이 '외 N개'입니다.
+    /// 한 날의 줄은 하루 화면과 같은 순서(DayAgenda): 일정('15:00 제목', 시각 글은 ScheduleText.FormatWhen) 다음 할 일('□ 내용'), 6줄까지이고 넘치면 마지막 줄이 '외 N개'입니다.
     /// 위젯은 홈 화면에 늘 보이므로 제목만 넣고 메모·장소는 넣지 않습니다.
     /// </para>
     /// <para>글이 지난번과 같으면 넘기지 않습니다. 에디터·아이폰에서는 만들기만 하고 넘기지 않습니다.</para>
@@ -56,12 +53,7 @@ namespace DesktopSchedule.Mobile
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                using (AndroidJavaClass player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
-                using (AndroidJavaObject activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
-                using (AndroidJavaClass widget = new AndroidJavaClass("personal.cocoa.nekoschedule.NekoWidget"))
-                {
-                    widget.CallStatic("save", activity, payload);
-                }
+                MobileAndroid.CallStatic("personal.cocoa.nekoschedule.NekoWidget", "save", payload);
             }
             catch (Exception e)
             {
@@ -112,8 +104,8 @@ namespace DesktopSchedule.Mobile
             for (int i = 0; i < _agenda.Schedules.Count && _lines.Count < room; i++)
             {
                 ScheduleOccurrence occurrence = _agenda.Schedules[i];
-                string title = string.IsNullOrEmpty(occurrence.Entry.Title) ? Texts.Get("schedule.untitled") : occurrence.Entry.Title;
-                _lines.Add(OneLine(DayScreen.FormatWhen(_agenda.TimeLabelOf(occurrence), occurrence) + "  " + title));
+                string title = ScheduleText.TitleOf(occurrence.Entry);
+                _lines.Add(OneLine(ScheduleText.FormatWhen(_agenda.TimeLabelOf(occurrence), occurrence) + "  " + title));
             }
 
             for (int i = 0; i < _agenda.Todos.Count && _lines.Count < room; i++)

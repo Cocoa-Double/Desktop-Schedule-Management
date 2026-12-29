@@ -14,11 +14,10 @@ namespace DesktopSchedule.Mobile.UI
     /// 목록 순서는 저장소 순서(안 끝낸 것은 기한 순, 끝낸 것은 최근 순)입니다. 하루 탭으로 옮긴(IsArchived) 할 일은 보이지 않고,
     /// 끝낸 할 일이 있으면 [끝낸 N개 하루 탭으로 옮기기]가 나옵니다(지우지 않아 하루 화면의 '한 일'에 남음).
     /// </remarks>
-    public sealed class TodoScreen
+    public sealed class TodoScreen : MobileScreen
     {
         #region Fields
 
-        private readonly RectTransform _root;
         private readonly RectTransform _list;
         private readonly ScrollRect _scroll;
         private readonly Text _title;
@@ -48,32 +47,15 @@ namespace DesktopSchedule.Mobile.UI
 
         #endregion
 
-        #region Properties
-
-        public bool IsVisible
-        {
-            get { return _root.gameObject.activeSelf; }
-            set { _root.gameObject.SetActive(value); }
-        }
-
-        #endregion
-
         #region Initialization
 
-        public TodoScreen(RectTransform parent)
+        public TodoScreen(RectTransform parent) : base("TodoScreen", parent)
         {
-            _root = MobileUi.CreateRect("TodoScreen", parent);
-            MobileUi.Stretch(_root);
-            Image background = MobileUi.CreateImage("Background", _root, MobileTheme.Panel);
-            MobileUi.Stretch(background.rectTransform);
+            _title = MobileUi.CreateHeaderTitle(Header);
 
-            Image header = MobileUi.CreateHeader(_root);
-            _title = MobileUi.CreateHeaderTitle(header.transform);
-
-            _list = MobileUi.CreateScrollList("List", _root, out ScrollRect scroll);
-            _scroll = scroll;
-            MobileUi.FillBelowHeader((RectTransform)scroll.transform, MobileTheme.InputBarHeight);
-            _input = MobileUi.CreateInputBar(_root, string.Empty, string.Empty, text => AddRequested?.Invoke(text), out _addButton);
+            _list = MobileUi.CreateScrollList("List", Root, out _scroll);
+            MobileUi.FillBelowHeader((RectTransform)_scroll.transform, MobileTheme.InputBarHeight);
+            _input = MobileUi.CreateInputBar(Root, string.Empty, string.Empty, text => AddRequested?.Invoke(text), out _addButton);
 
             //== 줄은 만들어 둔 것을 다시 쓴다(체크할 때마다 목록 전체를 만들지 않게)
             _rows = new RowPool<TodoRowView>(() => new TodoRowView(_list), row => row.GameObject);
@@ -90,8 +72,7 @@ namespace DesktopSchedule.Mobile.UI
         /// <summary>목록을 맨 위로(지금 탭을 한 번 더 눌렀을 때).</summary>
         public void ScrollToTop()
         {
-            _scroll.StopMovement();
-            _list.anchoredPosition = new Vector2(_list.anchoredPosition.x, 0f);
+            MobileUi.ResetScroll(_scroll);
         }
 
         /// <summary>입력 줄에 커서를 놓고 키보드를 엽니다(바로가기 '새 할 일').</summary>
@@ -106,13 +87,7 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(_title);
             _title.text = Texts.Get("dashboard.tab.todo");
             MobileUi.SetLabel(_addButton, Texts.Get("todo.add"));
-            if (_input.placeholder is Text hint)
-            {
-                MobileUi.ApplyFont(hint);
-                hint.text = Texts.Get("mobile.todo.placeholder");
-            }
-
-            MobileUi.ApplyFont(_input.textComponent);
+            MobileUi.SetPlaceholder(_input, Texts.Get("mobile.todo.placeholder"));
 
             _done.Clear();
             _order = 0;

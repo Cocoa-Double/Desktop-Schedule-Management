@@ -52,14 +52,9 @@ namespace DesktopSchedule.Mobile.UI
             panelRect.pivot = new Vector2(0.5f, 0f);
             panelRect.offsetMin = new Vector2(MobileTheme.Gap, MobileTheme.Gap);
             panelRect.offsetMax = new Vector2(-MobileTheme.Gap, MobileTheme.Gap);
-            VerticalLayoutGroup column = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup column = MobileUi.AddColumnLayout(panel, MobileTheme.Gap);
             int padding = Mathf.RoundToInt(MobileTheme.Padding * 0.75f);
             column.padding = new RectOffset(padding, padding, padding, padding);
-            column.spacing = MobileTheme.Gap;
-            column.childControlWidth = true;
-            column.childControlHeight = true;
-            column.childForceExpandWidth = true;
-            column.childForceExpandHeight = false;
             ContentSizeFitter fitter = panel.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             _content = panelRect;
@@ -70,10 +65,7 @@ namespace DesktopSchedule.Mobile.UI
             Image handle = MobileUi.CreateImage("Bar", handleSlot, Color.white);
             MobileSkin.Apply(handle, MobileTheme.RowBorder, Color.clear, HandleHeight * 0.5f, 0f);
             handle.raycastTarget = false;
-            RectTransform handleRect = handle.rectTransform;
-            handleRect.anchorMin = new Vector2(0.5f, 0.5f);
-            handleRect.anchorMax = new Vector2(0.5f, 0.5f);
-            handleRect.sizeDelta = new Vector2(HandleWidth, HandleHeight);
+            MobileUi.Place(handle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(HandleWidth, HandleHeight), Vector2.zero);
             _root.gameObject.SetActive(false);
         }
 
@@ -187,20 +179,6 @@ namespace DesktopSchedule.Mobile.UI
             _content.anchoredPosition = new Vector2(position.x, Mathf.Lerp(-SlideDistance, MobileTheme.Gap, eased));
         }
 
-        /// <summary>가로로 칸을 똑같이 나누는 줄.</summary>
-        protected static RectTransform CreateRow(string name, Transform parent, float height, float spacing)
-        {
-            RectTransform row = MobileUi.CreateRect(name, parent);
-            HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
-            layout.spacing = spacing;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = true;
-            MobileUi.SetSize(row, height);
-            return row;
-        }
-
         protected static Text CreateCaption(Transform parent, string text)
         {
             Text caption = MobileUi.CreateText("Caption", parent, text, MobileTheme.SectionSize, MobileTheme.InkMuted, TextAnchor.LowerLeft);
@@ -249,14 +227,17 @@ namespace DesktopSchedule.Mobile.UI
 
         private const int Weeks = 6;
         private const float CellHeight = 104f;
+        private const float CellRadius = 16f;
 
         #endregion
 
         #region Fields
 
         private readonly Text _title;
-        private readonly RectTransform _weekdays;
-        private readonly RectTransform _grid;
+        private readonly Text[] _weekdayLabels = new Text[7];
+        private readonly Button[] _cells = new Button[Weeks * 7];
+        private readonly Text[] _cellLabels = new Text[Weeks * 7];
+        private readonly DateTime[] _cellDates = new DateTime[Weeks * 7];
         private readonly Button _todayButton;
         private readonly Button _clearButton;
         private readonly Button _closeButton;
@@ -272,12 +253,7 @@ namespace DesktopSchedule.Mobile.UI
         public MobileDatePicker(RectTransform parent) : base("DatePicker", parent)
         {
             RectTransform header = MobileUi.CreateRect("Header", Content);
-            HorizontalLayoutGroup headerRow = header.gameObject.AddComponent<HorizontalLayoutGroup>();
-            headerRow.spacing = MobileTheme.Gap;
-            headerRow.childControlWidth = true;
-            headerRow.childControlHeight = true;
-            headerRow.childForceExpandWidth = false;
-            headerRow.childForceExpandHeight = true;
+            MobileUi.AddRowLayout(header, MobileTheme.Gap, TextAnchor.UpperLeft, false, true);
             MobileUi.SetSize(header, MobileTheme.RowHeight);
             Button prev = MobileUi.CreateButton("Prev", header, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Move(-1));
             MobileUi.CreateIcon(prev.transform, MobileIcon.ChevronLeft, MobileTheme.Ink, 48f);
@@ -288,17 +264,28 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.CreateIcon(next.transform, MobileIcon.ChevronRight, MobileTheme.Ink, 48f);
             MobileUi.SetSize(next, MobileTheme.RowHeight, MobileTheme.HeaderButtonWidth);
 
-            _weekdays = CreateRow("Weekdays", Content, MobileTheme.SectionHeight * 0.7f, 0f);
+            //== 요일 이름과 6주×7칸은 한 번만 만들고, 달을 옮기면 글·색만 바꾼다
+            RectTransform weekdays = MobileUi.CreateEvenRow("Weekdays", Content, MobileTheme.SectionHeight * 0.7f, 0f);
+            for (int i = 0; i < 7; i++)
+            {
+                _weekdayLabels[i] = MobileUi.CreateText("Weekday", weekdays, string.Empty, MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.MiddleCenter);
+            }
 
-            _grid = MobileUi.CreateRect("Grid", Content);
-            VerticalLayoutGroup weeks = _grid.gameObject.AddComponent<VerticalLayoutGroup>();
-            weeks.spacing = 6f;
-            weeks.childControlWidth = true;
-            weeks.childControlHeight = true;
-            weeks.childForceExpandWidth = true;
-            weeks.childForceExpandHeight = false;
+            RectTransform grid = MobileUi.CreateRect("Grid", Content);
+            MobileUi.AddColumnLayout(grid, 6f);
+            for (int week = 0; week < Weeks; week++)
+            {
+                RectTransform row = MobileUi.CreateEvenRow("Week", grid, CellHeight, 6f);
+                for (int i = 0; i < 7; i++)
+                {
+                    int index = week * 7 + i;
+                    Button cell = MobileUi.CreateButton("Day", row, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, () => Pick(_cellDates[index]));
+                    _cells[index] = cell;
+                    _cellLabels[index] = cell.GetComponentInChildren<Text>();
+                }
+            }
 
-            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _todayButton = MobileUi.CreateButton("Today", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.AccentText, () => Pick(DateTime.Now.Date));
             _clearButton = MobileUi.CreateButton("Clear", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, Clear);
             _closeButton = CreateCloseButton(buttons);
@@ -361,49 +348,42 @@ namespace DesktopSchedule.Mobile.UI
             _title.text = Texts.FormatDate(_month, "format.month_title");
             MobileUi.SetBold(_title);
 
-            MobileUi.Clear(_weekdays);
             string[] names = Texts.Culture.DateTimeFormat.AbbreviatedDayNames;
             for (int i = 0; i < 7; i++)
             {
                 DayOfWeek day = (DayOfWeek)(((int)firstDay + i) % 7);
-                MobileUi.CreateText("Weekday", _weekdays, names[(int)day], MobileTheme.SmallSize, WeekdayColor(day, true), TextAnchor.MiddleCenter);
+                Text label = _weekdayLabels[i];
+                MobileUi.ApplyFont(label);
+                label.text = names[(int)day];
+                label.color = MobileTheme.WeekdayColor(day, true);
             }
 
-            MobileUi.Clear(_grid);
-            for (int week = 0; week < Weeks; week++)
+            for (int i = 0; i < _cells.Length; i++)
             {
-                RectTransform row = CreateRow("Week", _grid, CellHeight, 6f);
-                for (int i = 0; i < 7; i++)
-                {
-                    DateTime date = gridStart.AddDays(week * 7 + i);
-                    AddCell(row, date, date == _selected, date == today, date.Month == _month.Month);
-                }
+                DateTime date = gridStart.AddDays(i);
+                BindCell(i, date, date == _selected, date == today, date.Month == _month.Month);
             }
         }
 
-        private void AddCell(Transform row, DateTime date, bool isSelected, bool isToday, bool isInMonth)
+        //== 고른 날은 강조색 칸, 이번 달은 흰 칸, 다른 달은 바탕색 칸
+        private void BindCell(int index, DateTime date, bool isSelected, bool isToday, bool isInMonth)
         {
             Color background = isSelected ? MobileTheme.Accent : isInMonth ? MobileTheme.Field : MobileTheme.Panel;
-            Color ink = isSelected ? MobileTheme.InkOnAccent : WeekdayColor(date.DayOfWeek, isInMonth);
+            Color ink = isSelected ? MobileTheme.InkOnAccent : MobileTheme.WeekdayColor(date.DayOfWeek, isInMonth);
             Color pressed = isSelected ? MobileTheme.AccentPressed : MobileTheme.RowPressed;
-            Button cell = MobileUi.CreateButton("Day", row, date.Day.ToString(), MobileTheme.BodySize, background, pressed, ink, () => Pick(date));
-            MobileUi.SetButtonColors(cell, background, pressed, 16f);
+            Button cell = _cells[index];
+            _cellDates[index] = date;
+            MobileUi.SetButtonColors(cell, background, pressed, CellRadius);
             //== 오늘은 강조색 테두리(채우면 빨강·파랑 글이 잘 안 읽힘)
             if (isToday && isSelected == false)
             {
-                MobileSkin.Apply(cell.image, background, MobileTheme.AccentText, 16f, MobileTheme.EdgeLine);
+                MobileSkin.Apply(cell.image, background, MobileTheme.AccentText, CellRadius, MobileTheme.EdgeLine);
             }
-            if (isSelected || isToday)
-            {
-                MobileUi.SetBold(cell.GetComponentInChildren<Text>());
-            }
-        }
 
-        //== 일요일 빨강, 토요일 파랑(달력 탭과 같음). 다른 달은 흐리게
-        private static Color WeekdayColor(DayOfWeek day, bool isInMonth)
-        {
-            Color color = day == DayOfWeek.Sunday ? MobileTheme.Error : day == DayOfWeek.Saturday ? MobileTheme.AccentText : MobileTheme.Ink;
-            return isInMonth ? color : new Color(color.r, color.g, color.b, 0.35f);
+            Text label = _cellLabels[index];
+            label.color = ink;
+            MobileUi.SetBold(label, isSelected || isToday);
+            label.text = date.Day.ToString();
         }
 
         #endregion
@@ -446,7 +426,7 @@ namespace DesktopSchedule.Mobile.UI
             RectTransform hours = CreateGrid("Hours");
             for (int row = 0; row < 4; row++)
             {
-                RectTransform line = CreateRow("Row", hours, CellHeight, 6f);
+                RectTransform line = MobileUi.CreateEvenRow("Row", hours, CellHeight, 6f);
                 for (int column = 0; column < Columns; column++)
                 {
                     int value = row * Columns + column;
@@ -458,7 +438,7 @@ namespace DesktopSchedule.Mobile.UI
             RectTransform minutes = CreateGrid("Minutes");
             for (int row = 0; row < 2; row++)
             {
-                RectTransform line = CreateRow("Row", minutes, CellHeight, 6f);
+                RectTransform line = MobileUi.CreateEvenRow("Row", minutes, CellHeight, 6f);
                 for (int column = 0; column < Columns; column++)
                 {
                     int index = row * Columns + column;
@@ -467,7 +447,7 @@ namespace DesktopSchedule.Mobile.UI
                 }
             }
 
-            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _cancelButton = MobileUi.CreateButton("Cancel", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
             _okButton = MobileUi.CreateButton("Ok", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Accent, MobileTheme.AccentPressed, MobileTheme.InkOnAccent, Confirm);
             MobileUi.SetBold(_okButton.GetComponentInChildren<Text>());
@@ -501,12 +481,7 @@ namespace DesktopSchedule.Mobile.UI
         private RectTransform CreateGrid(string name)
         {
             RectTransform grid = MobileUi.CreateRect(name, Content);
-            VerticalLayoutGroup rows = grid.gameObject.AddComponent<VerticalLayoutGroup>();
-            rows.spacing = 6f;
-            rows.childControlWidth = true;
-            rows.childControlHeight = true;
-            rows.childForceExpandWidth = true;
-            rows.childForceExpandHeight = false;
+            MobileUi.AddColumnLayout(grid, 6f);
             return grid;
         }
 
@@ -562,6 +537,7 @@ namespace DesktopSchedule.Mobile.UI
         private readonly RectTransform _list;
         private readonly LayoutElement _listSize;
         private readonly Button _closeButton;
+        private readonly List<Button> _options = new List<Button>();
         private Action<int> _picked;
 
         #endregion
@@ -575,7 +551,7 @@ namespace DesktopSchedule.Mobile.UI
             VerticalLayoutGroup layout = _list.GetComponent<VerticalLayoutGroup>();
             layout.padding = new RectOffset(0, 0, 0, 0);
             _listSize = scroll.gameObject.AddComponent<LayoutElement>();
-            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _closeButton = CreateCloseButton(buttons);
         }
 
@@ -593,16 +569,24 @@ namespace DesktopSchedule.Mobile.UI
             MobileUi.ApplyFont(_caption);
             _caption.text = title ?? string.Empty;
             MobileUi.SetLabel(_closeButton, Texts.Get("picker.close"));
-            MobileUi.Clear(_list);
+
+            //== 줄은 만들어 둔 것을 다시 쓴다(열 때마다 만들고 지우지 않게). 남는 줄은 끈다
             int count = options != null ? options.Count : 0;
             for (int i = 0; i < count; i++)
             {
-                int index = i;
-                Button row = CreateCell(_list, options[i], i == selected, () => Pick(index));
-                Text label = row.GetComponentInChildren<Text>();
-                label.alignment = TextAnchor.MiddleLeft;
-                label.rectTransform.offsetMin = new Vector2(MobileTheme.Padding * 0.6f, 0f);
-                MobileUi.SetSize(row, MobileTheme.RowHeight);
+                Button row = i < _options.Count ? _options[i] : CreateOption(i);
+                if (row.gameObject.activeSelf == false)
+                {
+                    row.gameObject.SetActive(true);
+                }
+
+                ApplyCell(row, i == selected);
+                row.GetComponentInChildren<Text>().text = options[i];
+            }
+
+            for (int i = count; i < _options.Count; i++)
+            {
+                _options[i].gameObject.SetActive(false);
             }
 
             float height = Mathf.Min(MaxListHeight, count * (MobileTheme.RowHeight + MobileTheme.Gap));
@@ -612,9 +596,33 @@ namespace DesktopSchedule.Mobile.UI
             Show();
         }
 
+        /// <summary>Open 과 같고, 이름과 고를 글을 현지화 키로 받아 지금 언어로 보입니다.</summary>
+        public void OpenKeys(string titleKey, IReadOnlyList<string> optionKeys, int selected, Action<int> picked)
+        {
+            string[] labels = new string[optionKeys.Count];
+            for (int i = 0; i < labels.Length; i++)
+            {
+                labels[i] = Texts.Get(optionKeys[i]);
+            }
+
+            Open(Texts.Get(titleKey), labels, selected, picked);
+        }
+
         #endregion
 
         #region Private Helpers
+
+        //== 목록의 index 번째 줄(왼쪽 맞춤 글, 줄 높이)
+        private Button CreateOption(int index)
+        {
+            Button row = CreateCell(_list, string.Empty, false, () => Pick(index));
+            Text label = row.GetComponentInChildren<Text>();
+            label.alignment = TextAnchor.MiddleLeft;
+            label.rectTransform.offsetMin = new Vector2(MobileTheme.Padding * 0.6f, 0f);
+            MobileUi.SetSize(row, MobileTheme.RowHeight);
+            _options.Add(row);
+            return row;
+        }
 
         private void Pick(int index)
         {
@@ -646,7 +654,7 @@ namespace DesktopSchedule.Mobile.UI
             _message = MobileUi.CreateText("Message", Content, string.Empty, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
             LayoutElement size = MobileUi.SetSize(_message, MobileTheme.RowHeight);
             size.preferredHeight = -1f;
-            RectTransform buttons = CreateRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
+            RectTransform buttons = MobileUi.CreateEvenRow("Buttons", Content, MobileTheme.RowHeight, MobileTheme.Gap);
             _cancelButton = MobileUi.CreateButton("Cancel", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, Close);
             _confirmButton = MobileUi.CreateButton("Confirm", buttons, string.Empty, MobileTheme.BodySize, MobileTheme.Error, MobileTheme.ErrorPressed, MobileTheme.InkOnAccent, Confirm);
             MobileUi.SetBold(_confirmButton.GetComponentInChildren<Text>());

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using DesktopSchedule.Shared.Graphics;
 
 namespace DesktopSchedule.Mobile.UI
 {
@@ -178,8 +179,6 @@ namespace DesktopSchedule.Mobile.UI
         private const string RegularFontPath = "Fonts/Pretendard-Regular";
         private const string BoldFontPath = "Fonts/Pretendard-SemiBold";
         private const string NekoFacePath = "Mobile/NekoFace";
-
-        private static readonly Dictionary<string, Font> _fonts = new Dictionary<string, Font>();
         private static Font _bundledRegular;
         private static Sprite _nekoFace;
         private static bool _isNekoLoaded;
@@ -200,7 +199,6 @@ namespace DesktopSchedule.Mobile.UI
             }
         }
 
-        /// <summary>언어에 맞는 글꼴. 같은 언어는 다시 만들지 않습니다.</summary>
         /// <summary>Neko 얼굴(앱 아이콘과 같은 픽셀 그림). Resources/Mobile/NekoFace. 없으면 null.</summary>
         public static Sprite NekoFace
         {
@@ -223,6 +221,19 @@ namespace DesktopSchedule.Mobile.UI
             _palette = isDark ? DarkPalette : LightPalette;
         }
 
+        /// <summary>달력 숫자·요일 색: 일요일 Error(빨강), 토요일 AccentText(파랑), 나머지 Ink. 다른 달 날짜는 흐리게(알파 0.35). 달력 탭과 날짜 고르기가 같이 씁니다.</summary>
+        public static Color WeekdayColor(System.DayOfWeek day, bool isInMonth)
+        {
+            Color color = day == System.DayOfWeek.Sunday ? Error : day == System.DayOfWeek.Saturday ? AccentText : Ink;
+            if (isInMonth == false)
+            {
+                color.a = 0.35f;
+            }
+
+            return color;
+        }
+
+        /// <summary>언어에 맞는 글꼴. 같은 언어는 다시 만들지 않습니다.</summary>
         public static Font GetFont(string languageCode)
         {
             if (UsesBundledFont(languageCode))
@@ -276,39 +287,12 @@ namespace DesktopSchedule.Mobile.UI
 
         private static Font GetOsFont(string languageCode)
         {
-            string key = languageCode ?? string.Empty;
-            if (_fonts.TryGetValue(key, out Font font) && font != null)
-            {
-                return font;
-            }
-
-            List<string> names = new List<string>();
-            if (languageCode != null && PrimaryFonts.TryGetValue(languageCode, out string[] primary))
-            {
-                names.AddRange(primary);
-            }
-
-            for (int i = 0; i < FallbackFonts.Length; i++)
-            {
-                if (names.Contains(FallbackFonts[i]) == false)
-                {
-                    names.Add(FallbackFonts[i]);
-                }
-            }
-
-            font = Font.CreateDynamicFontFromOSFont(names.ToArray(), BodySize);
-            if (font != null)
-            {
-                font.hideFlags = HideFlags.DontSave;
-            }
-
-            _fonts[key] = font;
-            return font;
+            return OsFonts.Get(languageCode, BodySize, PrimaryFonts, FallbackFonts);
         }
 
         private static Color Hex(int rgb)
         {
-            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
+            return MobileUi.FromRgb(rgb);
         }
 
         #endregion

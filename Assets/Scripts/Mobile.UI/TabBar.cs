@@ -43,19 +43,10 @@ namespace DesktopSchedule.Mobile.UI
             Image bar = MobileUi.CreateImage("TabBar", parent, MobileTheme.Sidebar);
             RectTransform rect = bar.rectTransform;
             MobileUi.AddEdgeLine(rect, true);
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(0f, MobileTheme.TabBarHeight);
-            rect.anchoredPosition = Vector2.zero;
-            HorizontalLayoutGroup row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            MobileUi.DockEdge(rect, false, MobileTheme.TabBarHeight);
             int padding = Mathf.RoundToInt(MobileTheme.Gap * 0.75f);
+            HorizontalLayoutGroup row = MobileUi.AddRowLayout(bar, padding, TextAnchor.UpperLeft, true, true);
             row.padding = new RectOffset(padding, padding, padding + Mathf.RoundToInt(MobileTheme.EdgeLine), padding);
-            row.spacing = padding;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = true;
-            row.childForceExpandHeight = true;
 
             _buttons = new Button[count];
             _icons = new Image[count];
@@ -73,12 +64,7 @@ namespace DesktopSchedule.Mobile.UI
                 Image pill = MobileUi.CreateImage("Pill", button.transform, Color.white);
                 MobileSkin.Apply(pill, MobileTheme.Field, MobileTheme.RowBorder, PillHeight * 0.5f, MobileTheme.Line);
                 pill.raycastTarget = false;
-                RectTransform pillRect = pill.rectTransform;
-                pillRect.anchorMin = new Vector2(0.5f, 1f);
-                pillRect.anchorMax = new Vector2(0.5f, 1f);
-                pillRect.pivot = new Vector2(0.5f, 0.5f);
-                pillRect.sizeDelta = new Vector2(PillWidth, PillHeight);
-                pillRect.anchoredPosition = new Vector2(0f, -8f - MobileTheme.IconSize * 0.5f);
+                MobileUi.Place(pill.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(PillWidth, PillHeight), new Vector2(0f, -8f - MobileTheme.IconSize * 0.5f));
                 pill.enabled = false;
 
                 Image icon = MobileUi.CreateIcon(button.transform, MobileIcon.Day, MobileTheme.InkMuted, MobileTheme.IconSize);
@@ -100,7 +86,9 @@ namespace DesktopSchedule.Mobile.UI
 
         public void SetLabel(int index, string text)
         {
-            MobileUi.SetLabel(_buttons[index], text);
+            Text label = _labels[index];
+            MobileUi.ApplyFont(label);
+            label.text = text;
         }
 
         public void SetIcon(int index, MobileIcon icon)

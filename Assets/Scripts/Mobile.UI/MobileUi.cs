@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
+using DesktopSchedule.Shared.Graphics;
 
 namespace DesktopSchedule.Mobile.UI
 {
@@ -119,6 +120,31 @@ namespace DesktopSchedule.Mobile.UI
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>
+        /// 판을 부모의 위(atTop)나 아래 가장자리에 가로로 꽉 채워 붙입니다(머리줄·검색 줄·입력 줄·탭 줄·단추 줄·가장자리 선).
+        /// </summary>
+        /// <param name="height">판 높이.</param>
+        /// <param name="inset">가장자리에서 안쪽으로 띄울 거리(검색 줄은 머리줄 높이만큼 아래).</param>
+        public static void DockEdge(RectTransform rect, bool atTop, float height, float inset = 0f)
+        {
+            float y = atTop ? 1f : 0f;
+            rect.anchorMin = new Vector2(0f, y);
+            rect.anchorMax = new Vector2(1f, y);
+            rect.pivot = new Vector2(0.5f, y);
+            rect.sizeDelta = new Vector2(0f, height);
+            rect.anchoredPosition = new Vector2(0f, atTop ? -inset : inset);
+        }
+
+        /// <summary>판을 부모의 한 점(anchor)에 고정 크기로 놓습니다(떠 있는 단추·배지·아이콘·점 등).</summary>
+        public static void Place(RectTransform rect, Vector2 anchor, Vector2 pivot, Vector2 size, Vector2 position)
+        {
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.pivot = pivot;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = position;
         }
 
         public static Image CreateImage(string name, Transform parent, Color color)
@@ -281,13 +307,7 @@ namespace DesktopSchedule.Mobile.UI
             line.raycastTarget = false;
             LayoutElement element = line.gameObject.AddComponent<LayoutElement>();
             element.ignoreLayout = true;
-            RectTransform rect = line.rectTransform;
-            float y = atTop ? 1f : 0f;
-            rect.anchorMin = new Vector2(0f, y);
-            rect.anchorMax = new Vector2(1f, y);
-            rect.pivot = new Vector2(0.5f, y);
-            rect.sizeDelta = new Vector2(0f, MobileTheme.EdgeLine);
-            rect.anchoredPosition = Vector2.zero;
+            DockEdge(line.rectTransform, atTop, MobileTheme.EdgeLine);
             return line;
         }
 
@@ -351,20 +371,10 @@ namespace DesktopSchedule.Mobile.UI
         {
             Image header = CreateImage("Header", parent, MobileTheme.TitleBar);
             RectTransform rect = header.rectTransform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.sizeDelta = new Vector2(0f, MobileTheme.HeaderHeight);
-            rect.anchoredPosition = Vector2.zero;
-            HorizontalLayoutGroup row = header.gameObject.AddComponent<HorizontalLayoutGroup>();
+            DockEdge(rect, true, MobileTheme.HeaderHeight);
+            HorizontalLayoutGroup row = AddRowLayout(header, MobileTheme.Gap, TextAnchor.MiddleCenter, false, true);
             int padding = Mathf.RoundToInt(MobileTheme.Gap);
             row.padding = new RectOffset(padding, padding, padding, padding);
-            row.spacing = MobileTheme.Gap;
-            row.childAlignment = TextAnchor.MiddleCenter;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = true;
             AddEdgeLine(rect, false);
             return header;
         }
@@ -375,8 +385,7 @@ namespace DesktopSchedule.Mobile.UI
             get { return MobileTheme.HeaderHeight - MobileTheme.Gap * 2f; }
         }
 
-        /// <summary>머리줄의 흰 단추(◀, ▶ 등). widthScale 로 너비를 늘입니다.</summary>
-        /// <summary>머리줄 단추. 판 없이 글자만 보이고 누르면 옅은 판이 보입니다(데스크톱 창 제목줄 단추와 같음).</summary>
+        /// <summary>머리줄 단추. 판 없이 글자만 보이고 누르면 옅은 판이 보입니다(데스크톱 창 제목줄 단추와 같음). widthScale 로 너비를 늘입니다.</summary>
         public static Button CreateHeaderButton(Transform header, string name, string label, Action onClick, float widthScale = 1f)
         {
             Button button = CreateButton(name, header, label, MobileTheme.TitleSize, Color.clear, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
@@ -413,19 +422,29 @@ namespace DesktopSchedule.Mobile.UI
             return image;
         }
 
-        /// <summary>일정 한 줄(ScheduleRowView). 다시 쓰지 않는 곳(찾기 등)에서 씁니다.</summary>
-        public static Button CreateScheduleRow(Transform parent, string when, string title, Color color, string suffix, Action onClick)
+        /// <summary>Neko 얼굴 그림(MobileTheme.NekoFace)을 anchor 점에 정사각형으로 놓습니다(빈 목록 안내·말풍선). 그림이 없으면 만들지 않고 null.</summary>
+        public static Image CreateNekoFace(Transform parent, Vector2 anchor, float size, Vector2 position)
         {
-            return new ScheduleRowView(parent).Bind(when, title, color, suffix, onClick).Button;
+            Sprite face = MobileTheme.NekoFace;
+            if (face == null)
+            {
+                return null;
+            }
+
+            Image image = CreateImage("Neko", parent, Color.white);
+            image.sprite = face;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            Place(image.rectTransform, anchor, anchor, new Vector2(size, size), position);
+            return image;
         }
 
         /// <summary>"#RRGGBB" 정수 색을 Color 로.</summary>
         public static Color FromRgb(int rgb)
         {
-            return new Color(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, 1f);
+            return ColorRgb.From(rgb);
         }
 
-        /// <summary>머리줄 가운데를 채우는 굵은 제목.</summary>
         /// <summary>
         /// 머리줄 제목. 제목은 줄 전체의 가운데에 놓고(양쪽 단추 수와 상관없이 가운데), 그 자리에는 늘어나는 빈칸을 넣어 앞 단추는 왼쪽 끝, 뒤 단추는 오른쪽 끝으로 밀립니다.
         /// </summary>
@@ -452,7 +471,6 @@ namespace DesktopSchedule.Mobile.UI
             return title;
         }
 
-        /// <summary>머리줄 아래부터 아래쪽 bottom 만큼을 남기고 채웁니다.</summary>
         /// <summary>
         /// 켜기/끄기 스위치(데스크톱 UiControls 스위치와 같은 모양: 둥근 판 안에 손잡이와 '켜짐/꺼짐'). 누르면 onToggle(바뀐 값).
         /// </summary>
@@ -477,6 +495,7 @@ namespace DesktopSchedule.Mobile.UI
             button.onClick.AddListener(toggle.Flip);
         }
 
+        /// <summary>머리줄 아래부터 아래쪽 bottom 만큼을 남기고 채웁니다.</summary>
         public static void FillBelowHeader(RectTransform rect, float bottom = 0f)
         {
             Stretch(rect);
@@ -497,19 +516,10 @@ namespace DesktopSchedule.Mobile.UI
         {
             Image bar = CreateImage("InputBar", parent, MobileTheme.Sidebar);
             RectTransform rect = bar.rectTransform;
-            rect.anchorMin = new Vector2(0f, 0f);
-            rect.anchorMax = new Vector2(1f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.sizeDelta = new Vector2(0f, MobileTheme.InputBarHeight);
-            rect.anchoredPosition = Vector2.zero;
-            HorizontalLayoutGroup row = bar.gameObject.AddComponent<HorizontalLayoutGroup>();
+            DockEdge(rect, false, MobileTheme.InputBarHeight);
+            HorizontalLayoutGroup row = AddRowLayout(bar, MobileTheme.Gap, TextAnchor.UpperLeft, false, true);
             int padding = Mathf.RoundToInt(MobileTheme.Gap);
             row.padding = new RectOffset(padding, padding, padding, padding);
-            row.spacing = MobileTheme.Gap;
-            row.childControlWidth = true;
-            row.childControlHeight = true;
-            row.childForceExpandWidth = false;
-            row.childForceExpandHeight = true;
             AddEdgeLine(rect, true);
 
             float height = MobileTheme.InputBarHeight - MobileTheme.Gap * 2f;
@@ -537,12 +547,7 @@ namespace DesktopSchedule.Mobile.UI
         public static InputField CreateSearchBar(Transform parent, Action<string> changed)
         {
             Image bar = CreateImage("SearchBar", parent, MobileTheme.Panel);
-            RectTransform rect = bar.rectTransform;
-            rect.anchorMin = new Vector2(0f, 1f);
-            rect.anchorMax = new Vector2(1f, 1f);
-            rect.pivot = new Vector2(0.5f, 1f);
-            rect.sizeDelta = new Vector2(0f, MobileTheme.SearchBarHeight);
-            rect.anchoredPosition = new Vector2(0f, -MobileTheme.HeaderHeight);
+            DockEdge(bar.rectTransform, true, MobileTheme.SearchBarHeight, MobileTheme.HeaderHeight);
 
             InputField field = CreateInputField("Search", bar.transform, string.Empty, MobileTheme.BodySize, false);
             RectTransform fieldRect = (RectTransform)field.transform;
@@ -553,7 +558,7 @@ namespace DesktopSchedule.Mobile.UI
             return field;
         }
 
-        /// <summary>검색 줄의 안내 글과 입력 글꼴을 지금 언어에 맞춥니다.</summary>
+        /// <summary>입력 칸(검색 줄·입력 줄)의 안내 글과 입력 글꼴을 지금 언어에 맞춥니다.</summary>
         public static void SetPlaceholder(InputField field, string text)
         {
             ApplyFont(field.textComponent);
@@ -562,45 +567,6 @@ namespace DesktopSchedule.Mobile.UI
                 ApplyFont(hint);
                 hint.text = text;
             }
-        }
-
-        /// <summary>목록의 두 줄 행(위: 굵은 제목, 아래: 흐린 설명). 누르면 onClick. detail 이 비면 한 줄입니다.</summary>
-        public static Button CreateTwoLineRow(Transform list, string title, string detail, Action onClick)
-        {
-            bool hasDetail = string.IsNullOrEmpty(detail) == false;
-            Button row = CreateButton("Row", list, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
-            SetSize(row, hasDetail ? MobileTheme.RowHeight * 1.35f : MobileTheme.RowHeight);
-            Text empty = row.GetComponentInChildren<Text>(true);
-            if (empty != null)
-            {
-                empty.gameObject.SetActive(false);
-            }
-
-            float inset = MobileTheme.Padding * 0.75f;
-            Text main = CreateText("Title", row.transform, title, MobileTheme.BodySize, MobileTheme.Ink);
-            SetBold(main);
-            main.horizontalOverflow = HorizontalWrapMode.Wrap;
-            main.verticalOverflow = VerticalWrapMode.Truncate;
-            RectTransform mainRect = main.rectTransform;
-            mainRect.anchorMin = new Vector2(0f, hasDetail ? 0.45f : 0f);
-            mainRect.anchorMax = new Vector2(1f, 1f);
-            mainRect.offsetMin = new Vector2(inset, 0f);
-            mainRect.offsetMax = new Vector2(-inset, 0f);
-            main.raycastTarget = false;
-            if (hasDetail)
-            {
-                Text sub = CreateText("Detail", row.transform, detail, MobileTheme.SmallSize, MobileTheme.InkMuted);
-                sub.horizontalOverflow = HorizontalWrapMode.Wrap;
-                sub.verticalOverflow = VerticalWrapMode.Truncate;
-                RectTransform subRect = sub.rectTransform;
-                subRect.anchorMin = new Vector2(0f, 0f);
-                subRect.anchorMax = new Vector2(1f, 0.45f);
-                subRect.offsetMin = new Vector2(inset, 0f);
-                subRect.offsetMax = new Vector2(-inset, 0f);
-                sub.raycastTarget = false;
-            }
-
-            return row;
         }
 
         /// <summary>글 단추의 글을 지금 글꼴로 바꿉니다.</summary>
@@ -664,14 +630,9 @@ namespace DesktopSchedule.Mobile.UI
             content.pivot = new Vector2(0.5f, 1f);
             content.offsetMin = Vector2.zero;
             content.offsetMax = Vector2.zero;
-            VerticalLayoutGroup layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            VerticalLayoutGroup layout = AddColumnLayout(content, MobileTheme.Gap);
             int padding = Mathf.RoundToInt(MobileTheme.Padding);
             layout.padding = new RectOffset(padding, padding, Mathf.RoundToInt(MobileTheme.Gap), padding);
-            layout.spacing = MobileTheme.Gap;
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
             ContentSizeFitter fitter = content.gameObject.AddComponent<ContentSizeFitter>();
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
@@ -679,6 +640,14 @@ namespace DesktopSchedule.Mobile.UI
             scroll.viewport = viewport;
             scroll.content = content;
             return content;
+        }
+
+        /// <summary>스크롤을 멈추고 목록을 맨 위로 올립니다(목록 뿌리는 위쪽 고정이라 y=0 이 맨 위, 레이아웃을 미리 돌릴 필요 없음).</summary>
+        public static void ResetScroll(ScrollRect scroll)
+        {
+            scroll.StopMovement();
+            RectTransform content = scroll.content;
+            content.anchoredPosition = new Vector2(content.anchoredPosition.x, 0f);
         }
 
         /// <summary>자식을 모두 지웁니다(목록 다시 만들기). 끄면 레이아웃에서 바로 빠지므로 Canvas 밖으로 옮기지 않습니다(옮기면 그 아래 그림마다 계층 변경을 알림).</summary>
@@ -696,6 +665,119 @@ namespace DesktopSchedule.Mobile.UI
                 child.name = DestroyedName;
                 UnityEngine.Object.Destroy(child);
             }
+        }
+
+        /// <summary>CreateButton 이 만든 가운데 글을 숨깁니다(글 대신 직접 만든 글·그림을 올리는 단추·카드).</summary>
+        public static void HideLabel(Button button)
+        {
+            Text label = button.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.gameObject.SetActive(false);
+            }
+        }
+
+        #endregion
+
+        #region Public API - Layout
+
+        /// <summary>
+        /// 가로로 늘어놓는 레이아웃(자식 크기는 레이아웃이 정함). forceExpandWidth 면 칸을 똑같이 나누고, forceExpandHeight 면 줄 높이를 채웁니다.
+        /// </summary>
+        public static HorizontalLayoutGroup AddRowLayout(Component target, float spacing, TextAnchor alignment, bool forceExpandWidth, bool forceExpandHeight)
+        {
+            HorizontalLayoutGroup layout = target.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = alignment;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = forceExpandWidth;
+            layout.childForceExpandHeight = forceExpandHeight;
+            return layout;
+        }
+
+        /// <summary>위에서부터 쌓는 레이아웃(너비는 채우고 높이는 자식 크기대로).</summary>
+        public static VerticalLayoutGroup AddColumnLayout(Component target, float spacing, TextAnchor alignment = TextAnchor.UpperLeft)
+        {
+            VerticalLayoutGroup layout = target.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childAlignment = alignment;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return layout;
+        }
+
+        /// <summary>높이 고정, 칸을 똑같이 나누는 줄(고르기 판의 단추 줄, 요일 줄, 달력 한 주).</summary>
+        public static RectTransform CreateEvenRow(string name, Transform parent, float height, float spacing)
+        {
+            RectTransform row = CreateRect(name, parent);
+            AddRowLayout(row, spacing, TextAnchor.UpperLeft, true, true);
+            SetSize(row, height);
+            return row;
+        }
+
+        #endregion
+
+        #region Public API - Field Rows
+
+        /// <summary>
+        /// [이름 열][내용] 한 줄(일정 고치기·할 일 고치기). 이름은 LabelWidth 너비로 고정되고, 내용은 돌려주는 줄에 이어 붙입니다.
+        /// </summary>
+        public static RectTransform CreateLabeledRow(string name, Transform parent, string label, float height, out Text labelText)
+        {
+            RectTransform row = CreateRect(name, parent);
+            AddRowLayout(row, MobileTheme.Gap, TextAnchor.MiddleLeft, false, true);
+            SetSize(row, height);
+            labelText = CreateText("Label", row, label, MobileTheme.BodySize, MobileTheme.Ink, TextAnchor.MiddleLeft);
+            LayoutElement element = labelText.gameObject.AddComponent<LayoutElement>();
+            element.minWidth = MobileTheme.LabelWidth;
+            element.preferredWidth = MobileTheme.LabelWidth;
+            element.flexibleWidth = 0f;
+            return row;
+        }
+
+        /// <summary>눌러서 고르는 칸: 흰 칸(Field + FieldBorder)에 왼쪽 글, 오른쪽 작은 ▼. 늘어나며 줄을 채웁니다.</summary>
+        public static Button CreateDropdownButton(Transform parent, string text, Action onClick)
+        {
+            Button button = CreateButton("Dropdown", parent, text, MobileTheme.BodySize, MobileTheme.Field, MobileTheme.RowPressed, MobileTheme.Ink, onClick);
+            MobileSkin.Apply(button.image, MobileTheme.Field, MobileTheme.FieldBorder, MobileTheme.SmallRadius, MobileTheme.Line);
+            Text label = button.GetComponentInChildren<Text>();
+            label.alignment = TextAnchor.MiddleLeft;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.rectTransform.offsetMin = new Vector2(28f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-60f, 0f);
+            Image arrow = CreateIcon(button.transform, MobileIcon.ChevronDown, MobileTheme.InkMuted, 36f);
+            Place(arrow.rectTransform, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(36f, 36f), new Vector2(-20f, 0f));
+            SetFlexibleWidth(button);
+            return button;
+        }
+
+        /// <summary>줄 끝의 작은 × 단추(그 항목 빼기·비우기). 너비만 정하고 높이는 줄을 따릅니다.</summary>
+        public static Button CreateRemoveButton(Transform parent, float width, Action onClick)
+        {
+            Button remove = CreateButton("Remove", parent, string.Empty, MobileTheme.BodySize, MobileTheme.Row, MobileTheme.RowPressed, MobileTheme.InkMuted, onClick);
+            CreateIcon(remove.transform, MobileIcon.Close, MobileTheme.InkMuted, 48f);
+            LayoutElement element = remove.gameObject.AddComponent<LayoutElement>();
+            element.minWidth = width;
+            element.preferredWidth = width;
+            element.flexibleWidth = 0f;
+            return remove;
+        }
+
+        /// <summary>가로 줄 안에서 남는 너비를 채우게 합니다(글이 길어도 줄을 넘지 않게 최소 너비 0).</summary>
+        public static LayoutElement SetFlexibleWidth(Component target)
+        {
+            LayoutElement element = target.GetComponent<LayoutElement>();
+            if (element == null)
+            {
+                element = target.gameObject.AddComponent<LayoutElement>();
+            }
+
+            element.flexibleWidth = 1f;
+            element.minWidth = 0f;
+            return element;
         }
 
         #endregion
