@@ -2676,9 +2676,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: "Eventos, tareas y notas solo se guardan en este PC. Los avisos
-      se leen del centro de notificaciones de Windows y no se guardan. No se guarda
-      historial de uso. El texto solo sale del PC si eliges una IA en l\xEDnea o
-      subes a Google Calendar."
+      se leen del centro de notificaciones de Windows y no se guardan (solo quedan
+      en los ajustes los remitentes o chats que decidas ignorar y los nombres de
+      las apps de mensajer\xEDa vistas). No se guarda historial de uso. El texto
+      solo sale del PC si eliges una IA en l\xEDnea o subes a Google Calendar."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3373,6 +3374,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: "{0} y {1} m\xE1s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: "Avisos de mensajer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: "A\xFAn no se ha visto ninguna app de mensajer\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Cuando una app de mensajer\xEDa env\xEDe un aviso o se abra junto
+      con esta app, aparecer\xE1 aqu\xED una fila para activarla o desactivarla."
     m_Metadata:
       m_Items: []
   references:

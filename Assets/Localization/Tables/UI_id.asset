@@ -2668,9 +2668,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: Jadwal, tugas, dan catatan hanya disimpan di PC ini. Notifikasi
-      hanya dibaca dari pusat notifikasi Windows dan tidak disimpan. Riwayat penggunaan
-      tidak dicatat. Teks keluar dari PC hanya saat memakai AI daring atau unggah
-      ke Google Kalender.
+      hanya dibaca dari pusat notifikasi Windows dan tidak disimpan (hanya pengirim
+      atau obrolan yang kamu abaikan dan nama aplikasi pesan yang pernah terlihat
+      yang tersimpan di pengaturan). Riwayat penggunaan tidak dicatat. Teks keluar
+      dari PC hanya saat memakai AI daring atau unggah ke Google Kalender.
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3358,6 +3359,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} dan {1} lainnya'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: Notifikasi pesan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: Belum ada aplikasi pesan yang terlihat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: Saat aplikasi pesan mengirim notifikasi atau berjalan bersama aplikasi
+      ini, baris untuk menyalakan atau mematikannya muncul di sini.
     m_Metadata:
       m_Items: []
   references:

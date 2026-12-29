@@ -2680,8 +2680,9 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: "Termine, Aufgaben und Notizen bleiben auf diesem PC. Mitteilungen
-      werden nur aus dem Windows-Infocenter gelesen und nicht gespeichert. Kein Nutzungsverlauf.
-      Text verl\xE4sst den PC nur bei Online-KI oder Google-Kalender-Upload."
+      werden nur aus dem Windows-Infocenter gelesen und nicht gespeichert (nur ignorierte
+      Absender oder Chats und die Namen gesehener Messenger bleiben in den Einstellungen).
+      Kein Nutzungsverlauf. Text verl\xE4sst den PC nur bei Online-KI oder Google-Kalender-Upload."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3377,6 +3378,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} und {1} weitere'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: Messenger-Benachrichtigungen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: Noch kein Messenger gesehen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Sobald ein Messenger eine Benachrichtigung sendet oder zusammen
+      mit dieser App l\xE4uft, erscheint hier eine Zeile zum Ein- und Ausschalten."
     m_Metadata:
       m_Items: []
   references:

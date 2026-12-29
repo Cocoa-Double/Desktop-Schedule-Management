@@ -2665,9 +2665,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: Events, to-dos and notes are saved only on this PC. Messenger notifications
-      are read from the Windows notification center and never stored. No usage history
-      (input times, open windows) is kept. Text leaves this PC only when you pick
-      an online AI for tidying or upload to Google Calendar.
+      are read from the Windows notification center and never stored (only the senders
+      or chats you chose to ignore and the names of messengers seen are kept in settings).
+      No usage history (input times, open windows) is kept. Text leaves this PC only
+      when you pick an online AI for tidying or upload to Google Calendar.
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3357,6 +3358,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} and {1} more'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: Messenger notifications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: No messengers seen yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: When a messenger sends a notification or runs alongside this app,
+      a row to turn it on or off appears here.
     m_Metadata:
       m_Items: []
   references:

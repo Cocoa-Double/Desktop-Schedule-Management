@@ -2698,9 +2698,11 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: "\xC9v\xE9nements, t\xE2ches et notes restent sur ce PC. Les notifications
-      sont lues depuis le centre de Windows sans \xEAtre enregistr\xE9es. Aucun historique
-      d'usage. Le texte ne sort que si vous choisissez une IA en ligne ou envoyez
-      vers Google Agenda."
+      sont lues depuis le centre de Windows sans \xEAtre enregistr\xE9es (seuls les
+      exp\xE9diteurs ou discussions que vous ignorez et les noms des messageries
+      d\xE9tect\xE9es restent dans les r\xE9glages). Aucun historique d'usage. Le
+      texte ne sort que si vous choisissez une IA en ligne ou envoyez vers Google
+      Agenda."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3400,6 +3402,20 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} et {1} autres'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: Notifications des messageries
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: "Aucune messagerie d\xE9tect\xE9e pour l'instant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Quand une messagerie envoie une notification ou tourne en m\xEAme
+      temps que cette appli, une ligne pour l'activer ou la d\xE9sactiver appara\xEEt
+      ici."
     m_Metadata:
       m_Items: []
   references:

@@ -2672,8 +2672,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: "Eventi, attivit\xE0 e note restano su questo PC. Le notifiche vengono
-      lette dal centro notifiche di Windows senza salvarle. Nessuna cronologia d'uso.
-      Il testo esce dal PC solo con un'IA online o il caricamento su Google Calendar."
+      lette dal centro notifiche di Windows senza salvarle (nelle impostazioni restano
+      solo i mittenti o le chat ignorate e i nomi delle app di messaggistica rilevate).
+      Nessuna cronologia d'uso. Il testo esce dal PC solo con un'IA online o il caricamento
+      su Google Calendar."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3365,6 +3367,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} e altri {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: Notifiche di messaggistica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: Nessuna app di messaggistica rilevata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Quando un'app di messaggistica invia una notifica o \xE8 aperta
+      insieme a questa app, qui compare una riga per attivarla o disattivarla."
     m_Metadata:
       m_Items: []
   references:

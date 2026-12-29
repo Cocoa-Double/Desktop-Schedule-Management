@@ -2684,8 +2684,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1469829352513547
     m_Localized: "Eventos, tarefas e notas ficam s\xF3 neste PC. Notifica\xE7\xF5es
-      s\xE3o lidas da central do Windows e n\xE3o s\xE3o salvas. Nenhum hist\xF3rico
-      de uso. O texto s\xF3 sai do PC com uma IA online ou envio ao Google Agenda."
+      s\xE3o lidas da central do Windows e n\xE3o s\xE3o salvas (s\xF3 ficam nas
+      configura\xE7\xF5es os remetentes ou conversas que voc\xEA ignorou e os nomes
+      dos mensageiros vistos). Nenhum hist\xF3rico de uso. O texto s\xF3 sai do PC
+      com uma IA online ou envio ao Google Agenda."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3377,6 +3379,19 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: '{0} e mais {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: "Notifica\xE7\xF5es de mensageiros"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: Nenhum mensageiro visto ainda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Quando um mensageiro enviar uma notifica\xE7\xE3o ou rodar junto
+      com este app, aparece aqui uma linha para lig\xE1-lo ou deslig\xE1-lo."
     m_Metadata:
       m_Items: []
   references:

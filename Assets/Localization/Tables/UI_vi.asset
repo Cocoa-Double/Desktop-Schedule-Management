@@ -2798,9 +2798,12 @@ MonoBehaviour:
   - m_Id: 1469829352513547
     m_Localized: "L\u1ECBch, vi\u1EC7c v\xE0 ghi ch\xFA ch\u1EC9 l\u01B0u tr\xEAn
       m\xE1y n\xE0y. Th\xF4ng b\xE1o ch\u1EC9 \u0111\u01B0\u1EE3c \u0111\u1ECDc t\u1EEB
-      trung t\xE2m th\xF4ng b\xE1o Windows, kh\xF4ng l\u01B0u. Kh\xF4ng l\u01B0u
-      l\u1ECBch s\u1EED s\u1EED d\u1EE5ng. V\u0103n b\u1EA3n ch\u1EC9 ra ngo\xE0i
-      khi ch\u1ECDn AI tr\u1EF1c tuy\u1EBFn ho\u1EB7c t\u1EA3i l\xEAn Google Calendar."
+      trung t\xE2m th\xF4ng b\xE1o Windows, kh\xF4ng l\u01B0u (ch\u1EC9 ng\u01B0\u1EDDi
+      g\u1EEDi hay nh\xF3m b\u1EA1n ch\u1ECDn b\u1ECF qua v\xE0 t\xEAn c\xE1c \u1EE9ng
+      d\u1EE5ng nh\u1EAFn tin \u0111\xE3 th\u1EA5y \u0111\u01B0\u1EE3c gi\u1EEF trong
+      c\xE0i \u0111\u1EB7t). Kh\xF4ng l\u01B0u l\u1ECBch s\u1EED s\u1EED d\u1EE5ng.
+      V\u0103n b\u1EA3n ch\u1EC9 ra ngo\xE0i khi ch\u1ECDn AI tr\u1EF1c tuy\u1EBFn
+      ho\u1EB7c t\u1EA3i l\xEAn Google Calendar."
     m_Metadata:
       m_Items: []
   - m_Id: 1469829352513548
@@ -3538,6 +3541,20 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 4128497390268428
     m_Localized: "{0} v\xE0 {1} m\u1EE5c kh\xE1c"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963537702912
+    m_Localized: "Th\xF4ng b\xE1o tin nh\u1EAFn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091520
+    m_Localized: "Ch\u01B0a th\u1EA5y \u1EE9ng d\u1EE5ng nh\u1EAFn tin n\xE0o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4138963546091521
+    m_Localized: "Khi \u1EE9ng d\u1EE5ng nh\u1EAFn tin g\u1EEDi th\xF4ng b\xE1o ho\u1EB7c
+      ch\u1EA1y c\xF9ng \u1EE9ng d\u1EE5ng n\xE0y, m\u1ED9t d\xF2ng \u0111\u1EC3
+      b\u1EADt t\u1EAFt n\xF3 s\u1EBD xu\u1EA5t hi\u1EC7n \u1EDF \u0111\xE2y."
     m_Metadata:
       m_Items: []
   references:
