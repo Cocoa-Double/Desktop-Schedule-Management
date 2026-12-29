@@ -12,8 +12,8 @@ namespace DesktopSchedule.Data.Sync
     /// 기기마다 따로 정하는 비밀 모드 비밀번호(기기 안 데이터 잠금)와는 별개입니다.
     /// </para>
     /// <para>
-    /// 자동 동기화가 매번 묻지 않도록 비밀번호를 구글 토큰·AI 키와 같은 방식(빌드에 든 값 + Windows 사용자·PC 이름으로 만든 키)으로 암호화해 둡니다.
-    /// 파일만 다른 PC 로 옮기면 열리지 않습니다. 비밀번호를 바꾸면 소금도 새로 만듭니다.
+    /// 자동 동기화가 매번 묻지 않도록 비밀번호를 구글 토큰·AI 키와 같은 방식(ProtectedStringStore: 운영체제 보호(Windows DPAPI·안드로이드 Keystore)로 감싼 뒤 파일에 씁니다)으로 둡니다.
+    /// 데이터 폴더를 다른 PC 로 옮기거나 백업에서 꺼내도 열리지 않습니다. 비밀번호를 바꾸면 소금도 새로 만듭니다.
     /// </para>
     /// </remarks>
     public sealed class SyncPasswordStore

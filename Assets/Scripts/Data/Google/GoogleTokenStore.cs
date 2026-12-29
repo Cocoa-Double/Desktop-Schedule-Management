@@ -6,8 +6,8 @@ namespace DesktopSchedule.Data.Google
     /// 구글 리프레시 토큰을 persistentDataPath/google 아래에 암호화해 저장합니다.
     /// </summary>
     /// <remarks>
-    /// ProtectedStringStore(CocoaLib EncryptedSaveStorage)로 감싸고, 키는 빌드에 든 값과 Windows 사용자·PC 이름으로 만듭니다.
-    /// 파일만 다른 PC 나 다른 계정으로 복사하면 열리지 않습니다. 같은 PC 의 같은 사용자가 마음먹고 꺼내는 것까지 막지는 못합니다.
+    /// ProtectedStringStore 로 둡니다(운영체제 보호(Windows DPAPI·안드로이드 Keystore)로 감싼 뒤 파일에 씁니다).
+    /// 데이터 폴더를 다른 PC·계정으로 복사하거나 백업에서 꺼내도 열리지 않습니다. 같은 사용자로 도는 프로그램까지 막지는 못합니다.
     /// 파일이 손상돼 열리지 않으면 토큰이 없는 것으로 보고, 다음 연동 때 다시 로그인합니다.
     /// </remarks>
     public sealed class GoogleTokenStore : ITokenStore
