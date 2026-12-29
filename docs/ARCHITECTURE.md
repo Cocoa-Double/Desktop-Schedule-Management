@@ -93,6 +93,8 @@ Mobile.UI ──► Core
 | Notification | `NotificationInbox` | 중복 제거, 최신순 정렬, 앱별 안 읽은 수, 용량 제한(읽은 것부터 밀어냄), `SyncRead`(플랫폼에서 사라진 알림 = 읽음) |
 | Notification | `ToastPayload` | 토스트 XML 에서 제목(첫 text)·본문(나머지 text, attribution·actions 제외), FILETIME → 이 PC 시각 |
 | Notification | `NotificationAppResolver` | 원본 앱 식별자(AUMID 등) 키워드 포함 검사로 `NotificationApp` 분류 |
+| Notification | `NotificationIgnoreList` | 사용자가 고른 무시할 알림(앱 키 + 제목). 맞으면 읽음으로 넣어 알리지 않음. 제목 없는 알림은 무시 불가 |
+| Notification | `HeadBadgeLayout` | 머리 위 동그라미: 안 읽은 앱별 개수(목록 순서, 기타 묶음, 넘치면 '+n'), 호를 따라 가운데 기준 대칭 배치 |
 | Schedule | `IAlarmSounds`, `AlarmSounds` | 알람 소리 목록·이름·미리 듣기 계약(App 의 `AppAudio` 가 구현, 일정 편집이 씀). 특별한 값 Default("")·None("none"), 선택지 순환 |
 | Schedule | `UpcomingSchedule` | now 이후 정한 시간 안에 시작하는 가장 이른 시간 일정(종일 제외, 반복은 발생으로) — 임박 연출용 |
 | Schedule | `IcsCalendar` | iCalendar(.ics) 쓰기·읽기. 시간 일정은 UTC, 종일은 날짜(끝은 다음 날), 반복은 RRULE, 알람은 VALARM. UID 는 전역 ID(`desktop-schedule-{SyncId}@local`)라 읽을 때 SyncId 를 되살리고 `MergeInto` 로 같은 일정을 고친다. 남에게 보낼 파일(forSharing)은 메모·알람·D-Day 를 뺀다. 읽을 때 TZID·떠 있는 시각은 PC 시각으로, 앱에 없는 반복은 첫 발생만(Unsupported), 취소·예외 일정은 건너뜀 |
@@ -183,8 +185,10 @@ Mobile.UI ──► Core
   - 알림 센터에서 지운 알림은 표에서 사라지므로 `CollectActiveIds` 로 읽음을 맞춘다.
   - 비공개 형식이라 쿼리가 실패하면 오류를 한 번 남기고 수집을 끈다. Windows 에디터에서도 동작한다(그 밖의 플랫폼은 `IsAvailable` false).
   - Windows 알림을 쓰는 앱은 알림 DB 로 내용까지 잡는다. PC 카카오톡처럼 자체 팝업·작업 표시줄 깜빡임만 쓰는 메신저는 창 신호로 '새 메시지'만 잡는다(`WindowSignalWatcher` 셸 훅·WinEvent → `MessengerSignalRules` → `WindowSignalTracker`, 같은 메시지의 Windows 알림과 합침, 그 메신저 창이 앞으로 오면 읽음). 규칙·진단 기록·메신저 업데이트 대응은 `docs/MESSENGER_SIGNALS.md`.
-  - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
+  - 메신저 분류: `NotificationAppResolver` 가 AUMID 로 슬랙·카카오톡·팀즈·디스코드·텔레그램·라인·왓츠앱·카카오워크·네이버웍스·잔디·Claude(데스크톱 앱, 메신저는 아니지만 '그 외 앱'에 섞이지 않게 따로 켜고 끔)를 가린다. 'line'·'teams' 처럼 짧은 이름은 낱말 단위로만 맞춘다. 목록·이름 키·배지(첫 글자 + 색, 상표 로고는 쓰지 않음)는 `NotificationApps`.
   - 읽음 표시 저장: 받은 편지함은 실행마다 알림 저장소에서 다시 채우므로, 읽은 알림의 Id·도착 시각만 `NotificationReadState`(SaveManager `notification_read`)에 남겨 다시 켜도 읽음으로 보이게 한다. 지금 편지함에 있는 읽은 알림만 저장하고(최대 편지함 용량), 제목·내용·읽은 시각은 남기지 않는다. 읽음이 바뀌면 2초 뒤 몰아서, 끌 때 한 번 더 저장한다.
+  - 무시할 알림: 알림 탭 줄 끝 […] → [이 대화 무시] 는 그 앱 + 제목(보낸 사람·대화방)을 `NotificationIgnoreList` 에 넣고, 지금 안 읽은 같은 대화도 읽음으로 한다. [이 앱 알림 끄기] 는 설정의 그 앱 줄을 끈다. 목록은 사용자가 고른 설정이라 `AppSettings.NotifyIgnoreRules` 에 저장한다(자동으로 쌓는 기록이 아님, 설정 > 메신저 알림 > 무시하는 대화에서 모두 풀기).
+  - 머리 위 동그라미: 안 읽은 알림이 있는 앱을 캐릭터 머리 위에 띄운다(`NotificationHeadBadgesView`, 말풍선 오브젝트에 실행 중에 붙임). 누르면 그 앱만 고른 알림 탭, 오른쪽 단추는 그 앱 모두 읽음. 말풍선이 떠 있는 동안·발표 중·수집 끔·캐릭터 숨김이면 감춘다. 설정 '머리 위에 알림 앱 표시'.
   - 진단(`CollectSummary`): 알림 앱으로 등록된 앱과 지금 남은 토스트 수만 읽는다(내용은 읽지 않고 저장하지 않음). 알림 탭의 '알림이 안 와요?' 가 카카오톡이 등록된 적 없음(자체 팝업) / 등록됐지만 알림 없음(Windows 설정에서 꺼짐 등) / 정상을 알려 준다.
   - A안 `UserNotificationListener`(WinRT)는 패키지 ID 가 필요해 별도 .NET 헬퍼 + IPC 가 필요하므로 보류.
 - P/Invoke 호출부는 Windows 에서만 부르고, 다른 플랫폼에서는 아무것도 하지 않거나 false 를 돌려준다.
@@ -226,10 +230,11 @@ Mobile.UI ──► Core
   - `TodoTab`: [오늘] [전체] 목록(오늘 = 기한이 오늘이거나 지난 안 끝낸 것 + 오늘 끝낸 것, 오늘 목록에서 넣으면 기한 오늘). 여러 줄 입력(Shift+Enter 줄바꿈, 붙여 넣기)을 `TodoInput` 으로 나눠 넣고, 둘 이상이면 어떻게 나뉘는지 미리 보인다. 기한 단추(달력 + 시각), 고치는 중에는 시작(기본 등록 시각, '시작 날짜 정하기'·'등록 시각으로'), ☐ 로 끝내면 그 줄 아래 메모 칸(끝낸 할 일을 누르면 메모 고치기), '정리'(기본 정리)·'AI 정리'(결과를 입력 칸에 다시 넣고 사용자가 확인 뒤 Enter. AI 가 실패하면 기본 정리 결과와 이유를 함께), '일정으로', '끝낸 n개 하루 탭으로 옮기기'(지우지 않고 `IsArchived` 로 할 일 목록에서만 치움. 다시 안 끝냄으로 바꾸면 풀림).
   - `MemoTab`('메모장' 탭): 검색 칸("회의 #업무"), 많이 쓴 태그 버튼(눌러서 검색에 넣고 빼기), 목록(고정 먼저, 남는 높이를 모두 씀), 구분선 아래 편집(본문, 태그 칸, 고정 스위치. 모든 줄의 왼쪽·오른쪽 끝을 목록 너비에 맞춤), 삭제 확인. 지금 목록(검색·태그로 거른 것)을 MD·TXT 로 내보내기 — `DashboardBinder` 가 `MemoExportService` 로 쓰고 말풍선으로 알림(누르면 폴더 열기).
   - `FocusTab`: 단계·남은 시간·진행 막대, 시작/일시정지/건너뛰기/중지, 오늘 집중 횟수, 설정(분, 긴 휴식 간격, 자동 시작).
-  - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조), 전체 + 알림이 있는 메신저 + 기타 거르기, 줄마다 앱 배지, '알림이 안 와요?' 진단. 한 줄에 다 안 보이는 알림은 커서를 0.35초 올려 두면 그 줄 바로 아래(공간이 없으면 위)에 전체 내용을 펼친다(커서를 따라다니지 않음), 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
+  - `NotificationTab`: 모은 알림 최신순(안 읽은 것 ●·강조, 무시하는 대화는 [무시]), 전체 + 알림이 있는 메신저 + 기타 거르기(`SetFilter`: 머리 위 동그라미에서 앱을 골라 열기), 줄마다 앱 배지, 줄 끝 […] 로 [이 대화 무시]/[무시 풀기]·[이 앱 알림 끄기], '알림이 안 와요?' 진단. 한 줄에 다 안 보이는 알림은 커서를 0.35초 올려 두면 그 줄 바로 아래(공간이 없으면 위)에 전체 내용을 펼친다(커서를 따라다니지 않음), 누르면 읽음, 모두 읽음. 탭 이름에 안 읽은 수.
   - IMGUI 는 Layout 과 그 뒤 이벤트의 컨트롤 수가 같아야 하므로, 화면 구성을 바꾸는 동작은 `DeferredActions` 로 다음 Layout 에 적용한다.
 - `SettingsView` + `SettingsPage`: 설정 창. 왼쪽 탭, 오른쪽 옵션 줄(묶음 제목, ON/OFF 스위치, 드롭다운, 슬라이더, 버튼, 단축키 입력 — 누르면 다음 조합을 받고 Esc 취소·Backspace 지우기, 거절되면 설명 자리에 이유 — 줄마다 작은 설명). 무엇을 바꾸는지는 App 이 줄마다 읽기·쓰기 함수로 넣는다. 드롭다운 목록은 다른 줄 위에 떠서 먼저 클릭을 받는다.
 - `Onboarding/OnboardingView`(+ `OnboardingStep`): 첫 실행 안내 창. 화면 가운데, 쪽마다 제목·설명과 바로 바꿀 설정 줄(설정 창과 같은 `SettingsPage` 줄을 스위치·◀값▶·단추·단축키 보기로 그림, 쓸 수 없는 줄은 숨김). 건너뛰기·이전·다음·시작하기, Esc 는 건너뛰기. 끝나면 `Finished`. 줄 글은 너비를 정해 줄바꿈하고 줄 사이 간격을 둔다(가로 묶음 안 wordWrap 높이 오류 회피).
+- `NotificationHeadBadgesView`: 머리 위 알림 동그라미(앱 짧은 이름 + 위에 개수 알약, 커서를 올리면 앱 이름·개수). 자리는 `HeadBadgeLayout`, 1개면 가운데·2개면 좌우 대칭·그 이상도 호를 따라 대칭. 대시보드 창보다 아래 깊이(-45).
 - `SpeechBubbleView`: 캐릭터 머리 위 말풍선. 차례대로(최대 5개), 정한 시간 뒤 닫힘, 커서를 올리면 기다림, 누르면 그 알림의 동작. `BubbleMessage.WithAction` 으로 아래 줄에 작은 버튼(예: "5분 뒤")을 둘 수 있다. GUILayout 없이 직접 계산해 그린다.
 - `QuickEntryView`: 화면 위쪽 가운데 한 줄 입력창. 열리면 바로 입력, Enter 저장, ESC 닫기, 저장 미리보기 한 줄.
 - `IScreenPanel` + `ScreenPanelHitTester`: 같은 오브젝트의 열린 패널(말풍선, 빠른 입력창, 설정 창) 위에서 클릭을 받는다.
@@ -256,7 +261,7 @@ Mobile.UI ──► Core
 - `CharacterPlacement`(캐릭터 오브젝트): 작업 표시줄에 붙이기(놓으면 작업 영역 바닥으로 떨어짐, 끄면 놓은 자리), 위치 초기화(출력 모니터 오른쪽 아래, 작업 표시줄 위), 크기 배율(발 높이 유지), 걸을 범위. 발은 스프라이트 피벗(부품 시트가 모든 프레임 피벗을 발 밑에 둠). 옮긴 뒤 `DesktopWindow.SaveNow`. 창 배치가 끝나면(`DesktopWindow.LayoutCompleted`, 이미 끝났으면 `IsLayoutReady`) 붙이기가 켜져 있을 때 바닥에 세우고 저장한다. 처음 적용·모니터 배치 변경·창 설정 변경 모두 이 이벤트로 오며, 다른 모니터로 옮길 때의 위치 초기화도 그 배치가 끝난 뒤에 한다.
 - `CharacterAmbient`(캐릭터 오브젝트): 서 있을 때 12~40초마다 스스로 움직인다. 자율 행동이 켜져 있으면 걷기(작업 영역 안, 걷는 방향으로 몸을 돌리고 멈춘 뒤에도 유지)도 하고, 꺼져 있으면 제자리 딴짓만. 딴짓은 `Idle Actions`(groom_paw, groom_tail, ear_flick, shake_off, yawn_small, eye_rub, nod_off, sleeve_fix, hair_fix)에서 가중치로 고르고 같은 것을 연속으로 고르지 않으며, 밤(22~6시)에는 졸린 딴짓 비중을 올린다. 커서가 가까우면 `look_left`/`look_right` 로 쳐다본다(그림 기준 방향이라 뒤집혀 있으면 반대 클립을 골라 화면에서 커서 쪽을 봄). 시트에 없는 애니메이션은 건너뛴다(제작 인계: 프로젝트 문서 `claude/neko-idle-actions-handoff.md`). 다른 반응이 시작되면 그쪽이 우선.
 - `CharacterMenuPresenter`: `CharacterPointer.RightClicked` → 메뉴(빠른 입력, 일정 보기·추가, 할 일 보기, 찾기, 메모 보기·쓰기, 집중 시작 또는 남은 시간·일시정지·건너뛰기·중지, 구글 캘린더에 올리기, 설정, 애니메이션 목록(개발용, 에디터에서만), 종료) → `ContextMenuView.Open`. 연결한 것만 나온다. 끄는 중에는 열지 않고, 종료는 `DesktopWindow.Quit`(설정·위치 저장 후 종료).
-- `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱은 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번.
+- `NotificationController`: 3초마다 `WpnDatabaseNotificationSource` → `NotificationInbox.Pull`·`SyncRead`. 새 알림이면 캐릭터 `notify` + 말풍선(앱 · 보낸 사람, 내용 / 여러 개면 개수, 누르면 알림 탭). 안 읽은 알림이 남으면 설정 간격(기본 10분)마다 `notify_poke` + "아직 안 봤지?". 켠 직후 이미 있던 알림은 "자리 비운 사이 n개" 한 번. 고르지 않은 앱과 무시하는 대화(`IgnoreList`)는 목록에만 남기고 바로 읽음. 집중 중 조용히면 집중 단계 동안 모았다가 끝날 때 한 번. 안 읽은 수가 바뀌면 머리 위 동그라미(`BubblePresenter.HeadBadges`)를 다시 센다.
 - `DashboardBinder`: `DashboardView` 에 저장소·타이머·받은 알림을 묶고 창 여는 함수를 모은다. 열 때 `DesktopWindow.Focus` 로 바로 입력할 수 있게 한다.
 - `FocusController`: `FocusTimer` 를 매 프레임 `Tick`, 설정은 `SaveManager` 키 `focus_settings`. 휴식이 시작되면 디렉터에 쉬는 중을 알리고, 끝나거나 중지하면 깨운다.
 - `BubblePresenter`: 말풍선 위치를 캐릭터 머리 위에 맞추고, 알람(제목·시작 시각·실제 남은 시간 또는 시작했음, 30초, 누르면 일정 창, "5분 뒤"·"10분 뒤" 다시 알림 → `AppBootstrap.Snooze`), 집중 끝·휴식 끝, 구글 연동 결과, 시작 때 오늘 일정 요약(반복 일정 포함, 남은 할 일 수)을 짧은 반말로 띄운다.
