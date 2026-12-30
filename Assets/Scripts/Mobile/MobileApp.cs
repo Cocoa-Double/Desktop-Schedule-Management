@@ -4,6 +4,7 @@ using System.Text;
 using System.Threading;
 using Cocoa.Lib.Util;
 using DesktopSchedule.Core.Common;
+using DesktopSchedule.Core.Google;
 using DesktopSchedule.Core.Memo;
 using DesktopSchedule.Core.Quick;
 using DesktopSchedule.Core.Schedule;
@@ -161,6 +162,14 @@ namespace DesktopSchedule.Mobile
             _isDirty = true;
             _rescheduleAt = 0f;
             MobileShortcuts.Apply();
+
+            //== PC 설정의 QR(설정 링크)로 앱이 열리면 구글 클라이언트 ID 를 받는다. 꺼져 있다가 링크로 켜지면 absoluteURL 로 들어온다
+            Application.deepLinkActivated += OnDeepLink;
+            if (string.IsNullOrEmpty(Application.absoluteURL) == false)
+            {
+                OnDeepLink(Application.absoluteURL);
+            }
+
             Log.Info("[Mobile] 앱을 시작했다.");
         }
 
@@ -241,6 +250,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.SyncRequested += OnSyncRequested;
             _settingsScreen.LoginCancelRequested += OnLoginCancelRequested;
             _settingsScreen.PasswordChanged += OnSyncPasswordChanged;
+            _settingsScreen.ClientIdChanged += OnClientIdChanged;
             _settingsScreen.AlarmEnabledChanged += OnAlarmEnabledChanged;
             _settingsScreen.TodoAlarmEnabledChanged += OnTodoAlarmEnabledChanged;
             _settingsScreen.NotificationSettingsRequested += OnNotificationSettingsRequested;
@@ -338,6 +348,7 @@ namespace DesktopSchedule.Mobile
             }
 
             Texts.Changed -= OnTextsChanged;
+            Application.deepLinkActivated -= OnDeepLink;
             if (_lifetime != null)
             {
                 _lifetime.Cancel();
@@ -996,6 +1007,7 @@ namespace DesktopSchedule.Mobile
             _settingsScreen.SetThemeIndex(ThemeModeIndex);
             _settingsScreen.SetLanguages(localization != null ? localization.AvailableCodes : null, Texts.LanguageCode);
             _settingsScreen.SetPassword(_syncPasswords.GetPassword());
+            _settingsScreen.SetClientId(MobileGoogleClient.UserClientId, MobileGoogleClient.HasBuiltInClient);
             _settingsScreen.SetLoginWaiting(DeepLinkAuthReceiver.IsWaiting);
             _settingsScreen.SetStatus(DescribeSync());
             _settingsScreen.Open();
@@ -1159,7 +1171,49 @@ namespace DesktopSchedule.Mobile
             }
 
             string status = _sync.DescribeStatus();
+            if (status == Texts.Get("sync.status.no_client"))
+            {
+                return Texts.Get("mobile.sync.no_client");
+            }
+
             return status == Texts.Get("sync.status.login_failed") ? Texts.Get("mobile.sync.login_failed") : status;
+        }
+
+        private void OnDeepLink(string url)
+        {
+            if (GoogleClientSetup.TryParseSetupLink(url, out _))
+            {
+                ApplyClientId(url);
+            }
+        }
+
+        private void OnClientIdChanged(string text)
+        {
+            ApplyClientId(text);
+        }
+
+        //== 클라이언트 ID(또는 설정 링크·JSON)를 저장한다. 바뀌면 예전 클라이언트의 로그인을 지우고 다음 동기화 때 새 클라이언트로 다시 만든다
+        private void ApplyClientId(string text)
+        {
+            string previous = MobileGoogleClient.UserClientId;
+            if (MobileGoogleClient.TrySaveUserClientId(text, out string clientId) == false)
+            {
+                _toast.Show(Texts.Get("mobile.google_client.invalid"));
+                return;
+            }
+
+            if (previous != clientId)
+            {
+                GoogleSignIn.Forget();
+                _sync.ResetService();
+                _toast.Show(Texts.Get(clientId != null ? "mobile.google_client.saved" : "mobile.google_client.cleared"));
+                Log.Info(clientId != null ? "[Google] 휴대폰 구글 클라이언트 ID 를 넣었다." : "[Google] 휴대폰 구글 클라이언트 ID 를 지웠다.");
+            }
+
+            if (_settingsScreen != null && _settingsScreen.IsOpen)
+            {
+                _settingsScreen.SetClientId(MobileGoogleClient.UserClientId, MobileGoogleClient.HasBuiltInClient);
+            }
         }
 
         private DriveSyncService CreateSyncService()

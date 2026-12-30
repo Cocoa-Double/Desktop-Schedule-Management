@@ -66,6 +66,10 @@ namespace DesktopSchedule.Mobile.UI
         private InputField _password;
         private string _statusText = string.Empty;
         private string _passwordText = string.Empty;
+        private string _clientId;
+        private bool _hasBuiltInClient;
+        private InputField _clientField;
+        private Text _clientStatus;
         private GameObject _todoAlarmCard;
 
         #endregion
@@ -82,6 +86,9 @@ namespace DesktopSchedule.Mobile.UI
 
         /// <summary>동기화 비밀번호를 바꿨습니다(빈 글이면 지움).</summary>
         public event Action<string> PasswordChanged;
+
+        /// <summary>구글 클라이언트 ID 칸을 고쳤을 때(빈 글이면 지우기). 클라이언트 ID·설정 링크·JSON 중 무엇이든 넘깁니다.</summary>
+        public event Action<string> ClientIdChanged;
 
         /// <summary>'알람 받기'를 바꿨습니다.</summary>
         public event Action<bool> AlarmEnabledChanged;
@@ -211,6 +218,22 @@ namespace DesktopSchedule.Mobile.UI
         }
 
         /// <summary>입력 칸에 보일 동기화 비밀번호(열기 전에 넣음).</summary>
+        /// <summary>넣어 둔 구글 클라이언트 ID(없으면 null)와 빌드에 넣은 클라이언트가 있는지를 보입니다.</summary>
+        public void SetClientId(string clientId, bool hasBuiltInClient)
+        {
+            _clientId = clientId;
+            _hasBuiltInClient = hasBuiltInClient;
+            if (_clientField != null && _clientField.isFocused == false)
+            {
+                _clientField.text = _clientId ?? string.Empty;
+            }
+
+            if (_clientStatus != null)
+            {
+                _clientStatus.text = DescribeClient();
+            }
+        }
+
         public void SetPassword(string password)
         {
             _passwordText = password ?? string.Empty;
@@ -310,6 +333,8 @@ namespace DesktopSchedule.Mobile.UI
             _status = null;
             _syncButton = null;
             _password = null;
+            _clientField = null;
+            _clientStatus = null;
             _todoAlarmCard = null;
 
             switch (_tabIndex)
@@ -387,6 +412,36 @@ namespace DesktopSchedule.Mobile.UI
             _password.text = _passwordText;
             _password.onEndEdit.AddListener(OnPasswordEdited);
             MobileUi.SetSize(_password, WideControlHeight);
+
+            //== 구글 클라이언트: PC 설정의 QR 을 카메라로 찍으면 저절로 들어오고, 여기에 붙여 넣어도 된다(ID·JSON 모두)
+            RectTransform clientCard = AddStackedCard("GoogleClient", "mobile.google_client", "mobile.google_client.desc");
+            _clientStatus = MobileUi.CreateText("ClientStatus", clientCard, DescribeClient(), MobileTheme.SmallSize, MobileTheme.Ink, TextAnchor.UpperLeft);
+            MobileUi.SetWrapped(_clientStatus, 0f);
+            _clientField = MobileUi.CreateInputField("ClientField", clientCard, Texts.Get("mobile.google_client.placeholder"), MobileTheme.SmallSize, false);
+            _clientField.text = _clientId ?? string.Empty;
+            _clientField.onEndEdit.AddListener(OnClientIdEdited);
+            MobileUi.SetSize(_clientField, WideControlHeight);
+        }
+
+        private string DescribeClient()
+        {
+            if (string.IsNullOrEmpty(_clientId) == false)
+            {
+                return Texts.Get("mobile.google_client.ready");
+            }
+
+            return Texts.Get(_hasBuiltInClient ? "mobile.google_client.built_in" : "mobile.google_client.none");
+        }
+
+        private void OnClientIdEdited(string text)
+        {
+            string value = text != null ? text.Trim() : string.Empty;
+            if (value == (_clientId ?? string.Empty))
+            {
+                return;
+            }
+
+            ClientIdChanged?.Invoke(value);
         }
 
         //== "▶ 이름" 묶음 제목(굵은 AccentText, 위 여백으로 묶음을 나눔)
