@@ -47,6 +47,13 @@ UI 모양(색 토큰, 설정 화면 구조, 모바일 크기)은 `docs/UI_GUIDE.
 | `DayAgenda` | Core/Schedule/DayAgenda.cs | 하루 화면 내용(일정·할 일·한 일) 모으기 |
 | `MiniJson.Parse/Get/Quote/AppendQuoted` | Core/Common/MiniJson.cs | JSON 읽기·쓰기. 문자열 이스케이프는 `AppendQuoted` 하나만 쓴다 |
 | `OAuthRedirectQuery.TryParse(url, out code, out state, out error)` | Core/Google/OAuthRedirectQuery.cs | OAuth 리디렉트 주소의 code/state/error 읽기(PC 루프백·폰 딥링크 공통) |
+| `GoogleClientSetup` | Core/Google/GoogleClientSetup.cs | 구글 클라이언트 ID 검사·찾기(`ExtractClientId`: ID·JSON·글), 앱 스킴(`AppScheme`)·응답 주소(`RedirectUriFor`, `IsRedirect`), 뒤집은 스킴, QR 설정 링크(`BuildSetupLink`/`TryParseSetupLink`). 스킴 규칙을 따로 쓰지 않는다 |
+| `GoogleClientSecrets.TryParse/TryPeek` · `GoogleSignIn.Forget` | Data/Google | 데스크톱 클라이언트 JSON 검사(installed 유형만), 조용히 읽기(로그 없음, 설정 화면용), 저장한 로그인 지우기(CocoaLib.Network 를 참조하지 않는 App·Mobile 용) |
+| `GoogleConnectionSettings` | App | 설정 › 구글 연결 줄의 동작(파일 고르기, 휴대폰 클라이언트 ID, QR, 복사). 클라이언트가 바뀌면 `AppBootstrap.ResetGoogleClient` |
+| `QrTexture.Create(text)` | App | QR 텍스처(점 필터, 위아래 맞춤). 라이브러리는 App/ThirdParty/QrCodeGenerator(MIT, THIRD_PARTY_NOTICES) |
+| `WindowsFileDialog.TryOpen(title, filter, out path)` | Platform.Windows | Windows 파일 열기 창(comdlg32). Windows 밖에서는 `IsAvailable` false |
+| `SettingsPage.Picture(label, desc, getTexture, size)` | UI/Settings | 설정에 그림 한 장(QR 등)을 보이는 줄 |
+| `ReleaseKeystore` | Editor | 안드로이드 빌드 동안만 keystore.properties 의 릴리즈 키를 넣고 되돌림. 마지막 APK 서명 여부(`WasLastApkSigned`) |
 | `SyncEntries` | Core/Sync/SyncEntries.cs | Book(일정·할 일·메모) 목록 공통 처리: Prepare(널 정리·90일 지난 지운 표시 정리·SyncId 채우기·NextId), IndexOf, ClaimId, Store, RemoveAt/AddTombstone, ApplySync. `SyncApply.Access<T>` 에 `SetSyncId` 를 꼭 넣는다. 새 Book 도 이것을 쓴다 |
 | `NotificationIgnoreList` | Core/Notification | 무시할 알림(앱 키 + 제목). 알림을 '무시'로 거를 때는 이것만 쓴다(IsIgnored). 저장은 설정(AppSettings.NotifyIgnoreRules) |
 | `HeadBadgeLayout` / `NotificationHeadBadgesView` | Core/Notification, UI/Bubble | 머리 위 알림 동그라미의 개수 모으기·호 배치(순수 계산)와 그리기. 동그라미 수·간격을 바꿀 때는 Core 쪽과 테스트를 같이 |

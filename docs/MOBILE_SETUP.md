@@ -6,22 +6,18 @@
 
 ## 1. 구글 클라우드 (한 번)
 
-PC 앱에서 쓰는 같은 구글 클라우드 프로젝트에서 한다.
+구글 프로젝트·동의 화면·iOS 유형 클라이언트(번들 ID `personal.cocoa.nekoschedule`)는 [GOOGLE_SETUP.md](GOOGLE_SETUP.md) 1·2·4단계대로 만든다. 게시 상태는 꼭 **프로덕션**으로(테스트면 7일마다 로그인이 끊김).
 
-1. **API 사용 설정**: Google Drive API, Google Calendar API. PC에서 이미 켰으면 넘어간다.
-2. **OAuth 동의 화면 → 데이터 액세스(범위)** 에 아래 세 개가 있는지 확인하고 없으면 추가한다.
-   - `https://www.googleapis.com/auth/drive.appdata` — 기기 간 동기화(드라이브 숨김 폴더)
-   - `https://www.googleapis.com/auth/calendar.events` — PC의 구글 캘린더 올리기
-   - `https://www.googleapis.com/auth/calendar.app.created` — 공유 캘린더(이 앱이 만든 캘린더만)
-3. **게시 상태는 '테스트'** 로 두고, 테스트 사용자에 쓰는 사람의 구글 계정을 넣는다(구글 검증을 받지 않으므로).
-4. **사용자 인증 정보 → OAuth 클라이언트 ID 만들기** → 유형 **iOS**, 번들 ID `personal.cocoa.nekoschedule`(아이폰 번들 ID 와 같게, '_' 는 쓸 수 없음). 비밀 키가 없는 공개 클라이언트라 안드로이드에서도 이것을 쓴다(PKCE + 앱 스킴으로 응답 받기).
-5. 만든 클라이언트 ID로 `Assets/Resources/google_mobile.json` 을 만든다. 이 파일은 저장소에 올라가지 않는다(`.gitignore`).
+클라이언트 ID 를 휴대폰에 넣는 길은 둘이다.
+
+- **사용자 방식(공개 릴리즈)**: 빌드에는 아무것도 넣지 않는다. 휴대폰 앱이 PC 설정의 QR(설정 링크 `personal.cocoa.nekoschedule://setup?client_id=…`)이나 설정 › 데이터·보안 › 구글 클라이언트 칸에서 ID 를 받아 `persistentDataPath/google_mobile.json` 에 둔다. 로그인 응답은 번들 ID 스킴 `personal.cocoa.nekoschedule:/oauth2redirect` 로 받는다.
+- **빌드에 넣기(개인·지인용)**: `Assets/Resources/google_mobile.json` 을 만든다. 저장소에 올라가지 않는다(`.gitignore`). 사용자가 넣은 ID 가 없을 때 이 값을 쓰고, 응답은 ID 를 뒤집은 스킴(`com.googleusercontent.apps.1234567890-abcdefg`)으로 받는다.
 
 ```json
 { "client_id": "1234567890-abcdefg.apps.googleusercontent.com" }
 ```
 
-빌드할 때 `AndroidManifestPatcher` 가 이 ID를 뒤집은 스킴(`com.googleusercontent.apps.1234567890-abcdefg`)을 매니페스트에 넣어, 브라우저 로그인 뒤 앱으로 돌아오게 한다.
+빌드할 때 `AndroidManifestPatcher` 가 번들 ID 스킴의 intent-filter 는 늘, 위 파일이 있으면 뒤집은 스킴도 매니페스트에 넣는다. 빌드 뒤 `MobileBuildMenu` 가 최종 매니페스트에 들어갔는지 확인한다.
 
 ## 2. 빌드하고 폰에 깔기
 
@@ -32,7 +28,7 @@ PC 앱에서 쓰는 같은 구글 클라우드 프로젝트에서 한다.
 4. **모바일 > 안드로이드 빌드 (APK)** 를 누른다(PC 빌드도 함께 만들려면 **Tools > Neko Schedule > PC·안드로이드 모두 빌드**). 처음에는 빌드 대상을 안드로이드로 바꾸느라 오래 걸린다. 결과 APK는 `Builds/Android/` 에 남는다(저장소에 올라가지 않음). 폰에는 APK 를 옮겨 설치하거나 `adb install -r Builds/Android/DesktopSchedule.apk` 로 깐다.
 5. 첫 실행에서 **알림 권한** 을 허용한다.
 
-서명은 지금 디버그 키다. 다른 사람에게 APK를 나눠 줄 때는 Player Settings 에서 키 저장소를 만들고, 업데이트도 같은 키로 서명해야 한다.
+서명: 저장소 맨 위에 `keystore.properties` 가 있으면 그 릴리즈 키로, 없으면 Unity 디버그 키로 서명한다(만드는 법은 [RELEASE.md](RELEASE.md) 2단계). 다른 사람에게 나눠 준 뒤로는 업데이트도 같은 키로 서명해야 덮어 설치된다.
 
 ## 3. 확인할 것
 
@@ -52,7 +48,8 @@ PC에서 드라이브 동기화를 켜 두고, 동기화 비밀번호를 쓴다�
 ## 문제가 생기면
 
 - **로그 보기**: 폰을 연결한 채 `adb logcat -s Unity NekoSchedule` (Android SDK의 platform-tools 에 adb 가 있다).
-- **로그인 뒤 앱으로 돌아오지 않음**: `google_mobile.json` 의 `client_id` 가 `.apps.googleusercontent.com` 으로 끝나는지 본다. 빌드 콘솔에 "구글 로그인 딥링크를 넣지 않았다" 경고가 있으면 파일을 못 읽은 것이다.
-- **'액세스 차단됨'·'앱이 확인되지 않음'**: 동의 화면의 테스트 사용자에 그 계정이 있는지, 범위 세 개가 들어 있는지 본다.
+- **로그인 뒤 앱으로 돌아오지 않음, `redirect_uri` 오류**: iOS 클라이언트의 번들 ID 가 `personal.cocoa.nekoschedule` 와 정확히 같은지 본다. 빌드 콘솔에 "매니페스트에 앱 딥링크가 빠졌다" 오류가 있으면 빌드 캐시 문제다(메뉴가 한 번 다시 빌드함).
+- **QR 을 찍어도 앱이 열리지 않음**: 휴대폰 기본 카메라나 구글 렌즈로 찍는다(일부 QR 앱은 앱 링크를 열지 않음). 안 되면 PC 의 [복사]로 ID 를 보내 휴대폰 설정에 붙여 넣는다.
+- **'액세스 차단됨'·'앱이 확인되지 않음'**: 동의 화면의 테스트 사용자에 그 계정이 있는지, 프로덕션으로 게시했는지 본다. '확인되지 않은 앱'은 고급 › 이동으로 넘어간다(GOOGLE_SETUP.md 2-5).
 - **알림이 안 옴**: 폰 설정에서 이 앱의 알림 권한과 '일정 알람' 채널이 켜져 있는지 본다. 배터리 절약 모드가 예약 알림을 늦추기도 한다.
 - **위젯이 바뀌지 않음**: 위젯은 앱을 열거나 내릴 때 새 글을 받는다. 날짜만 바뀐 것은 30분 안에 넘어간다.

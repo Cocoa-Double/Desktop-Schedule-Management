@@ -132,8 +132,9 @@ Mobile.UI ──► Core
 - 반복 일정은 `recurrence` 에 RRULE 하나(FREQ=DAILY / WEEKLY;BYDAY=MO..FR / WEEKLY / MONTHLY / YEARLY, 끝 날짜는 UNTIL — 종일은 날짜, 시간 일정은 그날 끝을 UTC 로). 구글은 반복하는 시간 일정에 시간대 이름을 요구하므로, 처음 한 번 `GET /calendars/{id}` 로 캘린더 `timeZone` 을 받아 start·end 에 넣는다(못 받으면 UTC).
 - 통신은 CocoaLib `NetworkClient`(재시도, 401 이면 토큰 갱신 후 재요청). 추가(POST)는 중복을 막으려고 재시도하지 않는다.
 - 인증은 `GoogleAuthProvider`(구글 토큰은 JWT 가 아니라 expires_in 으로 만료를 잰다). 로그인은 데스크톱 OAuth 루프백: 브라우저로 동의 화면 → 127.0.0.1 임시 포트(`LoopbackAuthReceiver`)로 코드 수신 → PKCE 로 토큰 교환. 범위는 `calendar.events`, 드라이브 동기화는 `drive.appdata` 를 더한다(`include_granted_scopes`). 토큰 응답의 허락받은 범위를 함께 저장해(`HasScope`) 없는 범위가 필요할 때만 다시 로그인한다.
-- 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 `ProtectedStringStore` 로 저장(Windows DPAPI·안드로이드 Keystore 로 감싼 뒤 CocoaLib `EncryptedSaveStorage` 파일. 예전 방식 값은 읽을 때 옮김). 비밀번호를 잊어 비밀 모드를 초기화하면 토큰·동기화 비밀번호·AI 키도 지운다. 앱이 테스트 상태면 7일마다 만료되므로, 만료되면 다음 연동 때 다시 로그인한다.
-- OAuth 클라이언트(client_id, secret)는 저장소에 올리지 않는다. Google Cloud 에서 받은 데스크톱 클라이언트 JSON 을 persistentDataPath/google_client.json 에 둔다(`GoogleClientSecrets`).
+- 리프레시 토큰은 `GoogleTokenStore` 가 persistentDataPath/google 에 `ProtectedStringStore` 로 저장(Windows DPAPI·안드로이드 Keystore 로 감싼 뒤 CocoaLib `EncryptedSaveStorage` 파일. 예전 방식 값은 읽을 때 옮김). 비밀번호를 잊어 비밀 모드를 초기화하면 토큰·동기화 비밀번호·AI 키도 지운다. 사용자 프로젝트가 테스트 상태면 7일마다 만료되므로(GOOGLE_SETUP.md 는 프로덕션 게시를 안내), 만료되면 다음 연동 때 다시 로그인한다.
+- OAuth 클라이언트는 사용자가 자기 Google Cloud 프로젝트에 만든다(BYO, 개발자 공용 클라이언트 없음). 데스크톱 클라이언트 JSON 은 설정 › 데이터·보안 › 구글 연결 [파일 고르기](`GoogleConnectionSettings`, `WindowsFileDialog`)가 검사(`GoogleClientSecrets.TryParse`: installed 유형만) 뒤 persistentDataPath/google_client.json 에 복사한다. 저장소·빌드에는 넣지 않는다.
+- 클라이언트를 바꾸면 `AppBootstrap.ResetGoogleClient` 가 토큰을 지우고(`GoogleSignIn.Forget`) 캘린더 푸셔·공유 캘린더·드라이브 동기화의 서비스를 버린다(돌고 있으면 끝난 뒤). 서비스는 쓸 때 다시 만들므로 앱을 다시 켤 필요가 없다. 클라이언트가 없으면 동기화 결과는 `DriveSyncResult.Kind.NoClient`.
 - 진입점은 `AppBootstrap.PushToGoogle`, 결과는 `GooglePushCompleted`(추가·수정·삭제·실패 수). 결과는 말풍선으로 알린다.
 - 공유 캘린더: 일정마다 '공유' 스위치(`ScheduleEntry.IsShared`, 동기화됨)를 켠 일정만 앱이 만든 '공유 캘린더'에 올린다. 같은 `GoogleCalendarPusher` 를 `GoogleCalendarTarget.Shared` 로 쓰고, 범위는 이 앱이 만든 캘린더만 다루는 `calendar.app.created`. 공유 캘린더 ID 는 `SharedCalendarStore`(persistentDataPath/share, 평문, 동기화 안 함). 구글에서 캘린더를 지웠으면 새로 만들고 다시 올린다.
 - 공유 캘린더 일정 ID(`SharedEventId`·`SharedSyncedTicks`)는 구글 일정 ID 처럼 올린 기기의 기록이라 `ApplySync` 에서 이 기기 값을 지킨다. 공유를 끄면(`NeedsSharedRemove`) 공유 캘린더에서 지우고, 일정을 지우면 `PendingSharedDeleteIds` 로 지운다. 공유 캘린더 일정에는 메모·알람을 넣지 않고 링크만 설명에 둔다(`GoogleEventBody` isShared).
@@ -147,7 +148,11 @@ Mobile.UI ──► Core
 - 비밀번호 두 가지: 비밀 모드 비밀번호는 기기마다 따로 정하고 그 기기 안 데이터만 잠근다(PC·휴대폰이 달라도 됨). 드라이브 파일은 따로 정하는 **동기화 비밀번호**로 암호화한다(`SyncPasswordStore` 에 구글 토큰처럼 PC 에 묶어 암호화 저장, `SyncCipher` = PBKDF2 600,000회를 스레드 풀에서 + AuthenticatedCipher, 겉모양은 Core `SyncEnvelope`: `DSSYNC1`·소금·반복 횟수·암호문). 소금이 파일에 있으므로 같은 동기화 비밀번호를 넣은 기기는 어느 기기 파일이든 연다. 다르면 읽지 못한 파일로 센다.
 - 동기화 비밀번호가 없으면 평문으로 올린다. 단 비밀 모드면 기기 안 데이터를 평문으로 내보내지 않도록 맞추지 않는다(`NeedsSyncPassword`). 비밀 모드는 잠금을 푼 동안만 맞춘다.
 - 언제 돌릴지는 `DriveSyncRunner`(Data/Sync, 데스크톱·모바일 공용): 시작 5초 뒤·10분마다·이 기기에서 바꾼 뒤 30초, '지금 맞추기'. 자동은 브라우저를 열지 않는다. 데스크톱은 설정 '자동 동기화' 스위치로 켜고, 모바일은 늘 켜 두고 앱을 다시 열 때(`SyncSoon`)도 맞춘다. 서비스는 만들 함수를 받아(데스크톱: google_client.json, 모바일: `MobileGoogleClient`) 만든다.
-- 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음)이고 응답 스킴은 클라이언트 ID 를 거꾸로 쓴 `com.googleusercontent.apps.<ID>:/oauth2redirect`. 클라이언트 ID 는 `Assets/Resources/google_mobile.json`(저장소에 올리지 않음), 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드는 빌드 때 `Editor/AndroidManifestPatcher` 가 google_mobile.json 을 읽어 그 스킴의 intent-filter 를 넣는다(사용자 지정 매니페스트 없음). iOS 는 URL scheme 에 같은 스킴을 직접 넣는다.
+- 로그인 응답 받기는 `IAuthRedirectReceiver`: 데스크톱 `LoopbackAuthReceiver`(127.0.0.1), 모바일 `DeepLinkAuthReceiver`(Mobile). 모바일 클라이언트는 구글 클라우드의 iOS 유형(비밀 키 없음, `client_secret` 을 보내지 않음, PKCE)이다. 클라이언트 ID 는 `MobileGoogleClient` 가 이 순서로 고른다.
+  1. 사용자가 넣은 ID(persistentDataPath/google_mobile.json): PC 설정의 QR 이 여는 설정 링크 `personal.cocoa.nekoschedule://setup?client_id=…`(MobileApp 이 `Application.deepLinkActivated`·`absoluteURL` 로 받음) 또는 휴대폰 설정 › 데이터·보안 › 구글 클라이언트 칸. 응답 스킴은 번들 ID 스킴 `personal.cocoa.nekoschedule:/oauth2redirect`(그래서 iOS 클라이언트의 번들 ID 가 `personal.cocoa.nekoschedule` 이어야 함). 바뀌면 토큰을 지우고 `DriveSyncRunner.ResetService`.
+  2. 빌드에 넣은 `Assets/Resources/google_mobile.json`(개인·지인용 빌드만, 저장소에 올리지 않음): 응답 스킴은 ID 를 뒤집은 `com.googleusercontent.apps.<ID>:/oauth2redirect`.
+  스킴·설정 링크 규칙은 Core `GoogleClientSetup`(EditMode 테스트 있음). 에디터에서는 데스크톱 클라이언트와 루프백으로 확인한다. 안드로이드는 빌드 때 `Editor/AndroidManifestPatcher` 가 번들 ID 스킴의 intent-filter 를 늘 넣고, 빌드에 넣은 클라이언트가 있으면 그 뒤집은 스킴도 넣는다(사용자 지정 매니페스트 없음). iOS 는 URL scheme 에 같은 스킴을 직접 넣는다.
+  - 설정 링크는 공개 값(클라이언트 ID)만 담는다. 링크로 들어온 값도 형식(`…apps.googleusercontent.com`)을 검사하고, 바뀌면 화면 아래 알림으로 알린다.
 
 ### 모바일 연동
 

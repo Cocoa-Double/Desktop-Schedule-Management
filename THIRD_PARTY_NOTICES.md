@@ -9,6 +9,7 @@ Neko Schedule itself is under the [MIT License](LICENSE). Notices for bundled or
 |---|---|---|
 | [Pretendard](https://github.com/orioncactus/pretendard) 1.3.9 (Regular, SemiBold) | 화면 글꼴 (`Assets/Resources/Fonts`) | SIL Open Font License 1.1 (전문은 아래) |
 | [UniTask](https://github.com/Cysharp/UniTask) | 비동기 처리 | MIT (전문은 아래) |
+| [QR Code Generator for .NET](https://github.com/manuelbl/QrCodeGenerator) 2.0.7 (Nayuki 의 [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) 이식) | 휴대폰 설정 QR | MIT (전문은 아래), 소스 `Assets/Scripts/App/ThirdParty/QrCodeGenerator` |
 | CocoaLib (`com.cocoa.lib`, [Cocoa-Double/Library](https://github.com/Cocoa-Double/Library)) | 바탕화면 창·저장·소리·현지화 등 | 이 앱 작성자의 라이브러리 |
 | Unity 엔진 런타임 | 실행 파일 | [Unity 약관](https://unity.com/legal) |
 
@@ -131,6 +132,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 The MIT License (MIT)
 
 Copyright (c) 2019 Yoshifumi Kawai / Cysharp, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## QR Code Generator for .NET — MIT License
+
+```
+MIT License
+
+Copyright (c) 2018 Manuel Bleichenbacher
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

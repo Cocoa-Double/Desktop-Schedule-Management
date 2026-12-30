@@ -28,13 +28,13 @@
 ### 보안·데이터
 - 비밀 모드(비밀번호로 앱 데이터·백업 암호화), 로그인 토큰·API 키는 Windows DPAPI 로 한 번 더 보호.
 - 백업과 되돌리기. 사용 기록을 남기지 않고, 메신저 알림 내용을 저장하지 않으며, 개발자 서버가 없음.
-- 구글 캘린더 올리기·구글 드라이브 기기 간 동기화(본인 Google Cloud OAuth 클라이언트로, 선택).
+- 구글 캘린더 올리기·구글 드라이브 기기 간 동기화(본인 Google Cloud OAuth 클라이언트로, 선택). 설정 › 구글 연결에서 클라이언트 파일을 고르고, 휴대폰에는 QR 로 넘김.
 
 ### 화면
 - 밝게·어둡게 테마, UI·글자 크기, 모니터 고르기, 항상 위, 14개 언어.
 
 ### 안드로이드(시험판)
-- 하루·달력·할 일·메모·찾기 화면, 구글 드라이브로 PC 와 동기화, 로컬 알림, 홈 위젯과 바로가기, .ics 공유.
+- 하루·달력·할 일·메모·찾기 화면, 구글 드라이브로 PC 와 동기화(PC 설정의 QR 을 카메라로 찍어 내 구글 클라이언트 넣기), 로컬 알림, 홈 위젯과 바로가기, .ics 공유.
 
 [Unreleased]: https://github.com/Cocoa-Double/Desktop-Schedule-Management/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/Cocoa-Double/Desktop-Schedule-Management/releases/tag/v1.0.0
