@@ -81,14 +81,12 @@ namespace DesktopSchedule.Data.Google
 
             try
             {
-                FileRoot root = JsonUtility.FromJson<FileRoot>(File.ReadAllText(path));
-                if (root == null || root.installed == null || string.IsNullOrEmpty(root.installed.client_id) || string.IsNullOrEmpty(root.installed.client_secret))
+                if (TryParse(File.ReadAllText(path), out secrets, out string problem) == false)
                 {
-                    Log.Error($"[Google] {FileName} 에 installed.client_id / client_secret 이 없다. 클라이언트 유형이 '데스크톱 앱'인지 확인하세요.");
+                    Log.Error($"[Google] {FileName} 을 쓸 수 없다({problem}). 클라이언트 유형이 '데스크톱 앱'인지 확인하세요.");
                     return false;
                 }
 
-                secrets = new GoogleClientSecrets(root.installed.client_id, root.installed.client_secret);
                 return true;
             }
             catch (Exception e)
@@ -96,6 +94,55 @@ namespace DesktopSchedule.Data.Google
                 Log.Error($"[Google] {FileName} 을 읽지 못했다: {e.Message}");
                 return false;
             }
+        }
+
+        /// <summary>파일이 있으면 로그 없이 읽어 봅니다(설정 화면 상태 글용).</summary>
+        public static bool TryPeek(out GoogleClientSecrets secrets)
+        {
+            secrets = null;
+            try
+            {
+                return File.Exists(FilePath) && TryParse(File.ReadAllText(FilePath), out secrets, out _);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Google Cloud 에서 내려받은 JSON 글을 읽습니다. 데스크톱 앱 유형({"installed":{client_id, client_secret}})만 받습니다.
+        /// problem 은 안 될 때의 이유: "not_json"(JSON 이 아님), "not_desktop"(웹·iOS 등 다른 유형이거나 값이 빔).
+        /// </summary>
+        public static bool TryParse(string json, out GoogleClientSecrets secrets, out string problem)
+        {
+            secrets = null;
+            FileRoot root;
+            try
+            {
+                root = string.IsNullOrWhiteSpace(json) ? null : JsonUtility.FromJson<FileRoot>(json);
+            }
+            catch (Exception)
+            {
+                problem = "not_json";
+                return false;
+            }
+
+            if (root == null)
+            {
+                problem = "not_json";
+                return false;
+            }
+
+            if (root.installed == null || string.IsNullOrEmpty(root.installed.client_id) || string.IsNullOrEmpty(root.installed.client_secret))
+            {
+                problem = "not_desktop";
+                return false;
+            }
+
+            problem = null;
+            secrets = new GoogleClientSecrets(root.installed.client_id.Trim(), root.installed.client_secret.Trim());
+            return true;
         }
 
         #endregion

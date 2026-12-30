@@ -42,6 +42,9 @@ namespace DesktopSchedule.Data.Sync
         private DriveSyncService _service;
         private bool _isEnabled;
         private bool _isRunning;
+
+        //== 맞추는 중에 클라이언트가 바뀌면 끝난 뒤 버린다
+        private bool _isResetPending;
         private float _nextAt = float.PositiveInfinity;
 
         #endregion
@@ -137,6 +140,19 @@ namespace DesktopSchedule.Data.Sync
             RunAsync(true).Forget();
         }
 
+        /// <summary>구글 클라이언트가 바뀌었을 때. 지금 서비스를 버리고 다음 동기화 때 새 클라이언트로 다시 만듭니다(맞추는 중이면 끝난 뒤).</summary>
+        public void ResetService()
+        {
+            if (_isRunning)
+            {
+                _isResetPending = true;
+                return;
+            }
+
+            _service?.Dispose();
+            _service = null;
+        }
+
         /// <summary>동기화 비밀번호를 바꾼 뒤. 받은 파일을 다시 읽고 이 PC 파일을 새 비밀번호로 다시 올립니다(연달아 고치면 마지막 뒤 30초).</summary>
         public void OnSyncPasswordChanged()
         {
@@ -193,6 +209,8 @@ namespace DesktopSchedule.Data.Sync
                     return Texts.Get("sync.status.password_short");
                 case DriveSyncResult.Kind.ReadOnly:
                     return Texts.Get("sync.status.read_only");
+                case DriveSyncResult.Kind.NoClient:
+                    return Texts.Get("sync.status.no_client");
                 default:
                     return Texts.Get("sync.status.error");
             }
@@ -229,7 +247,7 @@ namespace DesktopSchedule.Data.Sync
                     _service = _createService();
                     if (_service == null)
                     {
-                        result = DriveSyncResult.Of(DriveSyncResult.Kind.LoginFailed);
+                        result = DriveSyncResult.Of(DriveSyncResult.Kind.NoClient);
                         Finish(result, isManual);
                         return;
                     }
@@ -246,15 +264,26 @@ namespace DesktopSchedule.Data.Sync
             if (result.Status == DriveSyncResult.Kind.Canceled || result.Status == DriveSyncResult.Kind.Busy)
             {
                 _isRunning = false;
+                ApplyPendingReset();
                 return;
             }
 
             Finish(result, isManual);
         }
 
+        private void ApplyPendingReset()
+        {
+            if (_isResetPending)
+            {
+                _isResetPending = false;
+                ResetService();
+            }
+        }
+
         private void Finish(DriveSyncResult result, bool isManual)
         {
             _isRunning = false;
+            ApplyPendingReset();
             LastResult = result;
             if (result.Status == DriveSyncResult.Kind.Completed)
             {

@@ -15,7 +15,7 @@ namespace DesktopSchedule.Data.Sync
             Busy,
             //== 드라이브 로그인이 없음(자동 동기화는 브라우저를 열지 않는다)
             NeedsLogin,
-            //== 로그인하지 못함(취소, 시간 초과, 드라이브 권한을 빼고 동의, 클라이언트 파일 없음)
+            //== 로그인하지 못함(취소, 시간 초과, 드라이브 권한을 빼고 동의)
             LoginFailed,
             //== 구글 클라우드 프로젝트에서 Drive API 를 켜지 않음
             ApiDisabled,
@@ -30,7 +30,9 @@ namespace DesktopSchedule.Data.Sync
             //== 중간에 취소됨(앱 종료 등)
             Canceled,
             //== 네트워크 오류나 예상하지 못한 예외
-            Error
+            Error,
+            //== 구글 클라이언트(PC google_client.json, 휴대폰 클라이언트 ID)가 아직 없음
+            NoClient
         }
 
         #endregion
