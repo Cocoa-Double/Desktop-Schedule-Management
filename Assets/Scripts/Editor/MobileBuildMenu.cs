@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using DesktopSchedule.Core.Google;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
 using UnityEditor.AddressableAssets.Build;
@@ -34,14 +35,15 @@ namespace DesktopSchedule.Editor
     /// </para>
     /// <para>
     /// 빌드 전에 점검합니다(Preflight): 제품·패키지 이름을 ProjectIdentity 값으로 맞추고(안드로이드 personal.cocoa.neko_schedule, 아이폰 personal.cocoa.nekoschedule),
-    /// IL2CPP·ARM64·최소 SDK 를 확인하고, 구글 클라이언트 파일(Resources/google_mobile.json)이 없으면 동기화가 안 된다고 묻습니다.
+    /// IL2CPP·ARM64·최소 SDK 를 확인합니다. 빌드에 넣는 구글 클라이언트(Resources/google_mobile.json)는 개인·지인용 빌드에만 둡니다.
+    /// 없으면 사용자가 휴대폰에서 자기 클라이언트 ID 를 넣습니다(PC 설정의 QR, docs/GOOGLE_SETUP.md). 공개 릴리즈는 없이 빌드합니다.
     /// </para>
     /// <para>
     /// 빌드 대상이 다르면 먼저 바꿉니다(처음엔 오래 걸림, 위의 다시 읽기 기다림 포함). 결과물은 프로젝트 폴더의 Builds 아래(Windows, Android)에 둡니다(저장소에 올리지 않음).
-    /// 안드로이드 서명은 아직 디버그 키입니다(직접 배포할 때는 Player Settings 에서 키 저장소를 정함).
+    /// 안드로이드 서명: 저장소 맨 위에 keystore.properties 가 있으면 그 릴리즈 키로 서명하고 끝나면 Player Settings 를 되돌립니다(ReleaseKeystore). 없으면 Unity 디버그 키.
     /// </para>
     /// <para>
-    /// 안드로이드 빌드 뒤에는 최종 매니페스트를 확인합니다(VerifyAndroidManifest): .ics 파일 제공자, 휴대폰 알림 수신기, 구글 로그인 딥링크 스킴.
+    /// 안드로이드 빌드 뒤에는 최종 매니페스트를 확인합니다(VerifyAndroidManifest): .ics 파일 제공자, 휴대폰 알림 수신기, 백업 끄기, 앱 딥링크 스킴(구글 로그인·설정 링크).
     /// Unity 6 의 증분 빌드가 두 번째 패스(Tundra additional run)를 돌 때 IPostGenerateGradleAndroidProject·AndroidProjectFilesModifier 콜백을 하나도 부르지 않고
     /// 끝나는 일이 있어(이때 AndroidManifestPatcher 와 알림 패키지의 항목이 모두 빠진 APK 가 나옴), 빠졌으면 빌드 캐시를 지우고(CleanBuildCache) 한 번 다시 빌드합니다.
     /// </para>
@@ -59,7 +61,6 @@ namespace DesktopSchedule.Editor
         private const string GradleProjectPath = "Library/Bee/Android/Prj";
         private const string ProviderMarker = "personal.cocoa.nekoschedule.IcsFileProvider";
         private const string NotificationMarker = "com.unity.androidnotifications.UnityNotificationManager";
-        private const string GoogleSuffix = ".apps.googleusercontent.com";
 
         private const string StepAndroid = "Android";
         private const string StepWindows = "Windows";
@@ -117,11 +118,7 @@ namespace DesktopSchedule.Editor
         private static void CheckOnly()
         {
             List<string> notes = new List<string>();
-            bool hasClient = Preflight(BuildTarget.Android, notes);
-            if (hasClient == false)
-            {
-                notes.Add($"구글 클라이언트 파일({GoogleClientPath})이 없습니다. 휴대폰에서 구글 로그인·동기화를 할 수 없습니다(docs/MOBILE_SETUP.md).");
-            }
+            Preflight(BuildTarget.Android, notes);
 
             string message = notes.Count == 0 ? "고칠 것이 없습니다." : string.Join("\n\n", notes);
             EditorUtility.DisplayDialog("모바일 빌드 설정 점검", message, "확인");
@@ -386,15 +383,10 @@ namespace DesktopSchedule.Editor
             }
 
             List<string> notes = new List<string>();
-            bool hasClient = Preflight(target, notes);
+            Preflight(target, notes);
             for (int i = 0; i < notes.Count; i++)
             {
                 Debug.Log("[Mobile] " + notes[i]);
-            }
-
-            if (hasClient == false && EditorUtility.DisplayDialog("모바일 빌드", $"구글 클라이언트 파일({GoogleClientPath})이 없습니다.\n이대로 빌드하면 휴대폰에서 구글 로그인·동기화를 할 수 없습니다(docs/MOBILE_SETUP.md).", "그래도 빌드", "취소") == false)
-            {
-                return false;
             }
 
             if (BuildAddressables(target.ToString()) == false)
@@ -417,6 +409,29 @@ namespace DesktopSchedule.Editor
                 options = buildOptions
             };
 
+            using (ReleaseKeystore keystore = target == BuildTarget.Android ? ReleaseKeystore.Apply() : null)
+            {
+                BuildSummary summary = BuildAndVerify(options, buildOptions, target);
+                if (summary.result == BuildResult.Succeeded)
+                {
+                    keystore?.RecordBuilt();
+                    Debug.Log($"[Mobile] {target} 빌드 성공{(keystore == null ? string.Empty : keystore.IsSigned ? "(릴리즈 키 서명)" : "(디버그 키 서명)")}: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss}, {System.DateTime.Now:HH:mm:ss} 끝)");
+                    if (isRevealed)
+                    {
+                        EditorUtility.RevealInFinder(path);
+                    }
+
+                    return true;
+                }
+
+                Debug.LogError($"[Mobile] {target} 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
+                return false;
+            }
+        }
+
+        //== 플레이어를 빌드하고, 안드로이드면 최종 매니페스트를 확인해 빠졌으면 빌드 캐시를 지우고 한 번 더 빌드한다
+        private static BuildSummary BuildAndVerify(BuildPlayerOptions options, BuildOptions buildOptions, BuildTarget target)
+        {
             BuildReport report = BuildPipeline.BuildPlayer(options);
             BuildSummary summary = report.summary;
             if (summary.result == BuildResult.Succeeded && target == BuildTarget.Android)
@@ -437,19 +452,7 @@ namespace DesktopSchedule.Editor
                 }
             }
 
-            if (summary.result == BuildResult.Succeeded)
-            {
-                Debug.Log($"[Mobile] {target} 빌드 성공: {Path.GetFullPath(path)} ({summary.totalSize / (1024 * 1024)} MB, {summary.totalTime:mm\\:ss}, {System.DateTime.Now:HH:mm:ss} 끝)");
-                if (isRevealed)
-                {
-                    EditorUtility.RevealInFinder(path);
-                }
-
-                return true;
-            }
-
-            Debug.LogError($"[Mobile] {target} 빌드 실패({summary.result}). 오류 {summary.totalErrors}개, 콘솔을 확인할 것.");
-            return false;
+            return summary;
         }
 
         //== 마지막 안드로이드 빌드의 최종(패키징된) 매니페스트에서 빠진 항목 이름. 매니페스트를 못 찾으면 확인하지 않는다(빈 목록)
@@ -479,10 +482,15 @@ namespace DesktopSchedule.Editor
                 missing.Add("백업 끄기");
             }
 
+            if (text.Contains("android:scheme=\"" + GoogleClientSetup.AppScheme + "\"") == false)
+            {
+                missing.Add("앱 딥링크(구글 로그인·설정 링크)");
+            }
+
             string scheme = ReadGoogleScheme();
             if (scheme != null && text.Contains("android:scheme=\"" + scheme + "\"") == false)
             {
-                missing.Add("구글 로그인 딥링크");
+                missing.Add("빌드에 넣은 구글 클라이언트 딥링크");
             }
 
             return missing;
@@ -526,13 +534,7 @@ namespace DesktopSchedule.Editor
             }
 
             GoogleClientFile file = JsonUtility.FromJson<GoogleClientFile>(File.ReadAllText(GoogleClientPath));
-            string clientId = file != null ? file.client_id : null;
-            if (string.IsNullOrEmpty(clientId) || clientId.EndsWith(GoogleSuffix, System.StringComparison.Ordinal) == false)
-            {
-                return null;
-            }
-
-            return "com.googleusercontent.apps." + clientId.Substring(0, clientId.Length - GoogleSuffix.Length);
+            return GoogleClientSetup.ReversedClientScheme(file != null && file.client_id != null ? file.client_id.Trim() : null);
         }
 
         [System.Serializable]
@@ -541,8 +543,8 @@ namespace DesktopSchedule.Editor
             public string client_id;
         }
 
-        //== 고칠 수 있는 것은 고치고 notes 에 남긴다. 구글 클라이언트 파일이 있으면 true
-        private static bool Preflight(BuildTarget target, List<string> notes)
+        //== 고칠 수 있는 것은 고치고 notes 에 남긴다
+        private static void Preflight(BuildTarget target, List<string> notes)
         {
             NamedBuildTarget named = target == BuildTarget.iOS ? NamedBuildTarget.iOS : NamedBuildTarget.Android;
             if (ProjectIdentity.Apply(notes))
@@ -577,7 +579,12 @@ namespace DesktopSchedule.Editor
                 }
             }
 
-            return File.Exists(GoogleClientPath);
+            if (target == BuildTarget.Android || target == BuildTarget.iOS)
+            {
+                notes.Add(File.Exists(GoogleClientPath)
+                    ? $"빌드에 내 구글 클라이언트({GoogleClientPath})가 들어갑니다. 개인·지인용 빌드에만 쓰고, 공개 릴리즈는 이 파일을 빼고 빌드해 주세요(docs/RELEASE.md)."
+                    : "빌드에 구글 클라이언트가 없습니다(공개 릴리즈는 이게 정상). 사용자는 PC 설정의 QR 이나 휴대폰 설정에서 자기 클라이언트 ID 를 넣습니다(docs/GOOGLE_SETUP.md).");
+            }
         }
 
         #endregion

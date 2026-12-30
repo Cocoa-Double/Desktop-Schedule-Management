@@ -17,7 +17,8 @@ namespace DesktopSchedule.Editor
     /// Builds/Windows 를 Builds/Release/NekoSchedule-v{버전}-win64.zip 으로 묶습니다. zip 안은 "Neko Schedule/" 폴더 하나라 풀면 폴더가 생깁니다.
     /// 배포하면 안 되는 폴더(*_BurstDebugInformation_DoNotShip, *_BackUpThisFolder_ButDontShipItWithYourGame)와 .pdb 는 뺍니다.
     /// 저장소 루트의 LICENSE, THIRD_PARTY_NOTICES.md(글꼴 OFL 전문 포함, 글꼴을 함께 배포하므로 꼭 넣어야 함), README.md 를 함께 넣습니다.
-    /// 안드로이드 APK 가 있으면 NekoSchedule-v{버전}-android.apk 로 옆에 복사합니다(디버그 서명이면 이름에 -debug).
+    /// 안드로이드 APK 가 있으면 NekoSchedule-v{버전}-android.apk 로 옆에 복사합니다(마지막 빌드가 디버그 키 서명이면 이름에 -debug, ReleaseKeystore).
+    /// Assets/Resources/google_mobile.json(작성자 구글 클라이언트)이 있으면 그 APK 를 공개 릴리즈에 넣을지 묻습니다(공개 APK 에는 넣지 않음).
     /// 끝으로 SHA256SUMS.txt 를 씁니다(받은 사람이 파일이 바뀌지 않았는지 확인).
     /// </para>
     /// <para>
@@ -32,6 +33,7 @@ namespace DesktopSchedule.Editor
         private const string WindowsFolder = "Builds/Windows";
         private const string AndroidPath = "Builds/Android/DesktopSchedule.apk";
         private const string ReleaseFolder = "Builds/Release";
+        private const string BuiltInClientPath = "Assets/Resources/google_mobile.json";
         private const string ZipRoot = "Neko Schedule/";
 
         //== 이보다 오래된 빌드면 묶기 전에 묻는다
@@ -91,9 +93,15 @@ namespace DesktopSchedule.Editor
                 int count = WriteZip(zipPath);
                 outputs.Add(zipPath);
 
-                if (File.Exists(AndroidPath))
+                bool isApkIncluded = File.Exists(AndroidPath);
+                if (isApkIncluded && File.Exists(BuiltInClientPath))
                 {
-                    string suffix = PlayerSettings.Android.useCustomKeystore ? string.Empty : "-debug";
+                    isApkIncluded = EditorUtility.DisplayDialog("릴리즈 묶기", $"{BuiltInClientPath}(내 구글 클라이언트)가 있습니다. 이 상태로 만든 APK 는 받은 사람도 내 구글 프로젝트로 로그인하게 됩니다(테스트 사용자 100명 제한).\n공개 릴리즈면 이 파일을 빼고 안드로이드를 다시 빌드해 주세요(docs/RELEASE.md).", "APK 빼고 묶기", "그래도 넣기") == false;
+                }
+
+                if (isApkIncluded)
+                {
+                    string suffix = ReleaseKeystore.WasLastApkSigned ? string.Empty : "-debug";
                     string apkPath = $"{ReleaseFolder}/NekoSchedule-v{version}-android{suffix}.apk";
                     File.Copy(AndroidPath, apkPath, true);
                     outputs.Add(apkPath);

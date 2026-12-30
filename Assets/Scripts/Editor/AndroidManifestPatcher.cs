@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
+using DesktopSchedule.Core.Google;
 using UnityEditor.Android;
 using UnityEngine;
 
@@ -16,7 +17,8 @@ namespace DesktopSchedule.Editor
     /// <list type="bullet">
     /// <item>.ics 받기: 시작 액티비티에 VIEW·SEND(text/calendar 등) intent-filter. 카톡·메일·파일 앱의 '열기'·'공유'로 이 앱을 고를 수 있게 합니다.</item>
     /// <item>.ics 보내기: 읽기 전용 파일 제공자(personal.cocoa.nekoschedule.IcsFileProvider, exported=false, grantUriPermissions=true).</item>
-    /// <item>구글 로그인: Assets/Resources/google_mobile.json 이 있으면 그 클라이언트 ID 를 뒤집은 스킴의 딥링크 intent-filter(DeepLinkAuthReceiver).</item>
+    /// <item>구글 로그인·설정 링크: 번들 ID 스킴(GoogleClientSetup.AppScheme)의 딥링크 intent-filter 는 늘 넣습니다(사용자가 넣은 클라이언트의 로그인 응답과 PC QR 설정 링크).
+    /// Assets/Resources/google_mobile.json 이 있으면(개인·지인용 빌드) 그 클라이언트 ID 를 뒤집은 스킴도 넣습니다(DeepLinkAuthReceiver).</item>
     /// <item>앱 이름: 폰에 보일 이름을 AppName(Neko Schedule) 으로(launcher 의 strings.xml app_name). 제품 이름과 같지만 직접 맞춰 둡니다.</item>
     /// <item>백업 끄기: application 에 allowBackup=false 와 dataExtractionRules(모든 영역 제외). 로그인 토큰·동기화 비밀번호 파일이 백업·기기 옮기기로 나가지 않게 합니다.</item>
     /// <item>홈 위젯: personal.cocoa.nekoschedule.NekoWidget receiver 와 그 레이아웃·크기 정보·배경·이름 리소스(res 에 파일로 씀). 자바는 R 대신 이름으로 찾습니다.</item>
@@ -44,7 +46,6 @@ namespace DesktopSchedule.Editor
         private const string AppName = "Neko Schedule";
         private const string AuthoritySuffix = ".icsfiles";
         private const string GoogleClientPath = "Assets/Resources/google_mobile.json";
-        private const string GoogleSuffix = ".apps.googleusercontent.com";
 
         private static readonly string[] CalendarMimeTypes = { "text/calendar", "text/x-vcalendar", "application/ics" };
 
@@ -146,23 +147,12 @@ namespace DesktopSchedule.Editor
                 isChanged = true;
             }
 
-            //== 구글 로그인 딥링크
+            //== 구글 로그인·설정 링크 딥링크: 번들 ID 스킴은 늘, 빌드에 넣은 클라이언트가 있으면 그 뒤집은 스킴도
+            isChanged |= AddSchemeFilter(document, activity, ns, GoogleClientSetup.AppScheme);
             string scheme = ReadGoogleScheme();
-            if (scheme != null && activity.SelectSingleNode($"intent-filter/data[@android:scheme='{scheme}']", ns) == null)
+            if (scheme != null)
             {
-                XmlElement filter = document.CreateElement("intent-filter");
-                filter.AppendChild(CreateNamed(document, "action", "android.intent.action.VIEW"));
-                filter.AppendChild(CreateNamed(document, "category", "android.intent.category.DEFAULT"));
-                filter.AppendChild(CreateNamed(document, "category", "android.intent.category.BROWSABLE"));
-                XmlElement data = document.CreateElement("data");
-                SetAndroid(data, "scheme", scheme);
-                filter.AppendChild(data);
-                activity.AppendChild(filter);
-                isChanged = true;
-            }
-            else if (scheme == null)
-            {
-                Debug.LogWarning($"[Android] {GoogleClientPath} 이 없거나 client_id 형식이 달라 구글 로그인 딥링크를 넣지 않았다. 휴대폰에서 구글 로그인을 할 수 없다.");
+                isChanged |= AddSchemeFilter(document, activity, ns, scheme);
             }
 
             //== 홈 위젯
@@ -304,7 +294,25 @@ namespace DesktopSchedule.Editor
             element.SetAttributeNode(node);
         }
 
-        //== "1234-abc.apps.googleusercontent.com" → "com.googleusercontent.apps.1234-abc" (DeepLinkAuthReceiver.SchemeFor 와 같음)
+        private static bool AddSchemeFilter(XmlDocument document, XmlElement activity, XmlNamespaceManager ns, string scheme)
+        {
+            if (activity.SelectSingleNode($"intent-filter/data[@android:scheme='{scheme}']", ns) != null)
+            {
+                return false;
+            }
+
+            XmlElement filter = document.CreateElement("intent-filter");
+            filter.AppendChild(CreateNamed(document, "action", "android.intent.action.VIEW"));
+            filter.AppendChild(CreateNamed(document, "category", "android.intent.category.DEFAULT"));
+            filter.AppendChild(CreateNamed(document, "category", "android.intent.category.BROWSABLE"));
+            XmlElement data = document.CreateElement("data");
+            SetAndroid(data, "scheme", scheme);
+            filter.AppendChild(data);
+            activity.AppendChild(filter);
+            return true;
+        }
+
+        //== 빌드에 넣은 클라이언트(개인·지인용 빌드)의 뒤집은 스킴. 없으면 null(공개 릴리즈는 없는 게 정상)
         private static string ReadGoogleScheme()
         {
             if (File.Exists(GoogleClientPath) == false)
@@ -315,13 +323,13 @@ namespace DesktopSchedule.Editor
             try
             {
                 GoogleClientFile file = JsonUtility.FromJson<GoogleClientFile>(File.ReadAllText(GoogleClientPath));
-                string clientId = file != null ? file.client_id : null;
-                if (string.IsNullOrEmpty(clientId) || clientId.EndsWith(GoogleSuffix, StringComparison.Ordinal) == false)
+                string scheme = GoogleClientSetup.ReversedClientScheme(file != null && file.client_id != null ? file.client_id.Trim() : null);
+                if (scheme == null)
                 {
-                    return null;
+                    Debug.LogWarning($"[Android] {GoogleClientPath} 의 client_id 형식이 달라 그 스킴을 넣지 않았다.");
                 }
 
-                return "com.googleusercontent.apps." + clientId.Substring(0, clientId.Length - GoogleSuffix.Length);
+                return scheme;
             }
             catch (Exception e)
             {
