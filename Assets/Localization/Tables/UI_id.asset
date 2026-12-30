@@ -2892,16 +2892,6 @@ MonoBehaviour:
     m_Localized: Sinkron
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: Pengaturan awal
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: Memakai google_client.json yang sama dengan unggah ke Google Kalender.
-      Di Google Cloud Console, aktifkan Google Drive API dan tambahkan cakupan drive.appdata
-      ke layar izin.
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: Belum pernah disinkronkan.
     m_Metadata:
@@ -3372,6 +3362,162 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: Saat aplikasi pesan mengirim notifikasi atau berjalan bersama aplikasi
       ini, baris untuk menyalakan atau mematikannya muncul di sini.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: Koneksi Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: File klien Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Pilih file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Pilih JSON klien Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: Siap ({0}). Dipakai untuk unggah ke Google Kalender dan sinkronisasi
+      perangkat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: Belum ada. Pilih file JSON klien jenis 'Aplikasi desktop' yang dibuat
+      sesuai panduan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: Ditambahkan. Saat unggah atau sinkron berikutnya kamu masuk dengan
+      klien baru.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: Ini bukan file JSON klien Google.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: Ini bukan klien jenis 'Aplikasi desktop'. Buat klien jenis itu di
+      Kredensial.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: Gagal menyimpan file. Periksa log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: Panduan pengaturan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: Langkah membuat klien sendiri di Google Cloud (sekitar 10 menit,
+      sekali saja). Datamu hanya lewat proyek Google milikmu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: Buka panduan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: ID klien ponsel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: Agar ponsel ikut sinkron, tempel ID klien jenis 'iOS' dari panduan.
+      Ini bukan rahasia, jadi boleh dibagikan.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: Siap. Bundle ID klien harus {0}. Kirim ke ponsel dengan QR di bawah.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: Ini bukan ID klien (berakhiran .apps.googleusercontent.com).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: Kirim ke ponsel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: 'Pindai QR dengan kamera ponsel: aplikasi Neko Schedule terbuka
+      dan ID klien terisi.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Tampilkan QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: QR pengaturan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: Pindai dengan kamera ponsel yang sudah memasang Neko Schedule. Jika
+      aplikasi tidak terbuka, pakai Salin di bawah lalu tempel ID di pengaturan ponsel.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Salin ID klien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Bisa juga dikirim ke ponsel lewat aplikasi pesan lalu ditempel
+      di Pengaturan \u203A Data & keamanan."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Salin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Klien Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Pindai QR di Pengaturan \u203A Data & keamanan \u203A Koneksi Google
+      di PC dengan kamera, atau tempel ID klien di sini."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Tempel ID klien
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Memakai ID klienmu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: Memakai klien bawaan aplikasi ini. Jika kamu memasukkan ID sendiri,
+      ID itu yang dipakai.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: Belum ada. Tambahkan agar bisa sinkron.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: ID klien Google ditambahkan. Masuk lewat Sinkronkan sekarang.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: ID klien yang dimasukkan sudah dihapus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: ID klien tidak ditemukan. Masukkan nilai yang berakhiran .apps.googleusercontent.com.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Belum ada klien Google. Tambahkan di Pengaturan \u203A Data & keamanan
+      \u203A Koneksi Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: Belum ada ID klien Google. Tambahkan di 'Klien Google' di bawah.
     m_Metadata:
       m_Items: []
   references:

@@ -2889,16 +2889,6 @@ MonoBehaviour:
     m_Localized: Sync
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: First-time setup
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: Uses the same google_client.json as Google Calendar upload. In Google
-      Cloud Console, enable the Google Drive API and add the drive.appdata scope
-      to the consent screen.
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: Not synced yet.
     m_Metadata:
@@ -3371,6 +3361,162 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: When a messenger sends a notification or runs alongside this app,
       a row to turn it on or off appears here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: Google connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: Google client file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Choose file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Choose the Google client JSON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: Ready ({0}). Used for Google Calendar upload and device sync.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: Not set yet. Choose the 'Desktop app' client JSON you made by following
+      the guide.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: Added. You'll sign in with the new client next time you upload or
+      sync.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: That isn't a Google client JSON file.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: This isn't a 'Desktop app' client. Create one with type 'Desktop
+      app' under Credentials.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: Couldn't save the file. Check the log.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: Setup guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: Steps to create your own client in Google Cloud (about 10 minutes,
+      once). Your data goes only through your own Google project.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: Open guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: Phone client ID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: To sync your phone too, paste the 'iOS' type client ID from the
+      guide. It isn't a secret, so it's fine to pass around.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: Ready. The client's bundle ID must be {0}. Send it to your phone
+      with the QR below.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: That isn't a client ID (it ends in .apps.googleusercontent.com).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: Send to phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: 'Scan the QR with your phone''s camera: the Neko Schedule app opens
+      and the client ID is filled in.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Show QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: Setup QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: Scan with the camera on a phone that has Neko Schedule. If the app
+      doesn't open, use Copy below and paste the ID in the phone's settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Copy client ID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "You can also send it to your phone by messenger and paste it under
+      Settings \u203A Data & security there."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Google client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Scan the QR in PC Settings \u203A Data & security \u203A Google
+      connection with your camera, or paste the client ID here."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Paste client ID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Using your client ID.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: Using the client built into this app. If you add your own ID, it's
+      used instead.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: Not set yet. Add one to sync.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: Google client ID added. Sign in with Sync now.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: Removed the client ID you added.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: Couldn't find a client ID. Enter a value ending in .apps.googleusercontent.com.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "No Google client yet. Add one in Settings \u203A Data & security
+      \u203A Google connection."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: No Google client ID yet. Add it under 'Google client' below.
     m_Metadata:
       m_Items: []
   references:

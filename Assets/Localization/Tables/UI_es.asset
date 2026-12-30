@@ -2900,16 +2900,6 @@ MonoBehaviour:
     m_Localized: Sincronizar
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: "Configuraci\xF3n inicial"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: "Usa el mismo google_client.json que la subida a Google Calendar.
-      En Google Cloud Console, activa la API de Google Drive y a\xF1ade el alcance
-      drive.appdata a la pantalla de consentimiento."
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: "A\xFAn no se ha sincronizado."
     m_Metadata:
@@ -3387,6 +3377,165 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: "Cuando una app de mensajer\xEDa env\xEDe un aviso o se abra junto
       con esta app, aparecer\xE1 aqu\xED una fila para activarla o desactivarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: "Conexi\xF3n con Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: Archivo de cliente de Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Elegir archivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Elige el JSON del cliente de Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: Listo ({0}). Se usa para subir a Google Calendar y sincronizar dispositivos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: "A\xFAn no hay. Elige el JSON del cliente de tipo 'App de escritorio'
+      que creaste con la gu\xEDa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: "A\xF1adido. La pr\xF3xima vez que subas o sincronices iniciar\xE1s
+      sesi\xF3n con el nuevo cliente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: No es un archivo JSON de cliente de Google.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: No es un cliente de tipo 'App de escritorio'. Crea uno de ese tipo
+      en Credenciales.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: No se pudo guardar el archivo. Revisa el registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: "Gu\xEDa de configuraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: Pasos para crear tu propio cliente en Google Cloud (unos 10 minutos,
+      una sola vez). Tus datos solo pasan por tu propio proyecto de Google.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: "Abrir gu\xEDa"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: "ID de cliente del m\xF3vil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "Para sincronizar tambi\xE9n el m\xF3vil, pega el ID de cliente
+      de tipo 'iOS' de la gu\xEDa. No es secreto, as\xED que puedes compartirlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: "Listo. El ID de paquete del cliente debe ser {0}. P\xE1salo al
+      m\xF3vil con el QR de abajo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: No es un ID de cliente (termina en .apps.googleusercontent.com).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: "Pasar al m\xF3vil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: "Escanea el QR con la c\xE1mara del m\xF3vil: se abre la app Neko
+      Schedule y se rellena el ID de cliente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Mostrar QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: "QR de configuraci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: "Escan\xE9alo con la c\xE1mara de un m\xF3vil que tenga Neko Schedule.
+      Si la app no se abre, usa Copiar abajo y pega el ID en los ajustes del m\xF3vil."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Copiar ID de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Tambi\xE9n puedes enviarlo al m\xF3vil por mensajer\xEDa y pegarlo
+      en Ajustes \u203A Datos y seguridad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Copiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Cliente de Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Escanea con la c\xE1mara el QR de Ajustes \u203A Datos y seguridad
+      \u203A Conexi\xF3n con Google del PC, o pega aqu\xED el ID de cliente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Pegar ID de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Usando tu ID de cliente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "Usando el cliente incluido en esta app. Si a\xF1ades tu propio
+      ID, se usar\xE1 ese."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: "A\xFAn no hay. A\xF1\xE1delo para sincronizar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: "ID de cliente de Google a\xF1adido. Inicia sesi\xF3n con Sincronizar
+      ahora."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: "Se quit\xF3 el ID de cliente que a\xF1adiste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: "No se encontr\xF3 un ID de cliente. Introduce un valor que termine
+      en .apps.googleusercontent.com."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "A\xFAn no hay cliente de Google. A\xF1\xE1delo en Ajustes \u203A
+      Datos y seguridad \u203A Conexi\xF3n con Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: "A\xFAn no hay ID de cliente de Google. A\xF1\xE1delo abajo en 'Cliente
+      de Google'."
     m_Metadata:
       m_Items: []
   references:

@@ -2902,16 +2902,6 @@ MonoBehaviour:
     m_Localized: Sync
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: Ersteinrichtung
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: "Nutzt dieselbe google_client.json wie der Kalender-Upload. Aktiviere
-      in der Google Cloud Console die Google Drive API und f\xFCge dem Zustimmungsbildschirm
-      den Bereich drive.appdata hinzu."
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: Noch nicht synchronisiert.
     m_Metadata:
@@ -3391,6 +3381,169 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: "Sobald ein Messenger eine Benachrichtigung sendet oder zusammen
       mit dieser App l\xE4uft, erscheint hier eine Zeile zum Ein- und Ausschalten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: Google-Verbindung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: Google-Client-Datei
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: "Datei w\xE4hlen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: "Google-Client-JSON w\xE4hlen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: "Bereit ({0}). Wird f\xFCr den Google-Kalender-Upload und die Ger\xE4tesynchronisierung
+      genutzt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: "Noch nicht eingerichtet. W\xE4hle die JSON-Datei des Clients vom
+      Typ \u201EDesktop-App\u201C, den du laut Anleitung erstellt hast."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: "Hinzugef\xFCgt. Beim n\xE4chsten Upload oder Sync meldest du dich
+      mit dem neuen Client an."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: Das ist keine Google-Client-JSON-Datei.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: "Das ist kein Client vom Typ \u201EDesktop-App\u201C. Erstelle unter
+      Anmeldedaten einen mit diesem Typ."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: Datei konnte nicht gespeichert werden. Sieh im Protokoll nach.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: Einrichtungsanleitung
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: "Schritte, um in Google Cloud einen eigenen Client zu erstellen
+      (etwa 10 Minuten, nur einmal). Deine Daten laufen nur \xFCber dein eigenes
+      Google-Projekt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: "Anleitung \xF6ffnen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: Handy-Client-ID
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "Um auch das Handy zu synchronisieren, f\xFCge die Client-ID vom
+      Typ \u201EiOS\u201C aus der Anleitung ein. Sie ist nicht geheim und darf weitergegeben
+      werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: "Bereit. Die Bundle-ID des Clients muss {0} sein. \xDCbertrage sie
+      mit dem QR-Code unten aufs Handy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: Das ist keine Client-ID (sie endet auf .apps.googleusercontent.com).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: "Aufs Handy \xFCbertragen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: "Scanne den QR-Code mit der Handykamera: Die App Neko Schedule \xF6ffnet
+      sich und die Client-ID wird eingetragen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: QR anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: Einrichtungs-QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: "Mit der Kamera eines Handys scannen, auf dem Neko Schedule installiert
+      ist. \xD6ffnet sich die App nicht, kopiere die ID unten und f\xFCge sie in
+      den Handy-Einstellungen ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Client-ID kopieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Du kannst sie auch per Messenger aufs Handy schicken und dort unter
+      Einstellungen \u203A Daten & Sicherheit einf\xFCgen."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Kopieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Google-Client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Scanne den QR-Code unter Einstellungen \u203A Daten & Sicherheit
+      \u203A Google-Verbindung am PC oder f\xFCge die Client-ID hier ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: "Client-ID einf\xFCgen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Deine Client-ID wird verwendet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "Der in die App eingebaute Client wird verwendet. Tr\xE4gst du deine
+      eigene ID ein, wird diese genutzt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: Noch nicht eingerichtet. Zum Synchronisieren eintragen.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: "Google-Client-ID eingetragen. Melde dich mit \u201EJetzt synchronisieren\u201C
+      an."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: Die eingetragene Client-ID wurde entfernt.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: Keine Client-ID gefunden. Gib einen Wert ein, der auf .apps.googleusercontent.com
+      endet.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Noch kein Google-Client. F\xFCge ihn unter Einstellungen \u203A
+      Daten & Sicherheit \u203A Google-Verbindung hinzu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: "Noch keine Google-Client-ID. Trage sie unten unter \u201EGoogle-Client\u201C
+      ein."
     m_Metadata:
       m_Items: []
   references:

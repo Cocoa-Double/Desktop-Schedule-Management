@@ -3035,17 +3035,6 @@ MonoBehaviour:
     m_Localized: "\u0110\u1ED3ng b\u1ED9"
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: "Thi\u1EBFt l\u1EADp l\u1EA7n \u0111\u1EA7u"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: "D\xF9ng c\xF9ng t\u1EC7p google_client.json nh\u01B0 khi t\u1EA3i
-      l\xEAn Google L\u1ECBch. Trong Google Cloud Console, h\xE3y b\u1EADt Google
-      Drive API v\xE0 th\xEAm ph\u1EA1m vi drive.appdata v\xE0o m\xE0n h\xECnh \u0111\u1ED3ng
-      \xFD."
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: "Ch\u01B0a \u0111\u1ED3ng b\u1ED9 l\u1EA7n n\xE0o."
     m_Metadata:
@@ -3555,6 +3544,179 @@ MonoBehaviour:
     m_Localized: "Khi \u1EE9ng d\u1EE5ng nh\u1EAFn tin g\u1EEDi th\xF4ng b\xE1o ho\u1EB7c
       ch\u1EA1y c\xF9ng \u1EE9ng d\u1EE5ng n\xE0y, m\u1ED9t d\xF2ng \u0111\u1EC3
       b\u1EADt t\u1EAFt n\xF3 s\u1EBD xu\u1EA5t hi\u1EC7n \u1EDF \u0111\xE2y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: "K\u1EBFt n\u1ED1i Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: "T\u1EC7p client Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: "Ch\u1ECDn t\u1EC7p"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: "Ch\u1ECDn t\u1EC7p JSON client Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: "\u0110\xE3 s\u1EB5n s\xE0ng ({0}). D\xF9ng \u0111\u1EC3 t\u1EA3i
+      l\xEAn Google Calendar v\xE0 \u0111\u1ED3ng b\u1ED9 gi\u1EEFa c\xE1c thi\u1EBFt
+      b\u1ECB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: "Ch\u01B0a c\xF3. H\xE3y ch\u1ECDn t\u1EC7p JSON c\u1EE7a client
+      lo\u1EA1i '\u1EE8ng d\u1EE5ng m\xE1y t\xEDnh' \u0111\xE3 t\u1EA1o theo h\u01B0\u1EDBng
+      d\u1EABn."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: "\u0110\xE3 th\xEAm. L\u1EA7n t\u1EA3i l\xEAn ho\u1EB7c \u0111\u1ED3ng
+      b\u1ED9 t\u1EDBi s\u1EBD \u0111\u0103ng nh\u1EADp b\u1EB1ng client m\u1EDBi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: "\u0110\xE2y kh\xF4ng ph\u1EA3i t\u1EC7p JSON client Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: "\u0110\xE2y kh\xF4ng ph\u1EA3i client lo\u1EA1i '\u1EE8ng d\u1EE5ng
+      m\xE1y t\xEDnh'. H\xE3y t\u1EA1o client lo\u1EA1i \u0111\xF3 trong Th\xF4ng
+      tin x\xE1c th\u1EF1c."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: "Kh\xF4ng l\u01B0u \u0111\u01B0\u1EE3c t\u1EC7p. H\xE3y xem nh\u1EADt
+      k\xFD."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: "H\u01B0\u1EDBng d\u1EABn thi\u1EBFt l\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: "C\xE1c b\u01B0\u1EDBc t\u1EA1o client c\u1EE7a ri\xEAng b\u1EA1n
+      tr\xEAn Google Cloud (kho\u1EA3ng 10 ph\xFAt, ch\u1EC9 m\u1ED9t l\u1EA7n).
+      D\u1EEF li\u1EC7u ch\u1EC9 \u0111i qua d\u1EF1 \xE1n Google c\u1EE7a b\u1EA1n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: "M\u1EDF h\u01B0\u1EDBng d\u1EABn"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: "ID client \u0111i\u1EC7n tho\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "\u0110\u1EC3 \u0111\u1ED3ng b\u1ED9 c\u1EA3 \u0111i\u1EC7n tho\u1EA1i,
+      h\xE3y d\xE1n ID client lo\u1EA1i 'iOS' trong h\u01B0\u1EDBng d\u1EABn. \u0110\xE2y
+      kh\xF4ng ph\u1EA3i gi\xE1 tr\u1ECB b\xED m\u1EADt n\xEAn c\xF3 th\u1EC3 chia
+      s\u1EBB."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: "\u0110\xE3 s\u1EB5n s\xE0ng. Bundle ID c\u1EE7a client ph\u1EA3i
+      l\xE0 {0}. Chuy\u1EC3n sang \u0111i\u1EC7n tho\u1EA1i b\u1EB1ng m\xE3 QR b\xEAn
+      d\u01B0\u1EDBi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: "Kh\xF4ng ph\u1EA3i ID client (k\u1EBFt th\xFAc b\u1EB1ng .apps.googleusercontent.com)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: "Chuy\u1EC3n sang \u0111i\u1EC7n tho\u1EA1i"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: "Qu\xE9t QR b\u1EB1ng camera \u0111i\u1EC7n tho\u1EA1i: \u1EE9ng
+      d\u1EE5ng Neko Schedule s\u1EBD m\u1EDF v\xE0 t\u1EF1 \u0111i\u1EC1n ID client."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: "Hi\u1EC7n QR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: "QR thi\u1EBFt l\u1EADp"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: "Qu\xE9t b\u1EB1ng camera c\u1EE7a \u0111i\u1EC7n tho\u1EA1i \u0111\xE3
+      c\xE0i Neko Schedule. N\u1EBFu \u1EE9ng d\u1EE5ng kh\xF4ng m\u1EDF, h\xE3y
+      d\xF9ng Sao ch\xE9p b\xEAn d\u01B0\u1EDBi r\u1ED3i d\xE1n ID v\xE0o c\xE0i
+      \u0111\u1EB7t tr\xEAn \u0111i\u1EC7n tho\u1EA1i."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: "Sao ch\xE9p ID client"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "B\u1EA1n c\u0169ng c\xF3 th\u1EC3 g\u1EEDi qua tin nh\u1EAFn t\u1EDBi
+      \u0111i\u1EC7n tho\u1EA1i r\u1ED3i d\xE1n v\xE0o C\xE0i \u0111\u1EB7t \u203A
+      D\u1EEF li\u1EC7u & b\u1EA3o m\u1EADt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: "Sao ch\xE9p"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Qu\xE9t b\u1EB1ng camera m\xE3 QR \u1EDF C\xE0i \u0111\u1EB7t \u203A
+      D\u1EEF li\u1EC7u & b\u1EA3o m\u1EADt \u203A K\u1EBFt n\u1ED1i Google tr\xEAn
+      PC, ho\u1EB7c d\xE1n ID client v\xE0o \u0111\xE2y."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: "D\xE1n ID client"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: "\u0110ang d\xF9ng ID client c\u1EE7a b\u1EA1n."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "\u0110ang d\xF9ng client c\xF3 s\u1EB5n trong \u1EE9ng d\u1EE5ng.
+      N\u1EBFu b\u1EA1n nh\u1EADp ID c\u1EE7a m\xECnh, \u1EE9ng d\u1EE5ng s\u1EBD
+      d\xF9ng ID \u0111\xF3."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: "Ch\u01B0a c\xF3. H\xE3y th\xEAm \u0111\u1EC3 \u0111\u1ED3ng b\u1ED9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: "\u0110\xE3 th\xEAm ID client Google. H\xE3y \u0111\u0103ng nh\u1EADp
+      b\u1EB1ng \u0110\u1ED3ng b\u1ED9 ngay."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: "\u0110\xE3 x\xF3a ID client b\u1EA1n \u0111\xE3 th\xEAm."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: "Kh\xF4ng t\xECm th\u1EA5y ID client. H\xE3y nh\u1EADp gi\xE1 tr\u1ECB
+      k\u1EBFt th\xFAc b\u1EB1ng .apps.googleusercontent.com."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Ch\u01B0a c\xF3 client Google. H\xE3y th\xEAm trong C\xE0i \u0111\u1EB7t
+      \u203A D\u1EEF li\u1EC7u & b\u1EA3o m\u1EADt \u203A K\u1EBFt n\u1ED1i Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: "Ch\u01B0a c\xF3 ID client Google. H\xE3y th\xEAm \u1EDF m\u1EE5c
+      'Client Google' b\xEAn d\u01B0\u1EDBi."
     m_Metadata:
       m_Items: []
   references:

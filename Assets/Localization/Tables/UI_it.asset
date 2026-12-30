@@ -2895,16 +2895,6 @@ MonoBehaviour:
     m_Localized: Sincronizza
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: Prima configurazione
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: Usa lo stesso google_client.json del caricamento su Google Calendar.
-      In Google Cloud Console attiva la Google Drive API e aggiungi l'ambito drive.appdata
-      alla schermata di consenso.
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: Non ancora sincronizzato.
     m_Metadata:
@@ -3380,6 +3370,164 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: "Quando un'app di messaggistica invia una notifica o \xE8 aperta
       insieme a questa app, qui compare una riga per attivarla o disattivarla."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: Connessione Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: File client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Scegli file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Scegli il JSON del client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: Pronto ({0}). Serve per il caricamento su Google Calendar e la sincronizzazione
+      tra dispositivi.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: Non ancora impostato. Scegli il JSON del client 'App desktop' creato
+      seguendo la guida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: Aggiunto. Al prossimo caricamento o sincronizzazione accederai con
+      il nuovo client.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: "Non \xE8 un file JSON di client Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: "Non \xE8 un client 'App desktop'. Creane uno di questo tipo in
+      Credenziali."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: Impossibile salvare il file. Controlla il registro.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: Guida alla configurazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: Passaggi per creare il tuo client in Google Cloud (circa 10 minuti,
+      una volta sola). I tuoi dati passano solo dal tuo progetto Google.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: Apri guida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: ID client del telefono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "Per sincronizzare anche il telefono, incolla l'ID client di tipo
+      'iOS' della guida. Non \xE8 segreto, puoi passarlo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: Pronto. Il bundle ID del client deve essere {0}. Passalo al telefono
+      con il QR qui sotto.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: "Non \xE8 un ID client (termina con .apps.googleusercontent.com)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: Passa al telefono
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: 'Inquadra il QR con la fotocamera: si apre l''app Neko Schedule
+      e l''ID client viene inserito.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Mostra QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: QR di configurazione
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: Inquadralo con la fotocamera di un telefono con Neko Schedule. Se
+      l'app non si apre, usa Copia qui sotto e incolla l'ID nelle impostazioni del
+      telefono.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Copia ID client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Puoi anche inviarlo al telefono via messaggio e incollarlo in Impostazioni
+      \u203A Dati e sicurezza."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Copia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Inquadra il QR in Impostazioni \u203A Dati e sicurezza \u203A Connessione
+      Google sul PC, oppure incolla qui l'ID client."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Incolla ID client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Stai usando il tuo ID client.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "Si usa il client incluso nell'app. Se aggiungi il tuo ID, verr\xE0
+      usato quello."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: Non ancora impostato. Aggiungilo per sincronizzare.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: ID client Google aggiunto. Accedi con Sincronizza ora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: "L'ID client aggiunto \xE8 stato rimosso."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: Nessun ID client trovato. Inserisci un valore che termina con .apps.googleusercontent.com.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Nessun client Google. Aggiungilo in Impostazioni \u203A Dati e
+      sicurezza \u203A Connessione Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: Nessun ID client Google. Aggiungilo qui sotto in 'Client Google'.
     m_Metadata:
       m_Items: []
   references:

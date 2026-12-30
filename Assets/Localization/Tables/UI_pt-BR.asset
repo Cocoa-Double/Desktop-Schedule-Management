@@ -2907,16 +2907,6 @@ MonoBehaviour:
     m_Localized: Sincronizar
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: "Configura\xE7\xE3o inicial"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: "Usa o mesmo google_client.json do envio para o Google Agenda. No
-      Google Cloud Console, ative a API do Google Drive e adicione o escopo drive.appdata
-      \xE0 tela de consentimento."
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: "Ainda n\xE3o sincronizado."
     m_Metadata:
@@ -3392,6 +3382,164 @@ MonoBehaviour:
   - m_Id: 4138963546091521
     m_Localized: "Quando um mensageiro enviar uma notifica\xE7\xE3o ou rodar junto
       com este app, aparece aqui uma linha para lig\xE1-lo ou deslig\xE1-lo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: "Conex\xE3o com o Google"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: Arquivo de cliente do Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Escolher arquivo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Escolha o JSON do cliente do Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: Pronto ({0}). Usado para enviar ao Google Agenda e sincronizar aparelhos.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: "Ainda n\xE3o h\xE1. Escolha o JSON do cliente do tipo 'App para
+      computador' criado com o guia."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: "Adicionado. No pr\xF3ximo envio ou sincroniza\xE7\xE3o voc\xEA
+      entra com o novo cliente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: "N\xE3o \xE9 um arquivo JSON de cliente do Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: "N\xE3o \xE9 um cliente do tipo 'App para computador'. Crie um desse
+      tipo em Credenciais."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: "N\xE3o foi poss\xEDvel salvar o arquivo. Veja o log."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: "Guia de configura\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: "Passos para criar seu pr\xF3prio cliente no Google Cloud (uns 10
+      minutos, s\xF3 uma vez). Seus dados passam s\xF3 pelo seu projeto do Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: Abrir guia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: ID de cliente do celular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "Para sincronizar tamb\xE9m o celular, cole o ID de cliente do tipo
+      'iOS' do guia. N\xE3o \xE9 segredo, pode repassar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: Pronto. O ID do pacote do cliente deve ser {0}. Envie ao celular
+      com o QR abaixo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: "N\xE3o \xE9 um ID de cliente (termina em .apps.googleusercontent.com)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: Enviar ao celular
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: "Leia o QR com a c\xE2mera do celular: o app Neko Schedule abre
+      e o ID de cliente \xE9 preenchido."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Mostrar QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: "QR de configura\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: "Leia com a c\xE2mera de um celular com o Neko Schedule. Se o app
+      n\xE3o abrir, use Copiar abaixo e cole o ID nas configura\xE7\xF5es do celular."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Copiar ID de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Voc\xEA tamb\xE9m pode mandar ao celular por mensagem e colar em
+      Configura\xE7\xF5es \u203A Dados e seguran\xE7a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Copiar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Cliente do Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Leia com a c\xE2mera o QR em Configura\xE7\xF5es \u203A Dados e
+      seguran\xE7a \u203A Conex\xE3o com o Google no PC, ou cole o ID de cliente
+      aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Colar ID de cliente
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: Usando seu ID de cliente.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "Usando o cliente inclu\xEDdo no app. Se voc\xEA adicionar seu ID,
+      ele passa a ser usado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: "Ainda n\xE3o h\xE1. Adicione para sincronizar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: ID de cliente do Google adicionado. Entre com Sincronizar agora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: O ID de cliente adicionado foi removido.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: Nenhum ID de cliente encontrado. Insira um valor terminado em .apps.googleusercontent.com.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Ainda n\xE3o h\xE1 cliente do Google. Adicione em Configura\xE7\xF5es
+      \u203A Dados e seguran\xE7a \u203A Conex\xE3o com o Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: "Ainda n\xE3o h\xE1 ID de cliente do Google. Adicione abaixo em
+      'Cliente do Google'."
     m_Metadata:
       m_Items: []
   references:

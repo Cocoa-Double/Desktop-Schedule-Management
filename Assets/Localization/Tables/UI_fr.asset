@@ -2924,16 +2924,6 @@ MonoBehaviour:
     m_Localized: Synchro
     m_Metadata:
       m_Items: []
-  - m_Id: 3000678987804676
-    m_Localized: "Premi\xE8re configuration"
-    m_Metadata:
-      m_Items: []
-  - m_Id: 3000678987804677
-    m_Localized: "Utilise le m\xEAme google_client.json que l'envoi vers Google Agenda.
-      Dans Google Cloud Console, activez l'API Google Drive et ajoutez le champ drive.appdata
-      \xE0 l'\xE9cran de consentement."
-    m_Metadata:
-      m_Items: []
   - m_Id: 3000678987804678
     m_Localized: "Pas encore synchronis\xE9."
     m_Metadata:
@@ -3416,6 +3406,167 @@ MonoBehaviour:
     m_Localized: "Quand une messagerie envoie une notification ou tourne en m\xEAme
       temps que cette appli, une ligne pour l'activer ou la d\xE9sactiver appara\xEEt
       ici."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499709571072
+    m_Localized: Connexion Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931200
+    m_Localized: Fichier client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931201
+    m_Localized: Choisir un fichier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931202
+    m_Localized: Choisir le JSON du client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931203
+    m_Localized: "Pr\xEAt ({0}). Sert \xE0 l'envoi vers Google Agenda et \xE0 la
+      synchro entre appareils."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931204
+    m_Localized: "Pas encore d\xE9fini. Choisissez le JSON du client \xAB Application
+      de bureau \xBB cr\xE9\xE9 avec le guide."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931205
+    m_Localized: "Ajout\xE9. Vous vous connecterez avec le nouveau client au prochain
+      envoi ou \xE0 la prochaine synchro."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931206
+    m_Localized: Ce n'est pas un fichier JSON de client Google.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931207
+    m_Localized: "Ce n'est pas un client \xAB Application de bureau \xBB. Cr\xE9ez-en
+      un de ce type dans Identifiants."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931208
+    m_Localized: Impossible d'enregistrer le fichier. Consultez le journal.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931209
+    m_Localized: Guide de configuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931210
+    m_Localized: "\xC9tapes pour cr\xE9er votre propre client dans Google Cloud (environ
+      10 minutes, une seule fois). Vos donn\xE9es ne passent que par votre propre
+      projet Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931211
+    m_Localized: Ouvrir le guide
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931212
+    m_Localized: "ID client du t\xE9l\xE9phone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931213
+    m_Localized: "Pour synchroniser aussi le t\xE9l\xE9phone, collez l'ID client
+      de type \xAB iOS \xBB du guide. Ce n'est pas un secret, vous pouvez le transmettre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931214
+    m_Localized: "Pr\xEAt. L'ID de bundle du client doit \xEAtre {0}. Envoyez-le
+      au t\xE9l\xE9phone avec le QR ci-dessous."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931215
+    m_Localized: Ce n'est pas un ID client (il se termine par .apps.googleusercontent.com).
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931216
+    m_Localized: "Envoyer au t\xE9l\xE9phone"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931217
+    m_Localized: "Scannez le QR avec l'appareil photo : l'appli Neko Schedule s'ouvre
+      et l'ID client est renseign\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931218
+    m_Localized: Afficher le QR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931219
+    m_Localized: QR de configuration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931220
+    m_Localized: "Scannez avec l'appareil photo d'un t\xE9l\xE9phone o\xF9 Neko Schedule
+      est install\xE9. Si l'appli ne s'ouvre pas, utilisez Copier ci-dessous et collez
+      l'ID dans les r\xE9glages du t\xE9l\xE9phone."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931221
+    m_Localized: Copier l'ID client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931222
+    m_Localized: "Vous pouvez aussi l'envoyer au t\xE9l\xE9phone par messagerie et
+      le coller dans R\xE9glages \u203A Donn\xE9es et s\xE9curit\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931223
+    m_Localized: Copier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931224
+    m_Localized: Client Google
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931225
+    m_Localized: "Scannez le QR dans R\xE9glages \u203A Donn\xE9es et s\xE9curit\xE9
+      \u203A Connexion Google sur le PC, ou collez l'ID client ici."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931226
+    m_Localized: Coller l'ID client
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931227
+    m_Localized: "Votre ID client est utilis\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931228
+    m_Localized: "Le client int\xE9gr\xE9 \xE0 l'appli est utilis\xE9. Si vous ajoutez
+      votre ID, il le remplace."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931229
+    m_Localized: "Pas encore d\xE9fini. Ajoutez-le pour synchroniser."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931230
+    m_Localized: "ID client Google ajout\xE9. Connectez-vous avec Synchroniser maintenant."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931231
+    m_Localized: "L'ID client ajout\xE9 a \xE9t\xE9 supprim\xE9."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931232
+    m_Localized: "Aucun ID client trouv\xE9. Saisissez une valeur se terminant par
+      .apps.googleusercontent.com."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931233
+    m_Localized: "Pas encore de client Google. Ajoutez-en un dans R\xE9glages \u203A
+      Donn\xE9es et s\xE9curit\xE9 \u203A Connexion Google."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4356499738931234
+    m_Localized: "Pas encore d'ID client Google. Ajoutez-le ci-dessous dans \xAB
+      Client Google \xBB."
     m_Metadata:
       m_Items: []
   references:
