@@ -138,6 +138,9 @@ namespace DesktopSchedule.App
         //== 드라이브 동기화를 켜고 끌 곳. 씬에서 찾는다
         private AppBootstrap _app;
 
+        //== 설정 › 데이터·보안 › 구글 연결(클라이언트 파일 고르기, 휴대폰으로 ID 넘기기)
+        private GoogleConnectionSettings _google;
+
         //== 동기화 비밀번호(암호화 파일)와 입력 칸에 보일 값. 입력 칸이 매 프레임 묻으므로 한 번 읽어 둔다
         private SyncPasswordStore _syncPasswords;
         private string _syncPassword;
@@ -221,6 +224,7 @@ namespace DesktopSchedule.App
         {
             _window = DesktopWindow.Current;
             _app = FindAnyObjectByType<AppBootstrap>();
+            _google = new GoogleConnectionSettings(_settings, () => _app, Save);
             ApplyAll();
 
             //== 무시할 알림은 설정이 들고 있다가 넣고, 알림 탭에서 바뀌면 저장한다. '이 앱 알림 끄기'도 여기서 설정을 바꾼다
@@ -266,6 +270,7 @@ namespace DesktopSchedule.App
                 _notifications.AppSeen -= OnAppSeen;
             }
 
+            _google?.Dispose();
         }
 
         #endregion
@@ -392,12 +397,21 @@ namespace DesktopSchedule.App
                 .Choice("settings.backup_pick", null, () => _backup != null ? _backup.Options : (IReadOnlyList<string>)Array.Empty<string>(), () => _backup != null ? _backup.SelectedIndex : 0, index => { if (_backup != null) { _backup.SelectedIndex = index; } }, () => _backup != null && _backup.HasBackups)
                 .Button("settings.restore", "settings.restore.desc", "settings.restore.button", () => _backup.RestoreSelected(), () => _backup != null && _backup.HasBackups)
                 .Button("settings.backup_folder", null, "settings.backup_folder.button", () => _backup.OpenFolder(), () => _backup != null)
+                .Header("settings.section.google")
+                .Button("settings.google_client", null, "settings.google_client.pick", () => _google.PickClientFile(), () => _google != null && _google.CanPickFile)
+                .WithDescription(() => _google != null ? _google.DescribeClient() : null)
+                .Button("settings.google_guide", "settings.google_guide.desc", "settings.google_guide.open", () => _google.OpenGuide(), () => _google != null)
+                .Text("settings.google_mobile_client", null, () => _google != null ? _google.GetMobileClientText() : string.Empty, value => _google?.SetMobileClientText(value), false, () => _google != null)
+                .WithDescription(() => _google != null ? _google.DescribeMobileClient() : null)
+                .Button("settings.google_send_phone", "settings.google_send_phone.desc", "settings.google_send_phone.qr", () => _google.ToggleQr(), () => _google != null && _google.HasMobileClient)
+                .Picture("settings.google_send_phone.qr_label", "settings.google_send_phone.qr_desc", () => _google != null ? _google.GetQr() : null, 200f)
+                .When(() => _google != null && _google.IsQrShown && _google.HasMobileClient)
+                .Button("settings.google_copy_id", "settings.google_copy_id.desc", "settings.google_copy_id.button", () => _google.CopyMobileClientId(), () => _google != null && _google.HasMobileClient)
                 .Header("settings.section.sync")
                 .Toggle("settings.drive_sync", "settings.drive_sync.desc", () => _settings.IsDriveSync, SetDriveSync, () => _app != null)
                 .Button("settings.drive_sync_now", null, "settings.drive_sync_now.button", () => _app.SyncDriveNow(), () => _app != null && _app.DriveSync != null)
                 .WithDescription(() => _app != null && _app.DriveSync != null ? _app.DriveSync.DescribeStatus() : null)
                 .Text("settings.drive_sync_password", "settings.drive_sync_password.desc", GetSyncPassword, SetSyncPassword, true)
-                .Note("settings.drive_sync.setup", "settings.drive_sync.setup.desc")
                 .Header("settings.section.ics")
                 .Button("settings.ics_export", "settings.ics_export.desc", "settings.ics_export.button", () => _backup.ExportIcs(), () => _backup != null)
                 .Button("settings.ics_send_shared", "settings.ics_send_shared.desc", "settings.ics_send_shared.button", () => _backup.SendSharedIcs(), () => _backup != null)

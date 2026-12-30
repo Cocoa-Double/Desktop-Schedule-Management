@@ -422,6 +422,9 @@ namespace DesktopSchedule.UI.Settings
                 case SettingsTextRow text:
                     DrawText(text, control);
                     break;
+                case SettingsPictureRow picture:
+                    DrawPicture(picture, control);
+                    break;
             }
 
             GUI.enabled = wasEnabled;
@@ -489,6 +492,18 @@ namespace DesktopSchedule.UI.Settings
             {
                 row.OnClick();
             }
+        }
+
+        private void DrawPicture(SettingsPictureRow row, Rect control)
+        {
+            Texture texture = row.Get();
+            if (texture == null || Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            float size = _styles.Px(row.Size);
+            GUI.DrawTexture(Center(control, size, size), texture, ScaleMode.ScaleToFit, true);
         }
 
         private void DrawText(SettingsTextRow row, Rect control)
@@ -755,7 +770,8 @@ namespace DesktopSchedule.UI.Settings
                 height += UiControls.TextHeight(s.SmallLabel, description, textWidth);
             }
 
-            return Mathf.Max(s.Px(RowMinHeight), height + padding * 2f);
+            float minHeight = row is SettingsPictureRow picture ? s.Px(picture.Size) : 0f;
+            return Mathf.Max(Mathf.Max(s.Px(RowMinHeight), minHeight + padding * 2f), height + padding * 2f);
         }
 
         //== 배지가 있으면 배지와 그 뒤 간격만큼 글 칸을 줄인다
@@ -781,6 +797,8 @@ namespace DesktopSchedule.UI.Settings
                     return s.Px(DropdownWidth);
                 case SettingsTextRow _:
                     return s.Px(TextWidth);
+                case SettingsPictureRow picture:
+                    return s.Px(picture.Size);
                 default:
                     return 0f;
             }

@@ -74,6 +74,9 @@ namespace DesktopSchedule.App
         //== 처음 연동할 때 만든다
         private GoogleCalendarPusher _googlePusher;
 
+        //== 캘린더에 올리는 중에 클라이언트가 바뀌면 끝난 뒤 버린다
+        private bool _isGoogleResetPending;
+
         //== 앱이 꺼질 때 진행 중인 연동을 취소한다
         private CancellationTokenSource _lifetime;
 
@@ -254,6 +257,26 @@ namespace DesktopSchedule.App
             _driveSync?.SetEnabled(isEnabled, syncNow);
         }
 
+        /// <summary>
+        /// 구글 클라이언트(google_client.json)를 바꾼 뒤. 저장된 로그인은 예전 클라이언트 것이라 지우고, 캘린더 올리기·공유 캘린더·동기화가 다음에 새 클라이언트로 다시 만들게 합니다.
+        /// </summary>
+        public void ResetGoogleClient()
+        {
+            GoogleSignIn.Forget();
+            if (IsGooglePushing == false)
+            {
+                _googlePusher?.Dispose();
+                _googlePusher = null;
+            }
+            else
+            {
+                _isGoogleResetPending = true;
+            }
+
+            _sharedCalendar?.ResetClient();
+            _driveSync?.ResetService();
+        }
+
         /// <summary>드라이브와 지금 한 번 맞춥니다. 로그인이 없으면 브라우저를 엽니다.</summary>
         public void SyncDriveNow()
         {
@@ -352,6 +375,13 @@ namespace DesktopSchedule.App
             }
 
             GooglePushResult result = await _googlePusher.PushAsync(_lifetime.Token);
+            if (_isGoogleResetPending)
+            {
+                _isGoogleResetPending = false;
+                _googlePusher?.Dispose();
+                _googlePusher = null;
+            }
+
             if (result.Status == GooglePushResult.Kind.Canceled || result.Status == GooglePushResult.Kind.Busy)
             {
                 return;

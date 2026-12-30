@@ -37,6 +37,9 @@ namespace DesktopSchedule.App
         private float _dueAt = -1f;
         private bool _isRunning;
 
+        //== 올리는 중에 구글 클라이언트가 바뀌면 끝난 뒤 버린다
+        private bool _isResetPending;
+
         #endregion
 
         #region Events
@@ -107,6 +110,19 @@ namespace DesktopSchedule.App
             _pusher = null;
         }
 
+        /// <summary>구글 클라이언트가 바뀌었을 때. 다음에 올릴 때 새 클라이언트로 다시 만듭니다(올리는 중이면 끝난 뒤).</summary>
+        public void ResetClient()
+        {
+            if (_isRunning)
+            {
+                _isResetPending = true;
+                return;
+            }
+
+            _pusher?.Dispose();
+            _pusher = null;
+        }
+
         #endregion
 
         #region Private Helpers
@@ -156,6 +172,11 @@ namespace DesktopSchedule.App
             finally
             {
                 _isRunning = false;
+                if (_isResetPending)
+                {
+                    _isResetPending = false;
+                    ResetClient();
+                }
             }
 
             if (result.Status == GooglePushResult.Kind.Canceled || result.Status == GooglePushResult.Kind.Busy)

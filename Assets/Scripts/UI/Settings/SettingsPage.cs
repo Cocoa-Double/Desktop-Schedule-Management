@@ -148,6 +148,13 @@ namespace DesktopSchedule.UI.Settings
             return this;
         }
 
+        /// <summary>그림 하나를 보이는 줄(QR 코드 등). 그림은 오른쪽에 size(1배 기준 픽셀) 정사각형으로 그립니다. get 이 null 이면 빈 칸.</summary>
+        public SettingsPage Picture(string labelKey, string descriptionKey, Func<UnityEngine.Texture> get, float size)
+        {
+            _rows.Add(new SettingsPictureRow(labelKey, descriptionKey, get, size));
+            return this;
+        }
+
         /// <summary>단축키 입력. set 은 받아들이지 못하면 이유 글 키를, 받아들였으면 null 을 돌려줍니다.</summary>
         public SettingsPage Hotkey(string labelKey, string descriptionKey, Func<HotkeyBinding> get, Func<HotkeyBinding, string> set, Func<bool> isEnabled = null)
         {
@@ -286,6 +293,20 @@ namespace DesktopSchedule.UI.Settings
         public SettingsNoteRow(string labelKey, string descriptionKey) : base(labelKey, descriptionKey, null)
         {
         }
+    }
+
+    public sealed class SettingsPictureRow : SettingsRow
+    {
+        public SettingsPictureRow(string labelKey, string descriptionKey, Func<UnityEngine.Texture> get, float size) : base(labelKey, descriptionKey, null)
+        {
+            Get = get ?? throw new ArgumentNullException(nameof(get));
+            Size = size;
+        }
+
+        public Func<UnityEngine.Texture> Get { get; }
+
+        /// <summary>그림 한 변(UI 크기 1배 기준 픽셀).</summary>
+        public float Size { get; }
     }
 
     public sealed class SettingsTextRow : SettingsRow
